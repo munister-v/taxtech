@@ -112,12 +112,12 @@ struct SegmentBar<Value: Hashable>: View {
                             .font(Theme.ui(style: .subheadline, on ? .semibold : .medium))
                             .padding(.horizontal, 15)
                             .padding(.vertical, 9)
-                            .foregroundStyle(on ? Theme.onAccent : Theme.ink)
+                            .foregroundStyle(on ? Theme.onInk : Theme.ink.opacity(0.75))
                             .background {
                                 if on {
-                                    Capsule().fill(LinearGradient(colors: [Theme.goldLight, Theme.accent], startPoint: .top, endPoint: .bottom)).matchedGeometryEffect(id: "seg", in: ns)
+                                    Capsule().fill(Theme.ink).matchedGeometryEffect(id: "seg", in: ns)
                                 } else {
-                                    Capsule().stroke(Theme.ink.opacity(0.14), lineWidth: 1)
+                                    Capsule().fill(Theme.frost)
                                 }
                             }
                             .contentShape(.capsule)
@@ -143,17 +143,15 @@ struct CircleAction: View {
         Button(action: action) {
             VStack(spacing: 9) {
                 Image(systemName: symbol)
-                    .font(Theme.ui(21, .semibold))
-                    .frame(width: 62, height: 62)
+                    .font(Theme.ui(20, .medium))
+                    .frame(width: 58, height: 58)
                     .background {
                         if primary {
-                            Circle().fill(LinearGradient(colors: [Theme.goldLight, Theme.gold], startPoint: .top, endPoint: .bottom))
+                            Circle().fill(Theme.accent)
                         } else {
                             Circle().fill(Theme.frost)
                         }
                     }
-                    .overlay(Circle().strokeBorder(.white.opacity(primary ? 0.35 : 0.14), lineWidth: Theme.hairline))
-                    .background { if primary { SoftOrb(color: Theme.accent.opacity(0.30), radius: 26, blur: 16).offset(y: 6) } }
                     .foregroundStyle(primary ? Theme.onAccent : Theme.ink)
                 Text(title)
                     .font(Theme.ui(style: .caption1, .medium))
@@ -398,20 +396,13 @@ struct GuillocheBadge: View {
     var body: some View {
         let r = size * 0.3
         let hi = tint == Theme.accent ? Theme.goldLight : tint
+        // плоска плитка: тихий тон кольору й сам гліф, без гравюри, металевого кантику й градієнтів
         ZStack {
-            RoundedRectangle(cornerRadius: r, style: .continuous)
-                .fill(LinearGradient(colors: [tint.opacity(onDark ? 0.34 : 0.22), tint.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing))
-            RoundedRectangle(cornerRadius: r, style: .continuous).fill(Theme.frost.opacity(0.5))
-            // розетка з кешу: одна картинка на розмір, а не тисячі відрізків на кожен значок у списку
-            Image(uiImage: RosetteCache.image(side: size)).renderingMode(.template)
-                .foregroundStyle(tint.opacity(0.28))
-                .clipShape(RoundedRectangle(cornerRadius: r, style: .continuous))
+            RoundedRectangle(cornerRadius: r, style: .continuous).fill(tint.opacity(onDark ? 0.24 : 0.13))
             Image(systemName: symbol)
-                .font(Theme.ui(size * 0.4, .semibold))
-                .foregroundStyle(onDark ? AnyShapeStyle(.white) : AnyShapeStyle(LinearGradient(colors: [hi, tint], startPoint: .top, endPoint: .bottom)))
+                .font(Theme.ui(size * 0.38, .medium))
+                .foregroundStyle(onDark ? .white : hi)
         }
-        .overlay(RoundedRectangle(cornerRadius: r, style: .continuous)
-            .strokeBorder(LinearGradient(colors: [.white.opacity(0.4), tint.opacity(0.25), .white.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 0.9))
         .frame(width: size, height: size)
     }
 }
@@ -462,12 +453,7 @@ private struct HeroGlass: ViewModifier {
     func body(content: Content) -> some View {
         if on {
             // тихе золоте світіння в куті: головна цифра екрана лежить на власній панелі, а не на черговій картці
-            content
-                .background(alignment: .topTrailing) {
-                    SoftOrb(color: Theme.accent.opacity(0.16), radius: 60, blur: 70).offset(x: 70, y: -80)
-                }
-                .clipShape(.rect(cornerRadius: 24, style: .continuous))
-                .glass(24)
+            content.glass(24)
         } else { content }
     }
 }

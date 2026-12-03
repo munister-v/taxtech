@@ -26,7 +26,7 @@ struct FloatingTabBar: View {
                     ForEach(items) { item in tabButton(item) }
                 }
                 .padding(4)
-                .glassEffect(.regular.tint(Theme.bg.opacity(0.55)), in: .capsule)
+                .glassEffect(.regular.tint(Theme.bg.opacity(0.8)), in: .capsule)
                 if let onScan {
                     // торкання - сканер; довге утримання - вставити посилання на оплату з буфера
                     Menu {
@@ -37,13 +37,13 @@ struct FloatingTabBar: View {
                     } label: {
                         Image(systemName: "qrcode.viewfinder")
                             .font(Theme.ui(23, .medium))
-                            .foregroundStyle(Theme.goldLight)
+                            .foregroundStyle(Theme.ink)
                             .frame(width: 54, height: 54)
                             .contentShape(.circle)
                     } primaryAction: { onScan() }
                     .menuStyle(.button)
                     .buttonStyle(PressScale())
-                    .glassEffect(.regular.tint(Theme.bg.opacity(0.55)).interactive(), in: .circle)
+                    .glassEffect(.regular.tint(Theme.bg.opacity(0.8)).interactive(), in: .circle)
                     .accessibilityLabel(Tx("Сканувати QR", "Scan QR", "Сканировать QR"))
                     .transition(.scale(scale: 0.6).combined(with: .opacity))
                 }
@@ -77,12 +77,11 @@ struct FloatingTabBar: View {
             }
             .padding(.horizontal, on ? 13 : 10)
             .frame(height: 46)
-            .foregroundStyle(on ? Theme.onAccent : Theme.ink.opacity(0.62))
+            .foregroundStyle(on ? Theme.onInk : Theme.ink.opacity(0.55))
             .background {
                 if on {
                     Capsule()
-                        .fill(LinearGradient(colors: [Theme.goldLight, Theme.gold], startPoint: .top, endPoint: .bottom))
-                        .shadow(color: Theme.gold.opacity(0.45), radius: 10, y: 3)
+                        .fill(Theme.ink)
                         .matchedGeometryEffect(id: "pill", in: ns)
                 }
             }
@@ -97,10 +96,15 @@ struct FloatingTabBar: View {
 /// Тінь під панеллю: прокручений вміст не впирається в неї різким краєм.
 struct TabBarBackdrop: View {
     var body: some View {
-        LinearGradient(colors: [Theme.bg.opacity(0), Theme.bg.opacity(0.85)], startPoint: .top, endPoint: .bottom)
-            .frame(height: 110)
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
+        // вміст під панеллю гасне до рівного тла, а не прозирає крізь неї
+        // від верху панелі до низу екрана: м'який перехід над нею й суцільне тло під нею
+        VStack(spacing: 0) {
+            LinearGradient(colors: [Theme.bg.opacity(0), Theme.bg.opacity(0.94)], startPoint: .top, endPoint: .bottom)
+                .frame(height: 56)
+            Theme.bg.frame(height: 160)
+        }
+        .offset(y: -40)
+        .allowsHitTesting(false)
     }
 }
 

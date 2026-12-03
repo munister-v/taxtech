@@ -135,29 +135,9 @@ extension View {
 /// Живий фон шапки: три м'які плями тепла дрейфують по чорному.
 /// Плями - готові радіальні градієнти без фільтра розмиття: їх малюють раз, далі GPU лише зсуває шари.
 struct AuroraField: View {
-    /// Два кольори світіння; на головній їх задає вибрана картка.
+    /// Колись тут було кольорове світіння; тепер тло рівне, а параметри лишились для сумісності викликів.
     var warm: Color = Theme.auraGold
     var cool: Color = Theme.auraCool
-    @Environment(\.accessibilityReduceMotion) private var reduce
-    @State private var p = false
-    @State private var q = false
 
-    var body: some View {
-        GeometryReader { g in
-            let w = g.size.width, h = g.size.height
-            ZStack {
-                SoftOrb(color: warm.opacity(0.46), radius: w * 0.42, blur: 90)
-                    .position(x: w * (p ? 0.44 : 0.16), y: h * (q ? 0.32 : 0.12))
-                SoftOrb(color: cool.opacity(0.50), radius: w * 0.40, blur: 90)
-                    .position(x: w * (q ? 0.64 : 0.92), y: h * (p ? 0.42 : 0.22))
-                SoftOrb(color: Theme.auraBronze.opacity(0.22), radius: w * 0.45, blur: 70)
-                    .position(x: w * (p ? 0.50 : 0.74), y: h * (q ? 0.0 : 0.16))
-            }
-        }
-        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.7), location: 0.55),
-                                     .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .drift(reduce: reduce, $p, 13, $q, 10)
-    }
+    var body: some View { Color.clear.allowsHitTesting(false).accessibilityHidden(true) }
 }

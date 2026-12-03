@@ -178,7 +178,7 @@ struct OperationsView: View {
         .padding(.vertical, 12)
         .background(Theme.surface, in: .capsule)
         .overlay(Capsule().strokeBorder(searchFocus ? Theme.accent.opacity(0.7) : Theme.line, lineWidth: searchFocus ? 1.2 : Theme.hairline))
-        .shadow(color: Theme.accent.opacity(searchFocus ? 0.25 : 0), radius: 10)
+        
         .animation(.easeOut(duration: 0.2), value: searchFocus)
     }
 
@@ -241,8 +241,8 @@ struct OperationsView: View {
                     Chart(byBucket, id: \.day) { b in
                         BarMark(x: .value(L("Коли").s, b.day, unit: period.unit), y: .value(L("Сума").s, b.sum))
                             .foregroundStyle(b.day == byBucket.last?.day
-                                ? AnyShapeStyle(LinearGradient(colors: [Theme.goldLight, Theme.gold], startPoint: .top, endPoint: .bottom))
-                                : AnyShapeStyle(LinearGradient(colors: [Theme.gold.opacity(0.55), Theme.gold.opacity(0.22)], startPoint: .top, endPoint: .bottom)))
+                                ? AnyShapeStyle(Theme.accent)
+                                : AnyShapeStyle(Theme.accent.opacity(0.32)))
                             .cornerRadius(5)
                     }
                     .chartYAxis(.hidden)

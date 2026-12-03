@@ -181,11 +181,6 @@ struct OverviewView: View {
             .rise(3)
         }
         .padding(.horizontal, Theme.gutter)
-        .background(alignment: .top) {
-            let (warm, cool) = CardsTab.tints(bank.primaryCard?.look.color ?? .graphite)
-            AuroraField(warm: warm, cool: cool).frame(height: 620).offset(y: -80)
-                .animation(.smooth(duration: 0.6), value: bank.primaryCard?.look.color)
-        }
     }
 
     /// Головна картка великою: решта колоди визирає з-за неї. Торкання відкриває «Carte».
@@ -203,7 +198,7 @@ struct OverviewView: View {
                             VStack(spacing: 12) {
                                 Image(systemName: "plus").font(Theme.ui(20, .semibold)).foregroundStyle(Theme.onAccent)
                                     .frame(width: 52, height: 52)
-                                    .background(LinearGradient(colors: [Theme.goldLight, Theme.gold], startPoint: .top, endPoint: .bottom), in: .circle)
+                                    .background(Theme.accent, in: .circle)
                                 Text(L("Випустити картку").s).font(Theme.ui(17, .semibold))
                             }
                         }
@@ -217,10 +212,6 @@ struct OverviewView: View {
                 }
             }
             .padding(.top, CGFloat(max(deck.count - 1, 0)) * 16)
-            .background(alignment: .bottom) {
-                SoftOrb(color: CardsTab.tints(bank.primaryCard?.look.color ?? .graphite).0.opacity(0.42), radius: 120, blur: 50)
-                    .scaleEffect(y: 0.26).frame(width: 240, height: 60).offset(y: 36)
-            }
         }
         .buttonStyle(PressScale())
         .sensoryFeedback(.impact(weight: .light), trigger: bank.cards.count)
@@ -243,7 +234,7 @@ struct OverviewView: View {
             HStack(spacing: 14) {
                 Image(systemName: "wave.3.right").font(Theme.ui(20, .semibold)).foregroundStyle(Theme.onAccent)
                     .frame(width: 48, height: 48)
-                    .background(LinearGradient(colors: [Theme.goldLight, Theme.gold], startPoint: .top, endPoint: .bottom), in: .circle)
+                    .background(Theme.accent, in: .circle)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L("Термінал").s).font(Theme.ui(20, .semibold))
                     Text("POS · 3-D Secure").font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
@@ -426,7 +417,7 @@ struct OverviewView: View {
                     HStack(alignment: .bottom, spacing: 3) {
                         ForEach(Array(days.enumerated()), id: \.offset) { i, v in
                             Capsule()
-                                .fill(i == days.count - 1 ? AnyShapeStyle(LinearGradient(colors: [Theme.goldLight, Theme.gold], startPoint: .top, endPoint: .bottom))
+                                .fill(i == days.count - 1 ? AnyShapeStyle(Theme.accent)
                                       : AnyShapeStyle(v > 0 ? Theme.gold.opacity(0.5) : Theme.ink.opacity(0.1)))
                                 .frame(height: max(4, barHeight * CGFloat(ringIn ? v / top : 0.05)))
                                 .frame(maxWidth: .infinity)
@@ -673,15 +664,15 @@ struct HeroAmount: View {
             if hidden {
                 Text("••••••").font(Theme.mono(44, .bold))
             } else {
-                Text(Digits.tight(parts.first ?? s, size: 56, tracking: -2)).font(Theme.mono(56, .bold))
+                Text(Digits.tight(parts.first ?? s, size: 56, tracking: -2)).font(Theme.mono(56, .regular))
                 if parts.count > 1, parts[1] != "00" {
-                    Text("\(sep)\(parts[1])").font(Theme.mono(24, .bold)).opacity(0.55)
+                    Text("\(sep)\(parts[1])").font(Theme.mono(24, .regular)).opacity(0.45)
                 }
             }
-            Text(" TAX").font(Theme.ui(20, .semibold)).tracking(2).foregroundStyle(Theme.accent)
+            Text(" TAX").font(Theme.ui(17, .bold)).tracking(1.5).foregroundStyle(Theme.accent)
         }
         .monospacedDigit()
-        .foregroundStyle(Theme.goldFill)
+        .foregroundStyle(Theme.ink)
         .lineLimit(1)
         .minimumScaleFactor(0.5)
         .contentTransition(.numericText(value: value))
@@ -728,7 +719,7 @@ struct BigAmount: View {
             if hidden {
                 Text("••••••").font(Theme.ui(size, .semibold))
             } else {
-                Text(Digits.tight(parts.first ?? s, size: size, tracking: -size * 0.025)).font(Theme.mono(size, .bold))
+                Text(Digits.tight(parts.first ?? s, size: size, tracking: -size * 0.025)).font(Theme.mono(size, .regular))
                 if parts.count > 1, parts[1] != "00" {
                     Text("\(sep)\(parts[1])").font(Theme.ui(size * 0.5, .regular)).foregroundStyle(.secondary)
                 }
@@ -767,7 +758,12 @@ struct RoundGlyph: View {
     let symbol: String
 
     var body: some View {
-        GuillocheBadge(symbol: symbol, tint: Theme.accent, size: 40)
+        // кнопка шапки: нейтральний круг, як налаштування й дзвоник на головній
+        Image(systemName: symbol)
+            .font(Theme.ui(16, .medium))
+            .foregroundStyle(Theme.ink)
+            .frame(width: 40, height: 40)
+            .background(Theme.frost, in: .circle)
             .contentShape(.circle)
     }
 }

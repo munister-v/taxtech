@@ -94,13 +94,8 @@ struct CardsTab: View {
 
     /// Подложка: світіння кольору вибраної картки за стрічкою.
     private var glow: some View {
-        let (a, b) = Self.tints(card?.look.color ?? .graphite)
-        return ZStack {
-            SoftOrb(color: a.opacity(0.55), radius: 150, blur: 70).scaleEffect(y: 0.76).offset(x: -70, y: 130)
-            SoftOrb(color: b.opacity(0.28), radius: 110, blur: 80).scaleEffect(y: 0.7).offset(x: 110, y: 170)
-        }
-        .animation(.smooth(duration: 0.6), value: card?.look.color)
-        .allowsHitTesting(false)
+        // світіння кольору картки прибране: картка й так найяскравіша річ на екрані
+        Color.clear.allowsHitTesting(false)
     }
 
     private func load() async {
@@ -324,7 +319,7 @@ struct CardsTab: View {
                         Label(L("Поповнити картку").s, systemImage: "plus")
                             .font(Theme.ui(style: .body, .semibold))
                             .frame(maxWidth: .infinity, minHeight: 50)
-                            .background(LinearGradient(colors: [Theme.goldLight, Theme.gold], startPoint: .top, endPoint: .bottom), in: .capsule)
+                            .background(Theme.accent, in: .capsule)
                             .foregroundStyle(Theme.onAccent)
                     }
                     .buttonStyle(PressScale())

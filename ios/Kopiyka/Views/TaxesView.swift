@@ -124,7 +124,7 @@ private struct OverviewPart: View {
                         Chart(byMonth, id: \.month) { m in
                             BarMark(x: .value(L("Місяць").s, m.month, unit: .month), y: .value(L("Сума").s, m.sum))
                                 .foregroundStyle(m.month == byMonth.last?.month
-                                    ? AnyShapeStyle(LinearGradient(colors: [Theme.goldLight, Theme.gold], startPoint: .top, endPoint: .bottom))
+                                    ? AnyShapeStyle(Theme.accent)
                                     : AnyShapeStyle(LinearGradient(colors: [Theme.gold.opacity(0.5), Theme.gold.opacity(0.2)], startPoint: .top, endPoint: .bottom)))
                                 .cornerRadius(7)
                         }

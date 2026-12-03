@@ -159,13 +159,10 @@ struct MoreHub: View {
         Button(action: action) {
             ZStack(alignment: .bottomLeading) {
                 LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-                    .overlay(alignment: .topTrailing) {
-                        if !dark { SoftOrb(color: Theme.accent.opacity(0.22), radius: 50, blur: 70).offset(x: 80, y: -90) }
-                    }
                 Image(systemName: symbol)
                     .font(Theme.ui(compact ? 54 : 84, .ultraLight))
                     .foregroundStyle(dark ? AnyShapeStyle(Color.black.opacity(0.22))
-                                     : AnyShapeStyle(LinearGradient(colors: [Theme.goldLight.opacity(0.75), Theme.gold.opacity(0.18)], startPoint: .top, endPoint: .bottom)))
+                                     : AnyShapeStyle(Theme.accent.opacity(0.5)))
                     .padding(18)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 VStack(alignment: .leading, spacing: 4) {

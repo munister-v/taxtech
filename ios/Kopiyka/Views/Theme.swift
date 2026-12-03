@@ -16,7 +16,7 @@ enum Theme {
     /// Тема одна - темна. Пари (світла, темна) лишилися з часів двох тем: береться темне значення.
     private static func dynamic(light: UInt32, dark: UInt32) -> Color { Color(UIColor(hex: dark)) }
 
-    static let bg = dynamic(light: 0xF2F2F5, dark: 0x050504)
+    static let bg = dynamic(light: 0xF2F2F5, dark: 0x0A0A09)
     static let surface = dynamic(light: 0xFFFFFF, dark: 0x171614)
     static let line = dynamic(light: 0xE3E3E8, dark: 0x3A3427)
     static let ink = dynamic(light: 0x111114, dark: 0xF2F2F5)
@@ -70,13 +70,11 @@ enum Theme {
     static let edge = LinearGradient(colors: [.white.opacity(0.1), .white.opacity(0.1)], startPoint: .top, endPoint: .bottom)
     /// Плита: єдина поверхня всіх карток і панелей. Суцільна заливка замість розмиття тла - її не треба
     /// перераховувати на кожен кадр прокрутки.
-    static let plate = LinearGradient(colors: [Color(UIColor(hex: 0x211F1B)).opacity(0.94), Color(UIColor(hex: 0x141311)).opacity(0.94)],
-                                      startPoint: .top, endPoint: .bottom)
+    static let plate = Color(UIColor(hex: 0x151412))
     /// Кромка плити: світліша зверху-ліворуч, майже зникає внизу.
-    static let rim = LinearGradient(colors: [.white.opacity(0.20), .white.opacity(0.07), .white.opacity(0.03)],
-                                    startPoint: .topLeading, endPoint: .bottomTrailing)
+    static let rim = Color.white.opacity(0.07)
     /// Напівпрозора підкладка кнопок і плиток на місці колишнього матеріалу.
-    static let frost = Color(UIColor(white: 0.62, alpha: 0.16))
+    static let frost = Color(UIColor(white: 1, alpha: 0.07))
 
     static func balance(_ size: CGFloat = 46) -> Font {
         Theme.mono(size, .bold)
@@ -185,28 +183,13 @@ struct Surface<Content: View>: View {
     }
 }
 
-/// Тло під склом: темна основа з двома розмитими золотими й бірюзовими плямами.
+/// Тло екрана: рівний майже чорний колір.
 struct GlassAura: View {
     var style: BackdropStyle = .logo
     var body: some View {
         // тло нерухоме й зведене в одну текстуру: воно лежить під кожним екраном, тож не має коштувати нічого
-        ZStack {
-            Theme.bg
-            GeometryReader { g in
-                let w = g.size.width, h = g.size.height
-                SoftOrb(color: Theme.auraGold.opacity(0.24), radius: w * 0.42, blur: 110)
-                    .position(x: w * 0.10, y: w * 0.22)
-                SoftOrb(color: Theme.auraCool.opacity(0.42), radius: w * 0.40, blur: 120)
-                    .position(x: w * 0.92, y: h * 0.46 + w * 0.40)
-                SoftOrb(color: Theme.auraBronze.opacity(0.14), radius: w * 0.30, blur: 100)
-                    .position(x: w * 0.30, y: h * 0.58 + w * 0.30)
-            }
-            LogoBackdrop(style: style)
-            // глибина: низ екрана темніший, картки на ньому читаються чіткіше
-            LinearGradient(colors: [.clear, Theme.bg.opacity(0.55)], startPoint: .center, endPoint: .bottom)
-        }
-        .drawingGroup()
-        .allowsHitTesting(false)
+        // рівне тло без плям і гравюр: глибину дають поверхні, а не підсвічування
+        Theme.bg.allowsHitTesting(false)
     }
 }
 
@@ -322,11 +305,9 @@ struct InkButton: ButtonStyle {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
             .background {
-                Capsule().fill(LinearGradient(colors: [Theme.goldLight, Theme.accent], startPoint: .top, endPoint: .bottom))
+                Capsule().fill(Theme.accent)
                     .brightness(configuration.isPressed ? -0.08 : 0)
             }
-            .overlay(Capsule().strokeBorder(.white.opacity(0.45), lineWidth: 0.8).mask(LinearGradient(colors: [.white, .clear], startPoint: .top, endPoint: .bottom)))
-            .shadow(color: Theme.accent.opacity(enabled ? 0.28 : 0), radius: configuration.isPressed ? 4 : 10, y: configuration.isPressed ? 2 : 5)
             .scaleEffect(configuration.isPressed ? 0.975 : 1)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
             .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, new in new }
@@ -343,7 +324,6 @@ struct LineButton: ButtonStyle {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 15)
             .background(Theme.frost, in: .capsule)
-            .overlay(Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.28), .white.opacity(0.06)], startPoint: .top, endPoint: .bottom), lineWidth: 0.9))
             .scaleEffect(configuration.isPressed ? 0.975 : 1)
             .opacity(configuration.isPressed ? 0.8 : 1)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
@@ -562,8 +542,7 @@ struct NetworkMark: View {
     var body: some View {
         Image("Mark").renderingMode(.template).resizable().scaledToFit()
             .frame(height: 26)
-            .foregroundStyle(LinearGradient(colors: [Theme.goldLight, Theme.gold], startPoint: .top, endPoint: .bottom))
-            .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
+            .foregroundStyle(Theme.accent)
     }
 }
 
@@ -651,7 +630,7 @@ private struct GlassPanel: ViewModifier {
                 if contrast == .increased {
                     RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(.white.opacity(0.55), lineWidth: 1.2)
                 } else {
-                    RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Theme.rim, lineWidth: 0.8)
+                    RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Theme.rim, lineWidth: Theme.hairline)
                 }
             }
     }

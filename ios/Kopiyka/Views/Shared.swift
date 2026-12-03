@@ -88,7 +88,7 @@ struct RootView: View {
                                    onScan: model.signedIn ? { showScan = true } : nil,
                                    onPaste: model.signedIn ? { pastePayLink() } : nil,
                                    onRetap: { retapCount += 1; model.retap = TabRetap(tab: $0, n: retapCount); withAnimation(.smooth) { barHidden = false } })
-                        .background(alignment: .bottom) { TabBarBackdrop() }
+                        .background(alignment: .top) { TabBarBackdrop() }
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }

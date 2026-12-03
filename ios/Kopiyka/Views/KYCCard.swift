@@ -60,7 +60,7 @@ struct IDCredential: View {
         .aspectRatio(1.85, contentMode: .fit)
         .clipShape(.rect(cornerRadius: 22, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.gold.opacity(verified ? 0.7 : 0.3), lineWidth: 1))
-        .shadow(color: Theme.gold.opacity(verified ? 0.25 : 0), radius: 20, y: 8)
+        
         .animation(.smooth, value: verified)
         .accessibilityElement(children: .combine)
     }
