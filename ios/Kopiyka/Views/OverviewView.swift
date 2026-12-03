@@ -7,8 +7,6 @@ struct OverviewView: View {
     @State private var bank = BankModel()
     @State private var me: API.Me?
     @State private var summary: API.Analytics?
-    @State private var points: [API.BalancePoint] = []
-    @State private var recipients: [API.Recipient] = []
     @State private var unread = 0
     @State private var sheet: Sheet?
     @State private var prefill = ""
@@ -35,10 +33,7 @@ struct OverviewView: View {
                     VStack(spacing: 12) {
                         terminalTile.rise(3)
                         activity.rise(4)
-                        if !recipients.isEmpty { quickTransfer.rise(5) }
                         spending.rise(6)
-                        // рівна лінія без змін за 30 днів нічого не каже: картку показуємо, лише коли баланс рухався
-                        if points.count > 1, Set(points.map(\.balance)).count > 1 { balanceTrend.rise(4) }
                         HStack(spacing: 12) {
                             taxesCard
                             if Build.shop, let hit = hits.first { shopCard(hit) }
@@ -99,21 +94,13 @@ struct OverviewView: View {
         if me == nil {
             me = model.api.cached("auth/me")
             summary = model.api.cached("analytics/summary")
-            recipients = model.api.cached("analytics/top-recipients", as: [API.Recipient].self) ?? []
         }
         async let b: Void = bank.load(model.api)
         async let m = model.api.me()
         async let s = model.api.analytics()
-        async let p = model.api.balanceHistory(days: 30)
-        async let r = model.api.topRecipients()
         async let u = model.api.unreadCount()
         if let v = try? await m { me = v }
         if let v = try? await s { summary = v }
-        // дні до першого поповнення - майже нулі, вони тільки стискають графік
-        let raw = (try? await p) ?? []
-        let peak = raw.map(\.balance).max() ?? 0
-        points = Array(raw.drop { $0.balance < peak * 0.05 })
-        if let v = try? await r { recipients = v }
         unread = (try? await u) ?? 0
         await b
         if !Task.isCancelled { model.serverTrouble = bank.error != nil }
@@ -129,15 +116,19 @@ struct OverviewView: View {
     private var hero: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
+                // без кружка-аватарки: привітання й ім'я самі ведуть у профіль
                 Button { showProfile = true } label: {
-                    AvatarView(initials: initials ?? "TT", size: 44)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(Self.greeting).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
+                        HStack(spacing: 4) {
+                            Text(firstName).font(Theme.ui(20, .bold)).lineLimit(1)
+                            Image(systemName: "chevron.right").font(Theme.ui(12, .bold)).foregroundStyle(.tertiary)
+                        }
+                    }
+                    .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L("Профіль").s)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(Self.greeting).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
-                    Text(firstName).font(Theme.ui(17, .semibold)).lineLimit(1)
-                }
                 Spacer()
                 GearButton()
                 NavigationLink { NoticesView() } label: {
@@ -262,104 +253,8 @@ struct OverviewView: View {
         }
     }
 
-    private var initials: String? {
-        let l = DisplayName.initials(me?.fullName)
-        return l.isEmpty ? nil : l
-    }
-
     // MARK: Картки під шапкою
 
-    /// Швидкий переказ тим, кому вже надсилали: кружки з кольором за номером рахунку.
-    private var quickTransfer: some View {
-        Card {
-            HStack {
-                Text(L("Швидкий переказ").s).caption()
-                Spacer()
-            }
-            .padding([.horizontal, .top], 18)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 16) {
-                    Button { prefill = ""; sheet = .byAccount } label: {
-                        VStack(spacing: 6) {
-                            Image(systemName: "plus").font(Theme.mono(style: .title3, .semibold))
-                                .frame(width: 54, height: 54)
-                                .foregroundStyle(Theme.accent)
-                                .background(Theme.bg, in: .circle)
-                                .overlay(Circle().strokeBorder(Theme.edge, lineWidth: 0.9))
-                            Text(L("Новий").s).font(Theme.ui(style: .caption1, .medium))
-                        }
-                    }
-                    .buttonStyle(PressScale())
-                    ForEach(recipients.prefix(8)) { r in
-                        Button { prefill = r.relatedAccount; sheet = .byAccount } label: {
-                            VStack(spacing: 6) {
-                                let shop = r.relatedAccount.hasPrefix("MRC-")
-                                Group {
-                                    if shop { Image(systemName: "storefront.fill").font(Theme.mono(style: .title3)) }
-                                    else { Text(String(r.relatedAccount.suffix(2))).font(Theme.ui(19, .semibold)).monospacedDigit() }
-                                }
-                                    .foregroundStyle(Theme.tone(for: r.relatedAccount))
-                                    .frame(width: 54, height: 54)
-                                    .background(Theme.tone(for: r.relatedAccount).opacity(0.14), in: .circle)
-                                    .overlay(Circle().strokeBorder(Theme.tone(for: r.relatedAccount).opacity(0.38), lineWidth: 0.9))
-                                Text(shop ? String(r.relatedAccount.dropFirst(4)).replacingOccurrences(of: "-", with: " ").capitalized
-                                          : r.relatedAccount)
-                                    .font(Theme.ui(style: .caption2, .medium).monospacedDigit())
-                                    .foregroundStyle(.secondary).lineLimit(1)
-                            }
-                            .frame(width: 70)
-                        }
-                        .buttonStyle(PressScale())
-                        .contextMenu {
-                            Button(L("Скопіювати номер рахунку").s, systemImage: "doc.on.doc") { model.copy(r.relatedAccount) }
-                        }
-                    }
-                }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 14)
-            }
-        }
-    }
-
-    /// Баланс за 30 днів: лінія з тінню-градієнтом і різниця від початку.
-    private var balanceTrend: some View {
-        let first = points.first?.balance ?? 0, last = points.last?.balance ?? 0
-        let delta = last - first
-        let low = points.map(\.balance).min() ?? 0, high = points.map(\.balance).max() ?? 1
-        return Card {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(L("Баланс за 30 днів").s).caption()
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text((delta >= 0 ? "+" : "−") + Self.compact(abs(delta)))
-                        .font(Theme.ui(30, .semibold)).monospacedDigit()
-                    Image(systemName: delta >= 0 ? "arrow.up.right" : "arrow.down.right")
-                        .font(Theme.ui(style: .footnote, .bold))
-                        .foregroundStyle(delta >= 0 ? Theme.accent : Color.secondary)
-                }
-                Chart(Array(points.enumerated()), id: \.offset) { i, p in
-                    AreaMark(x: .value(L("День").s, i), yStart: .value(L("Мін").s, low - (high - low) * 0.1), yEnd: .value(L("Баланс").s, p.balance))
-                        .foregroundStyle(LinearGradient(colors: [Theme.accent.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom))
-                        .interpolationMethod(.catmullRom)
-                    LineMark(x: .value(L("День").s, i), y: .value(L("Баланс").s, p.balance))
-                        .foregroundStyle(Theme.accent)
-                        .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                        .interpolationMethod(.catmullRom)
-                }
-                .chartXAxis(.hidden)
-                .chartYAxis(.hidden)
-                .chartYScale(domain: (low - (high - low) * 0.1)...(high + (high - low) * 0.1 + 1))
-                .frame(height: 90)
-                .padding(.top, 10)
-                .mask(alignment: .leading) {
-                    GeometryReader { g in Rectangle().frame(width: ringIn ? g.size.width : 0) }
-                }
-                .animation(.easeOut(duration: 1.2).delay(0.3), value: ringIn)
-            }
-            .padding(18)
-        }
-    }
-
-    /// Останні операції: заголовок із переходом у всі, рядки відкривають саму операцію.
     private var activity: some View {
         Card {
             HStack(alignment: .firstTextBaseline) {
