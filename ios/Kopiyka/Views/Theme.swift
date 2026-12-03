@@ -76,8 +76,9 @@ enum Theme {
     /// Напівпрозора підкладка кнопок і плиток на місці колишнього матеріалу.
     static let frost = Color(UIColor(white: 1, alpha: 0.07))
 
+    /// Великі суми: звичайне накреслення Cousine - жирне моно на великому кеглі виглядає важким.
     static func balance(_ size: CGFloat = 46) -> Font {
-        Theme.mono(size, .bold)
+        Theme.mono(size)
     }
 
     /// Відтінок за місцем у переліку: найбільша категорія найтемніша.

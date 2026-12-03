@@ -79,14 +79,14 @@ struct AvatarView: View {
         if palette.id == 9 { signature } else { patterned }
     }
 
-    /// Вигляд за замовчуванням: темний медальйон, тонке золоте кільце й ініціали золотом - без візерунка під літерами.
+    /// Вигляд за замовчуванням: рівний сірий круг і ініціали.
     private var signature: some View {
         // как в Revolut и Monobank: ровный тёплый круг и инициалы, без колец и узора
+        // нейтральний круг під колір інших кнопок і світлі ініціали: без золотої «стокової» заливки
         ZStack {
-            LinearGradient(colors: [Color(red: 0.93, green: 0.82, blue: 0.62), Color(red: 0.76, green: 0.60, blue: 0.38)],
-                           startPoint: .topLeading, endPoint: .bottomTrailing)
-            Text(initials).font(Theme.ui(size * 0.38, .bold))
-                .foregroundStyle(Color(red: 0.20, green: 0.14, blue: 0.06))
+            Color(white: 0.17)
+            Text(initials).font(Theme.ui(size * 0.36, .semibold))
+                .foregroundStyle(Theme.ink.opacity(0.9))
         }
     }
 

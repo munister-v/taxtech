@@ -245,15 +245,15 @@ struct BrandEmpty: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            ZStack {
-                Circle().fill(Theme.accent.opacity(0.10)).frame(width: 148, height: 148)
-                Circle().strokeBorder(Theme.accent.opacity(0.22), lineWidth: 1).frame(width: 148, height: 148)
+            // тихий знак без кола-підкладки: порожній стан не має кричати
+            Group {
                 if let symbol {
-                    Image(systemName: symbol).font(.system(size: 44, weight: .light)).foregroundStyle(Theme.accent)
+                    Image(systemName: symbol).font(.system(size: 34, weight: .light)).foregroundStyle(Theme.muted)
                 } else {
-                    MarkView(height: 64, color: Theme.accent)
+                    MarkView(height: 38, color: Theme.muted)
                 }
             }
+            .padding(.bottom, 4)
             Text(title).font(Theme.ui(style: .title3, .bold)).multilineTextAlignment(.center)
             if let detail {
                 Text(detail).font(Theme.ui(style: .subheadline, .regular)).foregroundStyle(.secondary)
@@ -264,7 +264,8 @@ struct BrandEmpty: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 36)
+        .padding(.top, 72)
+        .padding(.bottom, 36)
     }
 }
 

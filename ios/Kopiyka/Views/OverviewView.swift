@@ -557,7 +557,7 @@ struct HeroAmount: View {
         let parts = s.split(separator: Character(sep), maxSplits: 1).map(String.init)
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             if hidden {
-                Text("••••••").font(Theme.mono(44, .bold))
+                Text("••••••").font(Theme.mono(44))
             } else {
                 Text(Digits.tight(parts.first ?? s, size: 56, tracking: -2)).font(Theme.mono(56, .regular))
                 if parts.count > 1, parts[1] != "00" {

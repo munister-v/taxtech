@@ -110,8 +110,8 @@ struct PosTerminalView: View {
                             Button { withAnimation(.snappy) { merchant = m } } label: {
                                 Label(m.name, systemImage: m.symbol).font(Theme.ui(style: .subheadline, .medium))
                                     .padding(.horizontal, 14).frame(height: 38)
-                                    .foregroundStyle(merchant == m ? Theme.onAccent : Theme.ink)
-                                    .background(merchant == m ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.frost), in: .capsule)
+                                    .foregroundStyle(merchant == m ? Theme.onInk : Theme.ink)
+                                    .background(merchant == m ? AnyShapeStyle(Theme.ink) : AnyShapeStyle(Theme.frost), in: .capsule)
                             }
                             .buttonStyle(PressScale())
                         }
@@ -122,7 +122,7 @@ struct PosTerminalView: View {
                 VStack(spacing: 6) {
                     Text(merchant.name).font(Theme.ui(style: .subheadline)).foregroundStyle(.secondary)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(digits.isEmpty ? "0" : digits).font(Theme.mono(56, .bold)).tracking(-2).monospacedDigit()
+                        Text(digits.isEmpty ? "0" : digits).font(Theme.mono(56)).tracking(-2).monospacedDigit()
                             .foregroundStyle(digits.isEmpty ? Color.secondary : Theme.ink)
                             .contentTransition(.numericText())
                             .lineLimit(1).minimumScaleFactor(0.5)
@@ -152,8 +152,8 @@ struct PosTerminalView: View {
             ForEach([(false, L("Продаж").s), (true, L("Утримання").s)], id: \.0) { item in
                 Button { withAnimation(.snappy) { preauth = item.0 } } label: {
                     Text(item.1).font(Theme.ui(style: .subheadline, .medium)).frame(maxWidth: .infinity).frame(height: 34)
-                        .foregroundStyle(preauth == item.0 ? Theme.onAccent : Theme.ink)
-                        .background(preauth == item.0 ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.clear), in: .capsule)
+                        .foregroundStyle(preauth == item.0 ? Theme.onInk : Theme.ink)
+                        .background(preauth == item.0 ? AnyShapeStyle(Theme.ink) : AnyShapeStyle(Color.clear), in: .capsule)
                 }
                 .buttonStyle(PressScale())
             }
@@ -371,7 +371,7 @@ struct PosTerminalView: View {
                 .font(Theme.ui(44, .bold)).foregroundStyle(ok ? Theme.onAccent : Theme.ink)
                 .frame(width: 112, height: 112)
                 .background(ok ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.alert), in: .circle)
-                .shadow(color: (ok ? Theme.accent : Theme.alert).opacity(0.5), radius: 24, y: 8)
+                
                 .symbolEffect(.bounce, value: r?.id)
                 .sensoryFeedback(ok ? .success : .error, trigger: r?.id)
             VStack(spacing: 6) {

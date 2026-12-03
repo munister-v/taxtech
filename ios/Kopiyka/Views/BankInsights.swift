@@ -30,7 +30,7 @@ struct TransactionDetailView: View {
                             Text(TransactionRow(tx: tx).title)
                                 .font(Theme.ui(style: .subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                             Text((tx.isIncome ? "+" : "−") + Format.money(tx.amount))
-                                .font(Theme.mono(38, .bold)).monospacedDigit()
+                                .font(Theme.mono(38)).monospacedDigit()
                                 .minimumScaleFactor(0.5).lineLimit(1)
                                 .foregroundStyle(tx.isIncome ? Theme.income : Theme.ink)
                             Label(L("Виконано").s, systemImage: "checkmark.seal.fill")
