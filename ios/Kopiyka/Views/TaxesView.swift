@@ -146,13 +146,19 @@ private struct OverviewPart: View {
             }
             VStack(alignment: .leading, spacing: 12) {
                 BlockTitle(L("Ставки \(String(rates.year))").s)
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                    rateTile(percent(rates.pdfo), L("ПДФО з зарплати та інших доходів").s, "person.text.rectangle")
-                    rateTile(percent(rates.military), L("Військовий збір").s, "shield.lefthalf.filled")
-                    rateTile(percent(rates.esv), L("ЄСВ роботодавця чи ФОП").s, "building.2")
-                    rateTile(percent(rates.pdfo + rates.military), L("Проценти за депозитом").s, "banknote")
-                    rateTile(Format.amount(rates.minWage), L("Мінімальна зарплата").s, "arrow.up.to.line")
-                    rateTile(Format.amount(rates.subsistence), L("Прожитковий мінімум").s, "basket")
+                // перелік, а не сітка плиток зі значками: ставки читаються як таблиця
+                Surface {
+                    rateRow(percent(rates.pdfo), L("ПДФО з зарплати та інших доходів").s)
+                    Rule()
+                    rateRow(percent(rates.military), L("Військовий збір").s)
+                    Rule()
+                    rateRow(percent(rates.esv), L("ЄСВ роботодавця чи ФОП").s)
+                    Rule()
+                    rateRow(percent(rates.pdfo + rates.military), L("Проценти за депозитом").s)
+                    Rule()
+                    rateRow(Format.amount(rates.minWage), L("Мінімальна зарплата").s)
+                    Rule()
+                    rateRow(Format.amount(rates.subsistence), L("Прожитковий мінімум").s)
                 }
             }
             if !deposits.isEmpty {
@@ -173,16 +179,15 @@ private struct OverviewPart: View {
         }
     }
 
-    private func rateTile(_ value: String, _ title: String, _ symbol: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: symbol).font(Theme.ui(15, .semibold)).foregroundStyle(Theme.accent)
-            Text(value).font(Theme.ui(32, .semibold)).tracking(-1).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            Text(title).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.leading)
+    private func rateRow(_ value: String, _ title: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title).font(Theme.ui(style: .subheadline)).foregroundStyle(.secondary)
+                .lineLimit(2).multilineTextAlignment(.leading)
+            Spacer(minLength: 8)
+            Text(value).font(Theme.mono(18)).monospacedDigit().lineLimit(1).fixedSize()
         }
-        .frame(maxWidth: .infinity, minHeight: 116, alignment: .topLeading)
-        .padding(16)
-        .background(Theme.surface, in: .rect(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.line, lineWidth: Theme.hairline))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
     }
 }
 

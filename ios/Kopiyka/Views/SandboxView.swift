@@ -11,31 +11,58 @@ struct TopUpView: View {
 
     var body: some View {
         NavigationStack {
-            LabForm {
-                TextField(L("Сума, TAX").s, value: $amount, format: .number).keyboardType(.decimalPad)
-                if let error { Text(error).foregroundStyle(.secondary) }
+            // велика сума посередині, готові суми під нею, одна кнопка внизу
+            VStack(spacing: 18) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    TextField("0", value: $amount, format: .number.locale(Lang.current.locale))
+                        .keyboardType(.decimalPad)
+                        .font(Theme.mono(48))
+                        .multilineTextAlignment(.center)
+                        .monospacedDigit()
+                        .fixedSize()
+                    Text("TAX").font(Theme.ui(17, .bold)).tracking(1.5).foregroundStyle(Theme.accent)
+                }
+                .padding(.top, 20)
+                HStack(spacing: 8) {
+                    ForEach([500.0, 1000, 5000, 10000], id: \.self) { v in
+                        let on = amount == v
+                        Button { amount = v } label: {
+                            Text(Format.amount(v)).font(Theme.ui(style: .subheadline, .semibold)).monospacedDigit()
+                                .padding(.horizontal, 14).padding(.vertical, 8)
+                                .foregroundStyle(on ? Theme.onInk : Theme.ink)
+                                .background(on ? AnyShapeStyle(Theme.ink) : AnyShapeStyle(Theme.frost), in: .capsule)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                if let error { Text(error).font(Theme.ui(style: .footnote)).foregroundStyle(Theme.alert).multilineTextAlignment(.center) }
+                Spacer(minLength: 0)
+                Button(L("Поповнити").s) {
+                    busy = true
+                    Task {
+                        do {
+                            _ = try await model.api.topUp(amount ?? 0)
+                            await done()
+                            dismiss()
+                        } catch {
+                            self.error = error.localizedDescription
+                        }
+                        busy = false
+                    }
+                }
+                .buttonStyle(InkButton())
+                .disabled((amount ?? 0) <= 0 || busy)
             }
-            .labForm()
-            .navigationTitle(L("Поповнення").s)
+            .padding(.horizontal, Theme.gutter)
+            .padding(.bottom, 12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .screenBackground()
+            .keyboardDone()
+            .sensoryFeedback(.selection, trigger: amount)
+            .navigationTitle(L("Поповнити").s)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(L("Скасувати").s) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(L("Поповнити").s) {
-                        busy = true
-                        Task {
-                            do {
-                                _ = try await model.api.topUp(amount ?? 0)
-                                await done()
-                                dismiss()
-                            } catch {
-                                self.error = error.localizedDescription
-                            }
-                            busy = false
-                        }
-                    }
-                    .disabled((amount ?? 0) <= 0 || busy)
-                }
             }
         }
         .presentationDetents([.medium])
@@ -107,6 +134,8 @@ struct TransferView: View {
                     .pickerStyle(.segmented)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
+                }
+                Section {
                     TextField(byCard ? L("Номер картки").s : L("Рахунок одержувача, KP-…").s, text: $recipient)
                         .keyboardType(byCard ? .numberPad : .default)
                         .textInputAutocapitalization(.characters)
@@ -149,13 +178,19 @@ struct TransferView: View {
                 if verdict == nil {
                     Section {
                         Button(L("Перевірити переказ").s) { Task { await check() } }
+                            .buttonStyle(InkButton())
                             .disabled(!valid || busy)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets())
+                    }
+                    Section {
                         Button(L("Приклад: дроблення під поріг").s) {
                             recipient = "KP-100003"
                             amount = 9_950
                             note = L("терміново").s
                         }
                     }
+                    .expertOnly()
                 }
 
                 if let verdict, let record {

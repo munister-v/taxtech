@@ -51,6 +51,7 @@ struct MoreHub: View {
                 .padding(.bottom, 120)
             }
             .auroraBackground()
+            .scrimOnScroll()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $profile, onDismiss: { kyc = KYCState.load() }) { ProfileView().presentationDragIndicator(.visible) }
             .sheet(item: $sheet) { s in
@@ -97,7 +98,6 @@ struct MoreHub: View {
     private var profileCard: some View {
         Button { profile = true } label: {
             HStack(spacing: 14) {
-                AvatarView(initials: initials, size: 58)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(name.isEmpty ? "TaxTech" : name).font(Theme.ui(style: .title3, .bold)).lineLimit(1)
                     KYCBadge(verified: kyc.level == .verified)
@@ -130,11 +130,6 @@ struct MoreHub: View {
         .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: Theme.hairline) }
     }
 
-    private var initials: String {
-        let parts = name.split(separator: " ").prefix(2).compactMap(\.first)
-        return String(parts).uppercased()
-    }
-
     // MARK: Великі плитки
 
     @ViewBuilder private var heroes: some View {
@@ -145,7 +140,7 @@ struct MoreHub: View {
             }
             HStack(spacing: 12) {
                 hero(title: Tx("Термінал", "Terminal", "Терминал"), sub: "POS · 3-D Secure", symbol: "wave.3.right", compact: true,
-                     colors: [Theme.goldLight, Theme.gold], dark: true) { terminal = true }
+                     colors: [Theme.accent, Theme.accent], dark: true) { terminal = true }
                 if model.expert {
                     hero(title: "Studio", sub: Tx("Лабораторія", "Lab", "Лаборатория"), symbol: "flask.fill", compact: true,
                          colors: [Color(white: 0.17), Color(white: 0.06)]) { lab = true }
@@ -182,32 +177,42 @@ struct MoreHub: View {
 
     // MARK: Сітка
 
+    /// Розділ - один перелік рядків на спільній поверхні, а не сітка однакових плиток зі значками.
     private func section(_ title: String, _ tiles: [AnyView]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(Theme.ui(style: .title3, .bold)).tracking(-0.3)
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                ForEach(Array(tiles.enumerated()), id: \.offset) { $1 }
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(Theme.ui(style: .subheadline, .semibold)).foregroundStyle(.secondary).padding(.leading, 4)
+            VStack(spacing: 0) {
+                ForEach(Array(tiles.enumerated()), id: \.offset) { i, t in
+                    if i > 0 { Rectangle().fill(Theme.line).frame(height: Theme.hairline).padding(.leading, 56) }
+                    t
+                }
             }
+            .glass(20)
         }
     }
 
     private func tileBody(_ title: String, _ symbol: String) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            GuillocheBadge(symbol: symbol, size: 44)
-            Text(title).font(Theme.ui(style: .subheadline, .semibold)).lineLimit(2).multilineTextAlignment(.leading)
+        HStack(spacing: 14) {
+            Image(systemName: symbol)
+                .font(Theme.ui(17, .regular))
+                .foregroundStyle(Theme.ink.opacity(0.8))
+                .frame(width: 26)
+            Text(title).font(Theme.ui(style: .body, .medium)).lineLimit(1)
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right").font(Theme.ui(13, .semibold)).foregroundStyle(.tertiary)
         }
-        .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
-        .padding(16)
-        .glass(22)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .contentShape(.rect)
         .foregroundStyle(Theme.ink)
     }
 
     private func tile<D: View>(_ title: String, _ symbol: String, @ViewBuilder _ destination: @escaping () -> D) -> AnyView {
-        AnyView(NavigationLink { destination() } label: { tileBody(title, symbol) }.buttonStyle(PressScale()))
+        AnyView(NavigationLink { destination() } label: { tileBody(title, symbol) }.buttonStyle(.plain))
     }
 
     private func action(_ title: String, _ symbol: String, _ run: @escaping () -> Void) -> AnyView {
-        AnyView(Button(action: run) { tileBody(title, symbol) }.buttonStyle(PressScale()))
+        AnyView(Button(action: run) { tileBody(title, symbol) }.buttonStyle(.plain))
     }
 }
 
