@@ -15,12 +15,14 @@ struct AuthView: View {
     @State private var signingUp = false
     @State private var server = false
 
+    @State private var policy = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
+                // довге натискання на знак - адреса навчального сервера; у звичайному вході її не видно
                 MarkView(height: 26, color: .white)
-                (Text("Tax").fontWeight(.medium) + Text("Tech").fontWeight(.light))
-                    .font(Theme.ui(22, .semibold)).tracking(0.6).foregroundStyle(.white)
+                    .onLongPressGesture { server = true }
                 Spacer()
                 Menu {
                     ForEach(Lang.allCases) { l in
@@ -29,27 +31,24 @@ struct AuthView: View {
                 } label: {
                     Text(Lang.current.rawValue.uppercased())
                         .font(Theme.ui(13, .semibold)).tracking(1.2)
-                        .foregroundStyle(.white.opacity(0.75))
-                        .padding(.horizontal, 12).frame(height: 32)
-                        .overlay(Capsule().strokeBorder(.white.opacity(0.25), lineWidth: 1))
+                        .foregroundStyle(Theme.ink.opacity(0.8))
+                        .frame(width: 40, height: 40)
+                        .background(Theme.frost, in: .circle)
                 }
                 .accessibilityLabel(L("Мова").s)
-                Button { server = true } label: {
-                    Image(systemName: "network").font(Theme.ui(16, .medium)).foregroundStyle(.white.opacity(0.55))
-                        .frame(width: 40, height: 40)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(L("Адреса сервера").s)
                 if let onClose {
                     Button(action: onClose) {
-                        Image(systemName: "xmark").font(Theme.ui(14, .semibold)).foregroundStyle(.white.opacity(0.75))
+                        Image(systemName: "xmark").font(Theme.ui(14, .semibold)).foregroundStyle(Theme.ink)
                             .frame(width: 40, height: 40)
+                            .background(Theme.frost, in: .circle)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(L("Закрити").s)
+                } else {
+                    GearButton()
                 }
             }
-            .padding(.top, 4)
+            .padding(.top, 8)
             .rise(0)
 
             Spacer(minLength: 0)
@@ -58,24 +57,19 @@ struct AuthView: View {
                 .frame(maxWidth: .infinity)
                 .rise(1)
 
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Fidati,")
-                    .foregroundStyle(.white)
-                Text("ma verifica.")
-                    .foregroundStyle(Theme.goldFill)
-            }
-            .font(Theme.ui(44, .bold)).tracking(-1.4)
-            .lineLimit(1).minimumScaleFactor(0.7)
-            .padding(.top, 30)
-            .rise(2)
+            Spacer(minLength: 0)
+
+            Text(Brand.name)
+                .font(Theme.ui(48, .bold)).tracking(-1.4)
+                .foregroundStyle(.white)
+                .rise(2)
 
             if let status {
                 Label(status, systemImage: "exclamationmark.circle")
                     .font(Theme.ui(style: .subheadline))
+                    .foregroundStyle(Theme.alert)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
-                    .background(.white.opacity(0.08), in: .rect(cornerRadius: 14, style: .continuous))
-                    .padding(.top, 14)
+                    .padding(.top, 12)
                     .transition(.opacity)
             }
 
@@ -88,7 +82,7 @@ struct AuthView: View {
                     Task { await finishApple(result) }
                 }
                 .signInWithAppleButtonStyle(.white)
-                .frame(height: 56)
+                .frame(height: 54)
                 .clipShape(.capsule)
                 .disabled(working)
 
@@ -96,22 +90,27 @@ struct AuthView: View {
                     .buttonStyle(LineButton())
 
                 Button { signingUp = true } label: {
-                    (Text(L("Немає акаунта? ").s).foregroundStyle(.white.opacity(0.6)) + Text(L("Створити").s).fontWeight(.semibold).foregroundStyle(Theme.goldLight))
+                    (Text(L("Немає акаунта? ").s).foregroundStyle(.secondary) + Text(L("Створити").s).fontWeight(.semibold).foregroundStyle(Theme.ink))
                         .font(Theme.ui(style: .subheadline))
                         .frame(maxWidth: .infinity, minHeight: 40)
                 }
                 .buttonStyle(.plain)
+
+                Button(PrivacyPolicy.heading) { policy = true }
+                    .font(Theme.ui(style: .caption1)).foregroundStyle(.tertiary)
+                    .buttonStyle(.plain)
             }
             .padding(.top, 22)
-            .rise(4)
+            .rise(3)
         }
         .padding(.horizontal, 24)
-        .padding(.bottom, 12)
-        .background { GateBackdrop().ignoresSafeArea() }
+        .padding(.bottom, 8)
+        .background { Theme.bg.ignoresSafeArea() }
         .animation(.smooth(duration: 0.2), value: status)
         .sheet(isPresented: $signingIn) { SignInSheet() }
         .sheet(isPresented: $signingUp) { SignUpFlow() }
         .sheet(isPresented: $server) { ServerSheet() }
+        .sheet(isPresented: $policy) { PrivacyPolicyView() }
         .onAppear {
             #if DEBUG
             // демо-вхід для симулятора: simctl launch з SIMCTL_CHILD_KOPIYKA_DEMO_* одразу відкриває аркуш входу
@@ -169,97 +168,13 @@ struct AuthView: View {
 
 /// Одна пряма чорна картка із золотим гільйошем: без нахилу й поворотів, лише ковзний золотий відблиск.
 struct WelcomeCard: View {
-    @Environment(\.accessibilityReduceMotion) private var reduce
     private let look = CardLook(material: .solid, color: .black, pattern: .guilloche)
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduce)) { tl in
-            let t = reduce ? 0.5 : (tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 5.5) / 5.5)
-            VirtualCardView(number: "•••• 2048", expiry: "09/29", holder: nil, design: .gold, look: look)
-                .background(.black, in: shape)
-                .overlay {
-                    // золотий відблиск проходить картку зліва направо й зникає
-                    GeometryReader { g in
-                        LinearGradient(colors: [.clear, Theme.goldLight.opacity(0.28), .clear], startPoint: .leading, endPoint: .trailing)
-                            .frame(width: g.size.width * 0.35)
-                            .rotationEffect(.degrees(18))
-                            .offset(x: -g.size.width * 0.4 + g.size.width * 1.5 * t)
-                            .blendMode(.plusLighter)
-                    }
-                    .clipShape(shape)
-                    .allowsHitTesting(false)
-                }
-                .overlay(shape.strokeBorder(Theme.edge, lineWidth: 1.2))
-                .shadow(color: Theme.accent.opacity(0.22), radius: 46, y: 6)
-                .shadow(color: .black.opacity(0.7), radius: 24, y: 18)
-        }
-        .frame(width: 304)
-    }
-}
-
-/// Тло вітання: римське фото під затемненням, розетка гільйошу, золоте сяйво зверху.
-struct WelcomeBackdrop: View {
-    var body: some View {
-        ZStack {
-            Color(red: 0.02, green: 0.02, blue: 0.015)
-            GeometryReader { g in
-                Image("RomeHero").resizable().scaledToFill()
-                    .frame(width: g.size.width, height: g.size.height * 0.62, alignment: .top)
-                    .clipped()
-                    .saturation(0.55)
-                    .opacity(0.5)
-                    .mask(LinearGradient(colors: [.black, .black.opacity(0.7), .clear], startPoint: .top, endPoint: .bottom))
-                Canvas { ctx, size in
-                    let c = CGPoint(x: size.width * 0.5, y: size.height * 0.30)
-                    Engraving.rosette(in: &ctx, center: c, radius: size.width * 0.78, curves: 28, lobes: 8, depth: 0.2, second: 0.06,
-                                      steps: 240, color: Theme.goldLight.opacity(0.10), width: 0.4)
-                    Engraving.rings(in: &ctx, center: c, from: size.width * 0.74, to: size.width * 0.77, count: 3, color: Theme.goldLight.opacity(0.14))
-                    // медальйон за карткою: подвійне кільце й шкала, як на римській монеті
-                    let m = CGPoint(x: size.width * 0.5, y: size.height * 0.455)
-                    let R = size.width * 0.56
-                    for (r, w, o) in [(R, 1.2, 0.5), (R * 0.965, 0.5, 0.35), (R * 0.78, 0.5, 0.22)] as [(CGFloat, CGFloat, Double)] {
-                        ctx.stroke(Path(ellipseIn: CGRect(x: m.x - r, y: m.y - r, width: r * 2, height: r * 2)),
-                                   with: .color(Theme.goldLight.opacity(o)), lineWidth: w)
-                    }
-                    for i in 0..<120 {
-                        let a = Double(i) / 120 * .pi * 2, long = i % 10 == 0
-                        var p = Path()
-                        p.move(to: CGPoint(x: m.x + R * 0.965 * cos(a), y: m.y + R * 0.965 * sin(a)))
-                        p.addLine(to: CGPoint(x: m.x + R * (long ? 0.915 : 0.94) * cos(a), y: m.y + R * (long ? 0.915 : 0.94) * sin(a)))
-                        ctx.stroke(p, with: .color(Theme.goldLight.opacity(long ? 0.5 : 0.28)), lineWidth: long ? 1 : 0.5)
-                    }
-                }
-                RadialGradient(colors: [Theme.accent.opacity(0.16), .clear], center: .init(x: 0.5, y: 0.46), startRadius: 0, endRadius: 360)
-            }
-            LinearGradient(colors: [.clear, Color(red: 0.02, green: 0.02, blue: 0.015).opacity(0.85), Color(red: 0.02, green: 0.02, blue: 0.015)],
-                           startPoint: .init(x: 0.5, y: 0.35), endPoint: .init(x: 0.5, y: 0.7))
-        }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
-    }
-}
-
-/// Тло аркушів входу: чорне, золота розетка гільйошу в кутку, мʼяке сяйво й римське фото під затемненням.
-struct SheetBackdrop: View {
-    var body: some View {
-        ZStack {
-            Color(red: 0.02, green: 0.02, blue: 0.015)
-            Image("RomeHero").resizable().scaledToFill()
-                .frame(height: 260, alignment: .top).clipped()
-                .saturation(0.5).opacity(0.28)
-                .mask(LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom))
-                .frame(maxHeight: .infinity, alignment: .top)
-            Canvas { ctx, size in
-                let c = CGPoint(x: size.width * 0.92, y: size.height * 0.1)
-                Engraving.rosette(in: &ctx, center: c, radius: size.width * 0.8, curves: 26, lobes: 8, depth: 0.2, second: 0.06,
-                                  steps: 220, color: Theme.goldLight.opacity(0.13), width: 0.4)
-                Engraving.rings(in: &ctx, center: c, from: size.width * 0.74, to: size.width * 0.77, count: 3, color: Theme.goldLight.opacity(0.16))
-            }
-            RadialGradient(colors: [Theme.accent.opacity(0.14), .clear], center: .init(x: 0.9, y: 0.06), startRadius: 0, endRadius: 320)
-        }
-        .ignoresSafeArea()
-        .allowsHitTesting(false)
+        // одна спокійна картка: без відблиску, що бігає, і без золотого сяйва під нею
+        VirtualCardView(number: "•••• 2048", expiry: "09/29", holder: nil, design: .gold, look: look)
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.12), lineWidth: Theme.hairline))
+            .frame(width: 300)
     }
 }
 
@@ -280,30 +195,22 @@ struct SignInSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    HStack(spacing: 10) {
-                        MarkView(height: 24, color: Theme.accent)
-                        (Text("Tax").fontWeight(.medium) + Text("Tech").fontWeight(.light))
-                            .font(Theme.ui(20, .semibold)).tracking(0.6).foregroundStyle(.white)
+                    HStack {
                         Spacer()
                         Button { dismiss() } label: {
-                            Image(systemName: "xmark").font(Theme.ui(13, .semibold)).foregroundStyle(.white.opacity(0.8))
+                            Image(systemName: "xmark").font(Theme.ui(13, .semibold)).foregroundStyle(Theme.ink)
                                 .frame(width: 36, height: 36)
-                                .background(.white.opacity(0.08), in: .circle)
-                                .overlay(Circle().strokeBorder(Theme.edge, lineWidth: 0.8))
+                                .background(Theme.frost, in: .circle)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(L("Закрити").s)
                     }
                     .rise(0)
 
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(L("З поверненням").s).foregroundStyle(.white)
-                        Text(L("у Рим.").s).foregroundStyle(Theme.goldFill)
-                    }
-                    .font(Theme.ui(42, .medium)).tracking(-1)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                    .padding(.top, 18).padding(.bottom, 6)
-                    .rise(1)
+                    Text(L("Вхід").s)
+                        .font(Theme.ui(34, .bold)).tracking(-0.8)
+                        .padding(.top, 12).padding(.bottom, 4)
+                        .rise(1)
 
                     VStack(alignment: .leading, spacing: 16) {
                         AuthField(title: L("Телефон або пошта").s, placeholder: L("+380… або you@example.com").s, text: $identity,
@@ -321,11 +228,8 @@ struct SignInSheet: View {
                     if let status {
                         Label(status, systemImage: "exclamationmark.circle")
                             .font(Theme.ui(style: .subheadline))
-                            .foregroundStyle(Color(red: 1, green: 0.62, blue: 0.5))
+                            .foregroundStyle(Theme.alert)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(14)
-                            .background(Color(red: 1, green: 0.4, blue: 0.3).opacity(0.1), in: .rect(cornerRadius: 16, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color(red: 1, green: 0.4, blue: 0.3).opacity(0.35), lineWidth: 0.8))
                             .modifier(Shake(animatableData: CGFloat(shakes)))
                     }
                     Button { Task { await submit() } } label: {
@@ -342,7 +246,7 @@ struct SignInSheet: View {
                 .padding(.horizontal, 24).padding(.top, 22).padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background { SheetBackdrop() }
+            .background { Theme.bg.ignoresSafeArea() }
             .toolbar(.hidden, for: .navigationBar)
             .sensoryFeedback(.error, trigger: shakes)
             .sheet(isPresented: $forgot) { ForgotPasswordView(identity: identity) }
@@ -356,7 +260,7 @@ struct SignInSheet: View {
             }
         }
         .presentationDetents([.large])
-        .presentationBackground(Color(red: 0.02, green: 0.02, blue: 0.015))
+        .presentationBackground(Theme.bg)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.hidden)
     }
@@ -406,7 +310,6 @@ struct SignUpFlow: View {
                     .id("q\(step)")
                     .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                             removal: .move(edge: .leading).combined(with: .opacity)))
-                Text(hint).font(Theme.ui(style: .subheadline)).foregroundStyle(.secondary).padding(.top, 6)
 
                 Group {
                     switch step {
@@ -471,13 +374,6 @@ struct SignUpFlow: View {
 
     private var question: String {
         [L("Як вас звати?").s, L("Ваш номер телефону").s, L("Пошта для входу").s, L("Придумайте пароль").s][step]
-    }
-
-    private var hint: String {
-        [L("Так звертатимемося в застосунку й підписуватимемо картки.").s,
-         L("Ним теж можна входити. SMS не надсилаємо.").s,
-         L("Нею входитимете й відновлюватимете пароль.").s,
-         L("Довгий пароль із цифрами й символами - найкращий.").s][step]
     }
 
     private var stepValid: Bool {
