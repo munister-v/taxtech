@@ -10900,5 +10900,53 @@
 "it": "Cancella",
 "de": "Löschen",
 "ru": "Очистить"
+},
+"Відхилити": {
+"en": "Decline",
+"it": "Rifiuta",
+"de": "Ablehnen",
+"ru": "Отклонить"
+},
+"Платіж підтверджено": {
+"en": "Payment confirmed",
+"it": "Pagamento confermato",
+"de": "Zahlung bestätigt",
+"ru": "Платёж подтверждён"
+},
+"Підтвердіть платіж": {
+"en": "Confirm the payment",
+"it": "Conferma il pagamento",
+"de": "Zahlung bestätigen",
+"ru": "Подтвердите платёж"
+},
+"Ввести код": {
+"en": "Enter a code",
+"it": "Inserisci un codice",
+"de": "Code eingeben",
+"ru": "Ввести код"
+},
+"Підтвердити кодом": {
+"en": "Confirm with code",
+"it": "Conferma con il codice",
+"de": "Mit Code bestätigen",
+"ru": "Подтвердить кодом"
+},
+"Час на підтвердження минув.": {
+"en": "Time to confirm has run out.",
+"it": "Il tempo per confermare è scaduto.",
+"de": "Die Zeit zum Bestätigen ist abgelaufen.",
+"ru": "Время на подтверждение истекло."
+},
+"Навчальний код: %@": {
+"en": "Practice code: %@",
+"it": "Codice di prova: %@",
+"de": "Übungscode: %@",
+"ru": "Учебный код: %@"
+},
+"Підтвердити платіж %@ TAX": {
+"en": "Confirm payment of %@ TAX",
+"it": "Conferma il pagamento di %@ TAX",
+"de": "Zahlung über %@ TAX bestätigen",
+"ru": "Подтвердить платёж %@ TAX"
 }
 }

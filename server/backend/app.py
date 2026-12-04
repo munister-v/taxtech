@@ -37,6 +37,7 @@ from .routes.feature_routes import feature_bp
 from .routes.research_routes import research_bp
 from .routes.marketplace_routes import marketplace_bp
 from .routes.three_ds_routes import three_ds_bp
+from .routes.push_routes import push_bp
 from .routes.passkey_routes import passkey_bp
 from .routes.taxpay_routes import taxpay_bp
 from .routes.pos_routes import pos_bp
@@ -194,6 +195,7 @@ def create_app() -> Flask:
     app.register_blueprint(research_bp, url_prefix=prefix + '/api/research')
     app.register_blueprint(marketplace_bp, url_prefix=prefix + '/api/marketplace')
     app.register_blueprint(three_ds_bp, url_prefix=prefix + '/api/3ds')
+    app.register_blueprint(push_bp, url_prefix=prefix + '/api/push')
     app.register_blueprint(passkey_bp, url_prefix=prefix + '/api/auth/passkey')
     app.register_blueprint(taxpay_bp, url_prefix=prefix or None)
     app.register_blueprint(pos_bp, url_prefix=prefix + '/api')

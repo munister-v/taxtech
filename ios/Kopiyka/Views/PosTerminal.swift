@@ -66,7 +66,10 @@ struct PosTerminalView: View {
             .padding(.horizontal, Theme.gutter)
         }
         .task { await load() }
-        .sheet(item: $challenge) { c in otpSheet(c) }
+        .sheet(item: $challenge) { c in
+            PaymentConfirmSheet(challengeId: c.challengeId, amount: amount, recipient: merchant.name, demoOtp: c.demoOtp,
+                                onToken: { t in challenge = nil; await charge(tds: t) }) { challenge = nil }
+        }
         .fullScreenCover(isPresented: $showMerchant) { PosMerchantView() }
         .sheet(item: $capturing) { p in
             PosCaptureSheet(payment: p) { result = $0; digits = ""; withAnimation(.smooth) { phase = .entry }; Task { await load() } }
@@ -322,38 +325,6 @@ struct PosTerminalView: View {
             self.error = error.localizedDescription
             withAnimation(.smooth) { phase = .waiting }
         }
-    }
-
-    private func otpSheet(_ c: API.Challenge) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("3-D Secure").font(.display(32, .medium)).tracking(-0.8).padding(.top, 24)
-            Text(L("Код для підтвердження платежу").s).foregroundStyle(.secondary)
-            if let demo = c.demoOtp {
-                Button { otp = demo } label: {
-                    HStack { Image(systemName: "message.fill"); Text(demo).font(Theme.mono(22, .bold)).monospacedDigit(); Spacer(); Text(L("Підставити").s).font(Theme.ui(style: .footnote)) }
-                        .padding(16).background(Theme.accent.opacity(0.14), in: .rect(cornerRadius: 16, style: .continuous))
-                }
-                .buttonStyle(.plain)
-            }
-            TextField("000000", text: $otp).keyboardType(.numberPad).font(Theme.mono(32, .bold)).monospacedDigit()
-                .padding(16).background(Theme.frost, in: .rect(cornerRadius: 16, style: .continuous))
-            if let error { Text(error).font(Theme.ui(style: .footnote)).foregroundStyle(Theme.alert) }
-            Button(L("Підтвердити").s) {
-                Task {
-                    do {
-                        let token = try await model.api.verifyForPayment(c, code: otp)
-                        challenge = nil; otp = ""
-                        await charge(tds: token)
-                    } catch { self.error = error.localizedDescription }
-                }
-            }
-            .buttonStyle(InkButton()).disabled(otp.count < 6)
-            Spacer()
-        }
-        .padding(.horizontal, 20)
-        .presentationDetents([.medium])
-        .presentationDragIndicator(.visible)
-        .screenBackground()
     }
 
     // MARK: Результат

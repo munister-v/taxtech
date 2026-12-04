@@ -199,6 +199,14 @@ struct RootView: View {
         .onChange(of: pinRequired) { _, _ in showInvoiceIfReady() }
         .onChange(of: splash) { _, _ in showInvoiceIfReady() }
         .onChange(of: showConsent) { _, _ in showInvoiceIfReady() }
+        // дозвіл на сповіщення питаємо, коли банк уже відкрито, а не поверх привітання чи PIN
+        .task(id: model.signedIn && model.bankUnlocked && !showConsent && !splash) {
+            if model.signedIn && model.bankUnlocked && !showConsent && !splash { await PushCenter.shared.enable() }
+        }
+        // торкання пуша «Підтвердіть платіж»: аркуш із Face ID поверх будь-якого екрана
+        .sheet(item: Binding(get: { model.signedIn ? model.pushApproval : nil }, set: { model.pushApproval = $0 })) { a in
+            PaymentConfirmSheet(challengeId: a.challengeId, amount: a.amount, recipient: a.recipient) { model.pushApproval = nil }
+        }
         .sheet(item: $invoice) { p in
             QRPayView(code: p.code) { model.syncTick += 1 }
                 .presentationDragIndicator(.visible)

@@ -183,6 +183,58 @@ class ThreeDSService:
         self._set_status_by_session(session_token, 'used')
         return True
 
+    # ── Підтвердження на телефоні (пуш або кнопка в застосунку) ──────────────
+
+    def status(self, user_id: int, challenge_id: str) -> dict:
+        """Стан виклику. Коли його підтвердили на іншому пристрої, віддає session_token один раз."""
+        self._ensure_schema()
+        row = self._get_challenge(challenge_id, user_id)
+        if not row:
+            raise ValueError('Challenge не знайдено.')
+        status = row['status']
+        if status == 'pending' and self._expired(row.get('expires_at')):
+            self._set_status(challenge_id, 'expired')
+            status = 'expired'
+        out = {'status': status}
+        if status == 'verified':
+            out['session_token'] = row.get('session_token')
+        return out
+
+    def approve(self, user_id: int, challenge_id: str) -> dict:
+        """Власник підтвердив платіж на телефоні: без коду, після Face ID на пристрої."""
+        self._ensure_schema()
+        row = self._get_challenge(challenge_id, user_id)
+        if not row:
+            raise ValueError('Challenge не знайдено.')
+        if row['status'] != 'pending':
+            raise ValueError(f'Challenge вже використано або прострочено ({row["status"]}).')
+        if self._expired(row.get('expires_at')):
+            self._set_status(challenge_id, 'expired')
+            raise ValueError('Час на підтвердження минув. Спробуйте оплату ще раз.')
+        session_token = secrets.token_hex(32)
+        session_expires = (datetime.now(timezone.utc) + timedelta(seconds=_SESSION_TTL_SECONDS)).isoformat()
+        self._update_challenge(challenge_id, status='verified', session_token=session_token,
+                               session_expires_at=session_expires)
+        return {'session_token': session_token, 'valid_for': _SESSION_TTL_SECONDS}
+
+    def decline(self, user_id: int, challenge_id: str) -> None:
+        self._ensure_schema()
+        row = self._get_challenge(challenge_id, user_id)
+        if not row:
+            raise ValueError('Challenge не знайдено.')
+        if row['status'] == 'pending':
+            self._set_status(challenge_id, 'declined')
+
+    @staticmethod
+    def _expired(value) -> bool:
+        try:
+            exp = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+            if exp.tzinfo is None:
+                exp = exp.replace(tzinfo=timezone.utc)
+            return datetime.now(timezone.utc) > exp
+        except Exception:
+            return False
+
     # ── Helpers ───────────────────────────────────────────────────────────────
 
     def _get_challenge(self, challenge_id: str, user_id: int):

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from flask import Blueprint, jsonify, request, g
 
+from ..services.push_service import push_service
 from ..services.three_ds_service import ThreeDSService  # логіка OTP-генерації і верифікації
 from .helpers import api_error, auth_required           # декоратор авторизації і хелпер помилок
 
@@ -44,6 +45,12 @@ def create_challenge():
         recipient = str(data.get('recipient') or '').strip()  # ім'я/рахунок отримувача
         user_id   = int(g.current_user['id'])
         result    = _svc.create_challenge(user_id, amount, recipient)
+        # пуш на телефони власника: підтвердити можна з сповіщення, не вводячи код
+        amount_text = f'{amount:,.2f}'.replace(',', ' ') + ' TAX'
+        result['pushed'] = push_service.send(
+            user_id, 'PUSH_TDS', [amount_text, recipient[:60] or 'TaxTech'],
+            'TDS_CONFIRM', {'challenge_id': result['challenge_id'], 'amount': amount, 'recipient': recipient[:120]},
+            exclude=str(data.get('device_token') or '') or None)
         return jsonify({'ok': True, 'data': result})
     except Exception as exc:
         return api_error(str(exc))
@@ -74,5 +81,38 @@ def verify_challenge():
         user_id      = int(g.current_user['id'])
         result       = _svc.verify_challenge(user_id, challenge_id, otp_code)
         return jsonify({'ok': True, 'data': result})
+    except Exception as exc:
+        return api_error(str(exc))
+
+
+# ── Підтвердження без коду: пуш або кнопка в застосунку ─────────────────────
+
+@three_ds_bp.get('/challenge/<challenge_id>')
+@auth_required
+def challenge_status(challenge_id):
+    """GET /api/3ds/challenge/<id> — стан виклику; після підтвердження на іншому пристрої дає session_token."""
+    try:
+        return jsonify({'ok': True, 'data': _svc.status(int(g.current_user['id']), challenge_id[:64])})
+    except Exception as exc:
+        return api_error(str(exc), 404)
+
+
+@three_ds_bp.post('/challenge/<challenge_id>/approve')
+@auth_required
+def approve_challenge(challenge_id):
+    """POST /api/3ds/challenge/<id>/approve — власник підтвердив платіж на телефоні (після Face ID)."""
+    try:
+        return jsonify({'ok': True, 'data': _svc.approve(int(g.current_user['id']), challenge_id[:64])})
+    except Exception as exc:
+        return api_error(str(exc))
+
+
+@three_ds_bp.post('/challenge/<challenge_id>/decline')
+@auth_required
+def decline_challenge(challenge_id):
+    """POST /api/3ds/challenge/<id>/decline — власник відхилив платіж."""
+    try:
+        _svc.decline(int(g.current_user['id']), challenge_id[:64])
+        return jsonify({'ok': True})
     except Exception as exc:
         return api_error(str(exc))

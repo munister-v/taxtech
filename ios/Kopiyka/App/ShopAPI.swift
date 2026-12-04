@@ -109,7 +109,10 @@ extension API {
     private struct Verified: Decodable { let sessionToken: String? }
 
     func challenge(amount: Double, recipient: String) async throws -> Challenge {
-        let w: Wrapped<Challenge> = try await post("3ds/challenge", json: ["amount": amount, "recipient": recipient])
+        var body: [String: Any] = ["amount": amount, "recipient": recipient]
+        // цей телефон і так показує аркуш підтвердження: пуш іде лише на інші пристрої
+        if let t = await PushCenter.shared.currentToken { body["device_token"] = t }
+        let w: Wrapped<Challenge> = try await post("3ds/challenge", json: body)
         return w.data
     }
 

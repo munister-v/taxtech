@@ -14,6 +14,7 @@ from flask import Blueprint, jsonify, request, g
 # Ліміти з конфіга: скільки запитів за вікно, ширина вікна в секундах
 from ..config import AUTH_LOGIN_RATE_LIMIT, AUTH_RATE_WINDOW_SECONDS, AUTH_REGISTER_RATE_LIMIT
 from ..config import AUTH_RESET_SHOW_CODE, TOKEN_TTL_HOURS
+from ..services.push_service import push_service
 from ..services.auth_service import AuthService          # вся бізнес-логіка автентифікації
 from .helpers import _cfg_bool, api_error, auth_required, rate_limit  # спільні декоратори та утиліти
 
@@ -127,6 +128,17 @@ def register():
         return api_error(str(exc))   # перетворює виняток на {ok: false, error: "..."} + HTTP 400
 
 
+def _notify_sign_in(payload: dict) -> None:
+    """Сповіщення на вже зареєстровані пристрої: в акаунт щойно увійшли. Збій пушу вхід не ламає."""
+    try:
+        uid = int((payload.get('user') or {}).get('id'))
+        ua = (request.headers.get('User-Agent') or '')
+        device = 'iPad' if 'iPad' in ua else ('iPhone' if 'iPhone' in ua or 'CFNetwork' in ua else 'Web')
+        push_service.send(uid, 'PUSH_SIGNIN', [device], 'SIGN_IN')
+    except Exception:
+        pass
+
+
 # ── Вхід (логін) ─────────────────────────────────────────────────────────────
 
 @auth_bp.post('/login')
@@ -140,6 +152,7 @@ def login():
     try:
         data = request.get_json(force=True)
         payload = auth_service.login(data, client_info=_client_context())
+        _notify_sign_in(payload)
         return _browser_auth_response(
             payload,
             remember=bool(data.get('remember', True)),
@@ -161,6 +174,7 @@ def apple_login():
     try:
         data = request.get_json(force=True) or {}
         payload = auth_service.login_with_apple(data, client_info=_client_context())
+        _notify_sign_in(payload)
         return _browser_auth_response(payload, remember=True, use_cookie=False)
     except Exception as exc:
         return api_error(str(exc), 401)
@@ -173,6 +187,7 @@ def apple_login():
 def delete_account():
     """DELETE /api/auth/account — назавжди видалити акаунт і всі його дані."""
     try:
+        push_service.forget_user(int(g.current_user['id']))
         auth_service.delete_account(g.current_user['id'])
         return clear_auth_cookies(jsonify({'ok': True, 'message': 'Обліковий запис видалено.'}))
     except Exception as exc:

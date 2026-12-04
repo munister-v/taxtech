@@ -164,7 +164,10 @@ struct QRPayView: View {
                 left -= 1
                 if left == 0 { step = .closed }
             }
-            .sheet(item: $challenge) { c in otpSheet(c) }
+            .sheet(item: $challenge) { c in
+                PaymentConfirmSheet(challengeId: c.challengeId, amount: inv?.amount ?? 0, recipient: inv.map { "Roma · \($0.name)" } ?? "",
+                                    demoOtp: c.demoOtp, onToken: { t in challenge = nil; await pay(tds: t, skipBiometrics: true) }) { challenge = nil }
+            }
             .sensoryFeedback(.success, trigger: inv?.status == "paid")
             .sensoryFeedback(.error, trigger: inv?.status == "declined")
         }
@@ -290,38 +293,6 @@ struct QRPayView: View {
     private func row(_ k: String, _ v: String) -> some View {
         HStack { Text(k).foregroundStyle(.secondary); Spacer(); Text(v).font(Theme.mono(15, .regular)).monospacedDigit() }
             .font(Theme.ui(style: .subheadline))
-    }
-
-    private func otpSheet(_ c: API.Challenge) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("3-D Secure").font(.display(32, .medium)).tracking(-0.8).padding(.top, 24)
-            Text(L("Код для підтвердження платежу").s).foregroundStyle(.secondary)
-            if let demo = c.demoOtp {
-                Button { otp = demo } label: {
-                    HStack { Image(systemName: "message.fill"); Text(demo).font(Theme.mono(22, .bold)).monospacedDigit(); Spacer(); Text(L("Підставити").s).font(Theme.ui(style: .footnote)) }
-                        .padding(16).background(Theme.accent.opacity(0.14), in: .rect(cornerRadius: 16, style: .continuous))
-                }
-                .buttonStyle(.plain)
-            }
-            TextField("000000", text: $otp).keyboardType(.numberPad).textContentType(.oneTimeCode).font(Theme.mono(32, .bold)).monospacedDigit()
-                .padding(16).background(.ultraThinMaterial, in: .rect(cornerRadius: 16, style: .continuous))
-            if let error { Text(error).font(Theme.ui(style: .footnote)).foregroundStyle(Theme.alert) }
-            Button(L("Підтвердити").s) {
-                Task {
-                    do {
-                        let token = try await model.api.verifyForPayment(c, code: otp)
-                        challenge = nil; otp = ""
-                        await pay(tds: token, skipBiometrics: true)
-                    } catch { self.error = error.localizedDescription }
-                }
-            }
-            .buttonStyle(InkButton()).disabled(otp.count < 6)
-            Spacer()
-        }
-        .padding(.horizontal, 20)
-        .presentationDetents([.medium])
-        .presentationDragIndicator(.visible)
-        .screenBackground()
     }
 
     // MARK: Work

@@ -1,0 +1,4 @@
+"PUSH_TDS_TITLE" = "Confirm payment";
+"PUSH_TDS_BODY" = "%1$@ · %2$@";
+"PUSH_SIGNIN_TITLE" = "New sign-in";
+"PUSH_SIGNIN_BODY" = "Someone just signed in from %1$@. If it was not you, change your password.";

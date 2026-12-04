@@ -50,6 +50,7 @@ targets:
       properties:
         com.apple.developer.applesignin: [Default]
         com.apple.developer.associated-domains: [applinks:bank.munister.com.ua]
+        aps-environment: development
     info:
       path: Kopiyka/Info.plist
       properties:

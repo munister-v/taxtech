@@ -3,6 +3,7 @@ import SwiftUI
 
 @main
 struct KopiykaApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = AppModel()
     @AppStorage(Lang.key) private var langRaw = Lang.current.rawValue
 
@@ -16,6 +17,7 @@ struct KopiykaApp: App {
                 .environment(\.locale, Lang.current.locale)
                 .id(langRaw)
                 .task {
+                    PushCenter.shared.start(model)
                     #if DEBUG && targetEnvironment(simulator)
                     await model.debugSignIn()
                     #endif

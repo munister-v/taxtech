@@ -35,6 +35,8 @@ final class AppModel {
     var jumpTab: RootView.AppTab?
     /// A QR invoice to pay (scanned, or opened from a /pay/<code> link); RootView presents it once the bank is unlocked.
     var payCode: PayCode?
+    /// Платіж, який просять підтвердити з пуша; RootView показує аркуш.
+    var pushApproval: PushApproval?
     /// Bumped after a payment made outside the overview (QR), so the screens that show money reload.
     var syncTick = 0
     /// Коротка підказка над панеллю вкладок (див. `showToast`).
@@ -142,6 +144,8 @@ final class AppModel {
     }
 
     func signOut() {
+        let api = self.api
+        Task { await PushCenter.shared.forget(api) }
         token = nil
         bankUnlocked = false
         Keychain.write("sandboxToken", nil)

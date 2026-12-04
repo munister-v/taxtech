@@ -1,0 +1,4 @@
+"PUSH_TDS_TITLE" = "Zahlung bestätigen";
+"PUSH_TDS_BODY" = "%1$@ · %2$@";
+"PUSH_SIGNIN_TITLE" = "Neue Anmeldung";
+"PUSH_SIGNIN_BODY" = "Soeben Anmeldung über %1$@. Falls Sie das nicht waren, ändern Sie Ihr Passwort.";
