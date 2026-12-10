@@ -5,7 +5,7 @@ import { HOOD_PLACES, HOOD_DWELL } from './HoodMap';
 import HoodPlatform, { type PlatPhase } from './HoodPlatform';
 import { armSound, onSound, soundOn, toggleSound } from './paySound';
 import QrRome from './QrRome';
-import AppShowcase from './AppShowcase';
+import { SpreadLetter, SpreadAccount, SpreadPay, SpreadCity } from './Spreads';
 import { CineHero, CinePlate } from './Cine';
 import './bankLanding.css';
 
@@ -432,7 +432,7 @@ export default function BankLanding({ onAuth: onAuthRaw, authed = false }: { onA
 
   const payAmount = Number(shop[0]?.price) || 14490;
 
-  const nav: [string, string][] = [['#pay', t('Оплата', 'Pay')], ['#qr', 'Roma Live'], ['#inside', t('Технології', 'Tech')], ['#faq', t('Питання', 'Questions')], ['/blog', t('Блог', 'Blog')]];
+  const nav: [string, string][] = [['#account', t('Рахунок', 'Account')], ['#pay', t('Оплата', 'Pay')], ['#city', 'Roma Live'], ['#inside', t('Технології', 'Tech')], ['#faq', t('Питання', 'Questions')], ['/blog', t('Блог', 'Blog')]];
   const langSwitch = (
     <div className="bl-lang" role="group" aria-label={t('Мова', 'Language')}>
       {LANDING_LANGS.map(l => (
@@ -485,15 +485,15 @@ export default function BankLanding({ onAuth: onAuthRaw, authed = false }: { onA
         {/* ── Cinematic stills of Rome lead the page; the sections sit between them ── */}
         <CineHero cta={t('Відкрити рахунок', 'Open an account')} onOpen={() => onAuth('register')} />
 
-        <CinePlate id="pay" tall src="/landing/pay-tap.webp" pos="50% 58%" title={`${t('Дотик.', 'Tap.')} ${t('Оплачено.', 'Paid.')}`} />
-
-        {/* ── The app: real iOS screens in an iPhone frame on a light stage, Account | Card | QR ── */}
-        <AppShowcase t={t} />
+        {/* ── The catalogue: a letter with the contents, then one spread per part ── */}
+        <SpreadLetter t={t} />
+        <SpreadAccount t={t} onOpen={() => onAuth('register')} />
+        <SpreadPay t={t} />
 
         {/* ── Rome by QR code: a real invoice for a real place, paid from a phone, flying onto the map ── */}
         <QrRome t={t} />
 
-        <CinePlate src="/landing/cine-dome.webp" pos="50% 46%" title={t('Збудовано надовго.', 'Built to last.')} />
+        <SpreadCity t={t} />
 
         {/* ── Under the hood: how the bank is built, straight from the server code ── */}
         <Lazy id="inside" className="bl-sec bl-inside bl-lt" h={[1100, 1100]}>

@@ -44,7 +44,7 @@
 
 /* Nav */
 .bl-nav { position: sticky; top: 0; z-index: 30; padding-top: env(safe-area-inset-top, 0px); margin-bottom: calc(-56px - env(safe-area-inset-top, 0px)); background: linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,0)); transition: background .35s, box-shadow .3s; }
-.bl-nav.s { background: rgba(0,0,0,.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 1px 0 rgba(255,255,255,.08); }
+.bl-nav.s { background: rgba(10,9,7,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 1px 0 rgba(255,255,255,.08); }
 .bl-nav-in { display: flex; align-items: center; height: 56px; gap: 24px; }
 .bl-logo { display: inline-flex; flex-shrink: 0; }
 .bl-logo img { box-sizing: border-box; width: 40px; height: 40px; padding: 9px 10px; object-fit: contain; border-radius: 11px; background: #000; border: 1px solid rgba(255,255,255,.22); transition: transform .4s cubic-bezier(.2,.7,.2,1), border-color .3s; }
@@ -1348,3 +1348,9 @@
 .bl .bl-partner-n { font-size: clamp(34px, 5vw, 56px); font-weight: 600; letter-spacing: -.035em; line-height: 1.05; }
 .bl .bl-partner-n i { margin-left: 6px; transition: transform .25s; display: inline-block; }
 .bl .bl-partner-n:hover i { transform: translateX(6px); }
+
+/* Type: the faces of the iPhone app, Cousine for headings and Nunito for text */
+.bl { font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+.bl :is(h1, h2, h3), .bl .bl-h, .bl .ch h1, .bl .cp-text h2, .bl .bl-lt-head .bl-h, .bl .bl-inside-head .bl-h, .bl .bl-faq-wrap .bl-h, .bl .bl-partner-n {
+  font-family: "Cousine", ui-monospace, Menlo, monospace; font-weight: 400; letter-spacing: -.045em; }
+.bl .bl-faq summary { font-family: "Cousine", ui-monospace, Menlo, monospace; letter-spacing: -.01em; }
