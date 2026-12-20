@@ -135,7 +135,7 @@ export default function QrRome({ t }: { t: (uk: string, en: string) => string })
       stroke(layers.river, '#b9d2e6', 14);
       stroke(layers.minor, '#ffffff', 1.5);
       stroke(layers.mid, '#ffffff', 2.6);
-      stroke(layers.major, '#ffe07a', 3.2);
+      stroke(layers.major, '#dde88f', 3.2);
       // the landmarks, for orientation
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.font = '500 12px "Fira Sans", system-ui, sans-serif';
@@ -143,9 +143,9 @@ export default function QrRome({ t }: { t: (uk: string, en: string) => string })
         const x = W / 2 + sc * (q.x - cx), y = H * FY + sc * (q.y - cy);
         if (x < -40 || x > W + 40 || y < -20 || y > H + 20) continue;
         if (Math.hypot(x - W / 2, y - H * FY) < 70) continue; // the place's own label is there
-        ctx.fillStyle = '#626b73';
+        ctx.fillStyle = '#6b7062';
         ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 6.283); ctx.fill();
-        ctx.fillStyle = '#464e56';
+        ctx.fillStyle = '#4a5243';
         ctx.fillText(q.name, x + 8, y + 3.5);
       }
       if (k < 1) raf = requestAnimationFrame(draw);

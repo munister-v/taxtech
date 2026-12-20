@@ -1,26 +1,26 @@
 /* Rome by QR code: the street map around a real café, a live invoice beside it, and the flight of the payment. */
 .qr-in { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); overflow: hidden; }
-.qr-map { position: relative; min-height: 560px; overflow: hidden; background: #e4e8eb; }
+.qr-map { position: relative; min-height: 560px; overflow: hidden; background: #e6e6dc; }
 .qr-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .qr-pin { position: absolute; left: 50%; top: 42%; width: 0; height: 0; }
-.qr-pin i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #20252a; opacity: 0; animation: qr-ring 2.6s cubic-bezier(.2,.7,.2,1) infinite; }
+.qr-pin i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #2c3424; opacity: 0; animation: qr-ring 2.6s cubic-bezier(.2,.7,.2,1) infinite; }
 .qr-pin i:nth-child(2) { animation-delay: .85s; }
 .qr-pin i:nth-child(3) { animation-delay: 1.7s; }
 @keyframes qr-ring { 0% { opacity: .5; transform: scale(.6); } 100% { opacity: 0; transform: scale(4.2); } }
-.qr-pin b { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; border: 4px solid #20252a; background: #ffd400; }
-.qr-pin span { position: absolute; left: 20px; top: -15px; padding: 3px 10px; border-radius: 4px; background: #20252a; color: #fff; white-space: nowrap; font-size: 15px; }
+.qr-pin b { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; border: 4px solid #2c3424; background: #c9da4f; }
+.qr-pin span { position: absolute; left: 20px; top: -15px; padding: 3px 10px; border-radius: 4px; background: #2c3424; color: #fff; white-space: nowrap; font-size: 15px; }
 
 /* the flight: from the phone at the bottom to the place, once the payment comes back */
 .qr-fly { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.qr-fly path { fill: none; stroke: #20252a; stroke-width: 3px; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.qr-fly path { fill: none; stroke: #2c3424; stroke-width: 3px; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
 .qr.is-paid .qr-fly path { opacity: 1; animation: qr-fly 1.1s cubic-bezier(.5,0,.2,1) forwards, qr-fade 1.6s ease 2.2s forwards; }
 @keyframes qr-fly { to { stroke-dashoffset: 0; } }
 @keyframes qr-fade { to { opacity: .25; } }
 .qr.is-paid .qr-pin b { animation: qr-hit .7s cubic-bezier(.3,1.6,.5,1) 1s both; }
 @keyframes qr-hit { 40% { transform: scale(2); } 100% { transform: scale(1.15); } }
-.qr-phone { position: absolute; left: 50%; bottom: -14px; width: 46px; height: 80px; translate: -50% 0; border: 3px solid #20252a; border-radius: 10px; background: #fff; transition: background .3s; }
-.qr-phone i { position: absolute; left: 50%; top: 6px; width: 14px; height: 3px; translate: -50% 0; border-radius: 2px; background: #20252a; }
-.qr.is-paid .qr-phone, .qr.is-scanned .qr-phone { background: #ffd400; }
+.qr-phone { position: absolute; left: 50%; bottom: -14px; width: 46px; height: 80px; translate: -50% 0; border: 3px solid #2c3424; border-radius: 10px; background: #fff; transition: background .3s; }
+.qr-phone i { position: absolute; left: 50%; top: 6px; width: 14px; height: 3px; translate: -50% 0; border-radius: 2px; background: #2c3424; }
+.qr.is-paid .qr-phone, .qr.is-scanned .qr-phone { background: #c9da4f; }
 
 .qr-side { display: flex; flex-direction: column; gap: 22px; padding: 32px; }
 .qr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
@@ -44,10 +44,10 @@ a.qr-code[href]:hover { border-color: var(--ink); }
 /* scanned: a phone has the invoice open. The code steps back, a line sweeps it and a dashed line runs to the place. */
 .qr.is-scanned .qr-code > svg { opacity: .16; filter: blur(1.5px); }
 .qr-scan { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 12px; color: var(--ink); animation: qr-in .45s cubic-bezier(.2,.7,.2,1) both; }
-.qr-scan::before { content: ""; position: absolute; left: 9%; right: 9%; top: 12%; height: 3px; background: #ffd400; animation: qr-sweep 1.5s ease-in-out infinite alternate; }
+.qr-scan::before { content: ""; position: absolute; left: 9%; right: 9%; top: 12%; height: 3px; background: #c9da4f; animation: qr-sweep 1.5s ease-in-out infinite alternate; }
 @keyframes qr-sweep { to { top: 88%; } }
-.qr-scan b { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #20252a; }
-.qr-scan svg { width: 30px; height: 30px; fill: none; stroke: #ffd400; stroke-width: 1.8; stroke-linecap: round; }
+.qr-scan b { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #2c3424; }
+.qr-scan svg { width: 30px; height: 30px; fill: none; stroke: #c9da4f; stroke-width: 1.8; stroke-linecap: round; }
 .qr-scan em { font-style: normal; font-weight: 500; }
 .qr.is-scanned .qr-fly path { opacity: .7; stroke-width: 2px; stroke-dasharray: .018 .03; stroke-dashoffset: 0; animation: qr-march .9s linear infinite; }
 @keyframes qr-march { to { stroke-dashoffset: -.048; } }
@@ -55,7 +55,7 @@ a.qr-code[href]:hover { border-color: var(--ink); }
 /* paid */
 .qr-done { display: grid; justify-items: center; gap: 6px; padding: 12px 0 4px; text-align: center; animation: qr-in .6s cubic-bezier(.2,.7,.2,1) 1.1s both; }
 @keyframes qr-in { from { opacity: 0; transform: translateY(10px); } }
-.qr-tick { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #1b7a3e; color: #fff; }
+.qr-tick { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #4f7a2c; color: #fff; }
 .qr-tick svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .qr-tick path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: qr-draw .45s ease-out 1.55s forwards; }
 @keyframes qr-draw { to { stroke-dashoffset: 0; } }
@@ -63,7 +63,7 @@ a.qr-code[href]:hover { border-color: var(--ink); }
 .qr-done .qr-amt { font-size: 36px; }
 .qr-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
 .qr-wave { position: absolute; left: 50%; top: 42%; width: 0; height: 0; pointer-events: none; }
-.qr-wave i { position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; border-radius: 50%; border: 2px solid #e0a100; opacity: 0; animation: qr-wave 2.2s cubic-bezier(.15,.6,.2,1) 1s both; }
+.qr-wave i { position: absolute; left: -40px; top: -40px; width: 80px; height: 80px; border-radius: 50%; border: 2px solid #7f9a2a; opacity: 0; animation: qr-wave 2.2s cubic-bezier(.15,.6,.2,1) 1s both; }
 .qr-wave i:nth-child(2) { animation-delay: 1.25s; }
 .qr-wave i:nth-child(3) { animation-delay: 1.5s; }
 @keyframes qr-wave { 0% { opacity: .9; transform: scale(.2); } 100% { opacity: 0; transform: scale(11); } }

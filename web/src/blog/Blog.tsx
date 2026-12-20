@@ -17,7 +17,7 @@ function usePage(title: string, desc: string) {
     }
     document.title = title;
     const meta = (sel: string, attr: string, v: string) => { const m = document.querySelector<HTMLMetaElement>(sel); const old = m?.getAttribute(attr); m?.setAttribute(attr, v); return () => { if (m && old != null) m.setAttribute(attr, old); }; };
-    const undo = [meta('meta[name="theme-color"]', 'content', '#ffffff'), meta('meta[name="color-scheme"]', 'content', 'light'), meta('meta[name="description"]', 'content', desc)];
+    const undo = [meta('meta[name="theme-color"]', 'content', '#fbfaf4'), meta('meta[name="color-scheme"]', 'content', 'light'), meta('meta[name="description"]', 'content', desc)];
     return () => undo.forEach(f => f());
   }, [title, desc]);
 }

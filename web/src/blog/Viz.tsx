@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 // Figures for the engineering article: every number below was counted from the server code and tests.
 // Drawn in SVG/CSS on purpose: they stay sharp, follow the page and weigh nothing.
 
-const GOLD = '#b48a1e', INK = '#111', MUT = 'rgba(17,17,17,.5)', LINE = 'rgba(17,17,17,.16)', RED = '#c43d2f', GRN = '#2f7d4f';
+const GOLD = '#7f9a2a', INK = '#1f241b', MUT = 'rgba(31,36,27,.5)', LINE = 'rgba(31,36,27,.16)', RED = '#b5532f', GRN = '#4f7a2c';
 const mono = 'Cousine, monospace';
 
 function Fig({ children, cap }: { children: ReactNode; cap: string }) {
@@ -49,12 +49,12 @@ export function Doors() {
         })}
         <rect x="350" y="105" width="190" height="120" rx="8" fill={INK} />
         <text x="445" y="150" textAnchor="middle" fontFamily={mono} fontSize="14" fill="#f3ecdc">PaymentCore</text>
-        <text x="445" y="172" textAnchor="middle" fontFamily={mono} fontSize="11" fill="#9d9684">transfer()</text>
-        <text x="445" y="196" textAnchor="middle" fontFamily={mono} fontSize="11" fill="#ffd400">moves all the money</text>
+        <text x="445" y="172" textAnchor="middle" fontFamily={mono} fontSize="11" fill="#8d917c">transfer()</text>
+        <text x="445" y="196" textAnchor="middle" fontFamily={mono} fontSize="11" fill="#c9da4f">moves all the money</text>
         <path d="M540 165 H 600" stroke={GOLD} strokeWidth="1.5" markerEnd="url(#ar)" />
         <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8z" fill={GOLD} /></marker></defs>
         {['1 balance move', '2 ledger lines', '1 chain link', '1 audit line'].map((o, i) => (
-          <g key={o}><rect x="600" y={95 + i * 36} width="160" height="28" rx="4" fill="#faf6e8" stroke={LINE} /><text x="612" y={114 + i * 36} fontFamily={mono} fontSize="12" fill={INK}>{o}</text></g>
+          <g key={o}><rect x="600" y={95 + i * 36} width="160" height="28" rx="4" fill="#f6f5ea" stroke={LINE} /><text x="612" y={114 + i * 36} fontFamily={mono} fontSize="12" fill={INK}>{o}</text></g>
         ))}
       </svg>
     </Fig>
@@ -69,7 +69,7 @@ export function States() {
         {node(0, 103, 'pending', INK)}
         {node(220, 103, 'processing', INK)}
         {node(520, 20, 'completed', GRN)}
-        {node(520, 103, 'failed', '#8a6d1a')}
+        {node(520, 103, 'failed', '#5d7020')}
         {node(520, 186, 'blocked', RED)}
         <g stroke={GOLD} strokeWidth="1.6" fill="none" markerEnd="url(#ar2)">
           <path d="M132 125 H 218" /><path d="M352 118 C 430 118, 440 42, 518 42" /><path d="M352 125 H 518" />
@@ -133,7 +133,7 @@ export function Rules() {
   return (
     <Fig cap="All 28 rules, by what they cost: 5 need only the request, 12 read the sender’s history, 11 read the pair and the graph">
       <div className="tb-rules">
-        {col('Layer 1 · 5', 'no database', L1, '#2f7d4f')}
+        {col('Layer 1 · 5', 'no database', L1, GRN)}
         {col('Layer 2 · 12', '1–2 queries, sender', L2, GOLD)}
         {col('Layer 3 · 11', 'heavy: pair, graph, entropy', L3, RED)}
       </div>
@@ -144,7 +144,7 @@ export function Rules() {
 export function Noisy() {
   const ps = [0.35, 0.3, 0.25];
   const s = 1 - ps.reduce((a, p) => a * (1 - p), 1);
-  const bands: [string, number, string][] = [['low', 25, '#2f7d4f'], ['medium', 25, '#b48a1e'], ['high', 25, '#d97a1f'], ['critical', 25, RED]];
+  const bands: [string, number, string][] = [['low', 25, GRN], ['medium', 25, GOLD], ['high', 25, '#d9962b'], ['critical', 25, RED]];
   return (
     <Fig cap="Three weak signals of 35%, 30% and 25% combine to 1 − 0.65 × 0.70 × 0.75 = 66%: a high-risk transfer, though no rule alone was sure">
       <div className="tb-noisy">
