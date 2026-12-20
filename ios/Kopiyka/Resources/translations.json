@@ -11008,5 +11008,17 @@
 "it": "Inserisci il conto del destinatario.",
 "de": "Geben Sie das Konto des Empfängers an.",
 "ru": "Укажите счёт получателя."
+},
+"Рахунок і картка за хвилину": {
+"en": "An account and a card in a minute",
+"it": "Conto e carta in un minuto",
+"de": "Konto und Karte in einer Minute",
+"ru": "Счёт и карта за минуту"
+},
+"Увійдіть у свій рахунок TaxTech": {
+"en": "Sign in to your TaxTech account",
+"it": "Accedi al tuo conto TaxTech",
+"de": "Melde dich bei deinem TaxTech-Konto an",
+"ru": "Войдите в свой счёт TaxTech"
 }
 }

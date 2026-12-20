@@ -6,7 +6,7 @@ enum Brand {
     static var lab: String { L("Віртуальна лабораторія цифрових фінансів і технологій розподіленого реєстру").s }
 }
 
-/// Візуальна мова TaxTech: чорне тло й теплий папір, один сигнальний жовтий - колір токена TAX.
+/// Візуальна мова TaxTech: оливково-чорне тло й один лаймовий акцент - колір токена TAX, як на сайті банку.
 /// Без градієнтів: різницю дають площини кольору, вага шрифту й тонкі лінії.
 enum Theme {
     static let corner: CGFloat = 20
@@ -16,20 +16,20 @@ enum Theme {
     /// Тема одна - темна. Пари (світла, темна) лишилися з часів двох тем: береться темне значення.
     private static func dynamic(light: UInt32, dark: UInt32) -> Color { Color(UIColor(hex: dark)) }
 
-    static let bg = dynamic(light: 0xF2F2F5, dark: 0x0A0A09)
-    static let surface = dynamic(light: 0xFFFFFF, dark: 0x171614)
-    static let line = dynamic(light: 0xE3E3E8, dark: 0x3A3427)
-    static let ink = dynamic(light: 0x111114, dark: 0xF2F2F5)
+    static let bg = dynamic(light: 0xF4F3EC, dark: 0x0B0E08)
+    static let surface = dynamic(light: 0xFFFEF9, dark: 0x161B11)
+    static let line = dynamic(light: 0xE3E1D3, dark: 0x2F3825)
+    static let ink = dynamic(light: 0x23291F, dark: 0xF1F2EA)
     /// Текст на заливці кольору тексту.
-    static let onInk = dynamic(light: 0xFFFFFF, dark: 0x111114)
-    /// Світле золото - єдиний акцент: головні кнопки, вибране, суми TAX.
-    static let accent = Color(UIColor(hex: 0xDCC195))
+    static let onInk = dynamic(light: 0xFFFFFF, dark: 0x141810)
+    /// Лайм - єдиний акцент: головні кнопки, вибране, суми TAX.
+    static let accent = Color(UIColor(hex: 0xC9DA4F))
     /// Збій у досліді: розбіжність, підробка, високий ризик.
     static let alert = Color(UIColor(hex: 0xE05A47))
-    /// Текст на жовтому - завжди чорний.
-    static let onAccent = Color(UIColor(hex: 0x0E0E0C))
-    /// Колір вибраного: золото.
-    static let tint = dynamic(light: 0x0E0E0C, dark: 0xDCC195)
+    /// Текст на лаймі - завжди темна олива.
+    static let onAccent = Color(UIColor(hex: 0x1B2012))
+    /// Колір вибраного: лайм.
+    static let tint = dynamic(light: 0x23291F, dark: 0xC9DA4F)
     /// Тепле золото лендингу: рамки, капітелі, гільйош.
     static let gold = Color(UIColor(hex: 0xC7A46F))
     static let goldLight = Color(UIColor(hex: 0xDCC195))
@@ -48,14 +48,14 @@ enum Theme {
     static let info = Color(UIColor(hex: 0x86A9E6))
     static let violet = Color(UIColor(hex: 0xB093E0))
     /// Другорядний текст: тепло-сірий замість системного холодного.
-    static let muted = Color(UIColor(hex: 0xA39C8E))
+    static let muted = Color(UIColor(hex: 0xA4A894))
     /// Відтінки вкладок: тло й скло панелі беруть їх за вибраною вкладкою.
     static let teal = Color(UIColor(hex: 0x3F8F7B))
     static let tealDeep = Color(UIColor(hex: 0x1B3B45))
     static let amber = Color(UIColor(hex: 0xB8793A))
 
     /// Восьмитонова палітра для аватарів і значків: колір не випадковий, а за ключем, тож у людини він завжди той самий.
-    static let tones: [Color] = [0xDCC195, 0x86A9E6, 0x8FD9B0, 0xB093E0, 0xE59A86, 0x7CC8C0, 0xD9A8C4, 0xB5C77E]
+    static let tones: [Color] = [0xC9DA4F, 0x86A9E6, 0x8FD9B0, 0xB093E0, 0xE59A86, 0x7CC8C0, 0xD9A8C4, 0xB5C77E]
         .map { Color(UIColor(hex: $0)) }
 
     static func tone(for key: String) -> Color {
@@ -64,13 +64,13 @@ enum Theme {
     }
 
     /// Золотий градієнт для великих цифр і заголовків.
-    static let goldFill = LinearGradient(colors: [Color(UIColor(hex: 0xDCC195)), Color(UIColor(hex: 0xDCC195))],
+    static let goldFill = LinearGradient(colors: [Color(UIColor(hex: 0xC9DA4F)), Color(UIColor(hex: 0xC9DA4F))],
                                          startPoint: .top, endPoint: .bottom)
     /// Золота волоскова рамка поверхні: світліша зверху-ліворуч, тихіша в середині.
     static let edge = LinearGradient(colors: [.white.opacity(0.1), .white.opacity(0.1)], startPoint: .top, endPoint: .bottom)
     /// Плита: єдина поверхня всіх карток і панелей. Суцільна заливка замість розмиття тла - її не треба
     /// перераховувати на кожен кадр прокрутки.
-    static let plate = Color(UIColor(hex: 0x151412))
+    static let plate = Color(UIColor(hex: 0x141910))
     /// Кромка плити: світліша зверху-ліворуч, майже зникає внизу.
     static let rim = Color.white.opacity(0.07)
     /// Напівпрозора підкладка кнопок і плиток на місці колишнього матеріалу.

@@ -2,7 +2,7 @@ import AuthenticationServices
 import CryptoKit
 import SwiftUI
 
-/// Вітальний екран: живий стос карток, сильний заголовок і три шляхи - Apple, вхід, новий акаунт.
+/// Вітальний екран: картка в лаймовому сяйві, заголовок і три шляхи - Apple, новий акаунт, вхід.
 /// Форми не тут: вхід відкривається аркушем, реєстрація - кроками по одному питанню.
 struct AuthView: View {
     @Environment(AppModel.self) private var model
@@ -31,16 +31,16 @@ struct AuthView: View {
                 } label: {
                     Text(Lang.current.rawValue.uppercased())
                         .font(Theme.ui(13, .semibold)).tracking(1.2)
-                        .foregroundStyle(Theme.ink.opacity(0.8))
-                        .frame(width: 40, height: 40)
-                        .background(Theme.frost, in: .circle)
+                        .foregroundStyle(Theme.ink.opacity(0.9))
+                        .frame(width: 44, height: 44)
+                        .glassEffect(.regular.interactive(), in: .circle)
                 }
                 .accessibilityLabel(L("Мова").s)
                 if let onClose {
                     Button(action: onClose) {
                         Image(systemName: "xmark").font(Theme.ui(14, .semibold)).foregroundStyle(Theme.ink)
-                            .frame(width: 40, height: 40)
-                            .background(Theme.frost, in: .circle)
+                            .frame(width: 44, height: 44)
+                            .glassEffect(.regular.interactive(), in: .circle)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(L("Закрити").s)
@@ -55,14 +55,21 @@ struct AuthView: View {
 
             WelcomeCard()
                 .frame(maxWidth: .infinity)
+                .background { SoftOrb(color: Theme.accent.opacity(0.26), radius: 120, blur: 90) }
                 .rise(1)
 
             Spacer(minLength: 0)
 
-            Text(Brand.name)
-                .font(Theme.ui(48, .bold)).tracking(-1.4)
-                .foregroundStyle(.white)
-                .rise(2)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(Brand.name)
+                    .font(Theme.ui(48, .bold)).tracking(-1.4)
+                    .foregroundStyle(.white)
+                Text(L("Рахунок і картка за хвилину").s)
+                    .font(Theme.ui(style: .title3, .medium))
+                    .foregroundStyle(Theme.accent)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .rise(2)
 
             if let status {
                 Label(status, systemImage: "exclamationmark.circle")
@@ -86,18 +93,20 @@ struct AuthView: View {
                 .clipShape(.capsule)
                 .disabled(working)
 
-                Button(L("Увійти телефоном або поштою").s) { signingIn = true }
-                    .buttonStyle(LineButton())
-
                 Button { signingUp = true } label: {
-                    (Text(L("Немає акаунта? ").s).foregroundStyle(.secondary) + Text(L("Створити").s).fontWeight(.semibold).foregroundStyle(Theme.ink))
-                        .font(Theme.ui(style: .subheadline))
-                        .frame(maxWidth: .infinity, minHeight: 40)
+                    HStack(spacing: 8) {
+                        Text(L("Створити акаунт").s)
+                        Image(systemName: "arrow.right").font(Theme.ui(14, .bold))
+                    }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(InkButton())
+
+                Button(L("Увійти телефоном або поштою").s) { signingIn = true }
+                    .buttonStyle(AuthGlassButton())
 
                 Button(PrivacyPolicy.heading) { policy = true }
                     .font(Theme.ui(style: .caption1)).foregroundStyle(.tertiary)
+                    .frame(maxWidth: .infinity, minHeight: 36)
                     .buttonStyle(.plain)
             }
             .padding(.top, 22)
@@ -105,7 +114,7 @@ struct AuthView: View {
         }
         .padding(.horizontal, 24)
         .padding(.bottom, 8)
-        .background { Theme.bg.ignoresSafeArea() }
+        .background { AuthBackdrop() }
         .animation(.smooth(duration: 0.2), value: status)
         .sheet(isPresented: $signingIn) { SignInSheet() }
         .sheet(isPresented: $signingUp) { SignUpFlow() }
@@ -166,7 +175,7 @@ struct AuthView: View {
     }
 }
 
-/// Одна пряма чорна картка із золотим гільйошем: без нахилу й поворотів, лише ковзний золотий відблиск.
+/// Одна пряма чорна картка з гільйошем: без нахилу й поворотів.
 struct WelcomeCard: View {
     private let look = CardLook(material: .solid, color: .black, pattern: .guilloche)
 
@@ -199,18 +208,23 @@ struct SignInSheet: View {
                         Spacer()
                         Button { dismiss() } label: {
                             Image(systemName: "xmark").font(Theme.ui(13, .semibold)).foregroundStyle(Theme.ink)
-                                .frame(width: 36, height: 36)
-                                .background(Theme.frost, in: .circle)
+                                .frame(width: 40, height: 40)
+                                .glassEffect(.regular.interactive(), in: .circle)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(L("Закрити").s)
                     }
                     .rise(0)
 
-                    Text(L("Вхід").s)
-                        .font(Theme.ui(34, .bold)).tracking(-0.8)
-                        .padding(.top, 12).padding(.bottom, 4)
-                        .rise(1)
+                    VStack(alignment: .leading, spacing: 10) {
+                        AuthBadge(symbol: "person.crop.circle.fill")
+                        Text(L("З поверненням").s)
+                            .font(Theme.ui(34, .bold)).tracking(-0.8)
+                        Text(L("Увійдіть у свій рахунок TaxTech").s)
+                            .font(Theme.ui(style: .body)).foregroundStyle(Theme.muted)
+                    }
+                    .padding(.top, 8).padding(.bottom, 4)
+                    .rise(1)
 
                     VStack(alignment: .leading, spacing: 16) {
                         AuthField(title: L("Телефон або пошта").s, placeholder: L("+380… або you@example.com").s, text: $identity,
@@ -236,6 +250,7 @@ struct SignInSheet: View {
                         HStack(spacing: 8) {
                             if working { ProgressView().tint(Theme.onAccent) }
                             Text(L("Увійти").s)
+                            if !working { Image(systemName: "arrow.right").font(Theme.ui(14, .bold)) }
                         }
                     }
                     .buttonStyle(InkButton())
@@ -246,7 +261,7 @@ struct SignInSheet: View {
                 .padding(.horizontal, 24).padding(.top, 22).padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background { Theme.bg.ignoresSafeArea() }
+            .background { AuthBackdrop(calm: true) }
             .toolbar(.hidden, for: .navigationBar)
             .sensoryFeedback(.error, trigger: shakes)
             .sheet(isPresented: $forgot) { ForgotPasswordView(identity: identity) }
@@ -260,7 +275,7 @@ struct SignInSheet: View {
             }
         }
         .presentationDetents([.large])
-        .presentationBackground(Theme.bg)
+        .presentationBackground { AuthBackdrop(calm: true) }
         .presentationCornerRadius(34)
         .presentationDragIndicator(.hidden)
     }
@@ -299,14 +314,21 @@ struct SignUpFlow: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 6) {
                     ForEach(0..<steps, id: \.self) { i in
-                        Capsule().fill(i <= step ? Theme.ink : Theme.line).frame(height: 4)
+                        Capsule().fill(i <= step ? Theme.accent : Theme.line).frame(height: 4)
                     }
                 }
                 .animation(.spring(response: 0.4, dampingFraction: 0.8), value: step)
                 .padding(.top, 4)
 
+                HStack(alignment: .center) {
+                    AuthBadge(symbol: stepSymbol).id("s\(step)").transition(.scale.combined(with: .opacity))
+                    Spacer()
+                    Text("\(step + 1) / \(steps)").font(Theme.mono(13, .semibold)).foregroundStyle(Theme.muted)
+                }
+                .padding(.top, 24)
+
                 Text(question).font(Theme.ui(32, .bold)).tracking(-1)
-                    .padding(.top, 28)
+                    .padding(.top, 18)
                     .id("q\(step)")
                     .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                             removal: .move(edge: .leading).combined(with: .opacity)))
@@ -323,7 +345,7 @@ struct SignUpFlow: View {
                                 .font(Theme.ui(24, .semibold))
                                 .focused($focused)
                                 .padding(.vertical, 10)
-                                .overlay(alignment: .bottom) { Rectangle().fill(focused ? Theme.ink : Theme.line).frame(height: 2) }
+                                .overlay(alignment: .bottom) { Rectangle().fill(focused ? Theme.accent : Theme.line).frame(height: 2) }
                             if !password.isEmpty { PasswordStrength(password: password) }
                         }
                     }
@@ -334,7 +356,8 @@ struct SignUpFlow: View {
                     Label(status, systemImage: "exclamationmark.circle").font(Theme.ui(style: .subheadline))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
-                        .background(Theme.ink.opacity(0.07), in: .rect(cornerRadius: 14, style: .continuous))
+                        .background(Theme.alert.opacity(0.14), in: .rect(cornerRadius: 14, style: .continuous))
+                        .foregroundStyle(Theme.alert)
                         .padding(.top, 16)
                 }
 
@@ -348,13 +371,14 @@ struct SignUpFlow: View {
                     HStack(spacing: 8) {
                         if working { ProgressView().tint(Theme.onAccent) }
                         Text(step == steps - 1 ? L("Створити акаунт").s : L("Далі").s)
+                        if !working { Image(systemName: step == steps - 1 ? "checkmark" : "arrow.right").font(Theme.ui(14, .bold)) }
                     }
                 }
                 .buttonStyle(InkButton())
                 .disabled(!stepValid || working)
             }
             .padding(24)
-            .screenBackground()
+            .background { AuthBackdrop(calm: true) }
             .animation(.smooth(duration: 0.3), value: step)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -375,6 +399,8 @@ struct SignUpFlow: View {
     private var question: String {
         [L("Як вас звати?").s, L("Ваш номер телефону").s, L("Пошта для входу").s, L("Придумайте пароль").s][step]
     }
+
+    private var stepSymbol: String { ["person.fill", "phone.fill", "envelope.fill", "lock.fill"][step] }
 
     private var stepValid: Bool {
         switch step {
@@ -398,7 +424,7 @@ struct SignUpFlow: View {
             .submitLabel(.next)
             .onSubmit { Task { await next() } }
             .padding(.vertical, 10)
-            .overlay(alignment: .bottom) { Rectangle().fill(focused ? Theme.ink : Theme.line).frame(height: 2) }
+            .overlay(alignment: .bottom) { Rectangle().fill(focused ? Theme.accent : Theme.line).frame(height: 2) }
     }
 
     private func next() async {
@@ -424,6 +450,7 @@ struct ServerSheet: View {
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
+                AuthBadge(symbol: "server.rack")
                 Text(L("Сервер").s).font(Theme.ui(30, .bold)).tracking(-0.8)
                 Text(L("Застосунок працює з навчальним банком. За замовчуванням - публічний сервер; для занять у класі вкажіть адресу локального.").s)
                     .font(Theme.ui(style: .subheadline)).foregroundStyle(.secondary)
@@ -438,16 +465,17 @@ struct ServerSheet: View {
                     .onSubmit(save)
                 Button(L("Зберегти").s, action: save).buttonStyle(InkButton())
                 Button(L("Повернути стандартний").s) { server = AppModel.defaultServer.absoluteString; save() }
-                    .font(Theme.ui(style: .subheadline, .semibold)).foregroundStyle(Theme.ink)
+                    .font(Theme.ui(style: .subheadline, .semibold)).foregroundStyle(Theme.accent)
                     .frame(maxWidth: .infinity)
                 Spacer()
             }
             .padding(24)
-            .screenBackground()
+            .background { AuthBackdrop(calm: true) }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Закрити").s) { dismiss() } } }
             .onAppear { server = model.serverURL.absoluteString }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
+        .presentationBackground { AuthBackdrop(calm: true) }
     }
 
     private func save() {
@@ -540,6 +568,9 @@ struct PasswordStrength: View {
         return min(4, rules.filter(\.1).count + (password.count >= 12 ? 1 : 0))
     }
 
+    /// Від терракоти до лайму: колір слабкого пароля видно ще до того, як прочитаєш слово.
+    private var tint: Color { [Theme.line, Theme.alert, Theme.amber, Theme.accent, Theme.income][score] }
+
     private var label: String {
         ["", L("Слабкий").s, L("Середній").s, L("Надійний").s, L("Дуже надійний").s][score]
     }
@@ -548,7 +579,7 @@ struct PasswordStrength: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 ForEach(0..<4, id: \.self) { i in
-                    Capsule().fill(i < score ? Theme.ink : Theme.line).frame(height: 4)
+                    Capsule().fill(i < score ? tint : Theme.line).frame(height: 4)
                 }
                 Text(label).font(Theme.ui(style: .footnote, .semibold)).frame(width: 104, alignment: .trailing)
             }
@@ -557,7 +588,7 @@ struct PasswordStrength: View {
                 ForEach(rules, id: \.0) { rule in
                     Label(rule.0, systemImage: rule.1 ? "checkmark.circle.fill" : "circle")
                         .font(Theme.ui(style: .footnote))
-                        .foregroundStyle(rule.1 ? Theme.ink : Color.secondary)
+                        .foregroundStyle(rule.1 ? Theme.accent : Color.secondary)
                 }
             }
         }
@@ -579,8 +610,9 @@ struct ForgotPasswordView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    AuthBadge(symbol: ticket == nil ? "key.fill" : "lock.rotation")
                     Text(ticket == nil ? L("Відновлення пароля").s : L("Новий пароль").s)
-                        .font(.display(30)).tracking(-0.8)
+                        .font(Theme.ui(30, .bold)).tracking(-0.8)
                     if let ticket {
                         Text(ticket.demoCode == nil ? L("Код надіслано на \(ticket.sentTo). Він діє \(ticket.expiresIn / 60) хвилин.").s
                                                     : L("Код для \(ticket.sentTo) діє \(ticket.expiresIn / 60) хвилин.").s)
@@ -628,7 +660,7 @@ struct ForgotPasswordView: View {
                             Spacer()
                             Button(L("Надіслати ще раз").s) { Task { await request() } }
                                 .font(Theme.ui(style: .footnote, .semibold))
-                                .foregroundStyle(Theme.ink)
+                                .foregroundStyle(Theme.accent)
                                 .disabled(left > 0 || screen.busy)
                         }
                     } else {
@@ -644,13 +676,14 @@ struct ForgotPasswordView: View {
                         Label(e, systemImage: "exclamationmark.circle").font(Theme.ui(style: .subheadline))
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(14)
-                            .background(Theme.ink.opacity(0.07), in: .rect(cornerRadius: 14, style: .continuous))
+                            .foregroundStyle(Theme.alert)
+                            .background(Theme.alert.opacity(0.14), in: .rect(cornerRadius: 14, style: .continuous))
                     }
                 }
                 .padding(24)
             }
             .scrollDismissesKeyboard(.interactively)
-            .screenBackground()
+            .background { AuthBackdrop(calm: true) }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Скасувати").s) { dismiss() } } }
             .task(id: ticket?.resetId) {
                 guard ticket != nil else { return }
@@ -662,6 +695,7 @@ struct ForgotPasswordView: View {
             }
         }
         .presentationDetents([.large])
+        .presentationBackground { AuthBackdrop(calm: true) }
         .animation(.smooth(duration: 0.25), value: ticket?.resetId)
     }
 
@@ -678,5 +712,54 @@ struct ForgotPasswordView: View {
             model.lastIdentity = identity.trimmingCharacters(in: .whitespaces)
             dismiss()
         }
+    }
+}
+
+
+// MARK: Тло, значок кроку, скляна кнопка
+
+/// Тло входу: оливково-чорне з тихим лаймовим сяйвом зверху. Сітка градієнта нерухома, тож нічого не коштує на кадр.
+struct AuthBackdrop: View {
+    /// Спокійне тло для аркушів і форм: сяйво слабше.
+    var calm = false
+
+    var body: some View {
+        let glow = Color(red: 0.21, green: 0.27, blue: 0.08).opacity(calm ? 0.55 : 1)
+        let deep = Color(red: 0.07, green: 0.10, blue: 0.05).opacity(calm ? 0.6 : 1)
+        let bg = Theme.bg
+        MeshGradient(width: 3, height: 3,
+                     points: [[0, 0], [0.5, 0], [1, 0], [0, 0.45], [0.55, 0.38], [1, 0.5], [0, 1], [0.5, 1], [1, 1]],
+                     colors: [bg, glow, bg, bg, deep, glow.opacity(0.6), bg, bg, bg])
+            .background(bg)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+    }
+}
+
+/// Значок над заголовком: символ лаймом на склі.
+struct AuthBadge: View {
+    let symbol: String
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(Theme.ui(22, .semibold))
+            .foregroundStyle(Theme.accent)
+            .frame(width: 56, height: 56)
+            .glassEffect(.regular.tint(Theme.accent.opacity(0.12)), in: .circle)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Другорядна дія на вході: капсула зі скла, що відгукується на дотик.
+struct AuthGlassButton: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Theme.ui(style: .body, .medium))
+            .foregroundStyle(Theme.ink)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+            .glassEffect(.regular.interactive(), in: .capsule)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
     }
 }
