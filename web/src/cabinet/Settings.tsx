@@ -55,7 +55,7 @@ export default function Settings() {
         <nav className="cb-side" aria-label={tr('Налаштування', 'Settings')}>
           {pages.map(p => <button key={p.k} type="button" aria-current={p.k === open?.k ? 'page' : undefined} onClick={() => goTo('profile', p.k)}><Icon n={p.icon} />{p.label}</button>)}
         </nav>
-        <div style={{ maxWidth: 640, minWidth: 0 }}>{body}</div>
+        <div className="cb-set-body">{body}</div>
       </div>
     </div>
   );
@@ -87,7 +87,7 @@ function Profile() {
   };
   const copy = (v?: string) => v && navigator.clipboard?.writeText(v).then(() => toast(tr('Скопійовано', 'Copied'))).catch(() => {});
   return (
-    <>
+    <div className="cb-panel cb-facts">
       <div className="cb-who">
         <input ref={file} type="file" accept="image/*" hidden onChange={pick} />
         <button type="button" className="pic" onClick={() => file.current?.click()} aria-label={profilePhoto ? t('profile_change_photo') : t('profile_add_photo')}>
@@ -99,12 +99,10 @@ function Profile() {
           {profilePhoto && <button type="button" className="cb-link" style={{ marginLeft: 16, color: 'var(--mut)' }} onClick={() => put('', t('photo_removed'))}>{t('profile_remove_photo')}</button>}
         </div>
       </div>
-      <div className="cb-panel">
-        <Row title={t('profile_phone')} end={phone} />
-        <Row title={t('profile_email')} end={user?.email ?? '—'} />
-        <Row title={t('profile_account')} end={account?.account_number ?? '—'} onClick={() => copy(account?.account_number)} />
-      </div>
-    </>
+      <Row title={t('profile_phone')} end={phone} />
+      <Row title={t('profile_email')} end={user?.email ?? '—'} />
+      <Row title={t('profile_account')} end={<>{account?.account_number ?? '—'} <Icon n="copy" size={16} /></>} onClick={() => copy(account?.account_number)} />
+    </div>
   );
 }
 

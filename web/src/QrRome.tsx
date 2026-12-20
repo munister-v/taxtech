@@ -3,7 +3,7 @@ import qrcode from 'qrcode-generator';
 import { chime } from './paySound';
 import './qrRome.css';
 
-// "Rome by QR code": the night map of Rome around a real café of Roma Live and a real invoice for it
+// "Rome by QR code": the street map of Rome around a real café of Roma Live and a real invoice for it
 // (POST /api/city/qr). Scanned with a phone it opens /pay/<code> - the TaxTech app takes it as a universal link,
 // any other phone pays it in the browser. The page polls the invoice; once paid, a line of light runs from the
 // phone to the place on the map, the place rings out, and the card shows who paid and the authorisation code.
@@ -132,26 +132,21 @@ export default function QrRome({ t }: { t: (uk: string, en: string) => string })
       ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * (W / 2 - sc * cx), dpr * (H * FY - sc * cy));
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       const stroke = (p: Path2D, c: string, w: number) => { ctx.strokeStyle = c; ctx.lineWidth = px(w); ctx.stroke(p); };
-      stroke(layers.river, 'rgba(90,135,225,.34)', 14);
-      stroke(layers.minor, 'rgba(255,255,255,.13)', 0.8);
-      stroke(layers.mid, 'rgba(255,255,255,.26)', 1.15);
-      stroke(layers.major, 'rgba(240,210,140,.55)', 1.7);
-      // a warm glow around the place
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const gl = ctx.createRadialGradient(W / 2, H * FY, 0, W / 2, H * FY, Math.min(W, H) * 0.45);
-      gl.addColorStop(0, 'rgba(255,200,60,.16)'); gl.addColorStop(1, 'rgba(255,200,60,0)');
-      ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+      stroke(layers.river, '#b9d2e6', 14);
+      stroke(layers.minor, '#ffffff', 1.5);
+      stroke(layers.mid, '#ffffff', 2.6);
+      stroke(layers.major, '#ffe07a', 3.2);
       // the landmarks, for orientation
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.font = '600 10.5px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif';
+      ctx.font = '500 12px "Fira Sans", system-ui, sans-serif';
       for (const q of Object.values(D.pois)) {
         const x = W / 2 + sc * (q.x - cx), y = H * FY + sc * (q.y - cy);
         if (x < -40 || x > W + 40 || y < -20 || y > H + 20) continue;
         if (Math.hypot(x - W / 2, y - H * FY) < 70) continue; // the place's own label is there
-        ctx.fillStyle = 'rgba(255,212,0,.55)';
+        ctx.fillStyle = '#626b73';
         ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 6.283); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,.42)';
-        ctx.fillText(q.name.toUpperCase(), x + 8, y + 3.5);
+        ctx.fillStyle = '#464e56';
+        ctx.fillText(q.name, x + 8, y + 3.5);
       }
       if (k < 1) raf = requestAnimationFrame(draw);
     };
@@ -165,8 +160,8 @@ export default function QrRome({ t }: { t: (uk: string, en: string) => string })
   const live = state === 'open' || state === 'scanned';
 
   return (
-    <section id="qr" className={`qr is-${state}`} ref={sec}>
-      <div className="bl-wrap qr-in">
+    <section id="qr" className={`ld-sec qr is-${state}`} ref={sec}>
+      <div className="ld-wrap"><div className="ld-tile qr-in">
         <div className="qr-map" ref={box} aria-hidden>
           <canvas ref={cvs} />
           <div className="qr-pin" key={`${spot}-${paid}`}><i /><i /><i /><b /><span>{inv?.name || ''}</span></div>
@@ -178,7 +173,7 @@ export default function QrRome({ t }: { t: (uk: string, en: string) => string })
         </div>
 
         <div className="qr-side">
-          <h2 className="bl-h">{t('Рим за QR-кодом.', 'Rome by QR code.')}</h2>
+          <h2>{t('Рим за QR-кодом', 'Rome by QR code')}</h2>
           <div className="qr-card" aria-live="polite">
             {state === 'paid' && inv ? (
               <div className="qr-done">
@@ -188,8 +183,8 @@ export default function QrRome({ t }: { t: (uk: string, en: string) => string })
                 <h3>{inv.name}</h3>
                 <p>{inv.who || 'TaxTech'}{inv.auth_code ? ` · ${t('Код', 'Auth')} ${inv.auth_code}` : ''}{inv.three_ds ? ' · 3-D Secure' : ''}</p>
                 <div className="qr-acts">
-                  <a className="bl-pill" href={`/roma?venue=${inv.venue}`}>{t('Дивитися на карті', 'See it on the map')}</a>
-                  <button type="button" className="bl-ghost" onClick={another}>{t('Ще раз', 'Again')}</button>
+                  <a className="ld-btn main" href={`/roma?venue=${inv.venue}`}>{t('Дивитися на карті', 'See it on the map')}</a>
+                  <button type="button" className="ld-btn" onClick={another}>{t('Ще раз', 'Again')}</button>
                 </div>
               </div>
             ) : (
@@ -209,7 +204,7 @@ export default function QrRome({ t }: { t: (uk: string, en: string) => string })
                     <span>{state === 'expired' ? t('Код сплив', 'Code expired') : state === 'declined' ? t('Відхилено', 'Declined') : t('Не вдалося створити код', 'Could not create a code')}</span>
                   )}
                 </a>
-                {state === 'open' && touch && <a className="bl-pill qr-open" href={url}>{t('Сплатити в застосунку', 'Pay in the app')}</a>}
+                {state === 'open' && touch && <a className="ld-btn main qr-open" href={url}>{t('Сплатити в застосунку', 'Pay in the app')}</a>}
                 <div className="qr-foot">
                   <span>{live ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : ''}</span>
                   <div className="qr-btns">
@@ -223,7 +218,7 @@ export default function QrRome({ t }: { t: (uk: string, en: string) => string })
             )}
           </div>
         </div>
-      </div>
+      </div></div>
     </section>
   );
 }

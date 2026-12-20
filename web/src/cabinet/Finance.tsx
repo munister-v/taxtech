@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { apiRequest, localeForLang, useApp, useBankData, useLayout, usePreferences } from '../core';
-import { tr, trLang } from '../appI18n';
-import { CATS, catName, monthStart, spendByCat, type Cat } from './data';
-import { Bar, Field, Icon, Money, Row, Section, Sheet, Switch, idem, toAmount } from './ui';
+import { apiRequest, useApp, useBankData, useLayout, usePreferences } from '../core';
+import { tr } from '../appI18n';
+import { CATS, catName, longDay, monthStart, spendByCat, type Cat } from './data';
+import { Bar, Field, Icon, Money, Months, Row, Section, Sheet, Switch, idem, toAmount, type IconName } from './ui';
 import { AmountSheet } from './Cards';
 
 const TABS: [string, string, string][] = [
@@ -36,10 +36,7 @@ export default function Finance() {
   );
 }
 
-const day = (iso?: string | null) => {
-  const d = iso ? new Date(iso.length <= 10 ? `${iso}T00:00:00` : iso) : null;
-  return d && !isNaN(d.getTime()) ? d.toLocaleDateString(localeForLang(trLang()), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-};
+const day = longDay;
 /** Loads a list and gives a way to run an action on it with one error path. */
 function useList<X>(url: string) {
   const { toast, refreshDashboard } = useApp();
@@ -61,9 +58,31 @@ function useList<X>(url: string) {
 }
 const Add = ({ onClick, label }: { onClick: () => void; label: string }) => <button type="button" className="cb-btn sm" onClick={onClick}><Icon n="plus" size={18} />{label}</button>;
 const Empty = ({ rows, label }: { rows: unknown[] | null; label: string }) => (rows?.length ? null : <div className="cb-panel cb-empty">{rows ? label : '…'}</div>);
+/** A deposit or a loan in a list: what it is, how far it has come, how much is there. */
+function Plan({ icon, title, sub, sum, pct, onClick }: { key?: React.Key; icon: IconName; title: string; sub: React.ReactNode; sum: number; pct: number; onClick: () => void }) {
+  return (
+    <button type="button" className="cb-row has-ico" onClick={onClick}>
+      <span className="cb-row-ico"><Icon n={icon} /></span>
+      <span className="cb-row-main">
+        <span className="cb-between"><b>{title}</b><Money v={sum} /></span>
+        <Bar pct={pct} />
+        <small style={{ marginTop: 6 }}>{sub}</small>
+      </span>
+    </button>
+  );
+}
+/** The list on the left and the form to add to it on the right; a phone keeps the form behind a button. */
+function Split({ children, title, form }: { children: React.ReactNode; title: string; form: React.ReactNode }) {
+  return (
+    <div className="cb-cols">
+      <div className="cb-stack">{children}</div>
+      {useLayout() === 'desktop' && <Section title={title}><div className="cb-panel cb-pad">{form}</div></Section>}
+    </div>
+  );
+}
 function Terms({ rates, value, onChange }: { rates: Record<number, number>; value: number; onChange: (n: number) => void }) {
   return (
-    <div className="cb-terms" role="group" aria-label={tr('Строк', 'Term')}>
+    <div className={`cb-terms${Object.keys(rates).length > 4 ? ' many' : ''}`} role="group" aria-label={tr('Строк', 'Term')}>
       {Object.entries(rates).map(([m, r]) => <button key={m} type="button" aria-pressed={Number(m) === value} onClick={() => onChange(Number(m))}>{m} {tr('міс.', 'mo.')}<small>{r}%</small></button>)}
     </div>
   );
@@ -82,26 +101,29 @@ function Savings() {
   const [open, setOpen] = useState<Deposit | null>(null);
   const [goal, setGoal] = useState<Goal | null>(null);
   const live = dep.rows?.filter(d => d.status === 'active' || d.status === 'matured') ?? null;
+  const phone = useLayout() !== 'desktop';
+  const open1 = (b: Record<string, unknown>) => dep.act('/api/deposits', 'POST', b, tr('Депозит відкрито', 'Deposit opened'));
   return (
-    <div className="cb-stack">
-      <Section title={t('dep_title')} action={<Add label={tr('Відкрити', 'Open')} onClick={() => setSheet('deposit')} />}>
+    <Split title={t('dep_open')} form={<DepositForm busy={dep.busy} onSave={open1} />}>
+      <Section title={t('dep_title')} action={phone && <Add label={tr('Відкрити', 'Open')} onClick={() => setSheet('deposit')} />}>
         <Empty rows={live} label={t('dep_no_items')} />
         {!!live?.length && <div className="cb-panel">{live.map(d => (
-          <Row key={d.id} icon="deposit" title={`${d.interest_rate}% · ${d.term_months} ${t('dep_monthly')}`} sub={`${tr('до', 'until')} ${day(d.maturity_date)}`} end={<Money v={d.amount} />} go onClick={() => setOpen(d)} />
+          <Plan key={d.id} icon="deposit" title={`${d.interest_rate}% · ${d.term_months} ${t('dep_monthly')}`} sub={d.status === 'matured' ? tr('Строк минув, можна забрати', 'Matured, ready to collect') : `${tr('до', 'until')} ${day(d.maturity_date)}`} sum={d.amount} pct={d.progress} onClick={() => setOpen(d)} />
         ))}</div>}
       </Section>
       <Section title={tr('Цілі', 'Goals')} action={<Add label={tr('Нова ціль', 'New goal')} onClick={() => setSheet('goal')} />}>
         <Empty rows={goals.rows} label={tr('Цілей поки немає', 'No goals yet')} />
         {!!goals.rows?.length && <div className="cb-panel">{goals.rows.map(g => (
-          <button key={g.id} type="button" className="cb-row" onClick={() => setGoal(g)}>
+          <button key={g.id} type="button" className="cb-row has-ico" onClick={() => setGoal(g)}>
+            <span className="cb-row-ico"><Icon n="goal" /></span>
             <span className="cb-row-main">
-              <span style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}><b>{g.title}</b><span><Money v={g.current_amount} /> <small style={{ display: 'inline' }}>/ <Money v={g.target_amount} /></small></span></span>
+              <span className="cb-between"><b>{g.title}</b><span><Money v={g.current_amount} /> <small style={{ display: 'inline' }}>/ <Money v={g.target_amount} /></small></span></span>
               <Bar pct={g.current_amount / (g.target_amount || 1) * 100} />
             </span>
           </button>
         ))}</div>}
       </Section>
-      {sheet === 'deposit' && <NewDeposit busy={dep.busy} onClose={() => setSheet(null)} onSave={async b => { if (await dep.act('/api/deposits', 'POST', b, tr('Депозит відкрито', 'Deposit opened'))) setSheet(null); }} />}
+      {sheet === 'deposit' && <Sheet title={t('dep_open')} onClose={() => setSheet(null)}><DepositForm focus busy={dep.busy} onSave={async b => { const ok = await open1(b); if (ok) setSheet(null); return ok; }} /></Sheet>}
       {sheet === 'goal' && <NewGoal busy={goals.busy} onClose={() => setSheet(null)} onSave={async b => { if (await goals.act('/api/savings-goals', 'POST', b, tr('Ціль створено ✓', 'Goal created ✓'))) setSheet(null); }} />}
       {goal && <AmountSheet title={goal.title} action={tr('Поповнити', 'Top up')} busy={goals.busy} onClose={() => setGoal(null)}
         onSave={async amount => { if (await goals.act(`/api/savings-goals/${goal.id}/contribute`, 'POST', { amount }, tr('Внесок зараховано ✓', 'Contribution added ✓'))) setGoal(null); }}
@@ -122,24 +144,23 @@ function Savings() {
           </button>
         </Sheet>
       )}
-    </div>
+    </Split>
   );
 }
 
-function NewDeposit({ busy, onClose, onSave }: { busy: boolean; onClose: () => void; onSave: (b: Record<string, unknown>) => void }) {
+type Save = (b: Record<string, unknown>) => Promise<boolean>;
+function DepositForm({ busy, onSave, focus }: { busy: boolean; onSave: Save; focus?: boolean }) {
   const { t } = usePreferences();
   const [v, setV] = useState(''); const [term, setTerm] = useState(12); const [renew, setRenew] = useState(false);
   const n = toAmount(v);
   return (
-    <Sheet title={t('dep_open')} onClose={onClose}>
-      <form className="cb-form" onSubmit={e => { e.preventDefault(); onSave({ amount: n, term_months: term, auto_renew: renew }); }}>
-        <Field label={tr('Сума, від 500 TAX', 'Amount, from 500 TAX')}><input className="cb-in" inputMode="decimal" autoFocus value={v} onChange={e => setV(e.target.value)} /></Field>
-        <Terms rates={DEPOSIT_RATES} value={term} onChange={setTerm} />
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}><span>{t('dep_auto_renew')}</span><Switch on={renew} label={t('dep_auto_renew')} onChange={setRenew} /></div>
-        <dl className="cb-kv"><div><dt>{t('dep_interest')}</dt><dd><Money v={n * DEPOSIT_RATES[term] / 100 * term * 30 / 365} unit="TAX" /></dd></div></dl>
-        <button className="cb-btn main full" disabled={busy || n < 500}>{t('dep_open')}</button>
-      </form>
-    </Sheet>
+    <form className="cb-form" onSubmit={async e => { e.preventDefault(); if (await onSave({ amount: n, term_months: term, auto_renew: renew })) setV(''); }}>
+      <Field label={tr('Сума, від 500 TAX', 'Amount, from 500 TAX')}><input className="cb-in cb-num" inputMode="decimal" autoFocus={focus} placeholder="500" value={v} onChange={e => setV(e.target.value)} /></Field>
+      <Terms rates={DEPOSIT_RATES} value={term} onChange={setTerm} />
+      <div className="cb-between" style={{ alignItems: 'center' }}><span>{t('dep_auto_renew')}</span><Switch on={renew} label={t('dep_auto_renew')} onChange={setRenew} /></div>
+      <dl className="cb-kv"><div><dt>{t('dep_interest')}</dt><dd><Money v={n * DEPOSIT_RATES[term] / 100 * term * 30 / 365} unit="TAX" /></dd></div></dl>
+      <button className="cb-btn main full" disabled={busy || n < 500}>{t('dep_open')}</button>
+    </form>
   );
 }
 function NewGoal({ busy, onClose, onSave }: { busy: boolean; onClose: () => void; onSave: (b: Record<string, unknown>) => void }) {
@@ -166,13 +187,16 @@ function Loans() {
   const live = rows?.filter(c => c.status !== 'closed') ?? null;
   const open = live?.find(c => c.id === openId);
   const pay = (full: boolean) => open && act(`/api/credits/${open.id}/repay`, 'POST', full ? { amount: open.balance_remaining } : {}, full ? tr('Кредит погашено', 'Loan repaid') : tr('Платіж зараховано', 'Payment received'));
+  const phone = useLayout() !== 'desktop';
+  const take: Save = b => act('/api/credits', 'POST', b, tr('Кредит оформлено', 'Loan issued'));
   return (
-    <Section title={tr('Мої кредити', 'My loans')} action={<Add label={tr('Взяти кредит', 'Get a loan')} onClick={() => setMake(true)} />}>
+    <Split title={tr('Взяти кредит', 'Get a loan')} form={<LoanForm busy={busy} onSave={take} />}>
+    <Section title={tr('Мої кредити', 'My loans')} action={phone && <Add label={tr('Взяти кредит', 'Get a loan')} onClick={() => setMake(true)} />}>
       <Empty rows={live} label={tr('Активних кредитів немає', 'No active loans')} />
       {!!live?.length && <div className="cb-panel">{live.map(c => (
-        <Row key={c.id} icon="loan" title={`${c.interest_rate}% · ${c.term_months} ${tr('міс.', 'mo.')}`} go onClick={() => setOpenId(c.id)}
-          sub={c.days_to_payment != null && c.days_to_payment < 0 ? <span style={{ color: 'var(--bad)' }}>{tr('Платіж прострочено', 'Payment overdue')}</span> : `${tr('Платіж', 'Payment')} ${day(c.next_payment_date)}`}
-          end={<Money v={c.balance_remaining} />} />
+        <Plan key={c.id} icon="loan" title={`${c.interest_rate}% · ${c.term_months} ${tr('міс.', 'mo.')}`} onClick={() => setOpenId(c.id)} pct={c.progress}
+          sub={c.days_to_payment != null && c.days_to_payment < 0 ? <span style={{ color: 'var(--bad)' }}>{tr('Платіж прострочено', 'Payment overdue')}</span> : <><Money v={c.monthly_payment} /> · {day(c.next_payment_date)}</>}
+          sum={c.balance_remaining} />
       ))}</div>}
       {open && (
         <Sheet title={tr('Кредит', 'Loan')} onClose={() => setOpenId(null)}>
@@ -191,27 +215,26 @@ function Loans() {
           </div>
         </Sheet>
       )}
-      {make && <NewLoan busy={busy} onClose={() => setMake(false)} onSave={async b => { if (await act('/api/credits', 'POST', b, tr('Кредит оформлено', 'Loan issued'))) setMake(false); }} />}
+      {make && <Sheet title={tr('Взяти кредит', 'Get a loan')} onClose={() => setMake(false)}><LoanForm focus busy={busy} onSave={async b => { const ok = await take(b); if (ok) setMake(false); return ok; }} /></Sheet>}
     </Section>
+    </Split>
   );
 }
-function NewLoan({ busy, onClose, onSave }: { busy: boolean; onClose: () => void; onSave: (b: Record<string, unknown>) => void }) {
+function LoanForm({ busy, onSave, focus }: { busy: boolean; onSave: Save; focus?: boolean }) {
   const [v, setV] = useState(''); const [term, setTerm] = useState(12); const [desc, setDesc] = useState('');
   const n = toAmount(v), r = CREDIT_RATES[term] / 1200;
   const month = n > 0 ? n * r * (1 + r) ** term / ((1 + r) ** term - 1) : 0;
   return (
-    <Sheet title={tr('Взяти кредит', 'Get a loan')} onClose={onClose}>
-      <form className="cb-form" onSubmit={e => { e.preventDefault(); onSave({ amount: n, term_months: term, description: desc.trim() }); }}>
-        <Field label={tr('Сума, 1 000–500 000 TAX', 'Amount, 1,000–500,000 TAX')}><input className="cb-in" inputMode="decimal" autoFocus value={v} onChange={e => setV(e.target.value)} /></Field>
-        <Terms rates={CREDIT_RATES} value={term} onChange={setTerm} />
-        <Field label={tr('На що', 'What for')}><input className="cb-in" value={desc} maxLength={120} onChange={e => setDesc(e.target.value)} /></Field>
-        <dl className="cb-kv">
-          <div><dt>{tr('Платіж на місяць', 'Monthly payment')}</dt><dd><Money v={month} unit="TAX" /></dd></div>
-          <div><dt>{tr('Усього до сплати', 'Total to pay')}</dt><dd><Money v={month * term} unit="TAX" /></dd></div>
-        </dl>
-        <button className="cb-btn main full" disabled={busy || n < 1000 || n > 500000}>{tr('Взяти кредит', 'Get a loan')}</button>
-      </form>
-    </Sheet>
+    <form className="cb-form" onSubmit={async e => { e.preventDefault(); if (await onSave({ amount: n, term_months: term, description: desc.trim() })) { setV(''); setDesc(''); } }}>
+      <Field label={tr('Сума, 1 000–500 000 TAX', 'Amount, 1,000–500,000 TAX')}><input className="cb-in cb-num" inputMode="decimal" autoFocus={focus} placeholder={'1\u00a0000'} value={v} onChange={e => setV(e.target.value)} /></Field>
+      <Terms rates={CREDIT_RATES} value={term} onChange={setTerm} />
+      <Field label={tr('На що', 'What for')}><input className="cb-in" value={desc} maxLength={120} onChange={e => setDesc(e.target.value)} /></Field>
+      <dl className="cb-kv">
+        <div><dt>{tr('Платіж на місяць', 'Monthly payment')}</dt><dd><Money v={month} unit="TAX" /></dd></div>
+        <div><dt>{tr('Усього до сплати', 'Total to pay')}</dt><dd><Money v={month * term} unit="TAX" /></dd></div>
+      </dl>
+      <button className="cb-btn main full" disabled={busy || n < 1000 || n > 500000}>{tr('Взяти кредит', 'Get a loan')}</button>
+    </form>
   );
 }
 
@@ -241,7 +264,6 @@ function Budget() {
     toast(n ? tr('✓ Ліміт встановлено', '✓ Limit set') : tr('✓ Ліміт видалено', '✓ Limit removed'));
     setEdit(null);
   };
-  const now = analytics?.current_month?.total_out ?? 0, was = analytics?.prev_month?.total_out ?? 0;
   return (
     <div className="cb-cols">
       <Section title={tr('Витрати за місяць', 'Spending this month')}>
@@ -252,23 +274,19 @@ function Budget() {
               <button key={c} type="button" className="cb-row has-ico" onClick={() => setEdit(c)}>
                 <span className="cb-row-ico"><Icon n={CATS[c].icon} /></span>
                 <span className="cb-row-main">
-                  <span style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}><b>{catName(c)}</b><span><Money v={s} />{l > 0 && <small style={{ display: 'inline' }}> / <Money v={l} /></small>}</span></span>
-                  {l > 0 ? <Bar pct={s / l * 100} over={s > l} /> : <small>{tr('Без ліміту', 'No limit')}</small>}
+                  <span className="cb-between"><b>{catName(c)}</b><span><Money v={s} />{l > 0 && <small style={{ display: 'inline' }}> / <Money v={l} /></small>}</span></span>
+                  {l > 0 && <Bar pct={s / l * 100} over={s > l} />}
                 </span>
+                {!l && <span className="cb-limit">{tr('Ліміт', 'Limit')}</span>}
               </button>
             );
           })}
         </div>
       </Section>
-      <Section title={tr('Порівняно з минулим', 'Against last month')}>
-        <div className="cb-panel cb-pad">
-          <div className="cb-two">
-            <div><small>{tr('Цей місяць', 'This month')}</small><Money v={now} /></div>
-            <div><small>{tr('Минулий', 'Last month')}</small><Money v={was} /></div>
-          </div>
-        </div>
-        {tips.length > 0 && <div className="cb-stack cb-pad" style={{ gap: 10, borderTop: '1px solid var(--line)' }}>{tips.map(x => <p key={x} className="cb-note">{x}</p>)}</div>}
-      </Section>
+      <div className="cb-stack">
+        <Section title={tr('Рух коштів', 'Money in and out')}><div className="cb-panel cb-pad"><Months rows={analytics?.monthly ?? []} /></div></Section>
+        {tips.length > 0 && <Section title={tr('Цей місяць', 'This month')}><div className="cb-panel">{tips.map(x => <p key={x} className="cb-tip">{x}</p>)}</div></Section>}
+      </div>
       {edit && <AmountSheet title={catName(edit)} label={tr('Ліміт на місяць, TAX', 'Monthly limit, TAX')} action={tr('Встановити ліміт', 'Set the limit')} busy={server.busy} onClose={() => setEdit(null)} onSave={n => save(edit, n)}
         extra={limit(edit) > 0 ? <button type="button" className="cb-link" style={{ justifySelf: 'start' }} onClick={() => save(edit, 0)}>{tr('Прибрати ліміт', 'Remove the limit')}</button> : undefined} />}
     </div>
@@ -283,8 +301,11 @@ function Regular() {
   const { rows, busy, act } = useList<Recurring>('/api/recurring-transactions');
   const [make, setMake] = useState(false);
   const freq = (k: string) => { const f = FREQ.find(x => x[0] === k); return f ? tr(f[1], f[2]) : k; };
+  const phone = useLayout() !== 'desktop';
+  const create: Save = b => act('/api/recurring-transactions', 'POST', b, tr('Регулярний платіж створено ✓', 'Recurring payment created ✓'));
   return (
-    <Section title={tr('Мої платежі', 'My payments')} action={<Add label={tr('Новий', 'New')} onClick={() => setMake(true)} />}>
+    <Split title={tr('Новий платіж', 'New payment')} form={<RegularForm busy={busy} onSave={create} />}>
+    <Section title={tr('Мої платежі', 'My payments')} action={phone && <Add label={tr('Новий', 'New')} onClick={() => setMake(true)} />}>
       <Empty rows={rows} label={tr('Регулярних платежів немає', 'No recurring payments')} />
       {!!rows?.length && <div className="cb-panel">{rows.map(r => (
         <div key={r.id} className="cb-row has-ico cb-reg">
@@ -297,26 +318,26 @@ function Regular() {
           <button type="button" className="cb-ico" aria-label={`${tr('Видалити', 'Delete')}: ${r.title}`} disabled={busy} onClick={() => act(`/api/recurring-transactions/${r.id}`, 'DELETE', null, tr('Платіж видалено', 'Payment removed'))}><Icon n="close" size={18} /></button>
         </div>
       ))}</div>}
-      {make && <NewRegular busy={busy} onClose={() => setMake(false)} onSave={async b => { if (await act('/api/recurring-transactions', 'POST', b, tr('Регулярний платіж створено ✓', 'Recurring payment created ✓'))) setMake(false); }} />}
+      {make && <Sheet title={tr('Регулярний платіж', 'Recurring payment')} onClose={() => setMake(false)}><RegularForm focus busy={busy} onSave={async b => { const ok = await create(b); if (ok) setMake(false); return ok; }} /></Sheet>}
     </Section>
+    </Split>
   );
 }
-function NewRegular({ busy, onClose, onSave }: { busy: boolean; onClose: () => void; onSave: (b: Record<string, unknown>) => void }) {
+function RegularForm({ busy, onSave, focus }: { busy: boolean; onSave: Save; focus?: boolean }) {
   const { t } = usePreferences();
   const today = new Date().toLocaleDateString('sv-SE');
-  const [f, setF] = useState({ title: '', amount: '', to: '', frequency: 'monthly', date: today });
+  const blank = { title: '', amount: '', to: '', frequency: 'monthly', date: today };
+  const [f, setF] = useState(blank);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   return (
-    <Sheet title={tr('Регулярний платіж', 'Recurring payment')} onClose={onClose}>
-      <form className="cb-form" onSubmit={e => { e.preventDefault(); onSave({ title: f.title.trim(), amount: toAmount(f.amount), tx_type: 'transfer', recipient_account: f.to.trim(), frequency: f.frequency, next_run_date: f.date }); }}>
-        <Field label={tr('Назва', 'Name')}><input className="cb-in" autoFocus value={f.title} maxLength={80} onChange={set('title')} /></Field>
-        <Field label={tr('Сума, TAX', 'Amount, TAX')}><input className="cb-in" inputMode="decimal" value={f.amount} onChange={set('amount')} /></Field>
-        <Field label={t('transfer_account_number')}><input className="cb-in" value={f.to} autoComplete="off" onChange={set('to')} /></Field>
-        <Field label={tr('Як часто', 'How often')}><select className="cb-in" value={f.frequency} onChange={set('frequency')}>{FREQ.map(([k, uk, en]) => <option key={k} value={k}>{tr(uk, en)}</option>)}</select></Field>
-        <Field label={tr('Перший платіж', 'First payment')}><input className="cb-in" type="date" min={today} required value={f.date} onChange={set('date')} /></Field>
-        <button className="cb-btn main full" disabled={busy || !f.title.trim() || !f.to.trim() || !(toAmount(f.amount) > 0)}>{tr('Створити', 'Create')}</button>
-      </form>
-    </Sheet>
+    <form className="cb-form" onSubmit={async e => { e.preventDefault(); if (await onSave({ title: f.title.trim(), amount: toAmount(f.amount), tx_type: 'transfer', recipient_account: f.to.trim(), frequency: f.frequency, next_run_date: f.date })) setF(blank); }}>
+      <Field label={tr('Назва', 'Name')}><input className="cb-in" autoFocus={focus} value={f.title} maxLength={80} onChange={set('title')} /></Field>
+      <Field label={tr('Сума, TAX', 'Amount, TAX')}><input className="cb-in" inputMode="decimal" value={f.amount} onChange={set('amount')} /></Field>
+      <Field label={t('transfer_account_number')}><input className="cb-in" value={f.to} autoComplete="off" onChange={set('to')} /></Field>
+      <Field label={tr('Як часто', 'How often')}><select className="cb-in" value={f.frequency} onChange={set('frequency')}>{FREQ.map(([k, uk, en]) => <option key={k} value={k}>{tr(uk, en)}</option>)}</select></Field>
+      <Field label={tr('Перший платіж', 'First payment')}><input className="cb-in" type="date" min={today} required value={f.date} onChange={set('date')} /></Field>
+      <button className="cb-btn main full" disabled={busy || !f.title.trim() || !f.to.trim() || !(toAmount(f.amount) > 0)}>{tr('Створити', 'Create')}</button>
+    </form>
   );
 }
 

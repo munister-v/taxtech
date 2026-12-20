@@ -1,6 +1,6 @@
 """Валютні рахунки, обмін і довідки.
 
-  GET  /api/fx/rates                      — курси з bid/ask
+  GET  /api/fx/rates                      — курси з bid/ask (без входу)
   GET  /api/fx/quote?from&to&amount       — розрахунок обміну без виконання
   GET  /api/fx/accounts                   — основний рахунок TAX і валютні гаманці з IBAN
   POST /api/fx/wallets                    — відкрити гаманець {currency}
@@ -101,8 +101,9 @@ def _tax_tx(conn, account_id: int, direction: str, amount: float, description: s
 
 
 @fx_bp.get('/fx/rates')
-@auth_required
+@rate_limit(120, 60)
 def fx_rates():
+    """Курси однакові для всіх і видні на головній сторінці банку, тож без входу."""
     return jsonify({'ok': True, 'data': {'base': 'TAX', 'spread': fx.SPREAD, 'rates': fx.rates(),
                                          'updated_at': datetime.now(timezone.utc).strftime('%Y-%m-%d %H:00 UTC')}})
 

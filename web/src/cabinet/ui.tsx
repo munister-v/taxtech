@@ -1,6 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { tr } from '../appI18n';
+import { tr, trLang } from '../appI18n';
+import { localeForLang } from '../core';
 
 const PATHS = {
   home: 'M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z',
@@ -33,7 +34,7 @@ const PATHS = {
   exchange: 'M4 9h14l-4-4M20 15H6l4 4',
   deposit: 'M5 11h14v9H5zM8 11V8a4 4 0 018 0v3',
   goal: 'M6 21V4M6 5h12l-2.5 4L18 13H6',
-  loan: 'M12 3v18M16 7.5C16 6 14.2 5 12 5S8 6 8 8s1.8 2.7 4 3.2 4 1.3 4 3.4S14.2 18 12 18s-4-1.2-4-2.8',
+  loan: 'M18 6L6 18M7.500 5a2.500 2.500 0 100 5 2.500 2.500 0 000-5zM16.500 14a2.500 2.500 0 100 5 2.500 2.500 0 000-5z',
   repeat: 'M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5',
   lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3',
   snow: 'M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9',
@@ -70,7 +71,7 @@ export function Money({ v, sign, unit }: { v: number; sign?: 'in' | 'out'; unit?
   );
 }
 
-export function Section({ title, action, children }: { title?: string; action?: React.ReactNode; children: React.ReactNode }) {
+export function Section({ title, action, children }: { key?: React.Key; title?: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="cb-sec">
       {(title || action) && <header><h2>{title}</h2>{action}</header>}
@@ -111,6 +112,34 @@ export function Seg<V extends string | number>({ value, options, onChange, label
 
 export function Bar({ pct, over }: { pct: number; over?: boolean }) {
   return <span className={`cb-bar${over ? ' over' : ''}`} style={{ display: 'block' }}><span style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} /></span>;
+}
+
+/** Six months of money in and out. Pointing at a month (or tabbing to it) puts its sums in the line above. */
+export function Months({ rows, hidden }: { rows: { month: string; total_in: number; total_out: number }[]; hidden?: boolean }) {
+  const [at, setAt] = useState<number | null>(null);
+  const top = Math.max(1, ...rows.flatMap(r => [r.total_in, r.total_out]));
+  const cur = rows[at ?? rows.length - 1];
+  if (!cur) return null;
+  const name = (m: string, month: 'short' | 'long') => new Date(`${m}-01T00:00:00`).toLocaleDateString(localeForLang(trLang()), { month });
+  const sum = (v: number, sign: 'in' | 'out') => (hidden ? '••••' : <Money v={v} sign={sign} />);
+  return (
+    <div className="cb-months" onMouseLeave={() => setAt(null)}>
+      <div className="cb-months-sum" aria-live="off">
+        <div><small><i className="in" />{tr('Надходження', 'Income')}</small>{sum(cur.total_in, 'in')}</div>
+        <div><small><i />{tr('Витрати', 'Spending')}</small>{sum(cur.total_out, 'out')}</div>
+        <span>{name(cur.month, 'long')}</span>
+      </div>
+      <div className="cb-months-plot">
+        {rows.map((r, i) => (
+          <button key={r.month} type="button" className={r === cur ? 'on' : ''} onMouseEnter={() => setAt(i)} onFocus={() => setAt(i)} onBlur={() => setAt(null)} onClick={() => setAt(i)}
+            aria-label={hidden ? name(r.month, 'long') : `${name(r.month, 'long')}: ${tr('Надходження', 'Income')} ${Math.round(r.total_in)}, ${tr('Витрати', 'Spending')} ${Math.round(r.total_out)}`}>
+            <span><i className="in" style={{ height: `${r.total_in / top * 100}%` }} /><i style={{ height: `${r.total_out / top * 100}%` }} /></span>
+            <small>{name(r.month, 'short').replace('.', '')}</small>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {

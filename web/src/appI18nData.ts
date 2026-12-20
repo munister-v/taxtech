@@ -263,6 +263,18 @@ const ROWS: Record<string, Row> = {
   'Overdue': ['Scaduta', 'Überfällig', 'Просрочено'],
   'Cancelled': ['Annullato', 'Storniert', 'Отменено'],
   'Expired': ['Scaduto', 'Abgelaufen', 'Истёк срок'],
+  'Matured, ready to collect': ['Scaduto, pronto da ritirare', 'Abgelaufen, kann abgeholt werden', 'Срок истёк, можно забрать'],
+  'Limit': ['Limite', 'Limit', 'Лимит'],
+  'Money in and out': ['Entrate e uscite', 'Ein- und Ausgänge', 'Движение средств'],
+  'Open a deposit': ['Apri un deposito', 'Festgeld eröffnen', 'Открыть вклад'],
+  'up to 14% a year': ['fino al 14% annuo', 'bis zu 14 % im Jahr', 'до 14% годовых'],
+  'Loan payment': ['Rata del prestito', 'Kreditrate', 'Платёж по кредиту'],
+  'Upcoming payments': ['Prossimi pagamenti', 'Anstehende Zahlungen', 'Ближайшие платежи'],
+  'After the payment': ['Dopo il pagamento', 'Nach der Zahlung', 'После платежа'],
+  'Recent top-ups': ['Ricariche recenti', 'Letzte Aufladungen', 'Последние пополнения'],
+  'Loan received': ['Prestito ricevuto', 'Kredit erhalten', 'Кредит получен'],
+  'Account top-up': ['Ricarica del conto', 'Kontoaufladung', 'Пополнение счёта'],
+  'Spending': ['Uscite', 'Ausgaben', 'Расходы'],
 };
 
 export const APP_I18N: Record<'it' | 'de' | 'ru', Record<string, string>> = { it: {}, de: {}, ru: {} };

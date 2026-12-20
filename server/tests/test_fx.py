@@ -91,3 +91,12 @@ def test_certificates_issue_verify_and_pdf(client):
     assert client.post('/api/fx/certificates', json={'type': 'nope'}, headers=h).status_code == 400
     other = _login(client)
     assert client.get(f"/api/fx/certificates/{doc['code']}.pdf", headers=other).status_code == 404
+
+
+def test_rates_are_public_but_accounts_are_not(client):
+    r = client.get('/api/fx/rates')
+    assert r.status_code == 200
+    rates = r.get_json()['data']['rates']
+    assert [x['currency'] for x in rates] == list(fx.SUPPORTED) and all(x['bid'] < x['mid'] < x['ask'] for x in rates)
+    assert client.get('/api/fx/accounts').status_code == 401
+    assert client.get('/api/fx/quote?from=TAX&to=EUR&amount=10').status_code == 401

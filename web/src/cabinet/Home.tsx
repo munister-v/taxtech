@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { CARD_VARIANTS, DESIGN_TO_VARIANT, PremiumCard, apiCardToData, apiRequest, fmtDateLabel, fmtTime, useApp, useBankData, useLayout, usePreferences, type TxItem } from '../core';
+import { CARD_VARIANTS, DESIGN_TO_VARIANT, apiRequest, fmtDateLabel, fmtTime, useApp, useBankData, useLayout, usePreferences, type TxItem } from '../core';
 import { tr } from '../appI18n';
-import { CATS, catName, catOf, txTitle } from './data';
-import { Bar, Icon, Money, Row, Section } from './ui';
+import { CATS, catName, catOf, longDay, txTitle } from './data';
+import { Icon, Money, Months, Row, Section } from './ui';
 
 export function TxRow({ tx, onClick, day }: { key?: React.Key; tx: TxItem; onClick?: () => void; day?: boolean }) {
   const { lang } = usePreferences();
@@ -17,30 +17,36 @@ export function TxRow({ tx, onClick, day }: { key?: React.Key; tx: TxItem; onCli
 }
 
 interface Wallet { currency: string; balance: number; iban_pretty: string }
-interface Product { id: number; amount?: number; balance_remaining?: number; interest_rate: number; status: string }
+interface Deposit { id: number; amount: number; interest_rate: number; status: string }
+interface Loan { id: number; balance_remaining: number; monthly_payment: number; next_payment_date: string; status: string }
+interface Goal { id: number; title: string; target_amount: number; current_amount: number }
+interface Regular { id: number; title: string; amount: number; next_run_date?: string; is_active: boolean | number }
 const list = <X,>(url: string, set: (x: X[]) => void) => apiRequest<X[] | { accounts: X[] }>(url).then(d => set(Array.isArray(d) ? d : d.accounts)).catch(() => {});
 
 export default function Home() {
-  const { account, cards, transactions, user, openTransfer, goTo, toast } = useApp();
+  const { account, cards, transactions, openTransfer, goTo, toast } = useApp();
   const { analytics } = useBankData();
   const { t } = usePreferences();
   const phone = useLayout() !== 'desktop';
   const [hidden, setHidden] = useState(() => localStorage.getItem('tt-balance-hidden') === '1');
   const hide = () => setHidden(h => { localStorage.setItem('tt-balance-hidden', h ? '0' : '1'); return !h; });
   const [wallets, setWallets] = useState<Wallet[]>([]);
-  const [deposits, setDeposits] = useState<Product[]>([]);
-  const [loans, setLoans] = useState<Product[]>([]);
+  const [deposits, setDeposits] = useState<Deposit[]>([]);
+  const [loans, setLoans] = useState<Loan[]>([]);
+  const [goals, setGoals] = useState<Goal[]>([]);
+  const [regular, setRegular] = useState<Regular[]>([]);
   const balance = Number(account?.balance ?? 0);
-  useEffect(() => { list('/api/fx/accounts', setWallets); list('/api/deposits', setDeposits); list('/api/credits', setLoans); }, [balance]);
+  useEffect(() => {
+    list('/api/fx/accounts', setWallets); list('/api/deposits', setDeposits); list('/api/credits', setLoans);
+    list('/api/savings-goals', setGoals); list('/api/recurring-transactions', setRegular);
+  }, [balance]);
 
-  const open = cards.filter(c => c.status !== 'closed');
-  const main = open.find(c => c.is_primary) ?? open[0];
-  const last4 = (main?.masked_number || '').slice(-4);
-  const month = analytics?.current_month;
-  const inn = month?.total_in ?? 0, out = month?.total_out ?? 0, top = Math.max(inn, out, 1);
-  const recent = [...transactions].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, phone ? 5 : 8);
+  const open = cards.filter(c => c.status !== 'closed').sort((a, b) => Number(!!b.is_primary) - Number(!!a.is_primary));
+  const recent = [...transactions].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, phone ? 5 : 7);
   const sum = (v: number, sign?: 'in' | 'out') => (hidden ? '••••' : <Money v={v} sign={sign} />);
   const saved = deposits.filter(d => d.status === 'active' || d.status === 'matured'), owed = loans.filter(c => c.status !== 'closed');
+  const add = (xs: number[]) => xs.reduce((s, x) => s + Number(x || 0), 0);
+  const many = (title: string, n: number) => (n > 1 ? `${title} · ${n}` : title);
 
   const copy = () => {
     if (account?.account_number) navigator.clipboard?.writeText(account.account_number).then(() => toast(tr('Номер рахунку скопійовано', 'Account number copied'))).catch(() => {});
@@ -61,6 +67,15 @@ export default function Home() {
         <button type="button" className="cb-btn" onClick={() => openTransfer('topup')}><Icon n="topup" />{t('quick_topup')}</button>
         {!phone && <button type="button" className="cb-btn" onClick={() => goTo('finance', 'exchange')}><Icon n="exchange" />{tr('Обміняти', 'Exchange')}</button>}
       </div>
+      {open.length > 0 && (
+        <div className="cb-acct-cards">
+          {open.slice(0, phone ? 1 : 3).map(c => (
+            <button key={c.id} type="button" onClick={() => goTo('cards')}>
+              <CardThumb design={c.design} /><span><b className="cb-num">•• {(c.masked_number || '').slice(-4)}</b><small>{c.status === 'blocked' ? t('card_frozen_status') : c.is_primary ? tr('Головна картка', 'Main card') : t('card_virtual')}</small></span>
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   );
   const operations = recent.length ? (
@@ -77,35 +92,43 @@ export default function Home() {
       </div>
     </Section>
   );
-  const cardTile = main && (phone
-    ? <div className="cb-panel"><Row lead={<CardThumb design={main.design} />} title={tr('Головна картка', 'Main card')} sub={`•• ${last4}`} go onClick={() => goTo('cards')} /></div>
-    : <section className="cb-panel" style={{ padding: 20 }}>
-        <button type="button" className="cb-cardbtn" onClick={() => goTo('cards')} aria-label={`${tr('Картки', 'Cards')} •• ${last4}`}><PremiumCard {...apiCardToData(main, (user?.full_name || '').toUpperCase())} /></button>
-      </section>);
+
   const others = wallets.filter(w => w.currency !== 'TAX');
-  const products = others.length + saved.length + owed.length > 0 && (
+  const products = (
     <Section title={tr('Мої продукти', 'My products')}>
       <div className="cb-panel">
-        {others.map(w => <Row key={w.currency} title={`${tr('Рахунок', 'Account')} ${w.currency}`} sub={w.iban_pretty} end={sum(w.balance)} onClick={() => goTo('finance', 'exchange')} />)}
-        {saved.map(d => <Row key={`d${d.id}`} title={t('dep_title')} sub={`${d.interest_rate}%`} end={sum(d.amount ?? 0)} onClick={() => goTo('finance', 'savings')} />)}
-        {owed.map(c => <Row key={`c${c.id}`} title={tr('Кредит', 'Loan')} sub={`${c.interest_rate}%`} end={sum(-(c.balance_remaining ?? 0))} onClick={() => goTo('finance', 'loans')} />)}
+        {others.map(w => <Row key={w.currency} lead={<span className="cb-row-ico">{w.currency}</span>} title={`${tr('Рахунок', 'Account')} ${w.currency}`} end={sum(w.balance)} onClick={() => goTo('finance', 'exchange')} />)}
+        {saved.length > 0
+          ? <Row icon="deposit" title={many(t('dep_title'), saved.length)} end={sum(add(saved.map(d => d.amount)))} onClick={() => goTo('finance', 'savings')} />
+          : <Row icon="deposit" title={tr('Відкрити депозит', 'Open a deposit')} sub={tr('до 14% річних', 'up to 14% a year')} go onClick={() => goTo('finance', 'savings')} />}
+        {goals.length > 0 && <Row icon="goal" title={many(tr('Цілі', 'Goals'), goals.length)} end={sum(add(goals.map(g => g.current_amount)))} onClick={() => goTo('finance', 'savings')} />}
+        {owed.length > 0 && <Row icon="loan" title={many(tr('Кредити', 'Loans'), owed.length)} end={sum(-add(owed.map(c => c.balance_remaining)))} onClick={() => goTo('finance', 'loans')} />}
       </div>
     </Section>
   );
-  const monthTile = (
-    <Section title={tr('Цей місяць', 'This month')}>
-      <div className="cb-panel cb-pad cb-flow">
-        <div className="in"><div><span>{t('filter_income')}</span>{sum(inn, 'in')}</div><Bar pct={inn / top * 100} /></div>
-        <div><div><span>{t('filter_outcome')}</span>{sum(out, 'out')}</div><Bar pct={out / top * 100} /></div>
-      </div>
+
+  // What leaves the account next: loan instalments and recurring payments, nearest first.
+  const due = [
+    ...owed.map(c => ({ key: `c${c.id}`, title: tr('Платіж за кредитом', 'Loan payment'), date: c.next_payment_date, amount: c.monthly_payment, icon: 'loan' as const, page: 'loans' })),
+    ...regular.filter(r => r.is_active && r.next_run_date).map(r => ({ key: `r${r.id}`, title: r.title, date: String(r.next_run_date), amount: r.amount, icon: 'repeat' as const, page: 'regular' })),
+  ].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
+  const upcoming = due.length > 0 && (
+    <Section title={tr('Найближчі платежі', 'Upcoming payments')}>
+      <div className="cb-panel">{due.map(x => <Row key={x.key} icon={x.icon} title={x.title} sub={longDay(x.date, false)} end={sum(x.amount)} onClick={() => goTo('finance', x.page)} />)}</div>
+    </Section>
+  );
+  const months = analytics?.monthly ?? [];
+  const flow = months.length > 0 && (
+    <Section title={tr('Рух коштів', 'Money in and out')}>
+      <div className="cb-panel cb-pad"><Months rows={months} hidden={hidden} /></div>
       <button type="button" className="cb-foot" onClick={() => goTo('finance', 'budget')}>{tr('Бюджет', 'Budget')}</button>
     </Section>
   );
   return (
     <div className="cb-page">
       {phone
-        ? <div className="cb-stack">{accountTile}{cardTile}{operations}{products}{monthTile}</div>
-        : <div className="cb-cols"><div className="cb-stack">{accountTile}{operations}</div><div className="cb-stack">{cardTile}{products}{monthTile}</div></div>}
+        ? <div className="cb-stack">{accountTile}{operations}{upcoming}{products}{flow}</div>
+        : <div className="cb-cols"><div className="cb-stack">{accountTile}{operations}</div><div className="cb-stack">{flow}{upcoming}{products}</div></div>}
     </div>
   );
 }

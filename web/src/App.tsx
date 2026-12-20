@@ -1,5 +1,5 @@
 import './index.css';
-import BankLanding from './BankLanding';
+import Landing from './landing/Landing';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { setTrLang } from './appI18n';
 import {
@@ -135,7 +135,7 @@ export default function App({ initialAuthView }: { initialAuthView?: 'login' | '
 
   const prefs: PreferencesCtxType = { profilePhoto, setProfilePhotoValue, lang, setLang: l => { setStoredLanguage(l); setLangState(l); }, t };
 
-  if (!authed && authView === 'promo') return <BankLanding onAuth={m => { if (m !== 'app') setAuthView(m); }} />;
+  if (!authed && authView === 'promo') return <Landing onAuth={m => { if (m !== 'app') { history.pushState(null, '', '/#' + m); setAuthView(m); } }} />;
   if (!authed) {
     return (
       <PreferencesCtx.Provider value={prefs}>

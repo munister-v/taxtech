@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { apiRequest, useApp, usePreferences } from '../core';
+import { apiRequest, useApp, useLayout, usePreferences } from '../core';
 import { tr } from '../appI18n';
-import { Field, Money, Row, Section, idem, toAmount } from './ui';
+import { longDay } from './data';
+import { Field, Icon, Money, Row, Section, idem, toAmount, type IconName } from './ui';
 
 interface Challenge { challenge_id: string; demo_otp: string; masked_phone: string; expires_in: number }
 type Mode = 'by_account' | 'by_card' | 'topup';
@@ -11,11 +12,15 @@ export default function Transfer() {
   const { sub, goTo } = useApp();
   const { t } = usePreferences();
   const mode: Mode = sub === 'by_card' || sub === 'topup' ? sub : 'by_account';
-  const tabs: [Mode, string][] = [['by_account', tr('На рахунок', 'To an account')], ['by_card', tr('На картку', 'To a card')], ['topup', t('quick_topup')]];
+  const phone = useLayout() !== 'desktop';
+  const kinds: [string, string, IconName, (() => void)?][] = [
+    ['by_account', tr('На рахунок', 'To an account'), 'user'], ['by_card', tr('На картку', 'To a card'), 'card'], ['topup', t('quick_topup'), 'topup'],
+    ...(phone ? [] : [['regular', tr('Регулярні платежі', 'Recurring payments'), 'repeat', () => goTo('finance', 'regular')], ['exchange', tr('Обмін валют', 'Currency exchange'), 'exchange', () => goTo('finance', 'exchange')]] as [string, string, IconName, () => void][]),
+  ];
   return (
     <div className="cb-page">
       <div className="cb-head"><h1>{tr('Платежі', 'Payments')}</h1></div>
-      <nav className="cb-subs" aria-label={tr('Платежі', 'Payments')}>{tabs.map(([k, label]) => <button key={k} type="button" aria-current={k === mode ? 'page' : undefined} onClick={() => goTo('transfer', k)}>{label}</button>)}</nav>
+      <nav className="cb-kinds" aria-label={tr('Платежі', 'Payments')}>{kinds.map(([k, label, icon, go]) => <button key={k} type="button" aria-current={k === mode ? 'page' : undefined} onClick={go ?? (() => goTo('transfer', k))}><Icon n={icon} size={22} /><span>{label}</span></button>)}</nav>
       <Pay key={mode} mode={mode} />
     </div>
   );
@@ -31,10 +36,15 @@ function Pay({ mode }: { key?: React.Key; mode: Mode }) {
   const [done, setDone] = useState(false);
   const n = toAmount(v);
   const recent = useMemo(() => {
-    const seen = new Map<string, string>();
-    for (const x of transactions) if (x.direction === 'out' && x.tx_type === 'transfer' && x.related_account && !seen.has(x.related_account)) seen.set(x.related_account, x.description);
-    return [...seen].slice(0, 5);
-  }, [transactions]);
+    const seen = new Map<string, { acc: string; sub: string; amount: number }>();
+    for (const x of transactions) {
+      if (topup ? x.tx_type !== 'topup' : x.direction !== 'out' || x.tx_type !== 'transfer' || !x.related_account) continue;
+      const key = topup ? String(x.amount) : x.related_account!;
+      if (!seen.has(key)) seen.set(key, { acc: key, sub: longDay(x.created_at.slice(0, 10), false), amount: x.amount });
+    }
+    return [...seen.values()].slice(0, 5);
+  }, [transactions, topup]);
+  const have = Number(account?.balance ?? 0), after = topup ? have + n : have - n;
 
   const send = async (session?: string) => {
     setBusy(true); setErr('');
@@ -82,7 +92,8 @@ function Pay({ mode }: { key?: React.Key; mode: Mode }) {
       <div className="cb-pay-end">
         {topup && <div className="cb-chips">{[500, 1000, 5000, 10000].map(x => <button key={x} type="button" className="cb-btn sm" onClick={() => setV(String(x))}>{x.toLocaleString('uk-UA')}</button>)}</div>}
         {err && <p className="cb-err" role="alert">{err}</p>}
-        <button className="cb-btn main" style={{ minWidth: 200 }} disabled={busy || !(n > 0) || (!topup && !to.trim())}>{busy ? '…' : topup ? t('quick_topup') : tr('Переказати', 'Transfer')}</button>
+        {after < 0 && <p className="cb-err">{tr('Недостатньо коштів', 'Not enough money')}</p>}
+        <button className="cb-btn main" style={{ minWidth: 200 }} disabled={busy || !(n > 0) || after < 0 || (!topup && !to.trim())}>{busy ? '…' : topup ? t('quick_topup') : tr('Переказати', 'Transfer')}</button>
       </div>
     </form>
   );
@@ -91,11 +102,13 @@ function Pay({ mode }: { key?: React.Key; mode: Mode }) {
       {main}
       <div className="cb-stack">
         <Section title={topup ? tr('Рахунок', 'Account') : tr('З рахунку', 'From account')}>
-          <div className="cb-panel"><Row title={account?.account_number ?? ''} sub="TAX" end={<Money v={Number(account?.balance ?? 0)} />} /></div>
+          <div className="cb-panel"><Row title={account?.account_number ?? ''} sub="TAX" end={<Money v={have} />} />{n > 0 && after >= 0 && !done && <Row title={tr('Після платежу', 'After the payment')} end={<Money v={after} />} />}</div>
         </Section>
-        {mode === 'by_account' && recent.length > 0 && !ask && !done && (
-          <Section title={tr('Останні отримувачі', 'Recent recipients')}>
-            <div className="cb-panel">{recent.map(([acc, name]) => <Row key={acc} title={acc} sub={name} onClick={() => setTo(acc)} />)}</div>
+        {mode !== 'by_card' && recent.length > 0 && !ask && !done && (
+          <Section title={topup ? tr('Останні поповнення', 'Recent top-ups') : tr('Останні отримувачі', 'Recent recipients')}>
+            <div className="cb-panel">{recent.map(x => topup
+              ? <Row key={x.acc} title={<Money v={x.amount} />} sub={x.sub} go onClick={() => setV(x.acc.replace('.', ','))} />
+              : <Row key={x.acc} title={x.acc} sub={x.sub} end={<Money v={x.amount} />} onClick={() => setTo(x.acc)} />)}</div>
           </Section>
         )}
       </div>

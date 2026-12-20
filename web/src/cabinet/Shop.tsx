@@ -35,7 +35,7 @@ function check(name: string, phone: string, addr: string) {
 function Photo({ p }: { p: Product }) {
   const [bad, setBad] = useState(false);
   useEffect(() => setBad(false), [p.image_url]);
-  return <span className="cb-photo">{p.image_url && !bad ? <img src={p.image_url} alt="" loading="lazy" onError={() => setBad(true)} /> : <Icon n="bag" size={32} />}</span>;
+  return <span className={`cb-photo${live(p) ? '' : ' whole'}`}>{p.image_url && !bad ? <img src={p.image_url} alt="" loading="lazy" onError={() => setBad(true)} /> : <Icon n="bag" size={32} />}</span>;
 }
 
 export default function Shop() {

@@ -48,12 +48,13 @@ export default function Login({ onLogin, initialMode, onBack }: { onLogin: () =>
           <i aria-hidden="true" style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: markSvg }} /><span>TaxTech</span>
         </button>
       </header>
+      <div className="cb-enter">
       <div className="cb-login">
         <h1>{reg ? tr('Відкрийте рахунок', 'Open an account') : tr('Вхід', 'Sign in')}</h1>
         <nav className="cb-subs" aria-label="TaxTech">
           {([['login', tr('Увійти', 'Sign in')], ['register', tr('Новий рахунок', 'New account')]] as const).map(([k, label]) => <button key={k} type="button" aria-current={k === mode ? 'page' : undefined} onClick={() => { setMode(k); setErr(''); }}>{label}</button>)}
         </nav>
-        <form className="cb-panel cb-pad cb-form" onSubmit={submit}>
+        <form className="cb-form" onSubmit={submit}>
           {reg ? <>
             <Field label={t('full_name_label')}><input className="cb-in" autoComplete="name" required value={f.full_name} onChange={set('full_name')} /></Field>
             <Field label={t('profile_phone')}><input className="cb-in" type="tel" autoComplete="tel" placeholder="+380" required value={f.phone} onChange={set('phone')} /></Field>
@@ -71,6 +72,8 @@ export default function Login({ onLogin, initialMode, onBack }: { onLogin: () =>
           {!reg && face && <button type="button" className="cb-btn full" disabled={busy} onClick={byFace}><Icon n="face" />{t('login_with_face_id')}</button>}
           {!reg && <button type="button" className="cb-link" style={{ justifySelf: 'center' }} onClick={() => setErr(t('forgot_password_contact_support'))}>{t('forgot_password')}</button>}
         </form>
+      </div>
+      <div className="cb-enter-pic" aria-hidden="true" />
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ type Modal = 'pin' | 'design' | 'new' | 'topup' | 'close' | null;
 
 export default function Cards() {
   const { t } = usePreferences();
-  const { cards: all, user, toast, refreshDashboard, sub, goTo } = useApp();
+  const { cards: all, account, user, toast, refreshDashboard, sub, goTo } = useApp();
   const { refresh } = useBankData();
   const cards = all.filter(c => c.status !== 'closed');
   const [at, setAt] = useState(readSelectedCardIndex);
@@ -56,6 +56,11 @@ export default function Cards() {
                 <CardBack bg={face.bg} image={face.image} expiry={card.expiry_display || ''} name={holder} last4={last4(card)} revealed={secret} toast={toast} />
               </div>
             </div>
+            <dl className="cb-kv cb-cardkv">
+              <div><dt>{tr('Номер картки', 'Card number')}</dt><dd className="cb-num">•••• {last4(card)}</dd></div>
+              <div><dt>{tr('Діє до', 'Valid until')}</dt><dd className="cb-num">{card.expiry_display || '—'}</dd></div>
+              {account?.account_number && <div><dt>{tr('Рахунок', 'Account')}</dt><dd className="cb-num">{account.account_number}</dd></div>}
+            </dl>
             {cards.length > 1 && (
               <div className="cb-thumbs">
                 {cards.map((c, i) => <button key={c.id} type="button" aria-pressed={i === idx} aria-label={`•• ${last4(c)}`} onClick={() => setAt(i)}><CardThumb design={c.design} number={last4(c)} small={false} /></button>)}
