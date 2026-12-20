@@ -56,6 +56,7 @@ class PaymentCore:
         amount: float,
         description: str,
         idempotency_key: Optional[str] = None,
+        scheduled: bool = False,
     ) -> dict:
         """Виконує переказ через state machine з перевіркою шахрайства.
 
@@ -109,6 +110,7 @@ class PaymentCore:
             balance=float(sender['balance']),
             description=description,
             recipient_account_id=recipient['id'],
+            scheduled=scheduled,
         )
 
         # ── 3. Створюємо order у статусі pending ─────────────────────────────

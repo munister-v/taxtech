@@ -1281,8 +1281,13 @@ class FraudEngine:
         description: str = '',
         recipient_account_id: Optional[int] = None,
         layers: Optional[Iterable[str]] = None,
+        scheduled: bool = False,
     ) -> RiskResult:
         """Оцінює переказ і повертає RiskResult.
+
+        scheduled — платіж за розкладом, який задав сам власник (recurring_service).
+        Однакові суми через рівні проміжки одному отримувачу тут норма, тому правила про
+        ритм, прогресію сум і частку одного отримувача не запускаємо. Решта правил діє.
 
         layers — необов'язковий підмножина {'l1', 'l2', 'l3'}: які шари
         запускати. None (за замовчуванням) = усі три шари, тобто поведінка
@@ -1344,16 +1349,18 @@ class FraudEngine:
         # ── Layer 3: тяжкі ────────────────────────────────────────────────────
         result.layers_run.append('l3')
         r(self._freq_esc.evaluate, account_id, result)
-        r(self._entropy.evaluate,  account_id, result)
+        if not scheduled:
+            r(self._entropy.evaluate, account_id, result)
 
         if recipient_account:
             r(self._duplicate.evaluate,       account_id, recipient_account, amount, result)
             r(self._split.evaluate,           account_id, recipient_account, amount, result)
-            r(self._progression.evaluate,     account_id, recipient_account, amount, result)
+            if not scheduled:
+                r(self._progression.evaluate,   account_id, recipient_account, amount, result)
+                r(self._concentration.evaluate, account_id, recipient_account, result)
             r(self._new_recv.evaluate,        account_id, recipient_account,
                                               recipient_account_id or 0, result)
             r(self._new_recv_large.evaluate,  account_id, recipient_account, amount, result)  # NEW
-            r(self._concentration.evaluate,   account_id, recipient_account, result)
             r(self._graph.evaluate,           account_id, recipient_account, result)
 
         if recipient_account_id:

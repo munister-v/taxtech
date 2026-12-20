@@ -28,7 +28,7 @@ class AccountService:
         self.features.add_audit_log(user_id, 'topup', f'Поповнення на {amount:.2f} TAX.')
         return self.get_main_account(user_id)
 
-    def transfer(self, user_id: int, recipient_account_number: str, amount: float, description: str, idempotency_key: str | None = None) -> dict:
+    def transfer(self, user_id: int, recipient_account_number: str, amount: float, description: str, idempotency_key: str | None = None, scheduled: bool = False) -> dict:
         from ..services.payment_core import PaymentCore
         validate_positive_amount(amount)
         core = PaymentCore()
@@ -38,6 +38,7 @@ class AccountService:
             amount=amount,
             description=description,
             idempotency_key=idempotency_key,
+            scheduled=scheduled,
         )
         # Check budget limit for sender
         try:

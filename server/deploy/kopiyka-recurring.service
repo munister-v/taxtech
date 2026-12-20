@@ -1,0 +1,16 @@
+[Unit]
+Description=TaxTech: списання регулярних платежів
+After=network.target kopiyka-bank.service
+
+[Service]
+Type=oneshot
+User=kopiyka
+Group=kopiyka
+WorkingDirectory=/opt/kopiyka/server
+EnvironmentFile=/opt/kopiyka/server/.env
+ExecStart=/opt/kopiyka/venv/bin/python scripts/run_recurring.py
+TimeoutStartSec=240
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/kopiyka/server/database

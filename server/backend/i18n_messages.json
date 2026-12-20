@@ -143,6 +143,12 @@
 "Schuld nicht gefunden.",
 "Debito non trovato."
 ],
+"Бракує коштів на регулярний платіж": [
+"Not enough money for a recurring payment",
+"Не хватает денег на регулярный платёж",
+"Guthaben reicht nicht für einen Dauerauftrag",
+"Fondi insufficienti per un pagamento ricorrente"
+],
 "Бюджет майже вичерпано (%@)": [
 "Budget almost used up (%@)",
 "Бюджет почти исчерпан (%@)",
@@ -287,6 +293,12 @@
 "%@% des Limits von %@ TAX ausgegeben",
 "Speso il %@% del limite di %@ TAX"
 ],
+"Вкажіть рахунок отримувача.": [
+"Enter the recipient account.",
+"Укажите счёт получателя.",
+"Geben Sie das Konto des Empfängers an.",
+"Inserisci il conto del destinatario."
+],
 "Вкажіть телефон або пошту.": [
 "Enter a phone number or email.",
 "Укажите телефон или почту.",
@@ -358,6 +370,12 @@
 "Дата следующего выполнения обязательна.",
 "Das Datum der nächsten Ausführung ist erforderlich.",
 "La data della prossima esecuzione è obbligatoria."
+],
+"Дата першого платежу вже минула.": [
+"The first payment date has already passed.",
+"Дата первого платежа уже прошла.",
+"Das Datum der ersten Zahlung liegt in der Vergangenheit.",
+"La data del primo pagamento è già passata."
 ],
 "Демо-нарахування вимкнено на цьому середовищі.": [
 "Demo credits are turned off in this environment.",
@@ -809,6 +827,12 @@
 "Eingegangen",
 "Entrate"
 ],
+"Назва - до 80 символів.": [
+"The name can be up to 80 characters.",
+"Название - до 80 символов.",
+"Der Name darf höchstens 80 Zeichen haben.",
+"Il nome può avere al massimo 80 caratteri."
+],
 "Назва картки - до %@ символів.": [
 "The card name can be up to %@ characters.",
 "Название карты — до %@ символов.",
@@ -934,6 +958,12 @@
 "Токен Apple не передан.",
 "Das Apple-Token wurde nicht übergeben.",
 "Il token Apple non è stato fornito."
+],
+"Невідома періодичність платежу.": [
+"Unknown payment frequency.",
+"Неизвестная периодичность платежа.",
+"Unbekannte Zahlungshäufigkeit.",
+"Frequenza di pagamento sconosciuta."
 ],
 "Невідомий вид документа.": [
 "Unknown document type.",
@@ -1096,6 +1126,12 @@
 "Некорректная дата окончания депозита.",
 "Ungültiges Enddatum der Einlage.",
 "Data di scadenza del deposito non valida."
+],
+"Некоректна дата першого платежу.": [
+"The first payment date is not valid.",
+"Некорректная дата первого платежа.",
+"Das Datum der ersten Zahlung ist ungültig.",
+"La data del primo pagamento non è valida."
 ],
 "Некоректна кількість товару.": [
 "Invalid product quantity.",
@@ -1523,6 +1559,24 @@
 "Ein Sandbox-Konto wurde automatisch angelegt (TAX-Token).",
 "Un conto sandbox è stato creato automaticamente (token TAX)."
 ],
+"Регулярний платіж виконано": [
+"Recurring payment made",
+"Регулярный платёж выполнен",
+"Dauerauftrag ausgeführt",
+"Pagamento ricorrente eseguito"
+],
+"Регулярний платіж не виконано": [
+"Recurring payment not made",
+"Регулярный платёж не выполнен",
+"Dauerauftrag nicht ausgeführt",
+"Pagamento ricorrente non eseguito"
+],
+"Регулярний платіж: %@": [
+"Recurring payment: %@",
+"Регулярный платёж: %@",
+"Dauerauftrag: %@",
+"Pagamento ricorrente: %@"
+],
 "Середня операція цього місяця: %@ TAX, усього %@": [
 "Average transaction this month: %@ TAX, %@ in total",
 "Средняя операция в этом месяце: %@ TAX, всего %@",
@@ -1570,6 +1624,12 @@
 "Списание",
 "Abbuchung",
 "Addebito"
+],
+"Спробуємо ще раз сьогодні": [
+"We will try again today",
+"Попробуем ещё раз сегодня",
+"Wir versuchen es heute noch einmal",
+"Riproveremo oggi"
 ],
 "Статус": [
 "Status",

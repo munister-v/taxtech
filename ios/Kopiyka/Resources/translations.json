@@ -10948,5 +10948,65 @@
 "it": "Conferma il pagamento di %@ TAX",
 "de": "Zahlung über %@ TAX bestätigen",
 "ru": "Подтвердить платёж %@ TAX"
+},
+"Регулярний платіж: %@": {
+"en": "Recurring payment: %@",
+"it": "Pagamento ricorrente: %@",
+"de": "Dauerauftrag: %@",
+"ru": "Регулярный платёж: %@"
+},
+"Регулярний платіж виконано": {
+"en": "Recurring payment made",
+"it": "Pagamento ricorrente eseguito",
+"de": "Dauerauftrag ausgeführt",
+"ru": "Регулярный платёж выполнен"
+},
+"Регулярний платіж не виконано": {
+"en": "Recurring payment not made",
+"it": "Pagamento ricorrente non eseguito",
+"de": "Dauerauftrag nicht ausgeführt",
+"ru": "Регулярный платёж не выполнен"
+},
+"Бракує коштів на регулярний платіж": {
+"en": "Not enough money for a recurring payment",
+"it": "Fondi insufficienti per un pagamento ricorrente",
+"de": "Guthaben reicht nicht für einen Dauerauftrag",
+"ru": "Не хватает денег на регулярный платёж"
+},
+"Спробуємо ще раз сьогодні": {
+"en": "We will try again today",
+"it": "Riproveremo oggi",
+"de": "Wir versuchen es heute noch einmal",
+"ru": "Попробуем ещё раз сегодня"
+},
+"Назва - до 80 символів.": {
+"en": "The name can be up to 80 characters.",
+"it": "Il nome può avere al massimo 80 caratteri.",
+"de": "Der Name darf höchstens 80 Zeichen haben.",
+"ru": "Название - до 80 символов."
+},
+"Невідома періодичність платежу.": {
+"en": "Unknown payment frequency.",
+"it": "Frequenza di pagamento sconosciuta.",
+"de": "Unbekannte Zahlungshäufigkeit.",
+"ru": "Неизвестная периодичность платежа."
+},
+"Некоректна дата першого платежу.": {
+"en": "The first payment date is not valid.",
+"it": "La data del primo pagamento non è valida.",
+"de": "Das Datum der ersten Zahlung ist ungültig.",
+"ru": "Некорректная дата первого платежа."
+},
+"Дата першого платежу вже минула.": {
+"en": "The first payment date has already passed.",
+"it": "La data del primo pagamento è già passata.",
+"de": "Das Datum der ersten Zahlung liegt in der Vergangenheit.",
+"ru": "Дата первого платежа уже прошла."
+},
+"Вкажіть рахунок отримувача.": {
+"en": "Enter the recipient account.",
+"it": "Inserisci il conto del destinatario.",
+"de": "Geben Sie das Konto des Empfängers an.",
+"ru": "Укажите счёт получателя."
 }
 }

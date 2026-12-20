@@ -38,6 +38,10 @@ $SUDO install -m 644 server/deploy/kopiyka-bank.service /etc/systemd/system/kopi
 $SUDO systemctl daemon-reload
 $SUDO systemctl enable --now kopiyka-bank
 $SUDO systemctl restart kopiyka-bank
+# регулярні платежі списує окремий таймер
+$SUDO install -m 644 server/deploy/kopiyka-recurring.service server/deploy/kopiyka-recurring.timer /etc/systemd/system/
+$SUDO systemctl daemon-reload
+$SUDO systemctl enable --now kopiyka-recurring.timer
 # nginx: свій конфіг ставимо лише коли на домен ще немає жодного. Якщо домен уже обслуговує інший сайт,
 # його конфіг перемикають вручну (proxy_pass на 127.0.0.1:5050), цей скрипт його не чіпає.
 if grep -rqE "server_name[^;]*$DOMAIN" /etc/nginx/conf.d /etc/nginx/sites-enabled 2>/dev/null; then

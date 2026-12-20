@@ -279,8 +279,8 @@ def delete_budget_limit(tx_type: str):
 def list_recurring():
     """GET /api/recurring-transactions — список запланованих регулярних платежів.
 
-    Регулярний платіж — автоматичний переказ з певною частотою (weekly/monthly).
-    Виконання контролює APScheduler або cron-ендпоінт.
+    Регулярний платіж — автоматичний переказ за розкладом. Списує таймер systemd
+    (див. services/recurring_service.py); last - результат останнього разу.
     """
     try:
         return jsonify({'ok': True, 'data': service.list_recurring(g.current_user['id'])})
@@ -293,7 +293,7 @@ def list_recurring():
 def create_recurring():
     """POST /api/recurring-transactions — створити регулярний платіж.
 
-    Body: { recipient_account, amount, frequency, description? }
+    Body: { title, recipient_account, amount, frequency, next_run_date, description? }
     """
     try:
         rec_id = service.create_recurring(g.current_user['id'], request.get_json(force=True))
@@ -317,13 +317,12 @@ def delete_recurring(recurring_id: int):
 def toggle_recurring(recurring_id: int):
     """PATCH /api/recurring-transactions/{id}/toggle — увімкнути/вимкнути платіж.
 
-    Body: { is_active: bool } — True = активний, False = призупинений.
+    Body: { is_active?: bool } — True = активний, False = призупинений, без поля = перемкнути (iOS).
     """
     try:
-        data      = request.get_json(force=True)
-        is_active = bool(data.get('is_active', True))
-        ok        = service.toggle_recurring(g.current_user['id'], recurring_id, is_active)
-        return jsonify({'ok': True, 'data': ok})
+        value  = (request.get_json(force=True) or {}).get('is_active')
+        active = service.toggle_recurring(g.current_user['id'], recurring_id, None if value is None else bool(value))
+        return jsonify({'ok': True, 'data': {'is_active': active}})
     except Exception as exc:
         return api_error(str(exc))
 

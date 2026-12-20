@@ -276,7 +276,7 @@ function Budget() {
 }
 
 // ── Recurring payments ──
-interface Recurring { id: number; title: string; amount: number; frequency: string; next_run_date?: string; is_active: boolean }
+interface Recurring { id: number; title: string; amount: number; frequency: string; next_run_date?: string; is_active: boolean; last?: { status: string; date: string; hint: string } | null }
 const FREQ: [string, string, string][] = [['daily', 'Щодня', 'Daily'], ['weekly', 'Щотижня', 'Weekly'], ['biweekly', 'Раз на 2 тижні', 'Every 2 weeks'], ['monthly', 'Щомісяця', 'Monthly'], ['quarterly', 'Щокварталу', 'Quarterly']];
 
 function Regular() {
@@ -287,9 +287,11 @@ function Regular() {
     <Section title={tr('Мої платежі', 'My payments')} action={<Add label={tr('Новий', 'New')} onClick={() => setMake(true)} />}>
       <Empty rows={rows} label={tr('Регулярних платежів немає', 'No recurring payments')} />
       {!!rows?.length && <div className="cb-panel">{rows.map(r => (
-        <div key={r.id} className="cb-row has-ico">
+        <div key={r.id} className="cb-row has-ico cb-reg">
           <span className="cb-row-ico"><Icon n="repeat" /></span>
-          <span className="cb-row-main"><b>{r.title}</b><small>{freq(r.frequency)}{r.is_active && r.next_run_date ? ` · ${day(r.next_run_date)}` : ''}</small></span>
+          <span className="cb-row-main"><b>{r.title}</b><small>{freq(r.frequency)}{r.is_active && r.next_run_date ? ` · ${tr('далі', 'next')} ${day(r.next_run_date)}` : ''}</small>
+            {r.last?.status === 'done' && <small>{tr('Списано', 'Paid')} {day(r.last.date)}</small>}
+            {r.last && ['failed', 'pending'].includes(r.last.status) && r.last.hint && <small className="cb-bad">{day(r.last.date)}: {r.last.hint}</small>}</span>
           <span className="cb-row-end"><Money v={r.amount} /></span>
           <Switch on={!!r.is_active} label={r.title} disabled={busy} onChange={v => act(`/api/recurring-transactions/${r.id}/toggle`, 'PATCH', { is_active: v }, '')} />
           <button type="button" className="cb-ico" aria-label={`${tr('Видалити', 'Delete')}: ${r.title}`} disabled={busy} onClick={() => act(`/api/recurring-transactions/${r.id}`, 'DELETE', null, tr('Платіж видалено', 'Payment removed'))}><Icon n="close" size={18} /></button>
@@ -306,13 +308,13 @@ function NewRegular({ busy, onClose, onSave }: { busy: boolean; onClose: () => v
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <Sheet title={tr('Регулярний платіж', 'Recurring payment')} onClose={onClose}>
-      <form className="cb-form" onSubmit={e => { e.preventDefault(); onSave({ title: f.title.trim(), amount: toAmount(f.amount), tx_type: 'transfer', recipient_account: f.to.trim() || undefined, frequency: f.frequency, next_run_date: f.date }); }}>
+      <form className="cb-form" onSubmit={e => { e.preventDefault(); onSave({ title: f.title.trim(), amount: toAmount(f.amount), tx_type: 'transfer', recipient_account: f.to.trim(), frequency: f.frequency, next_run_date: f.date }); }}>
         <Field label={tr('Назва', 'Name')}><input className="cb-in" autoFocus value={f.title} maxLength={80} onChange={set('title')} /></Field>
         <Field label={tr('Сума, TAX', 'Amount, TAX')}><input className="cb-in" inputMode="decimal" value={f.amount} onChange={set('amount')} /></Field>
         <Field label={t('transfer_account_number')}><input className="cb-in" value={f.to} autoComplete="off" onChange={set('to')} /></Field>
         <Field label={tr('Як часто', 'How often')}><select className="cb-in" value={f.frequency} onChange={set('frequency')}>{FREQ.map(([k, uk, en]) => <option key={k} value={k}>{tr(uk, en)}</option>)}</select></Field>
         <Field label={tr('Перший платіж', 'First payment')}><input className="cb-in" type="date" min={today} required value={f.date} onChange={set('date')} /></Field>
-        <button className="cb-btn main full" disabled={busy || !f.title.trim() || !(toAmount(f.amount) > 0)}>{tr('Створити', 'Create')}</button>
+        <button className="cb-btn main full" disabled={busy || !f.title.trim() || !f.to.trim() || !(toAmount(f.amount) > 0)}>{tr('Створити', 'Create')}</button>
       </form>
     </Sheet>
   );

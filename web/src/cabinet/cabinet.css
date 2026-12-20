@@ -85,6 +85,7 @@ button.cb-row:hover .cb-row-ico { background: #e6eaed; }
 .cb-row-end { flex: none; max-width: 58%; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cb-row-end .cb-num { font-weight: 500; }
 .cb-go { flex: none; display: grid; margin-right: -6px; color: #8a939b; }
+.cb-row-main small.cb-bad { color: var(--bad); white-space: normal; }
 .cb-row.bad, .cb-row.bad .cb-row-ico { color: var(--bad); }
 .cb-day { display: flex; justify-content: space-between; gap: 12px; padding: 7px 20px; background: var(--panel2); border-block: 1px solid var(--line); font-size: 13px; color: var(--mut); }
 .cb-day:first-child { border-top: 0; }
@@ -311,3 +312,8 @@ select.cb-in.auto { width: auto; }
   .cb-product .cb-photo { max-height: 42dvh; }
 }
 @media (prefers-reduced-motion: reduce) { .cb *, .cb-veil * { animation: none !important; transition: none !important; } }
+@media (max-width: 767px) {
+  .cb-reg { flex-wrap: wrap; row-gap: 4px; }
+  .cb-reg .cb-row-main { flex: 1 0 calc(100% - 50px); }
+  .cb-reg .cb-row-end { margin: 0 auto 0 50px; }
+}

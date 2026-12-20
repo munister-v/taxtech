@@ -91,6 +91,7 @@ const ROWS: Record<string, Row> = {
   'Sign in': ['Accedi', 'Anmelden', 'Войти'],
   'Daily': ['Ogni giorno', 'Täglich', 'Ежедневно'],
   'Weekly': ['Ogni settimana', 'Wöchentlich', 'Еженедельно'],
+  next: ['prossimo', 'nächste am', 'далее'],
   'Every 2 weeks': ['Ogni 2 settimane', 'Alle 2 Wochen', 'Раз в 2 недели'],
   'Monthly': ['Ogni mese', 'Monatlich', 'Ежемесячно'],
   'Quarterly': ['Ogni trimestre', 'Vierteljährlich', 'Ежеквартально'],

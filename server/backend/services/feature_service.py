@@ -4,6 +4,7 @@ from __future__ import annotations
 from ..repositories.account_repository import AccountRepository
 from ..repositories.feature_repository import FeatureRepository
 from ..utils.validators import validate_positive_amount
+from .recurring_service import recurring_service
 
 
 class FeatureService:
@@ -159,22 +160,20 @@ class FeatureService:
 
     # ── Recurring ──────────────────────────────────────────
     def list_recurring(self, user_id: int) -> list:
-        return self.repo.list_recurring(user_id)
+        return recurring_service.list(user_id)
 
     def create_recurring(self, user_id: int, data: dict) -> int:
-        title = (data.get('title') or '').strip()
+        title = str(data.get('title') or '').strip()
         if not title:
             raise ValueError('Назва обов\'язкова.')
         amount = float(data.get('amount') or 0)
         validate_positive_amount(amount)
-        tx_type = (data.get('tx_type') or 'transfer').strip()
-        recipient = (data.get('recipient_account') or '').strip() or None
-        description = (data.get('description') or '').strip()
-        frequency = (data.get('frequency') or 'monthly').strip()
-        next_run = (data.get('next_run_date') or '').strip()
+        next_run = str(data.get('next_run_date') or '').strip()
         if not next_run:
             raise ValueError('Дата наступного виконання обов\'язкова.')
-        return self.repo.create_recurring(user_id, title, amount, tx_type, recipient, description, frequency, next_run)
+        return recurring_service.create(
+            user_id, title, amount, str(data.get('recipient_account') or '').strip() or None,
+            str(data.get('description') or '').strip()[:200], str(data.get('frequency') or 'monthly').strip(), next_run)
 
     def delete_recurring(self, user_id: int, recurring_id: int) -> bool:
         ok = self.repo.delete_recurring(recurring_id, user_id)
@@ -182,8 +181,8 @@ class FeatureService:
             raise ValueError('Запис не знайдено.')
         return True
 
-    def toggle_recurring(self, user_id: int, recurring_id: int, is_active: bool) -> bool:
-        return self.repo.toggle_recurring(recurring_id, user_id, is_active)
+    def toggle_recurring(self, user_id: int, recurring_id: int, is_active: bool | None) -> bool:
+        return recurring_service.toggle(user_id, recurring_id, is_active)
 
     # ── Debts ──────────────────────────────────────────────
     def list_debts(self, user_id: int) -> list:

@@ -213,14 +213,6 @@ class FeatureRepository(BaseRepository):
             )
             return (result.rowcount or 0) > 0
 
-    def toggle_recurring(self, recurring_id: int, user_id: int, is_active: bool) -> bool:
-        with self.connection() as conn:
-            result = conn.execute(
-                'UPDATE recurring_transactions SET is_active = %s WHERE id = %s AND user_id = %s',
-                (is_active, recurring_id, user_id)
-            )
-            return (result.rowcount or 0) > 0
-
     # ── Debts ──────────────────────────────────────────────
     def list_debts(self, user_id: int):
         with self.connection() as conn:
