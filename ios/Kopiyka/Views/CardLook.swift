@@ -27,11 +27,13 @@ enum CardMaterial: String, CaseIterable, Identifiable, Codable, Sendable {
 }
 
 enum CardColor: String, CaseIterable, Identifiable, Codable, Sendable {
-    case graphite, black, white, gold, navy, emerald, burgundy, violet, sky, sand
+    case olive, lime, graphite, black, white, gold, navy, emerald, burgundy, violet, sky, sand
     var id: String { rawValue }
 
     var title: String {
         switch self {
+        case .olive: Tx("Оливка", "Olive", "Олива")
+        case .lime: Tx("Лайм", "Lime", "Лайм")
         case .graphite: L("Графіт").s
         case .black: L("Чорний").s
         case .white: L("Білий").s
@@ -47,6 +49,8 @@ enum CardColor: String, CaseIterable, Identifiable, Codable, Sendable {
 
     var base: Color {
         switch self {
+        case .olive: Color(red: 0.173, green: 0.204, blue: 0.141)
+        case .lime: Color(red: 0.788, green: 0.855, blue: 0.310)
         case .graphite: Color(red: 0.19, green: 0.20, blue: 0.22)
         case .black: Color(white: 0.04)
         case .white: Color(red: 0.95, green: 0.95, blue: 0.93)
@@ -63,6 +67,8 @@ enum CardColor: String, CaseIterable, Identifiable, Codable, Sendable {
     /// Друга точка градієнта: зсув відтінку, щоб градієнт жив, а не просто темнішав.
     var partner: Color {
         switch self {
+        case .olive: Color(red: 0.24, green: 0.29, blue: 0.19)
+        case .lime: Color(red: 0.85, green: 0.90, blue: 0.47)
         case .graphite: Color(red: 0.27, green: 0.28, blue: 0.32)
         case .black: Color(red: 0.11, green: 0.10, blue: 0.12)
         case .white: Color(red: 0.80, green: 0.84, blue: 0.90)
@@ -76,7 +82,7 @@ enum CardColor: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    var isLight: Bool { [.white, .gold, .sky, .sand].contains(self) }
+    var isLight: Bool { [.lime, .white, .gold, .sky, .sand].contains(self) }
 }
 
 enum CardPattern: String, CaseIterable, Identifiable, Codable, Sendable {
@@ -121,12 +127,12 @@ struct CardLook: Codable, Equatable, Sendable {
     /// Старі дизайни (`design`) у новій мові - щоб картки без власного вигляду теж мали чип, візерунок і матеріал.
     init(legacy design: CardDesign) {
         switch design {
-        case .dark: self.init(material: .solid, color: .black, pattern: .none, emblem: .mark)
-        case .slate: self.init(material: .metal, color: .graphite, pattern: .lines)
-        case .navy: self.init(material: .metal, color: .navy, pattern: .lines)
-        case .forest: self.init(material: .solid, color: .white, pattern: .mark)
-        case .gold: self.init(material: .metal, color: .black, pattern: .guilloche)
-        case .rose: self.init(material: .metal, color: .burgundy, pattern: .guilloche)
+        case .dark: self.init(material: .solid, color: .black, pattern: .none, emblem: .none)
+        case .slate: self.init(material: .solid, color: .graphite, pattern: .none, emblem: .none)
+        case .navy: self.init(material: .solid, color: .navy, pattern: .none, emblem: .none)
+        case .forest: self.init(material: .solid, color: .white, pattern: .none, emblem: .none)
+        case .gold: self.init(material: .solid, color: .olive, pattern: .none, emblem: .none)
+        case .rose: self.init(material: .solid, color: .burgundy, pattern: .none, emblem: .none)
         }
     }
 
@@ -144,7 +150,7 @@ struct CardLook: Codable, Equatable, Sendable {
                  pattern: CardPattern.allCases.randomElement()!, emblem: CardEmblem.allCases.randomElement()!)
     }
 
-    var text: Color { color.isLight && material != .glass ? Color(white: 0.08) : .white }
+    var text: Color { color.isLight && material != .glass ? Color(red: 0.106, green: 0.125, blue: 0.071) : .white }
 }
 
 extension API.Card {
@@ -163,6 +169,15 @@ struct CardSurface: View, Equatable {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
+        if look.material == .solid {
+            // однотонна картка: чистий колір, тонка лінія по краю й, якщо є, візерунок. Без бліків, зерна й фаски
+            ZStack {
+                look.color.base
+                CardPatternLayer(pattern: look.pattern, ink: look.text)
+                shape.strokeBorder(look.text.opacity(look.color.isLight ? 0.14 : 0.16), lineWidth: 0.8)
+            }
+            .clipShape(shape)
+        } else {
         ZStack {
             fill
             CardPatternLayer(pattern: look.pattern, ink: look.color == .black && look.pattern == .guilloche ? Theme.cardGold : look.text)
@@ -198,6 +213,7 @@ struct CardSurface: View, Equatable {
         .clipShape(shape)
         // десяток шарів із гравюрою, зерном і шліфуванням зводимо в одну текстуру: далі картку лише пересувають
         .drawingGroup()
+        }
     }
 
     @ViewBuilder private var fill: some View {
@@ -336,7 +352,31 @@ struct CardPatternLayer: View {
 
 /// Чип EMV: золота пластина з контактними майданчиками, фаскою й бліком.
 struct CardChip: View {
+    var flat = false
+
     var body: some View {
+        if flat { flatChip } else { richChip }
+    }
+
+    private var flatChip: some View {
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        return ZStack {
+            shape.fill(Color(red: 0.86, green: 0.76, blue: 0.52))
+            Canvas { ctx, size in
+                let w = size.width, h = size.height
+                var p = Path()
+                p.move(to: CGPoint(x: 0, y: h * 0.5)); p.addLine(to: CGPoint(x: w, y: h * 0.5))
+                p.move(to: CGPoint(x: w * 0.34, y: 0)); p.addLine(to: CGPoint(x: w * 0.34, y: h))
+                p.move(to: CGPoint(x: w * 0.66, y: 0)); p.addLine(to: CGPoint(x: w * 0.66, y: h))
+                ctx.stroke(p, with: .color(.black.opacity(0.28)), lineWidth: 0.7)
+            }
+            shape.strokeBorder(.black.opacity(0.28), lineWidth: 0.7)
+        }
+        .frame(width: 42, height: 32)
+        .clipShape(shape)
+    }
+
+    @ViewBuilder private var richChip: some View {
         let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
         ZStack {
             shape.fill(LinearGradient(stops: [
@@ -447,6 +487,8 @@ struct CardPreset: Identifiable {
 
     /// Однотонні: чистий колір, без візерунка, лише знак у куті - як справжні банківські картки.
     static let solids: [CardPreset] = [
+        CardPreset(title: Tx("Оливка", "Olive", "Олива"), look: CardLook(material: .solid, color: .olive, pattern: .none, emblem: .none)),
+        CardPreset(title: Tx("Лайм", "Lime", "Лайм"), look: CardLook(material: .solid, color: .lime, pattern: .none, emblem: .none)),
         CardPreset(title: Tx("Чорна", "Black", "Чёрная"), look: CardLook(material: .solid, color: .black, pattern: .none, emblem: .mark)),
         CardPreset(title: Tx("Графіт", "Graphite", "Графит"), look: CardLook(material: .solid, color: .graphite, pattern: .none, emblem: .mark)),
         CardPreset(title: Tx("Біла", "White", "Белая"), look: CardLook(material: .solid, color: .white, pattern: .none, emblem: .mark)),

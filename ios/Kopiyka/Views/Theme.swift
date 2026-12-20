@@ -476,7 +476,7 @@ struct VirtualCardView: View {
         let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
         ZStack {
             CardSurface(look: resolved, corner: corner).equatable()
-            if !compact { HoloSheen(look: resolved).clipShape(shape) }
+            if !compact && !flat { HoloSheen(look: resolved).clipShape(shape) }
             if !compact { face }
             if frozen {
                 shape.fill(.black.opacity(0.62))
@@ -488,14 +488,19 @@ struct VirtualCardView: View {
         }
         .aspectRatio(1.586, contentMode: .fit)
         .clipShape(shape)
-        // торець пластику: нижче лицьового боку видно темну смужку завтовшки в картку
-        .background { shape.fill(resolved.color.base.mix(with: .black, by: resolved.color.isLight ? 0.38 : 0.55)).offset(y: compact ? 0.8 : 2) }
-        // дві тіні: тісна від контакту й широка від висоти
-        .shadow(color: .black.opacity(compact ? 0.3 : 0.45), radius: compact ? 1.2 : 2.5, y: compact ? 1 : 2)
-        .shadow(color: .black.opacity(compact ? 0.14 : 0.34), radius: compact ? 4 : 22, y: compact ? 2 : 16)
+        .background {
+            if !flat {
+                // торець пластику: нижче лицьового боку видно темну смужку завтовшки в картку
+                shape.fill(resolved.color.base.mix(with: .black, by: resolved.color.isLight ? 0.38 : 0.55)).offset(y: compact ? 0.8 : 2)
+            }
+        }
+        // однотонна картка стоїть на папері майже без тіні; метал і скло лишаються обʼємними
+        .shadow(color: .black.opacity(flat ? 0.06 : (compact ? 0.3 : 0.45)), radius: flat ? 6 : (compact ? 1.2 : 2.5), y: flat ? 3 : (compact ? 1 : 2))
+        .shadow(color: .black.opacity(flat ? 0 : (compact ? 0.14 : 0.34)), radius: compact ? 4 : 22, y: compact ? 2 : 16)
     }
 
-    private var corner: CGFloat { compact ? 8 : 18 }
+    private var flat: Bool { resolved.material == .solid }
+    private var corner: CGFloat { compact ? 6 : 14 }
 
     private var face: some View {
         let l = resolved
@@ -503,7 +508,7 @@ struct VirtualCardView: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(l.name.isEmpty ? Brand.name : l.name)
-                        .font(Theme.ui(21, .heavy)).tracking(-0.3)
+                        .font(Theme.ui(20, flat ? .semibold : .heavy)).tracking(-0.3)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     if !l.name.isEmpty {
@@ -511,21 +516,21 @@ struct VirtualCardView: View {
                     }
                 }
                 Spacer()
-                CardEmblemView(emblem: l.emblem, ink: l.text)
+                CardEmblemView(emblem: l.emblem, ink: l.color == .olive ? Theme.accent : l.text)
             }
             Spacer(minLength: 6)
             HStack(spacing: 12) {
-                CardChip()
+                CardChip(flat: flat)
                 ContactlessMark().opacity(0.8)
             }
             Spacer(minLength: 6)
             // тиснений номер: світла кромка зверху-ліворуч і тінь знизу-праворуч
             Text(number)
-                .font(Theme.ui(21, .bold)).tracking(1.6).monospacedDigit()
+                .font(Theme.ui(21, flat ? .semibold : .bold)).tracking(1.6).monospacedDigit()
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
-                .shadow(color: .white.opacity(l.color.isLight ? 0.55 : 0.28), radius: 0, x: -0.6, y: -0.6)
-                .shadow(color: .black.opacity(l.color.isLight ? 0.28 : 0.5), radius: 0.6, x: 0.7, y: 0.9)
+                .shadow(color: .white.opacity(flat ? 0 : (l.color.isLight ? 0.55 : 0.28)), radius: 0, x: -0.6, y: -0.6)
+                .shadow(color: .black.opacity(flat ? 0 : (l.color.isLight ? 0.28 : 0.5)), radius: 0.6, x: 0.7, y: 0.9)
             HStack(alignment: .lastTextBaseline) {
                 Text(holder ?? "").lineLimit(1)
                 Spacer()
@@ -535,7 +540,7 @@ struct VirtualCardView: View {
             }
             .font(Theme.ui(style: .caption1, .medium))
             .opacity(0.85)
-            .shadow(color: .black.opacity(l.color.isLight ? 0.18 : 0.4), radius: 0.4, x: 0.5, y: 0.7)
+            .shadow(color: .black.opacity(flat ? 0 : (l.color.isLight ? 0.18 : 0.4)), radius: 0.4, x: 0.5, y: 0.7)
             .padding(.top, 10)
         }
         .padding(20)
