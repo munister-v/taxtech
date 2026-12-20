@@ -136,14 +136,14 @@ struct MoreHub: View {
         VStack(spacing: 12) {
             if Build.shop {
                 hero(title: "SAINT AGNES", sub: Tx("Магазин · оплата в TAX", "Shop · pay in TAX", "Магазин · оплата в TAX"), symbol: "bag.fill",
-                     colors: [Color(white: 0.17), Color(white: 0.06)]) { shop = true }
+                     colors: [Theme.bar, Color(red: 0.17, green: 0.21, blue: 0.13)]) { shop = true }
             }
             HStack(spacing: 12) {
                 hero(title: Tx("Термінал", "Terminal", "Терминал"), sub: "POS · 3-D Secure", symbol: "wave.3.right", compact: true,
                      colors: [Theme.accent, Theme.accent], dark: true) { terminal = true }
                 if model.expert {
                     hero(title: "Studio", sub: Tx("Лабораторія", "Lab", "Лаборатория"), symbol: "flask.fill", compact: true,
-                         colors: [Color(white: 0.17), Color(white: 0.06)]) { lab = true }
+                         colors: [Theme.bar, Color(red: 0.17, green: 0.21, blue: 0.13)]) { lab = true }
                 }
             }
         }
@@ -169,8 +169,8 @@ struct MoreHub: View {
             }
             .frame(maxWidth: .infinity)
             .frame(height: compact ? 112 : 124)
-            .clipShape(.rect(cornerRadius: 26, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Theme.rim, lineWidth: 0.8))
+            .clipShape(.rect(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.rim, lineWidth: 0.8))
         }
         .buttonStyle(PressScale())
     }

@@ -67,7 +67,7 @@ struct AvatarView: View {
         .id(rev)
         .frame(width: size, height: size)
         .clipShape(.circle)
-        .overlay(Circle().strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
+        .overlay(Circle().strokeBorder(Theme.line, lineWidth: 0.5))
     }
 
     private var palette: AvatarStyle.Palette {
@@ -84,9 +84,9 @@ struct AvatarView: View {
         // как в Revolut и Monobank: ровный тёплый круг и инициалы, без колец и узора
         // нейтральний круг під колір інших кнопок і світлі ініціали: без золотої «стокової» заливки
         ZStack {
-            Color(white: 0.17)
+            Theme.bar
             Text(initials).font(Theme.ui(size * 0.36, .semibold))
-                .foregroundStyle(Theme.ink.opacity(0.9))
+                .foregroundStyle(Theme.accent)
         }
     }
 
