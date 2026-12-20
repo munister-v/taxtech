@@ -160,8 +160,8 @@ export default function QrRome({ t }: { t: (uk: string, en: string) => string })
   const live = state === 'open' || state === 'scanned';
 
   return (
-    <section id="qr" className={`ld-sec qr is-${state}`} ref={sec}>
-      <div className="ld-wrap"><div className="ld-tile qr-in">
+    <section id="qr" className={`ld-bleed qr is-${state}`} ref={sec}>
+      <div className="qr-in">
         <div className="qr-map" ref={box} aria-hidden>
           <canvas ref={cvs} />
           <div className="qr-pin" key={`${spot}-${paid}`}><i /><i /><i /><b /><span>{inv?.name || ''}</span></div>
@@ -218,7 +218,7 @@ export default function QrRome({ t }: { t: (uk: string, en: string) => string })
             )}
           </div>
         </div>
-      </div></div>
+      </div>
     </section>
   );
 }

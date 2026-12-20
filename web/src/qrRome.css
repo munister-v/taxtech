@@ -1,6 +1,6 @@
 /* Rome by QR code: the street map around a real café, a live invoice beside it, and the flight of the payment. */
-.qr-in { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); overflow: hidden; }
-.qr-map { position: relative; min-height: 560px; overflow: hidden; background: #e6e6dc; }
+.qr-in { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); overflow: hidden; border-block: 1px solid var(--line); background: var(--panel); }
+.qr-map { position: relative; min-height: 620px; overflow: hidden; background: #e6e6dc; }
 .qr-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .qr-pin { position: absolute; left: 50%; top: 42%; width: 0; height: 0; }
 .qr-pin i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #2c3424; opacity: 0; animation: qr-ring 2.6s cubic-bezier(.2,.7,.2,1) infinite; }
@@ -22,7 +22,7 @@
 .qr-phone i { position: absolute; left: 50%; top: 6px; width: 14px; height: 3px; translate: -50% 0; border-radius: 2px; background: #2c3424; }
 .qr.is-paid .qr-phone, .qr.is-scanned .qr-phone { background: #c9da4f; }
 
-.qr-side { display: flex; flex-direction: column; gap: 22px; padding: 32px; }
+.qr-side { display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 48px var(--gut) 48px 48px; }
 .qr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .ld .qr-head h3, .ld .qr-done h3 { font-size: 19px; }
 .qr-head p, .qr-done p { font-size: 15px; color: var(--mut); }

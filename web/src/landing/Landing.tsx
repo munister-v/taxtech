@@ -92,30 +92,6 @@ function Calc({ t, lang, id, title, rates, min, max, step, start, go, onOpen, ro
   );
 }
 
-interface Rate { currency: string; bid: number; ask: number }
-function Rates({ t, onOpen }: { t: T; onOpen: () => void }) {
-  const [rates, setRates] = useState<Rate[]>([]);
-  useEffect(() => { fetch('/api/fx/rates').then(r => r.json()).then(j => { if (j?.ok) setRates(j.data.rates); }).catch(() => {}); }, []);
-  if (!rates.length) return <div id="rates" />;
-  const f = (x: number) => x.toFixed(2).replace('.', ',');
-  return (
-    <section id="rates" className="ld-sec">
-      <div className="ld-wrap">
-        <div className="ld-head"><h2>{t('Курси валют', 'Exchange rates')}</h2><button type="button" className="ld-btn" onClick={onOpen}>{t('Обміняти', 'Exchange')}</button></div>
-        <div className="ld-tile ld-rates">
-          <table>
-            <thead><tr><th scope="col">TAX</th>{rates.map(r => <th key={r.currency} scope="col">{r.currency}</th>)}</tr></thead>
-            <tbody>
-              <tr><th scope="row">{t('Продаєте', 'You sell')}</th>{rates.map(r => <td key={r.currency}>{f(r.bid)}</td>)}</tr>
-              <tr><th scope="row">{t('Купуєте', 'You buy')}</th>{rates.map(r => <td key={r.currency}>{f(r.ask)}</td>)}</tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function Questions({ t, lang }: { t: T; lang: LandingLang }) {
   const [at, setAt] = useState(0);
   return (
@@ -162,7 +138,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
     return () => window.removeEventListener('keydown', key);
   }, [menu]);
 
-  const nav: [string, string][] = [['#cards', t('Картки', 'Cards')], ['#deposit', t('Депозити', 'Deposits')], ['#loan', t('Кредити', 'Loans')], ['#rates', t('Курси', 'Rates')], ['#city', 'Roma Live'], ['#faq', t('Питання', 'Questions')], ['/blog', t('Блог', 'Blog')]];
+  const nav: [string, string][] = [['#cards', t('Картки', 'Cards')], ['#deposit', t('Депозити', 'Deposits')], ['#loan', t('Кредити', 'Loans')], ['#city', 'Roma Live'], ['#faq', t('Питання', 'Questions')], ['/blog', t('Блог', 'Blog')]];
   const langs = (
     <select className="ld-lang" value={lang} aria-label={t('Мова', 'Language')} onChange={e => setLang(e.target.value as LandingLang)}>
       {LANDING_LANGS.map(l => <option key={l.id} value={l.id}>{l.label}</option>)}
@@ -176,9 +152,9 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
     ['#cards', 'card', t('Картки', 'Cards'), t('14 дизайнів', '14 designs')],
     ['#deposit', 'deposit', t('Депозити', 'Deposits'), t('до 14%', 'up to 14%')],
     ['#loan', 'loan', t('Кредити', 'Loans'), t('від 18%', 'from 18%')],
-    ['#rates', 'exchange', t('Обмін валют', 'Currency exchange'), t('5 валют', '5 currencies')],
     ['#apps', 'send', t('Перекази', 'Transfers'), t('0 TAX комісії', 'no fee')],
     ['#qr', 'qr', t('Оплата за QR', 'Pay by QR'), t('у Римі', 'in Rome')],
+    ['#safety', 'shield', t('Безпека', 'Security'), 'Face ID · 3-D Secure'],
   ];
   const safety: [keyof typeof ICONS, string, string][] = [
     ['code', '3-D Secure', t('Переказ підтверджується кодом або на iPhone.', 'A transfer is confirmed by a code or on your iPhone.')],
@@ -204,7 +180,6 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
 
         <main>
           <section id="top" className="ld-hero">
-            <div className="ld-wrap">
               <div className="ld-hero-box">
                 <div className="ld-hero-text">
                   <h1>{t('Рахунок і картка за хвилину', 'An account and a card in a minute')}</h1>
@@ -215,10 +190,13 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
                 </div>
                 <div className="ld-hero-pic" aria-hidden="true" />
               </div>
-              <nav className="ld-services" aria-label={t('Послуги', 'Services')}>
-                {services.map(([h, icon, name, sub]) => <a key={h} href={h}><Icon n={icon} size={28} /><b>{name}</b><small>{sub}</small></a>)}
-              </nav>
-            </div>
+              <div className="ld-svc">
+                <div className="ld-wrap">
+                  <nav className="ld-services" aria-label={t('Послуги', 'Services')}>
+                    {services.map(([h, icon, name, sub]) => <a key={h} href={h}><Icon n={icon} size={28} /><b>{name}</b><small>{sub}</small></a>)}
+                  </nav>
+                </div>
+              </div>
           </section>
 
           <Cards t={t} onOpen={join} />
@@ -232,8 +210,6 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
             </div>
           </section>
 
-          <Rates t={t} onOpen={join} />
-
           <section id="apps" className="ld-sec ld-white ld-apps">
             <div className="ld-wrap">
               <div className="ld-head"><h2>{t('У браузері й на iPhone', 'In the browser and on iPhone')}</h2><a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="132" height="44" loading="lazy" /></a></div>
@@ -244,7 +220,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
             </div>
           </section>
 
-          <section className="ld-sec">
+          <section id="safety" className="ld-sec">
             <div className="ld-wrap">
               <h2>{t('Безпека', 'Security')}</h2>
               <ul className="ld-safety">{safety.map(([icon, name, text]) => <li key={name} className="ld-tile"><Icon n={icon} size={28} /><b>{name}</b><p>{text}</p></li>)}</ul>
@@ -253,8 +229,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
 
           <QrRome t={t} />
 
-          <section id="city" className="ld-sec">
-            <div className="ld-wrap">
+          <section id="city" className="ld-bleed">
               <div className="ld-city">
                 <picture>
                   <source media="(max-width: 767px)" srcSet="/landing/roma-live-m.webp" />
@@ -266,7 +241,6 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
                   <a className="ld-btn main" href="/roma">{t('Відкрити карту', 'Open the map')}</a>
                 </div>
               </div>
-            </div>
           </section>
 
           <Questions t={t} lang={lang} />
