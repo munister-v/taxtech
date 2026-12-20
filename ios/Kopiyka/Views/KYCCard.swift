@@ -40,7 +40,7 @@ struct IDCredential: View {
                     Spacer()
                     Image(systemName: verified ? "checkmark.seal.fill" : "seal")
                         .font(Theme.ui(22, .semibold))
-                        .foregroundStyle(verified ? AnyShapeStyle(Theme.goldFill) : AnyShapeStyle(Theme.ink.opacity(0.35)))
+                        .foregroundStyle(verified ? AnyShapeStyle(Theme.accentText) : AnyShapeStyle(Theme.ink.opacity(0.35)))
                         .contentTransition(.symbolEffect(.replace))
                 }
                 Spacer(minLength: 8)
@@ -58,8 +58,8 @@ struct IDCredential: View {
             .padding(18)
         }
         .aspectRatio(1.85, contentMode: .fit)
-        .clipShape(.rect(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.gold.opacity(verified ? 0.7 : 0.3), lineWidth: 1))
+        .clipShape(.rect(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.gold.opacity(verified ? 0.7 : 0.3), lineWidth: 1))
         
         .animation(.smooth, value: verified)
         .accessibilityElement(children: .combine)
@@ -101,7 +101,7 @@ struct AMLGauge: View {
             }
         }
         .padding(18)
-        .background(Theme.surface, in: .rect(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.line, lineWidth: Theme.hairline))
+        .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.line, lineWidth: Theme.hairline))
     }
 }

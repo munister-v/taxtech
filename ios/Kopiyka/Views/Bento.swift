@@ -43,13 +43,13 @@ struct BentoTile<Content: View>: View {
             .foregroundStyle(tone.foreground)
             .environment(\.onYellow, tone == .yellow)
             .background(tone.background)
-            .clipShape(.rect(cornerRadius: 24, style: .continuous))
+            .clipShape(.rect(cornerRadius: 12, style: .continuous))
             .overlay {
                 if tone == .surface {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Theme.ink.opacity(0.06), lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.ink.opacity(0.06), lineWidth: 1)
                 }
             }
-            .contentShape(.rect(cornerRadius: 24, style: .continuous))
+            .contentShape(.rect(cornerRadius: 12, style: .continuous))
     }
 }
 

@@ -191,7 +191,7 @@ struct Surface<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
-            .clipShape(.rect(cornerRadius: 22, style: .continuous))
+            .clipShape(.rect(cornerRadius: 12, style: .continuous))
             .glass(22)
     }
 }

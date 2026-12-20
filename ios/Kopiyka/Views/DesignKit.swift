@@ -52,7 +52,7 @@ struct HeroPanel<Content: View>: View {
             .padding(22)
             .foregroundStyle(yellow ? Theme.onAccent : Theme.ink)
             .environment(\.onYellow, yellow)
-            .background { if yellow { Theme.accent.clipShape(.rect(cornerRadius: 24, style: .continuous)) } }
+            .background { if yellow { Theme.accent.clipShape(.rect(cornerRadius: 12, style: .continuous)) } }
             .modifier(HeroGlass(on: !yellow))
     }
 }
@@ -115,12 +115,12 @@ struct SegmentBar<Value: Hashable>: View {
                             .foregroundStyle(on ? Theme.onInk : Theme.ink.opacity(0.75))
                             .background {
                                 if on {
-                                    Capsule().fill(Theme.ink).matchedGeometryEffect(id: "seg", in: ns)
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.ink).matchedGeometryEffect(id: "seg", in: ns)
                                 } else {
-                                    Capsule().fill(Theme.frost)
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Theme.frost)
                                 }
                             }
-                            .contentShape(.capsule)
+                            .contentShape(.rect(cornerRadius: 10))
                     }
                     .buttonStyle(.plain)
                 }
@@ -147,9 +147,10 @@ struct CircleAction: View {
                     .frame(width: 58, height: 58)
                     .background {
                         if primary {
-                            Circle().fill(Theme.accent)
+                            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.accent)
                         } else {
-                            Circle().fill(Theme.frost)
+                            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.surface)
+                                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.line2, lineWidth: 1))
                         }
                     }
                     .foregroundStyle(primary ? Theme.onAccent : Theme.ink)
@@ -304,7 +305,7 @@ struct RowGroup<Content: View>: View {
                     }
                 }
             }
-            .background(Theme.surface, in: .rect(cornerRadius: 20, style: .continuous))
+            .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
         }
     }
 }
@@ -395,7 +396,7 @@ struct GuillocheBadge: View {
     var onDark = false
 
     var body: some View {
-        let r = size * 0.3
+        let r: CGFloat = size >= 40 ? 9 : 8
         let hi = tint == Theme.accent ? Theme.accentText : tint
         // плоска плитка: тихий тон кольору й сам гліф, без гравюри, металевого кантику й градієнтів
         ZStack {

@@ -23,7 +23,7 @@ struct ToastView: View {
         .foregroundStyle(Theme.ink)
         .padding(.horizontal, 18)
         .frame(height: 44)
-        .glassEffect(.regular.tint(Theme.bg.opacity(0.6)), in: .capsule)
+        .glassEffect(.regular.tint(Theme.bg.opacity(0.6)), in: .rect(cornerRadius: 10, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.updatesFrequently)
     }

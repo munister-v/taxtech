@@ -57,8 +57,8 @@ struct AccountsView: View {
                                             Image(systemName: "plus").font(Theme.ui(style: .caption1, .bold)).foregroundStyle(.secondary)
                                         }
                                         .padding(.horizontal, 16).frame(height: 44)
-                                        .background(Theme.surface, in: .capsule)
-                                        .overlay(Capsule().strokeBorder(Theme.line, lineWidth: Theme.hairline))
+                                        .background(Theme.surface, in: .rect(cornerRadius: 10, style: .continuous))
+                                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.line, lineWidth: Theme.hairline))
                                     }
                                     .buttonStyle(PressScale())
                                 }
@@ -156,8 +156,8 @@ struct AccountCard: View {
             .padding(18)
         }
         .frame(height: large ? 214 : 148)
-        .clipShape(.rect(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.gold.opacity(0.3), lineWidth: 1))
+        .clipShape(.rect(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.gold.opacity(0.3), lineWidth: 1))
         .foregroundStyle(Theme.ink)
     }
 }
@@ -422,7 +422,7 @@ struct ExchangeView: View {
 
     private func receipt(_ q: API.FXQuote) -> some View {
         VStack(spacing: 16) {
-            Image(systemName: "checkmark.seal.fill").font(Theme.ui(56)).foregroundStyle(Theme.goldFill).padding(.top, 30)
+            Image(systemName: "checkmark.seal.fill").font(Theme.ui(56)).foregroundStyle(Theme.accentText).padding(.top, 30)
             Text(Tx("Обмін виконано", "Exchange completed", "Обмен выполнен")).font(Theme.ui(22, .bold))
             Surface {
                 line(Tx("Списано", "Paid", "Списано"), amount(q.fromAmount, q.from))
@@ -472,7 +472,7 @@ struct IbanTransferView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     if let result {
                         VStack(spacing: 16) {
-                            Image(systemName: "paperplane.circle.fill").font(Theme.ui(56)).foregroundStyle(Theme.goldFill).padding(.top, 30)
+                            Image(systemName: "paperplane.circle.fill").font(Theme.ui(56)).foregroundStyle(Theme.accentText).padding(.top, 30)
                             Text(result.isInternal ? Tx("Зараховано одразу", "Credited instantly", "Зачислено сразу")
                                                    : Tx("Переказ \(result.rail) відправлено", "\(result.rail) transfer sent", "Перевод \(result.rail) отправлен"))
                                 .font(Theme.mono(20, .bold)).multilineTextAlignment(.center)
@@ -532,7 +532,7 @@ struct IbanTransferView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).caption()
             content().padding(.horizontal, 14).frame(minHeight: 50)
-                .background(Theme.surface, in: .rect(cornerRadius: 14, style: .continuous))
+                .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
         }
     }
 }
@@ -574,8 +574,8 @@ struct CertificatesView: View {
                             }
                             .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading).padding(14)
                             .glass(18)
-                            .background(type == t.0 ? Theme.accent.opacity(0.16) : .clear, in: .rect(cornerRadius: 18, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(type == t.0 ? Theme.accent : .clear, lineWidth: 1.5))
+                            .background(type == t.0 ? Theme.accent.opacity(0.16) : .clear, in: .rect(cornerRadius: 12, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(type == t.0 ? Theme.accent : .clear, lineWidth: 1.5))
                             .foregroundStyle(Theme.ink)
                         }
                         .buttonStyle(PressScale())

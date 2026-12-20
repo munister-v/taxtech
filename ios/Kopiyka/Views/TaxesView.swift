@@ -94,7 +94,7 @@ struct TaxesView: View {
                     }
                 }
                 .padding(14)
-                .background(Theme.ink.opacity(0.06), in: .rect(cornerRadius: 16, style: .continuous))
+                .background(Theme.ink.opacity(0.06), in: .rect(cornerRadius: 12, style: .continuous))
                 .padding(.top, 18)
             }
         }

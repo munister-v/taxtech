@@ -219,7 +219,7 @@ struct ShopView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
             .foregroundStyle(Theme.onAccent)
-            .background(Theme.accent, in: .rect(cornerRadius: 20, style: .continuous))
+            .background(Theme.accent, in: .rect(cornerRadius: 12, style: .continuous))
             .padding(.horizontal, Theme.gutter)
             .padding(.bottom, 8)
         }
@@ -367,7 +367,7 @@ struct ProductArt: View {
                 }
             }
             .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
-            .background(Paper.card, in: .rect(cornerRadius: 14, style: .continuous))
+            .background(Paper.card, in: .rect(cornerRadius: 12, style: .continuous))
         } else {
             emoji
         }
@@ -378,7 +378,7 @@ struct ProductArt: View {
             .font(Theme.ui(size))
             .grayscale(1)
             .frame(maxWidth: .infinity, minHeight: height)
-            .background(Theme.bg, in: .rect(cornerRadius: 14, style: .continuous))
+            .background(Theme.bg, in: .rect(cornerRadius: 12, style: .continuous))
     }
 
     /// Мітка в куті: серверна або застереження про малий залишок.
@@ -574,7 +574,7 @@ struct ProductView: View {
                         }
                         .font(Theme.ui(style: .subheadline, .bold))
                         .foregroundStyle(Theme.ink)
-                        .overlay(Capsule().stroke(Theme.ink.opacity(0.14), lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.ink.opacity(0.14), lineWidth: 1))
                         .buttonStyle(.plain)
                         .animation(.snappy(duration: 0.2), value: qty)
                     }

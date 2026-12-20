@@ -396,7 +396,7 @@ struct OverviewView: View {
                     ProductArt(product: p, size: 50, height: 176, showsLabel: false)
                     Text(Self.compact(p.price)).font(Theme.ui(style: .footnote, .bold)).monospacedDigit()
                         .padding(.horizontal, 10).frame(height: 28)
-                        .background(Theme.frost, in: .capsule)
+                        .background(Theme.frost, in: .rect(cornerRadius: 10, style: .continuous))
                         .padding(10)
                 }
             }
@@ -540,7 +540,7 @@ extension OverviewView {
 struct RowPress: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(Color.white.opacity(configuration.isPressed ? 0.07 : 0))
+            .background(Theme.ink.opacity(configuration.isPressed ? 0.05 : 0))
             .animation(.easeOut(duration: configuration.isPressed ? 0.05 : 0.25), value: configuration.isPressed)
     }
 }
@@ -552,7 +552,7 @@ struct SkeletonRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.accent.opacity(0.11)).frame(width: 46, height: 46)
+            RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Theme.accent.opacity(0.11)).frame(width: 46, height: 46)
             VStack(alignment: .leading, spacing: 8) {
                 Capsule().fill(Theme.accent.opacity(0.11)).frame(width: 150, height: 12)
                 Capsule().fill(Theme.accent.opacity(0.07)).frame(width: 96, height: 10)
@@ -684,8 +684,9 @@ struct RoundGlyph: View {
             .font(Theme.ui(16, .medium))
             .foregroundStyle(Theme.ink)
             .frame(width: 40, height: 40)
-            .background(Theme.frost, in: .circle)
-            .contentShape(.circle)
+            .background(Theme.surface, in: .rect(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.line2, lineWidth: 1))
+            .contentShape(.rect(cornerRadius: 10, style: .continuous))
     }
 }
 

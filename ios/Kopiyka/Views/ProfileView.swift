@@ -201,7 +201,7 @@ struct ProfileView: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity)
-        .background(Theme.bg, in: .rect(cornerRadius: 14, style: .continuous))
+        .background(Theme.bg, in: .rect(cornerRadius: 12, style: .continuous))
     }
 
     // MARK: Запрошення
@@ -225,7 +225,7 @@ struct ProfileView: View {
             .accessibilityLabel(L("Поділитися").s)
         }
         .padding(16)
-        .background(Theme.surface, in: .rect(cornerRadius: 20, style: .continuous))
+        .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
     }
 
     private func nav<D: View>(_ title: String, _ symbol: String, @ViewBuilder _ destination: @escaping () -> D) -> some View {

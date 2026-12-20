@@ -96,7 +96,7 @@ struct QRPlate: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white)
+            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white)
             if let img = QR.image(text) {
                 Image(uiImage: img).interpolation(.none).resizable().scaledToFit()
                     .padding(14)
@@ -149,12 +149,12 @@ struct VerifySeal: View {
                             .font(Theme.ui(style: .subheadline, .semibold))
                             .frame(maxWidth: .infinity).padding(.vertical, 12)
                             .foregroundStyle(Theme.onAccent)
-                            .background(Theme.accent, in: .rect(cornerRadius: 14, style: .continuous))
+                            .background(Theme.accent, in: .rect(cornerRadius: 12, style: .continuous))
                     }
                     ShareLink(item: url, subject: Text(Translator.server(doc.title)), message: Text(L("Код \(doc.code)").s)) {
                         Image(systemName: "square.and.arrow.up").font(Theme.ui(style: .subheadline, .semibold))
                             .frame(width: 48).padding(.vertical, 12)
-                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .strokeBorder(Theme.accent.opacity(0.7), lineWidth: 1))
                     }
                     .foregroundStyle(Theme.ink)

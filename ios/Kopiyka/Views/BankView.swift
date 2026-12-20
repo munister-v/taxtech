@@ -140,7 +140,7 @@ struct CardDesignPicker: View {
                                     Circle()
                                         .fill(LinearGradient(colors: [c.partner, c.base], startPoint: .topTrailing, endPoint: .bottomLeading))
                                         .frame(width: 46, height: 46)
-                                        .overlay(Circle().strokeBorder(.white.opacity(0.18), lineWidth: 1))
+                                        .overlay(Circle().strokeBorder(Theme.line2, lineWidth: 1))
                                         .padding(4)
                                         .overlay(Circle().strokeBorder(Theme.ink, lineWidth: look.color == c ? 2 : 0))
                                         .accessibilityLabel(c.title)
@@ -233,7 +233,7 @@ struct CardDesignPicker: View {
                 Text("\(look.name.count)/\(CardLook.nameLimit)").font(Theme.ui(style: .caption1).monospacedDigit()).foregroundStyle(.tertiary)
             }
             .padding(14)
-            .background(Theme.surface, in: .rect(cornerRadius: 14, style: .continuous))
+            .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
         }
     }
 
@@ -252,7 +252,7 @@ struct CardDesignPicker: View {
             }
             .frame(maxWidth: .infinity, minHeight: 40)
             .padding(.horizontal, 4)
-            .background(on ? Theme.ink : Theme.surface, in: .capsule)
+            .background(on ? Theme.ink : Theme.surface, in: .rect(cornerRadius: 10, style: .continuous))
             .foregroundStyle(on ? Theme.onInk : Theme.ink)
         }
         .buttonStyle(PressScale())

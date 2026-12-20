@@ -217,8 +217,8 @@ struct CardsTab: View {
                         Label(L("Заморожена").s, systemImage: "snowflake")
                             .font(Theme.ui(style: .caption1, .semibold))
                             .padding(.horizontal, 12).frame(height: 28)
-                            .background(Theme.ice.opacity(0.2), in: .capsule)
-                            .overlay(Capsule().strokeBorder(Theme.ice.opacity(0.4), lineWidth: 0.6))
+                            .background(Theme.ice.opacity(0.2), in: .rect(cornerRadius: 10, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.ice.opacity(0.4), lineWidth: 0.6))
                             .foregroundStyle(Theme.ice)
                     } else if let e = card.expiryDisplay {
                         Text((card.isPrimary ? L("Головна").s + " · " : "") + L("до \(e)").s)
@@ -299,8 +299,8 @@ struct CardsTab: View {
                                 .foregroundStyle(Theme.accentText)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
-                                .background(Theme.accent.opacity(0.14), in: .capsule)
-                                .overlay(Capsule().strokeBorder(Theme.accent.opacity(0.35), lineWidth: 0.6))
+                                .background(Theme.accent.opacity(0.14), in: .rect(cornerRadius: 10, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.accent.opacity(0.35), lineWidth: 0.6))
                         }
                     }
                     BigAmount(value: c.displayBalance ?? 0, size: 38)
@@ -319,7 +319,7 @@ struct CardsTab: View {
                         Label(L("Поповнити картку").s, systemImage: "plus")
                             .font(Theme.ui(style: .body, .semibold))
                             .frame(maxWidth: .infinity, minHeight: 50)
-                            .background(Theme.accent, in: .capsule)
+                            .background(Theme.accent, in: .rect(cornerRadius: 10, style: .continuous))
                             .foregroundStyle(Theme.onAccent)
                     }
                     .buttonStyle(PressScale())
@@ -394,8 +394,8 @@ struct RoundActionLabel: View {
                 .font(Theme.ui(21, .semibold))
                 .frame(width: 58, height: 58)
                 .foregroundStyle(on ? Theme.onAccent : Theme.ink)
-                .background(on ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.frost), in: .circle)
-                .overlay(Circle().strokeBorder(LinearGradient(colors: [.white.opacity(on ? 0 : 0.3), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 0.9))
+                .background(on ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.surface), in: .rect(cornerRadius: 10, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(on ? Theme.accent : Theme.line2, lineWidth: 0.9))
             Text(title).font(Theme.ui(style: .caption1, .semibold)).lineLimit(1).minimumScaleFactor(0.75)
                 .contentTransition(.opacity)
         }

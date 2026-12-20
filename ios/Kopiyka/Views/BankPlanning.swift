@@ -88,7 +88,7 @@ struct GoalsView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.surface, in: .rect(cornerRadius: 20, style: .continuous))
+        .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
     }
 
     private func load() async {

@@ -123,7 +123,6 @@ struct AvatarPicker: View {
             ScrollView {
                 VStack(spacing: 26) {
                     AvatarView(initials: initials, size: 132)
-                        .shadow(color: .black.opacity(0.35), radius: 22, y: 12)
                         .padding(.top, 12)
                         .animation(.smooth, value: saved)
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 4), spacing: 14) {
@@ -144,8 +143,8 @@ struct AvatarPicker: View {
                             Label(Tx("Фото з галереї", "Photo from library", "Фото из галереи"), systemImage: "photo")
                                 .font(Theme.ui(style: .body, .semibold))
                                 .frame(maxWidth: .infinity, minHeight: 50)
-                                .background(Theme.surface, in: .capsule)
-                                .overlay(Capsule().strokeBorder(Theme.line, lineWidth: Theme.hairline))
+                                .background(Theme.surface, in: .rect(cornerRadius: 10, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.line, lineWidth: Theme.hairline))
                                 .foregroundStyle(Theme.ink)
                         }
                         Button(Tx("Підібрати автоматично", "Reset to automatic", "Подобрать автоматически")) {

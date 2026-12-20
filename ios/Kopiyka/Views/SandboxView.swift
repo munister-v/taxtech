@@ -30,7 +30,7 @@ struct TopUpView: View {
                             Text(Format.amount(v)).font(Theme.ui(style: .subheadline, .semibold)).monospacedDigit()
                                 .padding(.horizontal, 14).padding(.vertical, 8)
                                 .foregroundStyle(on ? Theme.onInk : Theme.ink)
-                                .background(on ? AnyShapeStyle(Theme.ink) : AnyShapeStyle(Theme.frost), in: .capsule)
+                                .background(on ? AnyShapeStyle(Theme.ink) : AnyShapeStyle(Theme.frost), in: .rect(cornerRadius: 10, style: .continuous))
                         }
                         .buttonStyle(.plain)
                     }
@@ -117,7 +117,7 @@ struct TransferView: View {
                                 Button(Tx("Усе", "Max", "Всё")) { amount = maxAmount }
                                     .font(Theme.ui(style: .footnote, .bold)).foregroundStyle(Theme.accentText)
                                     .padding(.horizontal, 10).padding(.vertical, 4)
-                                    .background(Theme.accent.opacity(0.14), in: .capsule)
+                                    .background(Theme.accent.opacity(0.14), in: .rect(cornerRadius: 10, style: .continuous))
                                     .buttonStyle(.plain)
                             }
                         }

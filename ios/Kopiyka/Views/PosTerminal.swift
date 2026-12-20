@@ -114,7 +114,7 @@ struct PosTerminalView: View {
                                 Label(m.name, systemImage: m.symbol).font(Theme.ui(style: .subheadline, .medium))
                                     .padding(.horizontal, 14).frame(height: 38)
                                     .foregroundStyle(merchant == m ? Theme.onInk : Theme.ink)
-                                    .background(merchant == m ? AnyShapeStyle(Theme.ink) : AnyShapeStyle(Theme.frost), in: .capsule)
+                                    .background(merchant == m ? AnyShapeStyle(Theme.ink) : AnyShapeStyle(Theme.frost), in: .rect(cornerRadius: 10, style: .continuous))
                             }
                             .buttonStyle(PressScale())
                         }
@@ -156,12 +156,12 @@ struct PosTerminalView: View {
                 Button { withAnimation(.snappy) { preauth = item.0 } } label: {
                     Text(item.1).font(Theme.ui(style: .subheadline, .medium)).frame(maxWidth: .infinity).frame(height: 34)
                         .foregroundStyle(preauth == item.0 ? Theme.onInk : Theme.ink)
-                        .background(preauth == item.0 ? AnyShapeStyle(Theme.ink) : AnyShapeStyle(Color.clear), in: .capsule)
+                        .background(preauth == item.0 ? AnyShapeStyle(Theme.ink) : AnyShapeStyle(Color.clear), in: .rect(cornerRadius: 10, style: .continuous))
                 }
                 .buttonStyle(PressScale())
             }
         }
-        .padding(3).background(Theme.frost, in: .capsule)
+        .padding(3).background(Theme.frost, in: .rect(cornerRadius: 10, style: .continuous))
     }
 
     private var keypad: some View {
@@ -173,7 +173,7 @@ struct PosTerminalView: View {
                         if k == "⌫" { Image(systemName: "delete.left") } else { Text(k) }
                     }
                     .font(Theme.mono(26, .bold)).frame(maxWidth: .infinity).frame(height: 58)
-                    .background(Theme.frost, in: .rect(cornerRadius: 18, style: .continuous))
+                    .background(Theme.frost, in: .rect(cornerRadius: 12, style: .continuous))
                 }
                 .buttonStyle(PressScale())
                 .sensoryFeedback(.selection, trigger: digits)
@@ -299,7 +299,7 @@ struct PosTerminalView: View {
                     if i < 3 { Rule().padding(.leading, 60) }
                 }
             }
-            .background(Theme.frost, in: .rect(cornerRadius: 24, style: .continuous))
+            .background(Theme.frost, in: .rect(cornerRadius: 12, style: .continuous))
             Spacer(minLength: 0)
         }
     }

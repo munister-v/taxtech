@@ -70,8 +70,8 @@ struct ConsentView: View {
                     .tilt(cornerRadius: 20)
                     .padding(.horizontal, 24)
                 Text(Brand.name)
-                    .font(.display(60, .medium)).tracking(-2)
-                    .foregroundStyle(Theme.goldFill)
+                    .font(Theme.ui(44, .semibold)).tracking(-1.2)
+                    .foregroundStyle(Theme.ink)
                     .minimumScaleFactor(0.7).lineLimit(1)
                     .padding(.top, 36)
                 VStack(spacing: 6) {
@@ -93,15 +93,15 @@ struct ConsentView: View {
             VStack(spacing: 0) {
                 fact("iphone", L("Лише телефон").s,
                      L("Фото чека розпізнається на телефоні й нікуди не йде.").s)
-                Rectangle().fill(.white.opacity(0.08)).frame(height: Theme.hairline).padding(.leading, 70)
+                Rectangle().fill(Theme.line).frame(height: Theme.hairline).padding(.leading, 70)
                 fact("sparkles", L("Що може піти на сервер").s,
                      L("Текст чека чи питання помічнику для мовної моделі Anthropic - але спершу телефон прибирає номери карток, рахунків, телефонів, пошту, ІПН і паспорт.").s)
-                Rectangle().fill(.white.opacity(0.08)).frame(height: Theme.hairline).padding(.leading, 70)
+                Rectangle().fill(Theme.line).frame(height: Theme.hairline).padding(.leading, 70)
                 fact("slider.horizontal.3", L("Згоду можна змінити").s,
                      L("Налаштування, експертний режим, журнал рішень.").s)
             }
-            .background(Theme.frost, in: .rect(cornerRadius: 24, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.12), lineWidth: Theme.hairline))
+            .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.line, lineWidth: Theme.hairline))
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 20)
@@ -114,7 +114,7 @@ struct ConsentView: View {
                 .font(Theme.ui(18, .semibold))
                 .foregroundStyle(Theme.accentText)
                 .frame(width: 40, height: 40)
-                .background(Theme.accent.opacity(0.14), in: .circle)
+                .background(Theme.accent.opacity(0.18), in: .rect(cornerRadius: 9, style: .continuous))
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(Theme.ui(style: .headline))
                 Text(text).font(Theme.ui(style: .subheadline)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

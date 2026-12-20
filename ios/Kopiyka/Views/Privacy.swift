@@ -146,7 +146,7 @@ struct DataControlsView: View {
                     ShareLink(item: exportURL) {
                         Label(Tx("Поділитися файлом", "Share the file", "Поделиться файлом"), systemImage: "doc.badge.arrow.up")
                             .font(Theme.ui(style: .body, .semibold)).frame(maxWidth: .infinity, minHeight: 50)
-                            .background(Theme.goldFill, in: .capsule).foregroundStyle(Theme.onAccent)
+                            .background(Theme.goldFill, in: .rect(cornerRadius: 10, style: .continuous)).foregroundStyle(Theme.onAccent)
                     }
                 }
                 if let note { Text(note).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary) }

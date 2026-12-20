@@ -55,7 +55,6 @@ struct AuthView: View {
 
             WelcomeCard()
                 .frame(maxWidth: .infinity)
-                .background { SoftOrb(color: Theme.accent.opacity(0.26), radius: 120, blur: 90) }
                 .rise(1)
 
             Spacer(minLength: 0)
@@ -182,7 +181,6 @@ struct WelcomeCard: View {
     var body: some View {
         // одна спокійна картка: без відблиску, що бігає, і без золотого сяйва під нею
         VirtualCardView(number: "•••• 2048", expiry: "09/29", holder: nil, design: .gold, look: look)
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.12), lineWidth: Theme.hairline))
             .frame(width: 300)
     }
 }
@@ -356,7 +354,7 @@ struct SignUpFlow: View {
                     Label(status, systemImage: "exclamationmark.circle").font(Theme.ui(style: .subheadline))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
-                        .background(Theme.alert.opacity(0.14), in: .rect(cornerRadius: 14, style: .continuous))
+                        .background(Theme.alert.opacity(0.14), in: .rect(cornerRadius: 12, style: .continuous))
                         .foregroundStyle(Theme.alert)
                         .padding(.top, 16)
                 }
@@ -461,7 +459,7 @@ struct ServerSheet: View {
                     .font(Theme.mono(style: .body))
                     .padding(.horizontal, 16)
                     .frame(minHeight: 54)
-                    .background(Theme.surface, in: .rect(cornerRadius: 16, style: .continuous))
+                    .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
                     .onSubmit(save)
                 Button(L("Зберегти").s, action: save).buttonStyle(InkButton())
                 Button(L("Повернути стандартний").s) { server = AppModel.defaultServer.absoluteString; save() }
@@ -540,7 +538,6 @@ struct AuthField: View {
                     .strokeBorder(focused ? AnyShapeStyle(Theme.accent) : (hint != nil ? AnyShapeStyle(Theme.accent.opacity(0.5)) : AnyShapeStyle(Theme.edge)),
                                   lineWidth: focused ? 1.4 : 0.9)
             )
-            .shadow(color: focused ? Theme.accent.opacity(0.25) : .clear, radius: 12)
             .animation(.snappy(duration: 0.15), value: focused)
             if let hint {
                 Text(hint).font(Theme.ui(style: .footnote)).foregroundStyle(Theme.ink.opacity(0.75))
@@ -627,12 +624,12 @@ struct ForgotPasswordView: View {
                                 Button(L("Вставити").s) { code = demo }
                                     .font(Theme.ui(style: .subheadline, .semibold))
                                     .padding(.horizontal, 14).frame(height: 36)
-                                    .overlay(Capsule().stroke(Theme.ink.opacity(0.16), lineWidth: 1))
+                                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.ink.opacity(0.16), lineWidth: 1))
                                     .foregroundStyle(Theme.ink)
                                     .buttonStyle(.plain)
                             }
                             .padding(14)
-                            .background(Theme.surface, in: .rect(cornerRadius: 16, style: .continuous))
+                            .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
                         }
                         VStack(alignment: .leading, spacing: 7) {
                             Text(L("Код із 6 цифр").s).font(Theme.ui(style: .subheadline, .medium)).foregroundStyle(.secondary)
@@ -643,7 +640,7 @@ struct ForgotPasswordView: View {
                                 .tracking(6)
                                 .padding(.horizontal, 16)
                                 .frame(minHeight: 60)
-                                .background(Theme.surface, in: .rect(cornerRadius: 16, style: .continuous))
+                                .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
                                 .onChange(of: code) { code = String(code.filter(\.isNumber).prefix(6)) }
                         }
                         VStack(alignment: .leading, spacing: 10) {
@@ -677,7 +674,7 @@ struct ForgotPasswordView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(14)
                             .foregroundStyle(Theme.alert)
-                            .background(Theme.alert.opacity(0.14), in: .rect(cornerRadius: 14, style: .continuous))
+                            .background(Theme.alert.opacity(0.14), in: .rect(cornerRadius: 12, style: .continuous))
                     }
                 }
                 .padding(24)
@@ -726,10 +723,6 @@ struct AuthBackdrop: View {
     var body: some View {
         ZStack(alignment: .top) {
             Theme.bg
-            if !calm {
-                SoftOrb(color: Theme.accent.opacity(0.28), radius: 140, blur: 110)
-                    .offset(y: -150)
-            }
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)

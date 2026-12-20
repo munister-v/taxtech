@@ -36,8 +36,8 @@ struct TransactionDetailView: View {
                             Label(L("Виконано").s, systemImage: "checkmark.seal.fill")
                                 .font(Theme.ui(style: .caption1, .semibold)).foregroundStyle(Theme.income)
                                 .padding(.horizontal, 12).padding(.vertical, 6)
-                                .background(Theme.income.opacity(0.14), in: .capsule)
-                                .overlay(Capsule().strokeBorder(Theme.income.opacity(0.4), lineWidth: 0.6))
+                                .background(Theme.income.opacity(0.14), in: .rect(cornerRadius: 10, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.income.opacity(0.4), lineWidth: 0.6))
                         }
                         .frame(maxWidth: .infinity)
                         Rule().padding(.horizontal, -16).padding(.top, 14)

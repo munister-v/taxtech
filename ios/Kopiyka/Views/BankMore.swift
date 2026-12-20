@@ -565,7 +565,7 @@ struct SecurityView: View {
                                     if s.isCurrent {
                                         Text(L("цей").s).font(Theme.ui(style: .caption1, .semibold))
                                             .padding(.horizontal, 8).padding(.vertical, 2)
-                                            .background(Theme.ink.opacity(0.1), in: .capsule)
+                                            .background(Theme.ink.opacity(0.1), in: .rect(cornerRadius: 10, style: .continuous))
                                     }
                                 }
                                 Text([s.lastSeenAt.map(BankText.date), s.ipAddress].compactMap { $0 }.joined(separator: " · "))
@@ -581,7 +581,7 @@ struct SecurityView: View {
                                 }
                                 .font(Theme.ui(style: .footnote, .semibold))
                                 .padding(.horizontal, 12).frame(height: 32)
-                                .overlay(Capsule().stroke(Theme.ink.opacity(0.16), lineWidth: 1))
+                                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.ink.opacity(0.16), lineWidth: 1))
                                 .foregroundStyle(Theme.ink)
                                 .buttonStyle(.plain)
                             }
@@ -598,7 +598,7 @@ struct SecurityView: View {
                     }
                     .font(Theme.ui(style: .body, .semibold))
                     .frame(maxWidth: .infinity, minHeight: 50)
-                    .overlay(Capsule().stroke(Theme.ink.opacity(0.16), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.ink.opacity(0.16), lineWidth: 1))
                     .foregroundStyle(Theme.ink)
                     .buttonStyle(PressScale())
                 }
@@ -634,7 +634,7 @@ struct SecurityView: View {
             Button(action, action: perform)
                 .font(Theme.ui(style: .footnote, .semibold))
                 .padding(.horizontal, 14).frame(height: 32)
-                .overlay(Capsule().stroke(Theme.ink.opacity(0.16), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Theme.ink.opacity(0.16), lineWidth: 1))
                 .foregroundStyle(Theme.ink)
                 .buttonStyle(.plain)
         }

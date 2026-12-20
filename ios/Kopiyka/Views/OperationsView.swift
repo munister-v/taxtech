@@ -176,8 +176,8 @@ struct OperationsView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Theme.surface, in: .capsule)
-        .overlay(Capsule().strokeBorder(searchFocus ? Theme.accent.opacity(0.7) : Theme.line, lineWidth: searchFocus ? 1.2 : Theme.hairline))
+        .background(Theme.surface, in: .rect(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(searchFocus ? Theme.accent.opacity(0.7) : Theme.line, lineWidth: searchFocus ? 1.2 : Theme.hairline))
         
         .animation(.easeOut(duration: 0.2), value: searchFocus)
     }
@@ -345,7 +345,7 @@ struct OperationsView: View {
                     .font(Theme.ui(style: .footnote, .semibold)).monospacedDigit()
                     .foregroundStyle(net >= 0 ? Theme.income : Theme.expense)
                     .padding(.horizontal, 8).padding(.vertical, 3)
-                    .background((net >= 0 ? Theme.income : Theme.expense).opacity(0.14), in: .capsule)
+                    .background((net >= 0 ? Theme.income : Theme.expense).opacity(0.14), in: .rect(cornerRadius: 10, style: .continuous))
                 Spacer()
                 if let csv = StatementCSV.file(for: items) {
                     ShareLink(item: csv) {

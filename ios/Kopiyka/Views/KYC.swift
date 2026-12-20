@@ -51,7 +51,7 @@ struct KYCBadge: View {
         }
         .padding(.horizontal, 10).frame(height: 26)
         .foregroundStyle(verified ? Theme.onAccent : Theme.ink)
-        .background(verified ? AnyShapeStyle(Theme.goldFill) : AnyShapeStyle(Theme.ink.opacity(0.1)), in: .capsule)
+        .background(verified ? AnyShapeStyle(Theme.goldFill) : AnyShapeStyle(Theme.ink.opacity(0.1)), in: .rect(cornerRadius: 10, style: .continuous))
     }
 }
 
@@ -252,7 +252,7 @@ struct KYCView: View {
                 }
             }
             .tint(Theme.accent)
-            .padding(14).background(Theme.surface, in: .rect(cornerRadius: 14, style: .continuous))
+            .padding(14).background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
             HStack(spacing: 10) {
                 Button(L("Назад").s) { step = 1 }.buttonStyle(LineButton()).frame(width: 110)
                 Button(Tx("Далі", "Continue", "Далее")) { step = 3 }.buttonStyle(InkButton())
@@ -280,7 +280,7 @@ struct KYCView: View {
                 }
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.surface, in: .rect(cornerRadius: 20, style: .continuous))
+                .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
             } else {
                 VStack(spacing: 12) {
                     Image(systemName: bioOK ? "checkmark.circle.fill" : "touchid").font(Theme.ui(56, .light))
@@ -291,7 +291,7 @@ struct KYCView: View {
                     if let bioError { Text(bioError).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center) }
                 }
                 .frame(maxWidth: .infinity, minHeight: 190)
-                .background(Theme.surface, in: .rect(cornerRadius: 20, style: .continuous))
+                .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
                 .onTapGesture { if !bioOK { Task { await authenticate() } } }
                 HStack(spacing: 10) {
                     Button(L("Назад").s) { step = 2 }.buttonStyle(LineButton()).frame(width: 110)
@@ -320,7 +320,7 @@ struct KYCView: View {
                 Line2(Tx("Перевірено", "Verified on", "Проверено"),
                       (state.verifiedAt ?? .now).formatted(.dateTime.day().month(.abbreviated).year().locale(Lang.current.locale)))
             }
-            .background(Theme.surface, in: .rect(cornerRadius: 20, style: .continuous))
+            .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
             if !state.riskNotes.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(state.riskNotes, id: \.self) { Label($0, systemImage: "exclamationmark.triangle").font(Theme.ui(style: .footnote)).foregroundStyle(.secondary) }
@@ -350,7 +350,7 @@ struct KYCView: View {
             Text(title).caption()
             content()
                 .padding(.horizontal, 14).frame(minHeight: 50)
-                .background(Theme.surface, in: .rect(cornerRadius: 14, style: .continuous))
+                .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
         }
     }
 

@@ -116,14 +116,14 @@ struct ShopHero: View {
                         .font(ShopStyle.caps(12, .semibold))
                         .foregroundStyle(ShopStyle.ink)
                         .padding(.horizontal, 20).frame(height: 48)
-                        .background(ShopStyle.cream, in: .rect(cornerRadius: 14, style: .continuous))
+                        .background(ShopStyle.cream, in: .rect(cornerRadius: 12, style: .continuous))
                     }
                     .buttonStyle(PressScale())
                 }
             }
             .padding(22)
         }
-        .clipShape(.rect(cornerRadius: 28, style: .continuous))
+        .clipShape(.rect(cornerRadius: 12, style: .continuous))
     }
 }
 
@@ -190,8 +190,8 @@ struct ShopCollections: View {
                     .foregroundStyle(ShopStyle.cream)
                     .padding(14)
                 }
-                .clipShape(.rect(cornerRadius: 22, style: .continuous))
-                .contentShape(.rect(cornerRadius: 22))
+                .clipShape(.rect(cornerRadius: 12, style: .continuous))
+                .contentShape(.rect(cornerRadius: 12))
         }
         .buttonStyle(PressScale())
     }

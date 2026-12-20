@@ -69,7 +69,7 @@ struct SettingsSheet: View {
                         .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
-                    .background(Theme.surface, in: .rect(cornerRadius: 22, style: .continuous))
+                    .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
                     .goldEdge(22)
                     .sensoryFeedback(.selection, trigger: model.expert)
 
@@ -90,7 +90,7 @@ struct SettingsSheet: View {
                                 .buttonStyle(.plain)
                             }
                         }
-                        .background(Theme.surface, in: .rect(cornerRadius: 22, style: .continuous))
+                        .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
                         .goldEdge(22)
                     }
                     Text(Brand.name + " " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
@@ -122,13 +122,13 @@ extension View {
 
     /// Скляний круг для кнопок на шапці.
     func glassCircle() -> some View {
-        background(Theme.plate, in: .circle)
-            .overlay(Circle().strokeBorder(Theme.line2, lineWidth: 1))
+        background(Theme.plate, in: .rect(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.line2, lineWidth: 1))
     }
 
     func glassCapsule() -> some View {
-        background(Theme.plate, in: .capsule)
-            .overlay(Capsule().strokeBorder(Theme.line2, lineWidth: 1))
+        background(Theme.plate, in: .rect(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.line2, lineWidth: 1))
     }
 }
 

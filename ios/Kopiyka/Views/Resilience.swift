@@ -47,8 +47,8 @@ struct ConnectionBanner: View {
                 }
             }
             .padding(.horizontal, 14).frame(height: 40)
-            .background(Theme.surface, in: .capsule)
-            .overlay(Capsule().strokeBorder(Theme.line, lineWidth: Theme.hairline))
+            .background(Theme.surface, in: .rect(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.line, lineWidth: Theme.hairline))
             .padding(.horizontal, Theme.gutter)
             .padding(.top, 6)
             .transition(.move(edge: .top).combined(with: .opacity))

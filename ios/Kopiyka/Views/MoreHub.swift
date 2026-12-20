@@ -152,25 +152,21 @@ struct MoreHub: View {
     private func hero(title: String, sub: String, symbol: String, compact: Bool = false, colors: [Color], dark: Bool = false,
                       action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            ZStack(alignment: .bottomLeading) {
-                LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-                Image(systemName: symbol)
-                    .font(Theme.ui(compact ? 54 : 84, .ultraLight))
-                    .foregroundStyle(dark ? AnyShapeStyle(Color.black.opacity(0.22))
-                                     : AnyShapeStyle(Theme.accent.opacity(0.5)))
-                    .padding(18)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(Theme.mono(compact ? 17 : 24, .bold))
-                    Text(sub).font(Theme.ui(style: .footnote, .medium)).opacity(0.75)
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(Theme.ui(compact ? 17 : 20, .semibold))
+                    Text(sub).font(Theme.ui(style: .footnote, .regular)).opacity(0.72)
                 }
-                .foregroundStyle(dark ? Theme.onAccent : Color.white)
-                .padding(18)
+                Spacer(minLength: 8)
+                Image(systemName: symbol)
+                    .font(Theme.ui(compact ? 20 : 24, .regular))
+                    .foregroundStyle(dark ? Theme.onAccent : Theme.accent)
             }
+            .foregroundStyle(dark ? Theme.onAccent : Color.white)
+            .padding(.horizontal, 18)
             .frame(maxWidth: .infinity)
-            .frame(height: compact ? 112 : 124)
-            .clipShape(.rect(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.rim, lineWidth: 0.8))
+            .frame(height: compact ? 76 : 88)
+            .background(dark ? Theme.accent : Theme.bar, in: .rect(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(PressScale())
     }

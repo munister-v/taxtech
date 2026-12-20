@@ -43,7 +43,7 @@ struct QRScanView: View {
     private var frame: some View {
         VStack(spacing: 18) {
             Spacer()
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(.white.opacity(0.85), style: StrokeStyle(lineWidth: 3, dash: [44, 160], dashPhase: 22))
                 .frame(width: 250, height: 250)
             Text(wrong ? Tx("Це не код TaxTech", "Not a TaxTech code", "Это не код TaxTech") : Tx("Наведіть на QR-код", "Point at the QR code", "Наведите на QR-код"))
@@ -66,7 +66,7 @@ struct QRScanView: View {
             TextField("bank.munister.com.ua/pay/…", text: $manual)
                 .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                 .font(Theme.mono(17, .regular))
-                .padding(16).background(.ultraThinMaterial, in: .rect(cornerRadius: 16, style: .continuous))
+                .padding(16).background(.ultraThinMaterial, in: .rect(cornerRadius: 12, style: .continuous))
                 .onSubmit(submit)
             HStack(spacing: 10) {
                 // the system paste button reads the clipboard without the "Allow paste?" prompt
@@ -74,7 +74,7 @@ struct QRScanView: View {
                     guard let s = items.first else { return }
                     Task { @MainActor in manual = s; submit() }
                 }
-                .buttonBorderShape(.capsule).labelStyle(.titleAndIcon).tint(Theme.gold).controlSize(.large)
+                .buttonBorderShape(.roundedRectangle(radius: 10)).labelStyle(.titleAndIcon).tint(Theme.gold).controlSize(.large)
                 Button(Tx("Далі", "Next", "Далее"), action: submit)
                     .buttonStyle(InkButton()).disabled(PayLink.code(from: manual) == nil)
             }
@@ -214,7 +214,7 @@ struct QRPayView: View {
                     if let me { Text(Format.short(me.balance)).font(Theme.mono(17, .bold)).monospacedDigit().foregroundStyle(Theme.accentText) }
                 }
                 .padding(16)
-                .background(.ultraThinMaterial, in: .rect(cornerRadius: 18, style: .continuous))
+                .background(.ultraThinMaterial, in: .rect(cornerRadius: 12, style: .continuous))
                 if let me, me.balance < q.amount {
                     Text(Tx("Бракує коштів на рахунку.", "Not enough on the account.", "Недостаточно средств.")).font(Theme.ui(style: .footnote)).foregroundStyle(Theme.alert)
                 }
@@ -258,7 +258,7 @@ struct QRPayView: View {
                 if let b = q.newBalance ?? me?.balance { row(Tx("Баланс", "Balance", "Баланс"), Format.short(b)) }
             }
             .padding(16)
-            .background(.ultraThinMaterial, in: .rect(cornerRadius: 18, style: .continuous))
+            .background(.ultraThinMaterial, in: .rect(cornerRadius: 12, style: .continuous))
             Button(Tx("Готово", "Done", "Готово")) { dismiss() }.buttonStyle(InkButton())
         }
         .frame(maxWidth: .infinity)
