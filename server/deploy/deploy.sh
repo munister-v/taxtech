@@ -18,7 +18,7 @@ fi
 
 "${SSH[@]}" "$TARGET" "$SUDO id kopiyka >/dev/null 2>&1 || $SUDO useradd --system --home /opt/kopiyka --shell /usr/sbin/nologin kopiyka; $SUDO mkdir -p /opt/kopiyka/server && $SUDO chown -R \$(id -un) /opt/kopiyka"
 rsync -az --no-owner --no-group --delete -e "ssh ${KEY:+-i $KEY}" \
-  --exclude '.env' --exclude 'database/*.db' --exclude '__pycache__' --exclude '.pytest_cache' --exclude 'tests' \
+  --exclude '.env' --exclude 'database/*.db*' --exclude '.venv' --exclude '.DS_Store' --exclude '__pycache__' --exclude '.pytest_cache' --exclude 'tests' \
   "$HERE/" "$TARGET:/opt/kopiyka/server/"
 
 "${SSH[@]}" "$TARGET" bash -s <<REMOTE
