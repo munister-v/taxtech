@@ -30,11 +30,13 @@ enum Theme {
     static let onAccent = Color(UIColor(hex: 0x1B2012))
     /// Колір вибраного: лайм.
     static let tint = dynamic(light: 0x23291F, dark: 0xC9DA4F)
-    /// Тепле золото лендингу: рамки, капітелі, гільйош.
-    static let gold = Color(UIColor(hex: 0xC7A46F))
-    static let goldLight = Color(UIColor(hex: 0xDCC195))
+    /// Глибший лайм для рамок, капітелей і гільйошу (колись тут було золото; назви лишено, щоб не чіпати виклики).
+    static let gold = Color(UIColor(hex: 0xB4C640))
+    static let goldLight = Color(UIColor(hex: 0xC9DA4F))
+    /// Золото самих карток: це продукт, а не інтерфейс, тому лишається золотом.
+    static let cardGold = Color(UIColor(hex: 0xDCC195))
     /// Палітра фону: шампанське золото й глибокий графітово-синій. Без жовтого й бірюзового, що давали болотний відтінок.
-    static let auraGold = Color(UIColor(hex: 0xC7A46F))
+    static let auraGold = Color(UIColor(hex: 0x8FA02E))
     static let auraCool = Color(UIColor(hex: 0x2A3F66))
     static let auraBronze = Color(UIColor(hex: 0x8A5A3C))
     /// Смислові кольори: кожен означає одне й те саме на всіх екранах.

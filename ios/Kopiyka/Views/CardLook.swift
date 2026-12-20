@@ -165,7 +165,7 @@ struct CardSurface: View, Equatable {
         let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
         ZStack {
             fill
-            CardPatternLayer(pattern: look.pattern, ink: look.color == .black && look.pattern == .guilloche ? Theme.goldLight : look.text)
+            CardPatternLayer(pattern: look.pattern, ink: look.color == .black && look.pattern == .guilloche ? Theme.cardGold : look.text)
                 .opacity(look.material == .glass ? 0.8 : 1)
             if look.material == .metal { brushed }
             CardGrain(light: look.color.isLight)
