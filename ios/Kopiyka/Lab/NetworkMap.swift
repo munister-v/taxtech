@@ -182,7 +182,7 @@ struct NetworkMap: View {
         case .hub:
             ctx.fill(Path(ellipseIn: rect), with: .color(Theme.accent.opacity(0.12)))
             ctx.stroke(Path(ellipseIn: rect), with: .color(Theme.accent.opacity(0.7)), lineWidth: 1.4)
-            ctx.draw(Text(n.label).font(Theme.ui(13, .semibold)).foregroundStyle(Theme.accent), at: p)
+            ctx.draw(Text(n.label).font(Theme.ui(13, .semibold)).foregroundStyle(Theme.accentText), at: p)
         case .you:
             ctx.fill(Path(ellipseIn: rect), with: .color(Theme.accent))
             ctx.draw(Text("TU").font(Theme.ui(9, .heavy)).foregroundStyle(Color.black.opacity(0.75)), at: p)

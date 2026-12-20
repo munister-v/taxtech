@@ -145,7 +145,7 @@ struct FraudLab: View {
 private struct FlagLabel: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 10) {
-            configuration.icon.font(Theme.ui(style: .footnote)).foregroundStyle(Theme.accent)
+            configuration.icon.font(Theme.ui(style: .footnote)).foregroundStyle(Theme.accentText)
             configuration.title
         }
     }

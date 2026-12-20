@@ -6,15 +6,15 @@ enum Brand {
     static var lab: String { L("Віртуальна лабораторія цифрових фінансів і технологій розподіленого реєстру").s }
 }
 
-/// Візуальна мова TaxTech: оливково-чорне тло й один лаймовий акцент - колір токена TAX, як на сайті банку.
+/// Візуальна мова TaxTech, як у кабінеті на сайті: світлий папір, білі панелі з тонкою лінією, один лаймовий акцент.
 /// Без градієнтів: різницю дають площини кольору, вага шрифту й тонкі лінії.
 enum Theme {
-    static let corner: CGFloat = 20
+    static let corner: CGFloat = 10
     static let gutter: CGFloat = 16
     static let hairline: CGFloat = 0.5
 
-    /// Тема одна - темна. Пари (світла, темна) лишилися з часів двох тем: береться темне значення.
-    private static func dynamic(light: UInt32, dark: UInt32) -> Color { Color(UIColor(hex: dark)) }
+    /// Тема одна - світла, як кабінет на сайті. Пари (світла, темна) лишилися з часів двох тем: береться світле значення.
+    private static func dynamic(light: UInt32, dark: UInt32) -> Color { Color(UIColor(hex: light)) }
 
     static let bg = dynamic(light: 0xF4F3EC, dark: 0x0B0E08)
     static let surface = dynamic(light: 0xFFFEF9, dark: 0x161B11)
@@ -24,8 +24,18 @@ enum Theme {
     static let onInk = dynamic(light: 0xFFFFFF, dark: 0x141810)
     /// Лайм - єдиний акцент: головні кнопки, вибране, суми TAX.
     static let accent = Color(UIColor(hex: 0xC9DA4F))
+    /// Лайм як колір тексту й значків на світлому: глибока зелень сайту (--plus), бо лайм на папері не читається.
+    static let accentText = Color(UIColor(hex: 0x4F7A2C))
+    /// Темна олива шапки й вибраного, як --dark на сайті.
+    static let bar = Color(UIColor(hex: 0x2C3424))
+    /// Друга лінія сайту (--line2): контури кнопок і полів.
+    static let line2 = Color(UIColor(hex: 0xC9C7B4))
+    /// Другий папір сайту (--panel2): плитки значків, поля, вибраний рядок.
+    static let panel2 = Color(UIColor(hex: 0xF0EFE5))
+    /// Другорядний текст сайту (--ink2).
+    static let ink2 = Color(UIColor(hex: 0x4A5243))
     /// Збій у досліді: розбіжність, підробка, високий ризик.
-    static let alert = Color(UIColor(hex: 0xE05A47))
+    static let alert = Color(UIColor(hex: 0xB5432F))
     /// Текст на лаймі - завжди темна олива.
     static let onAccent = Color(UIColor(hex: 0x1B2012))
     /// Колір вибраного: лайм.
@@ -41,16 +51,16 @@ enum Theme {
     static let auraBronze = Color(UIColor(hex: 0x8A5A3C))
     /// Смислові кольори: кожен означає одне й те саме на всіх екранах.
     /// Надходження й успіх: м'ята, тепла, не «світлофорна».
-    static let income = Color(UIColor(hex: 0x8FD9B0))
+    static let income = Color(UIColor(hex: 0x4F7A2C))
     /// Витрата й попередження, що не є збоєм: приглушений корал.
-    static let expense = Color(UIColor(hex: 0xE59A86))
+    static let expense = Color(UIColor(hex: 0xB5432F))
     /// Заморожено, лід.
     static let ice = Color(UIColor(hex: 0x8CC8E8))
     /// Перекази, нейтральна інформація.
     static let info = Color(UIColor(hex: 0x86A9E6))
     static let violet = Color(UIColor(hex: 0xB093E0))
     /// Другорядний текст: тепло-сірий замість системного холодного.
-    static let muted = Color(UIColor(hex: 0xA4A894))
+    static let muted = Color(UIColor(hex: 0x6B7062))
     /// Відтінки вкладок: тло й скло панелі беруть їх за вибраною вкладкою.
     static let teal = Color(UIColor(hex: 0x3F8F7B))
     static let tealDeep = Color(UIColor(hex: 0x1B3B45))
@@ -69,14 +79,14 @@ enum Theme {
     static let goldFill = LinearGradient(colors: [Color(UIColor(hex: 0xC9DA4F)), Color(UIColor(hex: 0xC9DA4F))],
                                          startPoint: .top, endPoint: .bottom)
     /// Золота волоскова рамка поверхні: світліша зверху-ліворуч, тихіша в середині.
-    static let edge = LinearGradient(colors: [.white.opacity(0.1), .white.opacity(0.1)], startPoint: .top, endPoint: .bottom)
+    static let edge = LinearGradient(colors: [line, line], startPoint: .top, endPoint: .bottom)
     /// Плита: єдина поверхня всіх карток і панелей. Суцільна заливка замість розмиття тла - її не треба
     /// перераховувати на кожен кадр прокрутки.
-    static let plate = Color(UIColor(hex: 0x141910))
+    static let plate = Color(UIColor(hex: 0xFFFEF9))
     /// Кромка плити: світліша зверху-ліворуч, майже зникає внизу.
-    static let rim = Color.white.opacity(0.07)
+    static let rim = Color(UIColor(hex: 0xE3E1D3))
     /// Напівпрозора підкладка кнопок і плиток на місці колишнього матеріалу.
-    static let frost = Color(UIColor(white: 1, alpha: 0.07))
+    static let frost = Color(UIColor(hex: 0x23291F)).opacity(0.06)
 
     /// Великі суми: звичайне накреслення Cousine - жирне моно на великому кеглі виглядає важким.
     static func balance(_ size: CGFloat = 46) -> Font {
@@ -292,8 +302,8 @@ struct BlockTitle: View {
 struct Rule: View {
     var body: some View {
         Rectangle()
-            .fill(LinearGradient(colors: [.clear, Theme.line, Theme.line, .clear], startPoint: .leading, endPoint: .trailing))
-            .frame(height: Theme.hairline).padding(.horizontal, 16)
+            .fill(Theme.line)
+            .frame(height: 1)
     }
 }
 
@@ -308,8 +318,8 @@ struct InkButton: ButtonStyle {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
             .background {
-                Capsule().fill(Theme.accent)
-                    .brightness(configuration.isPressed ? -0.08 : 0)
+                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.accent)
+                    .brightness(configuration.isPressed ? -0.06 : 0)
             }
             .scaleEffect(configuration.isPressed ? 0.975 : 1)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
@@ -326,7 +336,8 @@ struct LineButton: ButtonStyle {
             .foregroundStyle(Theme.ink)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 15)
-            .background(Theme.frost, in: .capsule)
+            .background(Theme.plate, in: .rect(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.line2, lineWidth: 1))
             .scaleEffect(configuration.isPressed ? 0.975 : 1)
             .opacity(configuration.isPressed ? 0.8 : 1)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
@@ -545,7 +556,7 @@ struct NetworkMark: View {
     var body: some View {
         Image("Mark").renderingMode(.template).resizable().scaledToFit()
             .frame(height: 26)
-            .foregroundStyle(Theme.accent)
+            .foregroundStyle(Theme.accentText)
     }
 }
 
@@ -625,15 +636,17 @@ struct LogoBackdrop: View {
 private struct GlassPanel: ViewModifier {
     let radius: CGFloat
     @Environment(\.colorSchemeContrast) private var contrast
+    /// Панелі сайту майже прямокутні: радіус тут стиснуто до 12.
+    private var r: CGFloat { min(radius, 12) }
 
     func body(content: Content) -> some View {
         content
-            .background(Theme.plate, in: .rect(cornerRadius: radius, style: .continuous))
+            .background(Theme.plate, in: .rect(cornerRadius: r, style: .continuous))
             .overlay {
                 if contrast == .increased {
-                    RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(.white.opacity(0.55), lineWidth: 1.2)
+                    RoundedRectangle(cornerRadius: r, style: .continuous).strokeBorder(Theme.ink.opacity(0.6), lineWidth: 1.2)
                 } else {
-                    RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Theme.rim, lineWidth: Theme.hairline)
+                    RoundedRectangle(cornerRadius: r, style: .continuous).strokeBorder(Theme.rim, lineWidth: 1)
                 }
             }
     }

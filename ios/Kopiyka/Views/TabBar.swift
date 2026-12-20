@@ -2,8 +2,8 @@ import SwiftUI
 
 // MARK: Нижня панель
 
-/// Плаваюча скляна панель: вибрана вкладка розкривається золотою таблеткою з підписом, решта - самі значки.
-/// Окремий круг праворуч - сканер QR, дія, якою користуються найчастіше.
+/// Нижня панель, як на сайті: плоска смуга з тонкою лінією зверху, п'ять рівних вкладок з підписом,
+/// вибрана темніша й має лаймову смужку над значком. Сканер QR - остання колонка.
 struct FloatingTabBar: View {
     struct Item: Identifiable {
         let tab: RootView.AppTab
@@ -16,76 +16,58 @@ struct FloatingTabBar: View {
     var onScan: (() -> Void)?
     var onPaste: (() -> Void)?
     var onRetap: ((RootView.AppTab) -> Void)?
-    @Namespace private var ns
     @Environment(\.accessibilityReduceMotion) private var reduce
 
     var body: some View {
-        GlassEffectContainer(spacing: 8) {
-            HStack(spacing: 8) {
-                HStack(spacing: 0) {
-                    ForEach(items) { item in tabButton(item) }
-                }
-                .padding(4)
-                .glassEffect(.regular.tint(Theme.bg.opacity(0.8)), in: .capsule)
-                if let onScan {
-                    // торкання - сканер; довге утримання - вставити посилання на оплату з буфера
-                    Menu {
-                        Button(Tx("Сканувати QR", "Scan QR", "Сканировать QR"), systemImage: "qrcode.viewfinder", action: onScan)
-                        if let onPaste {
-                            Button(L("Вставити посилання на оплату").s, systemImage: "doc.on.clipboard", action: onPaste)
-                        }
-                    } label: {
-                        Image(systemName: "qrcode.viewfinder")
-                            .font(Theme.ui(23, .medium))
-                            .foregroundStyle(Theme.ink)
-                            .frame(width: 54, height: 54)
-                            .contentShape(.circle)
-                    } primaryAction: { onScan() }
-                    .menuStyle(.button)
-                    .buttonStyle(PressScale())
-                    .glassEffect(.regular.tint(Theme.bg.opacity(0.8)).interactive(), in: .circle)
-                    .accessibilityLabel(Tx("Сканувати QR", "Scan QR", "Сканировать QR"))
-                    .transition(.scale(scale: 0.6).combined(with: .opacity))
-                }
+        HStack(spacing: 0) {
+            ForEach(items) { item in tabButton(item) }
+            if let onScan {
+                // торкання - сканер; довге утримання - вставити посилання на оплату з буфера
+                Menu {
+                    Button(Tx("Сканувати QR", "Scan QR", "Сканировать QR"), systemImage: "qrcode.viewfinder", action: onScan)
+                    if let onPaste {
+                        Button(L("Вставити посилання на оплату").s, systemImage: "doc.on.clipboard", action: onPaste)
+                    }
+                } label: {
+                    column(symbol: "qrcode.viewfinder", title: "QR", on: false, tint: Theme.accentText)
+                } primaryAction: { onScan() }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .accessibilityLabel(Tx("Сканувати QR", "Scan QR", "Сканировать QR"))
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.bottom, 4)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .padding(.horizontal, 4)
+        .background(Theme.plate.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Rectangle().fill(Theme.line2).frame(height: 1) }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .sensoryFeedback(.selection, trigger: selection)
+    }
+
+    private func column(symbol: String, title: String, on: Bool, tint: Color? = nil) -> some View {
+        VStack(spacing: 3) {
+            Image(systemName: symbol)
+                .font(Theme.ui(20, on ? .semibold : .regular))
+                .frame(height: 24)
+            Text(title)
+                .font(Theme.ui(11, on ? .semibold : .regular))
+                .lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .foregroundStyle(on ? Theme.ink : (tint ?? Theme.muted))
+        .frame(maxWidth: .infinity)
+        .frame(height: 56)
+        .overlay(alignment: .top) {
+            if on { Rectangle().fill(Theme.accent).frame(height: 3).padding(.horizontal, 12).offset(y: -1) }
+        }
+        .contentShape(.rect)
     }
 
     private func tabButton(_ item: Item) -> some View {
         let on = item.tab == selection
         return Button {
             guard !on else { onRetap?(item.tab); return }
-            withAnimation(reduce ? .easeOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.8)) { selection = item.tab }
+            withAnimation(reduce ? .easeOut(duration: 0.12) : .snappy(duration: 0.2)) { selection = item.tab }
         } label: {
-            HStack(spacing: 6) {
-                Image(systemName: item.symbol)
-                    .symbolVariant(on ? .fill : .none)
-                    .font(Theme.ui(19, .semibold))
-                    .frame(width: 24, height: 24)
-                    .symbolEffect(.bounce, value: on)
-                if on {
-                    Text(item.tab.title)
-                        .font(Theme.ui(13.5, .bold))
-                        .lineLimit(1)
-                        .fixedSize()
-                        .transition(.opacity.combined(with: .scale(scale: 0.6, anchor: .leading)))
-                }
-            }
-            .padding(.horizontal, on ? 13 : 10)
-            .frame(height: 46)
-            .foregroundStyle(on ? Theme.onInk : Theme.ink.opacity(0.55))
-            .background {
-                if on {
-                    Capsule()
-                        .fill(Theme.ink)
-                        .matchedGeometryEffect(id: "pill", in: ns)
-                }
-            }
-            .contentShape(.capsule)
+            column(symbol: item.symbol, title: item.tab.title, on: on)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(item.tab.title)
@@ -93,19 +75,9 @@ struct FloatingTabBar: View {
     }
 }
 
-/// Тінь під панеллю: прокручений вміст не впирається в неї різким краєм.
+/// Раніше тут був градієнт під плаваючою панеллю; плоска смуга сама непрозора.
 struct TabBarBackdrop: View {
-    var body: some View {
-        // вміст під панеллю гасне до рівного тла, а не прозирає крізь неї
-        // від верху панелі до низу екрана: м'який перехід над нею й суцільне тло під нею
-        VStack(spacing: 0) {
-            LinearGradient(colors: [Theme.bg.opacity(0), Theme.bg.opacity(0.94)], startPoint: .top, endPoint: .bottom)
-                .frame(height: 56)
-            Theme.bg.frame(height: 160)
-        }
-        .offset(y: -40)
-        .allowsHitTesting(false)
-    }
+    var body: some View { Color.clear.frame(height: 0).allowsHitTesting(false) }
 }
 
 /// Чи видно екранну клавіатуру: панель на цей час ховається.

@@ -68,7 +68,7 @@ struct CardRequisitesView: View {
                                 Spacer()
                                 Image(systemName: copiedKey == f.key ? "checkmark.circle.fill" : "doc.on.doc")
                                     .font(Theme.ui(17, .semibold))
-                                    .foregroundStyle(copiedKey == f.key ? Theme.accent : .secondary)
+                                    .foregroundStyle(copiedKey == f.key ? Theme.accentText : .secondary)
                                     .contentTransition(.symbolEffect(.replace))
                             }
                             .padding(16)

@@ -270,7 +270,7 @@ struct KYCView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(Array(checks.enumerated()), id: \.offset) { i, t in
                         HStack(spacing: 12) {
-                            if progress > i { Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent) }
+                            if progress > i { Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accentText) }
                             else if progress == i { ProgressView() }
                             else { Image(systemName: "circle").foregroundStyle(Theme.line) }
                             Text(t).foregroundStyle(progress >= i ? Theme.ink : .secondary)
@@ -284,7 +284,7 @@ struct KYCView: View {
             } else {
                 VStack(spacing: 12) {
                     Image(systemName: bioOK ? "checkmark.circle.fill" : "touchid").font(Theme.ui(56, .light))
-                        .foregroundStyle(Theme.accent).contentTransition(.symbolEffect(.replace))
+                        .foregroundStyle(Theme.accentText).contentTransition(.symbolEffect(.replace))
                     Text(bioOK ? Tx("Біометрію підтверджено", "Biometrics confirmed", "Биометрия подтверждена")
                                : Tx("Торкніться, щоб підтвердити", "Tap to confirm", "Нажмите, чтобы подтвердить"))
                         .font(Theme.ui(style: .subheadline, .semibold))

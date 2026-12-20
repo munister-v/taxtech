@@ -13,7 +13,7 @@ struct KopiykaApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
-                .preferredColorScheme(.dark)
+                .preferredColorScheme(.light)
                 .environment(\.locale, Lang.current.locale)
                 .id(langRaw)
                 .task {

@@ -47,7 +47,7 @@ struct PosBreakdown: View {
                     HStack(spacing: 14) {
                         Image(systemName: step.2 ? "checkmark" : "clock")
                             .font(Theme.ui(12, .bold)).frame(width: 28, height: 28)
-                            .foregroundStyle(step.2 ? Theme.accent : Color.secondary)
+                            .foregroundStyle(step.2 ? Theme.accentText : Color.secondary)
                             .background((step.2 ? Theme.accent : Color.secondary).opacity(0.14), in: .circle)
                         Text(step.0).font(Theme.ui(style: .subheadline, .medium))
                         Spacer()
@@ -73,7 +73,7 @@ struct PosBreakdown: View {
             Card {
                 ForEach(Array(fields.enumerated()), id: \.element.id) { i, f in
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(f.field).font(Theme.mono(13, .semibold)).foregroundStyle(Theme.accent)
+                        Text(f.field).font(Theme.mono(13, .semibold)).foregroundStyle(Theme.accentText)
                             .frame(width: 46, alignment: .leading)
                         Text(f.name).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary).lineLimit(1)
                         Spacer(minLength: 8)
@@ -142,7 +142,7 @@ struct PosMerchantView: View {
             }
             .scrollIndicators(.hidden)
         } else {
-            VStack { Spacer(); if loaded { Text(L("Платежів поки немає").s).foregroundStyle(.secondary) } else { ProgressView().tint(Theme.accent) }; Spacer() }
+            VStack { Spacer(); if loaded { Text(L("Платежів поки немає").s).foregroundStyle(.secondary) } else { ProgressView().tint(Theme.accentText) }; Spacer() }
                 .frame(maxWidth: .infinity)
         }
     }
@@ -153,7 +153,7 @@ struct PosMerchantView: View {
             Text(Digits.tight(Format.short(t.net), size: 46, tracking: -1.5)).font(Theme.mono(46)).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.5).contentTransition(.numericText())
             if model.expert {
-                Text("MDR \(PosFormat.percent(t.mdr)) · T+1").font(Theme.mono(style: .footnote)).foregroundStyle(Theme.accent)
+                Text("MDR \(PosFormat.percent(t.mdr)) · T+1").font(Theme.mono(style: .footnote)).foregroundStyle(Theme.accentText)
             }
         }
     }
@@ -201,7 +201,7 @@ struct PosMerchantView: View {
                     HStack(spacing: 14) {
                         Image(systemName: p.paidOut ? "checkmark" : "clock")
                             .font(Theme.ui(12, .bold)).frame(width: 28, height: 28)
-                            .foregroundStyle(p.paidOut ? Theme.accent : Color.secondary)
+                            .foregroundStyle(p.paidOut ? Theme.accentText : Color.secondary)
                             .background((p.paidOut ? Theme.accent : Color.secondary).opacity(0.14), in: .circle)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(PosFormat.day(p.date)).font(Theme.ui(style: .body, .medium))

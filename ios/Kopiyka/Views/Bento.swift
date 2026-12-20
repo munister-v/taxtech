@@ -116,7 +116,7 @@ struct TaxCoin: View {
             Circle().fill(Theme.onAccent)
             Circle().strokeBorder(Theme.accent.opacity(0.9), lineWidth: size * 0.035).padding(size * 0.07)
             if back {
-                Text("TAX").font(Theme.ui(size * 0.24, .bold)).foregroundStyle(Theme.accent)
+                Text("TAX").font(Theme.ui(size * 0.24, .bold)).foregroundStyle(Theme.accentText)
             } else {
                 BrandSeal(size: size * 0.66, color: Theme.accent)
             }

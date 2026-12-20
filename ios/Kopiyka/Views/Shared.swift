@@ -114,7 +114,7 @@ struct RootView: View {
             .overlay(alignment: .top) { if selection == .shop { TopFade() } }
             }
         }
-        .tint(Theme.accent)
+        .tint(Theme.accentText)
         .animation(.smooth(duration: 0.45), value: model.signedIn)
         .animation(.smooth(duration: 0.35), value: model.bankUnlocked)
         .overlay { if splash { LaunchSplash { splash = false } } }

@@ -120,10 +120,10 @@ struct MoreHub: View {
                           : Tx("Ліміт на переказ", "Transfer limit", "Лимит на перевод"))
                 .font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
             Spacer()
-            Text(Format.short(KYCLimits.transfer)).font(Theme.mono(14, .bold)).foregroundStyle(Theme.accent)
+            Text(Format.short(KYCLimits.transfer)).font(Theme.mono(14, .bold)).foregroundStyle(Theme.accentText)
             if !verified {
-                Image(systemName: "arrow.right").font(Theme.ui(style: .caption1, .bold)).foregroundStyle(Theme.accent)
-                Text(Format.short(KYCLimits.verified)).font(Theme.mono(14, .bold)).foregroundStyle(Theme.accent)
+                Image(systemName: "arrow.right").font(Theme.ui(style: .caption1, .bold)).foregroundStyle(Theme.accentText)
+                Text(Format.short(KYCLimits.verified)).font(Theme.mono(14, .bold)).foregroundStyle(Theme.accentText)
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 12)

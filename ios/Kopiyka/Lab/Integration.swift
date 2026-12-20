@@ -50,7 +50,7 @@ struct LearnLink: View {
     var body: some View {
         Button { open = true } label: {
             HStack(spacing: 12) {
-                Image(systemName: experiment.symbol).foregroundStyle(Theme.accent).frame(width: 22)
+                Image(systemName: experiment.symbol).foregroundStyle(Theme.accentText).frame(width: 22)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L("Як це працює").s).font(Theme.ui(style: .caption1, .semibold)).foregroundStyle(.secondary)
                     Text(experiment.title).font(Theme.ui(style: .subheadline, .medium)).foregroundStyle(.primary)
@@ -101,7 +101,7 @@ struct BankBridge: View {
                         Text(L("Той самий механізм у банку").s).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 8)
-                    Image(systemName: "arrow.right").font(Theme.ui(style: .footnote, .bold)).foregroundStyle(Theme.accent)
+                    Image(systemName: "arrow.right").font(Theme.ui(style: .footnote, .bold)).foregroundStyle(Theme.accentText)
                 }
                 .padding(18)
                 .frame(maxWidth: .infinity, alignment: .leading)

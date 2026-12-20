@@ -43,7 +43,7 @@ struct ConnectionBanner: View {
                 Spacer(minLength: 4)
                 if model.online {
                     Button(Tx("Ще раз", "Retry", "Ещё раз")) { model.syncTick += 1 }
-                        .font(Theme.ui(style: .footnote, .bold)).foregroundStyle(Theme.accent)
+                        .font(Theme.ui(style: .footnote, .bold)).foregroundStyle(Theme.accentText)
                 }
             }
             .padding(.horizontal, 14).frame(height: 40)
@@ -69,7 +69,7 @@ struct PrivacyShield: View {
             Theme.bg
             VStack(spacing: 14) {
                 Image(systemName: recording ? "record.circle" : "lock.fill")
-                    .font(Theme.ui(34, .semibold)).foregroundStyle(Theme.accent)
+                    .font(Theme.ui(34, .semibold)).foregroundStyle(Theme.accentText)
                 if recording {
                     Text(Tx("Іде запис екрана", "Screen recording is on", "Идёт запись экрана"))
                         .font(Theme.ui(style: .headline, .semibold))

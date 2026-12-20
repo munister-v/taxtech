@@ -57,7 +57,7 @@ struct SettingsSheet: View {
                     Text(L("Налаштування").s).font(.display(38, .medium)).tracking(-1).padding(.top, 8)
                     Button { withAnimation(.smooth) { model.expert.toggle() } } label: {
                         HStack(spacing: 14) {
-                            Image(systemName: "flask").font(Theme.mono(style: .title3)).foregroundStyle(Theme.accent).frame(width: 28)
+                            Image(systemName: "flask").font(Theme.mono(style: .title3)).foregroundStyle(Theme.accentText).frame(width: 28)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(L("Експертний режим").s).font(Theme.ui(style: .body, .semibold))
                                 Text(L("Лабораторія, пояснення, журнал рішень").s).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
@@ -82,7 +82,7 @@ struct SettingsSheet: View {
                                     HStack {
                                         Text(l.title).font(Theme.ui(style: .body))
                                         Spacer()
-                                        if Lang.current == l { Image(systemName: "checkmark").foregroundStyle(Theme.accent) }
+                                        if Lang.current == l { Image(systemName: "checkmark").foregroundStyle(Theme.accentText) }
                                     }
                                     .padding(.horizontal, 18).padding(.vertical, 14)
                                     .contentShape(.rect)
@@ -122,13 +122,13 @@ extension View {
 
     /// Скляний круг для кнопок на шапці.
     func glassCircle() -> some View {
-        background(Theme.frost, in: .circle)
-            .overlay(Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.32), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 0.9))
+        background(Theme.plate, in: .circle)
+            .overlay(Circle().strokeBorder(Theme.line2, lineWidth: 1))
     }
 
     func glassCapsule() -> some View {
-        background(Theme.frost, in: .capsule)
-            .overlay(Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.32), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 0.9))
+        background(Theme.plate, in: .capsule)
+            .overlay(Capsule().strokeBorder(Theme.line2, lineWidth: 1))
     }
 }
 

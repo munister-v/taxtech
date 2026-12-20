@@ -300,7 +300,7 @@ struct DocumentRow: View {
                     Text((doc.direction == "in" ? "+" : doc.direction == "out" ? "−" : "") + Format.money(a))
                         .font(Theme.ui(style: .callout, .semibold)).monospacedDigit()
                         .lineLimit(1).fixedSize()
-                        .foregroundStyle(doc.direction == "in" ? Theme.accent : Theme.ink)
+                        .foregroundStyle(doc.direction == "in" ? Theme.accentText : Theme.ink)
                 }
                 Image(systemName: "qrcode").font(Theme.ui(style: .footnote)).foregroundStyle(Theme.tint)
             }
@@ -332,7 +332,7 @@ struct DocumentDetailView: View {
                                 Text((doc.direction == "in" ? "+" : "−") + Format.money(a))
                                     .font(Theme.ui(38, .bold)).monospacedDigit()
                                     .minimumScaleFactor(0.5).lineLimit(1)
-                                    .foregroundStyle(doc.direction == "in" ? Theme.accent : Theme.ink)
+                                    .foregroundStyle(doc.direction == "in" ? Theme.accentText : Theme.ink)
                             }
                         }
                         .frame(maxWidth: .infinity)

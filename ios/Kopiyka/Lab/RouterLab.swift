@@ -124,7 +124,7 @@ struct RouterLab: View {
                     HStack {
                         Text(Translator.text(c.plan.title, [])).font(Theme.ui(style: .subheadline, chosen ? .semibold : .regular))
                         Spacer()
-                        if chosen { Image(systemName: "checkmark").font(Theme.ui(style: .footnote, .bold)).foregroundStyle(Theme.accent) }
+                        if chosen { Image(systemName: "checkmark").font(Theme.ui(style: .footnote, .bold)).foregroundStyle(Theme.accentText) }
                     }
                     Text("\(Format.ms(c.latencyMs)) · \(Format.joules(c.energyJ)) · \(Int((c.quality * 100).rounded()))%")
                         .font(Theme.ui(style: .footnote)).foregroundStyle(.secondary).monospacedDigit()

@@ -21,7 +21,7 @@ struct AuthView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 // довге натискання на знак - адреса навчального сервера; у звичайному вході її не видно
-                MarkView(height: 26, color: .white)
+                MarkView(height: 26, color: Theme.ink)
                     .onLongPressGesture { server = true }
                 Spacer()
                 Menu {
@@ -33,14 +33,14 @@ struct AuthView: View {
                         .font(Theme.ui(13, .semibold)).tracking(1.2)
                         .foregroundStyle(Theme.ink.opacity(0.9))
                         .frame(width: 44, height: 44)
-                        .glassEffect(.regular.interactive(), in: .circle)
+                        .glassCircle()
                 }
                 .accessibilityLabel(L("Мова").s)
                 if let onClose {
                     Button(action: onClose) {
                         Image(systemName: "xmark").font(Theme.ui(14, .semibold)).foregroundStyle(Theme.ink)
                             .frame(width: 44, height: 44)
-                            .glassEffect(.regular.interactive(), in: .circle)
+                            .glassCircle()
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(L("Закрити").s)
@@ -63,10 +63,10 @@ struct AuthView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(Brand.name)
                     .font(Theme.ui(48, .bold)).tracking(-1.4)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Theme.ink)
                 Text(L("Рахунок і картка за хвилину").s)
                     .font(Theme.ui(style: .title3, .medium))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .rise(2)
@@ -88,9 +88,9 @@ struct AuthView: View {
                 } onCompletion: { result in
                     Task { await finishApple(result) }
                 }
-                .signInWithAppleButtonStyle(.white)
+                .signInWithAppleButtonStyle(.black)
                 .frame(height: 54)
-                .clipShape(.capsule)
+                .clipShape(.rect(cornerRadius: 10, style: .continuous))
                 .disabled(working)
 
                 Button { signingUp = true } label: {
@@ -102,7 +102,7 @@ struct AuthView: View {
                 .buttonStyle(InkButton())
 
                 Button(L("Увійти телефоном або поштою").s) { signingIn = true }
-                    .buttonStyle(AuthGlassButton())
+                    .buttonStyle(LineButton())
 
                 Button(PrivacyPolicy.heading) { policy = true }
                     .font(Theme.ui(style: .caption1)).foregroundStyle(.tertiary)
@@ -209,7 +209,7 @@ struct SignInSheet: View {
                         Button { dismiss() } label: {
                             Image(systemName: "xmark").font(Theme.ui(13, .semibold)).foregroundStyle(Theme.ink)
                                 .frame(width: 40, height: 40)
-                                .glassEffect(.regular.interactive(), in: .circle)
+                                .glassCircle()
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(L("Закрити").s)
@@ -234,7 +234,7 @@ struct SignInSheet: View {
                                       content: .password, submit: .go) { Task { await submit() } }
                             Button(L("Забули пароль?").s) { forgot = true }
                                 .font(Theme.ui(style: .subheadline, .semibold))
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                         }
                     }
                     .rise(2)
@@ -465,7 +465,7 @@ struct ServerSheet: View {
                     .onSubmit(save)
                 Button(L("Зберегти").s, action: save).buttonStyle(InkButton())
                 Button(L("Повернути стандартний").s) { server = AppModel.defaultServer.absoluteString; save() }
-                    .font(Theme.ui(style: .subheadline, .semibold)).foregroundStyle(Theme.accent)
+                    .font(Theme.ui(style: .subheadline, .semibold)).foregroundStyle(Theme.accentText)
                     .frame(maxWidth: .infinity)
                 Spacer()
             }
@@ -534,9 +534,9 @@ struct AuthField: View {
             .padding(.leading, 16)
             .padding(.trailing, secure ? 8 : 16)
             .frame(minHeight: 54)
-            .background(Theme.surface.opacity(0.9), in: .rect(cornerRadius: 16, style: .continuous))
+            .background(Theme.surface.opacity(0.9), in: .rect(cornerRadius: 10, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(focused ? AnyShapeStyle(Theme.accent) : (hint != nil ? AnyShapeStyle(Theme.accent.opacity(0.5)) : AnyShapeStyle(Theme.edge)),
                                   lineWidth: focused ? 1.4 : 0.9)
             )
@@ -660,7 +660,7 @@ struct ForgotPasswordView: View {
                             Spacer()
                             Button(L("Надіслати ще раз").s) { Task { await request() } }
                                 .font(Theme.ui(style: .footnote, .semibold))
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                                 .disabled(left > 0 || screen.busy)
                         }
                     } else {
@@ -718,48 +718,34 @@ struct ForgotPasswordView: View {
 
 // MARK: Тло, значок кроку, скляна кнопка
 
-/// Тло входу: оливково-чорне з тихим лаймовим сяйвом зверху. Сітка градієнта нерухома, тож нічого не коштує на кадр.
+/// Тло входу, як сторінка входу на сайті: рівний папір з ледь помітним лаймовим сяйвом угорі.
 struct AuthBackdrop: View {
-    /// Спокійне тло для аркушів і форм: сяйво слабше.
+    /// Спокійне тло для аркушів і форм: без сяйва.
     var calm = false
 
     var body: some View {
-        let glow = Color(red: 0.21, green: 0.27, blue: 0.08).opacity(calm ? 0.55 : 1)
-        let deep = Color(red: 0.07, green: 0.10, blue: 0.05).opacity(calm ? 0.6 : 1)
-        let bg = Theme.bg
-        MeshGradient(width: 3, height: 3,
-                     points: [[0, 0], [0.5, 0], [1, 0], [0, 0.45], [0.55, 0.38], [1, 0.5], [0, 1], [0.5, 1], [1, 1]],
-                     colors: [bg, glow, bg, bg, deep, glow.opacity(0.6), bg, bg, bg])
-            .background(bg)
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
+        ZStack(alignment: .top) {
+            Theme.bg
+            if !calm {
+                SoftOrb(color: Theme.accent.opacity(0.28), radius: 140, blur: 110)
+                    .offset(y: -150)
+            }
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
     }
 }
 
-/// Значок над заголовком: символ лаймом на склі.
+/// Значок над заголовком: темний символ на лаймовій плитці.
 struct AuthBadge: View {
     let symbol: String
 
     var body: some View {
         Image(systemName: symbol)
             .font(Theme.ui(22, .semibold))
-            .foregroundStyle(Theme.accent)
-            .frame(width: 56, height: 56)
-            .glassEffect(.regular.tint(Theme.accent.opacity(0.12)), in: .circle)
-            .accessibilityHidden(true)
-    }
-}
-
-/// Другорядна дія на вході: капсула зі скла, що відгукується на дотик.
-struct AuthGlassButton: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(Theme.ui(style: .body, .medium))
             .foregroundStyle(Theme.ink)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
-            .glassEffect(.regular.interactive(), in: .capsule)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+            .frame(width: 52, height: 52)
+            .background(Theme.accent.opacity(0.55), in: .rect(cornerRadius: 10, style: .continuous))
+            .accessibilityHidden(true)
     }
 }

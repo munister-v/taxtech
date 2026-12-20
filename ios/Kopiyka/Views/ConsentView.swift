@@ -112,7 +112,7 @@ struct ConsentView: View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: symbol)
                 .font(Theme.ui(18, .semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentText)
                 .frame(width: 40, height: 40)
                 .background(Theme.accent.opacity(0.14), in: .circle)
             VStack(alignment: .leading, spacing: 4) {

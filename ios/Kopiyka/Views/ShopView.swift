@@ -536,7 +536,7 @@ struct ProductView: View {
                     HStack(alignment: .firstTextBaseline) {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(Format.amount(product.price))
-                                .font(Theme.ui(34, .semibold)).monospacedDigit().foregroundStyle(Theme.accent)
+                                .font(Theme.ui(34, .semibold)).monospacedDigit().foregroundStyle(Theme.accentText)
                             Text("TAX").font(Theme.ui(14, .medium)).foregroundStyle(.tertiary)
                         }
                         Spacer()

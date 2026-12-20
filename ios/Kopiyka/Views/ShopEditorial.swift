@@ -295,7 +295,7 @@ struct ShopCard: View {
                     Text(product.shortName).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary).lineLimit(1)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text(Format.amount(product.price))
-                            .font(Theme.ui(16, .semibold)).monospacedDigit().foregroundStyle(Theme.accent)
+                            .font(Theme.ui(16, .semibold)).monospacedDigit().foregroundStyle(Theme.accentText)
                         Text("TAX").font(Theme.ui(10, .medium)).foregroundStyle(.tertiary)
                     }
                     .padding(.top, 3)

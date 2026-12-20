@@ -36,7 +36,7 @@ struct IDCredential: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text("TaxTech ID").font(Theme.mono(13, .bold)).foregroundStyle(Theme.accent)
+                    Text("TaxTech ID").font(Theme.mono(13, .bold)).foregroundStyle(Theme.accentText)
                     Spacer()
                     Image(systemName: verified ? "checkmark.seal.fill" : "seal")
                         .font(Theme.ui(22, .semibold))
@@ -95,7 +95,7 @@ struct AMLGauge: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(Format.money(KYCLimits.basic)).font(Theme.mono(14, .regular)).foregroundStyle(.secondary).strikethrough()
                 Image(systemName: "arrow.right").font(Theme.ui(style: .caption1, .bold)).foregroundStyle(.secondary)
-                Text(Format.money(KYCLimits.transfer)).font(Theme.mono(20, .bold)).foregroundStyle(Theme.accent)
+                Text(Format.money(KYCLimits.transfer)).font(Theme.mono(20, .bold)).foregroundStyle(Theme.accentText)
                 Spacer()
                 Text(Tx("ліміт на переказ", "transfer limit", "лимит на перевод")).font(Theme.ui(style: .caption1)).foregroundStyle(.secondary)
             }

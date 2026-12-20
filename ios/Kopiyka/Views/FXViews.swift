@@ -28,7 +28,7 @@ struct AccountsView: View {
                         Text(Tx("Усього в еквіваленті", "Total in TAX", "Всего в эквиваленте")).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(Digits.tight(Format.amount(data.totalTax), size: 40)).font(Theme.mono(40)).minimumScaleFactor(0.5).lineLimit(1)
-                            Text("TAX").font(Theme.mono(16, .bold)).foregroundStyle(Theme.accent)
+                            Text("TAX").font(Theme.mono(16, .bold)).foregroundStyle(Theme.accentText)
                         }
                     }
                     HStack(spacing: 10) {
@@ -52,7 +52,7 @@ struct AccountsView: View {
                                 ForEach(data.available, id: \.self) { c in
                                     Button { Task { await open(c) } } label: {
                                         HStack(spacing: 8) {
-                                            Text(symbol(c)).font(Theme.mono(15, .bold)).foregroundStyle(Theme.accent)
+                                            Text(symbol(c)).font(Theme.mono(15, .bold)).foregroundStyle(Theme.accentText)
                                             Text(c).font(Theme.ui(style: .subheadline, .semibold))
                                             Image(systemName: "plus").font(Theme.ui(style: .caption1, .bold)).foregroundStyle(.secondary)
                                         }
@@ -134,7 +134,7 @@ struct AccountCard: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(account.currency).font(Theme.mono(14, .bold)).foregroundStyle(Theme.accent)
+                    Text(account.currency).font(Theme.mono(14, .bold)).foregroundStyle(Theme.accentText)
                     Text(account.name).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
                     Spacer()
                     Text(symbol(account.currency)).font(Theme.mono(22, .bold)).foregroundStyle(Theme.gold.opacity(0.9))
@@ -234,7 +234,7 @@ struct WalletView: View {
                                     }
                                     Spacer()
                                     Text((t.isIncome ? "+" : "−") + Format.amount(t.amount)).font(Theme.mono(15, .bold))
-                                        .foregroundStyle(t.isIncome ? Theme.accent : Theme.ink)
+                                        .foregroundStyle(t.isIncome ? Theme.accentText : Theme.ink)
                                 }
                                 .padding(.horizontal, 16).padding(.vertical, 12)
                             }
@@ -409,7 +409,7 @@ struct ExchangeView: View {
         HStack {
             Text(k).font(Theme.ui(style: .subheadline)).foregroundStyle(.secondary)
             Spacer()
-            Text(v).font(Theme.mono(big ? 20 : 14, .bold)).foregroundStyle(big ? Theme.accent : Theme.ink).lineLimit(1).minimumScaleFactor(0.6)
+            Text(v).font(Theme.mono(big ? 20 : 14, .bold)).foregroundStyle(big ? Theme.accentText : Theme.ink).lineLimit(1).minimumScaleFactor(0.6)
         }
         .padding(.horizontal, 16).padding(.vertical, 14)
     }
@@ -497,7 +497,7 @@ struct IbanTransferView: View {
                             Label(ok ? Tx("Контрольні цифри збігаються", "Checksum is valid", "Контрольные цифры совпадают")
                                      : Tx("IBAN не пройшов перевірку: перевірте цифри", "IBAN failed the check: re-read the digits", "IBAN не прошёл проверку: проверьте цифры"),
                                   systemImage: ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                                .font(Theme.ui(style: .footnote, .semibold)).foregroundStyle(ok ? Theme.accent : Theme.alert)
+                                .font(Theme.ui(style: .footnote, .semibold)).foregroundStyle(ok ? Theme.accentText : Theme.alert)
                         }
                         field(Tx("Одержувач", "Beneficiary", "Получатель")) { TextField("", text: $name).textContentType(.name) }
                         CurrencyField(title: Tx("Сума", "Amount", "Сумма"), value: $value, currency: account.currency)

@@ -129,10 +129,10 @@ struct PosTerminalView: View {
                             .foregroundStyle(digits.isEmpty ? Color.secondary : Theme.ink)
                             .contentTransition(.numericText())
                             .lineLimit(1).minimumScaleFactor(0.5)
-                        Text("TAX").font(Theme.ui(20, .semibold)).foregroundStyle(Theme.accent)
+                        Text("TAX").font(Theme.ui(20, .semibold)).foregroundStyle(Theme.accentText)
                     }
                     if amount >= 1000 {
-                        Label("3-D Secure", systemImage: "lock.shield").font(Theme.ui(style: .footnote, .medium)).foregroundStyle(Theme.accent)
+                        Label("3-D Secure", systemImage: "lock.shield").font(Theme.ui(style: .footnote, .medium)).foregroundStyle(Theme.accentText)
                             .transition(.opacity)
                     }
                 }
@@ -228,7 +228,7 @@ struct PosTerminalView: View {
         HStack(spacing: 12) {
             Image(systemName: PosStatus.symbol(p))
                 .font(Theme.ui(14, .bold)).frame(width: 34, height: 34)
-                .foregroundStyle(PosStatus.isBad(p) ? Theme.alert : Theme.accent)
+                .foregroundStyle(PosStatus.isBad(p) ? Theme.alert : Theme.accentText)
                 .background((PosStatus.isBad(p) ? Theme.alert : Theme.accent).opacity(0.14), in: .circle)
             VStack(alignment: .leading, spacing: 2) {
                 Text(p.merchant ?? "").font(Theme.ui(style: .body, .medium)).lineLimit(1)
@@ -283,7 +283,7 @@ struct PosTerminalView: View {
                 ForEach(Array(["terminal", "acquirer", "network", "issuer"].enumerated()), id: \.offset) { i, s in
                     HStack(spacing: 14) {
                         Image(systemName: Self.stageSymbols[s] ?? "circle").font(Theme.ui(17)).frame(width: 28)
-                            .foregroundStyle(i < stagesShown ? Theme.accent : Color.secondary.opacity(0.5))
+                            .foregroundStyle(i < stagesShown ? Theme.accentText : Color.secondary.opacity(0.5))
                         Text(Self.stageNames[s] ?? s).font(Theme.ui(style: .body, .medium))
                             .foregroundStyle(i < stagesShown ? Theme.ink : Color.secondary)
                         Spacer()
@@ -291,7 +291,7 @@ struct PosTerminalView: View {
                             if let ms = result?.stages?.first(where: { $0.stage == s })?.ms, model.expert {
                                 Text("\(ms) ms").font(Theme.ui(style: .footnote).monospacedDigit()).foregroundStyle(.secondary)
                             }
-                            Image(systemName: "checkmark").font(Theme.ui(style: .footnote, .bold)).foregroundStyle(Theme.accent)
+                            Image(systemName: "checkmark").font(Theme.ui(style: .footnote, .bold)).foregroundStyle(Theme.accentText)
                                 .transition(.scale.combined(with: .opacity))
                         }
                     }
@@ -347,7 +347,7 @@ struct PosTerminalView: View {
                 .sensoryFeedback(ok ? .success : .error, trigger: r?.id)
             VStack(spacing: 6) {
                 Text(ok ? (held ? L("Утримано").s : L("Оплачено").s) : L("Відхилено").s).font(.display(34, .medium)).tracking(-0.8)
-                Text(OverviewView.compact(r?.amount ?? amount)).font(Theme.mono(style: .title2).monospacedDigit()).foregroundStyle(Theme.accent)
+                Text(OverviewView.compact(r?.amount ?? amount)).font(Theme.mono(style: .title2).monospacedDigit()).foregroundStyle(Theme.accentText)
                 Text(ok ? merchant.name : (r?.message ?? "")).foregroundStyle(.secondary)
             }
             if held, model.expert, let r {
@@ -432,7 +432,7 @@ private struct NfcRings: View {
                     .scaleEffect(on ? 2.8 : 0.8).opacity(on ? 0 : 0.8)
                     .animation(.easeOut(duration: 2.4).repeatForever(autoreverses: false).delay(Double(i) * 0.8), value: on)
             }
-            Image(systemName: "wave.3.right").font(Theme.ui(30, .semibold)).foregroundStyle(Theme.accent)
+            Image(systemName: "wave.3.right").font(Theme.ui(30, .semibold)).foregroundStyle(Theme.accentText)
                 .frame(width: 70, height: 70).glassCircle()
         }
         .onAppear { on = true }

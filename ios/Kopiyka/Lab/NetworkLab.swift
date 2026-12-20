@@ -234,7 +234,7 @@ struct NetworkLab: View {
                         Text(String(repeating: "•", count: a.strikes)).font(Theme.ui(style: .caption2)).foregroundStyle(Theme.alert)
                     }
                     Spacer()
-                    if a.pending > 0 { Text("+" + Format.short(a.pending)).font(Theme.ui(style: .caption2)).foregroundStyle(Theme.accent) }
+                    if a.pending > 0 { Text("+" + Format.short(a.pending)).font(Theme.ui(style: .caption2)).foregroundStyle(Theme.accentText) }
                 }
                 Text(Format.short(a.balance)).font(Theme.ui(style: .subheadline, .medium)).monospacedDigit()
                     .foregroundStyle(a.banned ? Theme.alert : Color.primary)

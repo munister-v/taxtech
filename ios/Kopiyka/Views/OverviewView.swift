@@ -152,26 +152,51 @@ struct OverviewView: View {
             .padding(.top, 8)
             .rise(0)
 
-            VStack(spacing: 8) {
-                HeroBalance(balance: bank.account?.balance, loaded: bank.loaded)
-            }
-            .padding(.top, 26)
-            .frame(maxWidth: .infinity)
-            .rise(1)
+            accountPanel
+                .padding(.top, 18)
+                .rise(1)
 
-            heroCard.padding(.top, 24).rise(2)
+            heroCard.padding(.top, 22).rise(2)
 
-            HStack(alignment: .top, spacing: 0) {
-                CircleAction(title: L("Поповнити").s, symbol: "plus", primary: true) { sheet = .topUp }
-                CircleAction(title: L("Переказ").s, symbol: "arrow.right") { prefill = ""; sheet = .byAccount }
-                CircleAction(title: L("На картку").s, symbol: "creditcard") { sheet = .byCard }
-                CircleAction(title: L("Податки").s, symbol: "percent") { open(.taxes) }
+            VStack(spacing: 0) {
+                StartRow(title: L("На картку").s, symbol: "creditcard") { sheet = .byCard }
+                Rule().padding(.leading, 64)
+                StartRow(title: L("Податки").s, symbol: "percent") { open(.taxes) }
             }
-            .padding(.top, 28)
+            .glass(12)
+            .padding(.top, 22)
             .padding(.bottom, 10)
             .rise(3)
         }
         .padding(.horizontal, Theme.gutter)
+    }
+
+    /// Рахунок, як у кабінеті на сайті: біла панель з лаймовою смужкою зверху, номер, баланс і дві дії.
+    private var accountPanel: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L("Рахунок").s).font(Theme.ui(style: .footnote)).foregroundStyle(Theme.muted)
+                Text(bank.account?.accountNumber ?? "KP-000000")
+                    .font(Theme.ui(style: .callout, .medium)).foregroundStyle(Theme.ink)
+                    .redacted(reason: bank.loaded ? [] : .placeholder)
+            }
+            HeroBalance(balance: bank.account?.balance, loaded: bank.loaded)
+            HStack(spacing: 10) {
+                Button { prefill = ""; sheet = .byAccount } label: {
+                    HStack(spacing: 8) { Image(systemName: "arrow.right"); Text(L("Переказ").s) }
+                }
+                .buttonStyle(InkButton())
+                Button { sheet = .topUp } label: {
+                    HStack(spacing: 8) { Image(systemName: "arrow.down.to.line"); Text(L("Поповнити").s) }
+                }
+                .buttonStyle(LineButton())
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glass(12)
+        .overlay(alignment: .top) { Rectangle().fill(Theme.accent).frame(height: 4) }
+        .clipShape(.rect(cornerRadius: 12, style: .continuous))
     }
 
     /// Головна картка великою: решта колоди визирає з-за неї. Торкання відкриває «Carte».
@@ -180,10 +205,10 @@ struct OverviewView: View {
         return Button { open(.cards) } label: {
             ZStack {
                 if deck.isEmpty {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .fill(LinearGradient(colors: [Theme.ink.opacity(0.07), Theme.ink.opacity(0.02)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .strokeBorder(Theme.ink.opacity(0.2), style: StrokeStyle(lineWidth: 1, dash: [6, 6])))
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Theme.panel2)
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(Theme.line2, style: StrokeStyle(lineWidth: 1, dash: [6, 6])))
                         .aspectRatio(1.586, contentMode: .fit)
                         .overlay {
                             VStack(spacing: 12) {
@@ -265,7 +290,7 @@ struct OverviewView: View {
                         Text(L("Усі").s)
                         Image(systemName: "chevron.right").font(Theme.ui(10, .bold))
                     }
-                    .font(Theme.ui(style: .footnote, .semibold)).foregroundStyle(Theme.accent)
+                    .font(Theme.ui(style: .footnote, .semibold)).foregroundStyle(Theme.accentText)
                 }
                 .buttonStyle(.plain)
             }
@@ -350,11 +375,11 @@ struct OverviewView: View {
                     Text(L("Податки").s).font(Theme.ui(style: .subheadline, .medium)).foregroundStyle(.secondary)
                     Spacer(minLength: 0)
                     Text(L("\(left) дн.").s).font(Theme.ui(28, .bold)).monospacedDigit()
-                        .foregroundStyle(left <= 7 && next != nil ? Theme.accent : Theme.ink)
+                        .foregroundStyle(left <= 7 && next != nil ? Theme.accentText : Theme.ink)
                     Text(next?.title ?? L("Строків немає").s).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary).lineLimit(2)
                     if let d = next?.date {
                         Text(d.formatted(.dateTime.day().month(.abbreviated).locale(Lang.current.locale)))
-                            .font(Theme.ui(style: .caption1, .semibold)).foregroundStyle(Theme.accent)
+                            .font(Theme.ui(style: .caption1, .semibold)).foregroundStyle(Theme.accentText)
                     }
                 }
                 .padding(18)
@@ -405,7 +430,7 @@ private struct HeroBalance: View {
 
     var body: some View {
         Button { withAnimation(.snappy) { hidden.toggle() } } label: {
-            HeroAmount(value: shown, hidden: hidden)
+            HeroAmount(value: shown, hidden: hidden, size: 44)
         }
         .buttonStyle(.plain)
         .contextMenu {
@@ -440,9 +465,9 @@ struct Card<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .clipShape(.rect(cornerRadius: 24, style: .continuous))
-            .glass(24)
-            .contentShape(.rect(cornerRadius: 24, style: .continuous))
+            .clipShape(.rect(cornerRadius: 12, style: .continuous))
+            .glass(12)
+            .contentShape(.rect(cornerRadius: 12, style: .continuous))
     }
 }
 
@@ -550,6 +575,7 @@ struct SkeletonRow: View {
 struct HeroAmount: View {
     let value: Double
     var hidden = false
+    var size: CGFloat = 56
 
     var body: some View {
         let s = value.formatted(.number.precision(.fractionLength(2)).locale(Lang.current.locale))
@@ -557,14 +583,14 @@ struct HeroAmount: View {
         let parts = s.split(separator: Character(sep), maxSplits: 1).map(String.init)
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             if hidden {
-                Text("••••••").font(Theme.mono(44))
+                Text("••••••").font(Theme.mono(size * 0.8))
             } else {
-                Text(Digits.tight(parts.first ?? s, size: 56, tracking: -2)).font(Theme.mono(56, .regular))
+                Text(Digits.tight(parts.first ?? s, size: size, tracking: -2)).font(Theme.mono(size, .regular))
                 if parts.count > 1, parts[1] != "00" {
                     Text("\(sep)\(parts[1])").font(Theme.mono(24, .regular)).opacity(0.45)
                 }
             }
-            Text(" TAX").font(Theme.ui(17, .bold)).tracking(1.5).foregroundStyle(Theme.accent)
+            Text(" TAX").font(Theme.ui(17, .bold)).tracking(1.5).foregroundStyle(Theme.accentText)
         }
         .monospacedDigit()
         .foregroundStyle(Theme.ink)
@@ -691,5 +717,29 @@ struct TrailingIcon: LabelStyle {
             configuration.title
             configuration.icon.font(Theme.ui(style: .caption2))
         }
+    }
+}
+
+
+/// Рядок «з чого почати», як у кабінеті на сайті: квадратна плитка зі значком, назва, шеврон.
+struct StartRow: View {
+    let title: String
+    let symbol: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                Image(systemName: symbol).font(Theme.ui(16, .medium)).foregroundStyle(Theme.ink2)
+                    .frame(width: 36, height: 36)
+                    .background(Theme.panel2, in: .rect(cornerRadius: 6, style: .continuous))
+                Text(title).font(Theme.ui(style: .body)).foregroundStyle(Theme.ink)
+                Spacer()
+                Image(systemName: "chevron.right").font(Theme.ui(12, .semibold)).foregroundStyle(Theme.muted)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 }

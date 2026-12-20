@@ -323,7 +323,7 @@ struct TextTabs<T: Hashable>: View {
                 Button { withAnimation(.snappy(duration: 0.25)) { selection = items[i].0 } } label: {
                     VStack(spacing: 6) {
                         Text(items[i].1).font(Theme.ui(17, on ? .bold : .medium))
-                            .foregroundStyle(on ? Theme.goldLight : Theme.muted)
+                            .foregroundStyle(on ? Theme.ink : Theme.muted)
                         ZStack {
                             Capsule().fill(Color.clear).frame(height: 3)
                             if on { Capsule().fill(Theme.accent).frame(height: 3).matchedGeometryEffect(id: "tab", in: ns) }
@@ -396,10 +396,10 @@ struct GuillocheBadge: View {
 
     var body: some View {
         let r = size * 0.3
-        let hi = tint == Theme.accent ? Theme.goldLight : tint
+        let hi = tint == Theme.accent ? Theme.accentText : tint
         // плоска плитка: тихий тон кольору й сам гліф, без гравюри, металевого кантику й градієнтів
         ZStack {
-            RoundedRectangle(cornerRadius: r, style: .continuous).fill(tint.opacity(onDark ? 0.24 : 0.13))
+            RoundedRectangle(cornerRadius: r, style: .continuous).fill(tint.opacity(onDark ? 0.24 : 0.22))
             Image(systemName: symbol)
                 .font(Theme.ui(size * 0.38, .medium))
                 .foregroundStyle(onDark ? .white : hi)

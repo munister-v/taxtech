@@ -220,7 +220,7 @@ struct PaymentConfirmSheet: View {
             Text(L("Підтвердіть платіж").s).font(Theme.ui(style: .headline)).foregroundStyle(.secondary).padding(.top, 12)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(Format.amount(amount)).font(Theme.mono(44)).monospacedDigit()
-                Text("TAX").font(Theme.ui(16, .bold)).tracking(1.5).foregroundStyle(Theme.accent)
+                Text("TAX").font(Theme.ui(16, .bold)).tracking(1.5).foregroundStyle(Theme.accentText)
             }
             .lineLimit(1).minimumScaleFactor(0.6)
             .padding(.top, 6)
@@ -242,7 +242,7 @@ struct PaymentConfirmSheet: View {
                         .padding(14).background(Theme.frost, in: .rect(cornerRadius: 16, style: .continuous))
                     if let demoOtp, otp != demoOtp {
                         Button { otp = demoOtp } label: {
-                            Text(L("Навчальний код: \(demoOtp)").s).font(Theme.ui(style: .footnote, .semibold)).foregroundStyle(Theme.accent)
+                            Text(L("Навчальний код: \(demoOtp)").s).font(Theme.ui(style: .footnote, .semibold)).foregroundStyle(Theme.accentText)
                         }
                         .buttonStyle(.plain)
                     }

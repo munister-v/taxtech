@@ -296,7 +296,7 @@ struct CardsTab: View {
                         if c.isPrimary {
                             Text(L("Головна").s)
                                 .font(Theme.ui(style: .caption1, .semibold))
-                                .foregroundStyle(Theme.accent)
+                                .foregroundStyle(Theme.accentText)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
                                 .background(Theme.accent.opacity(0.14), in: .capsule)

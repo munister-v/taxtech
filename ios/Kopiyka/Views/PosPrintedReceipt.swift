@@ -132,7 +132,7 @@ struct PosPrintedReceipt: View {
             if let shareImage {
                 ShareLink(item: shareImage, preview: SharePreview(Tx("Чек", "Receipt", "Чек"), image: shareImage)) {
                     Label(Tx("Поділитися чеком", "Share receipt", "Поделиться чеком"), systemImage: "square.and.arrow.up")
-                        .font(Theme.ui(style: .footnote, .semibold)).foregroundStyle(Theme.accent)
+                        .font(Theme.ui(style: .footnote, .semibold)).foregroundStyle(Theme.accentText)
                 }
                 .transition(.opacity)
             }

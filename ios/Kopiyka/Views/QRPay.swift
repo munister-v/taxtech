@@ -211,7 +211,7 @@ struct QRPayView: View {
                         Text(me.map { $0.cardLast4.map { "•••• \($0)" } ?? $0.who } ?? "…").font(Theme.ui(17, .semibold))
                     }
                     Spacer()
-                    if let me { Text(Format.short(me.balance)).font(Theme.mono(17, .bold)).monospacedDigit().foregroundStyle(Theme.accent) }
+                    if let me { Text(Format.short(me.balance)).font(Theme.mono(17, .bold)).monospacedDigit().foregroundStyle(Theme.accentText) }
                 }
                 .padding(16)
                 .background(.ultraThinMaterial, in: .rect(cornerRadius: 18, style: .continuous))

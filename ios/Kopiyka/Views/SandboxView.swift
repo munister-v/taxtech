@@ -20,7 +20,7 @@ struct TopUpView: View {
                         .multilineTextAlignment(.center)
                         .monospacedDigit()
                         .fixedSize()
-                    Text("TAX").font(Theme.ui(17, .bold)).tracking(1.5).foregroundStyle(Theme.accent)
+                    Text("TAX").font(Theme.ui(17, .bold)).tracking(1.5).foregroundStyle(Theme.accentText)
                 }
                 .padding(.top, 20)
                 HStack(spacing: 8) {
@@ -115,7 +115,7 @@ struct TransferView: View {
                             }
                             if balance > 0, amount != maxAmount {
                                 Button(Tx("Усе", "Max", "Всё")) { amount = maxAmount }
-                                    .font(Theme.ui(style: .footnote, .bold)).foregroundStyle(Theme.accent)
+                                    .font(Theme.ui(style: .footnote, .bold)).foregroundStyle(Theme.accentText)
                                     .padding(.horizontal, 10).padding(.vertical, 4)
                                     .background(Theme.accent.opacity(0.14), in: .capsule)
                                     .buttonStyle(.plain)
