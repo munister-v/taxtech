@@ -636,7 +636,7 @@ export default function CityLive() {
           <div><span>{t('За хвилину', 'Per minute')}</span><b>{fmt(st?.perMin || 0)}</b></div>
           <div><span>{t('Середній чек', 'Avg ticket')}</span><b>{st?.n ? fmt(st.vol / st.n) : '—'}</b></div>
         </div>
-        {sim && <Bars data={sim.cityHours} now={hour} color="#ffd400" />}
+        {sim && <Bars data={sim.cityHours} now={hour} color="#c9da4f" />}
         {sim && sim.events.length > 0 && (
           <>
             <h4>{t('Події', 'Events')}</h4>

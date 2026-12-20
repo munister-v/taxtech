@@ -6,7 +6,7 @@
 export type Cat = 'food' | 'cafe' | 'bar' | 'shop' | 'stay' | 'culture' | 'money' | 'health';
 export const CATS: Cat[] = ['cafe', 'food', 'bar', 'shop', 'stay', 'culture', 'money', 'health'];
 export const CAT_COLOR: Record<Cat, string> = {
-  cafe: '#ffd400', food: '#ff8a3d', bar: '#ff4fa3', shop: '#5ad1ff', stay: '#9d7bff', culture: '#46e3a6', money: '#e8e8e8', health: '#ff5a5a',
+  cafe: '#c9da4f', food: '#ff8a3d', bar: '#ff4fa3', shop: '#5ad1ff', stay: '#9d7bff', culture: '#46e3a6', money: '#e8e8e8', health: '#ff5a5a',
 };
 
 export type CityData = {

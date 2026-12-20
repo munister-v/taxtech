@@ -1,18 +1,18 @@
 /* The app on a light stage: one bright room in the dark landing, a real iPhone screen in a titanium frame */
-.as { position: relative; padding: clamp(72px, 9vw, 120px) 0 clamp(72px, 9vw, 120px); background: radial-gradient(70% 55% at 50% 62%, #ffffff 0%, #f1f0ec 55%, #e8e6e0 100%); color: #121212; overflow: hidden; }
+.as { position: relative; padding: clamp(72px, 9vw, 120px) 0 clamp(72px, 9vw, 120px); background: radial-gradient(70% 55% at 50% 62%, #fffef9 0%, #f4f3ec 55%, #e6e5d8 100%); color: #23291f; overflow: hidden; }
 .as-in { width: min(1120px, calc(100% - 32px)); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(40px, 7vw, 110px); }
 .as-copy { display: flex; flex-direction: column; align-items: flex-start; }
-.bl .as-h { margin: 0; font-size: clamp(38px, 6.4vw, 76px); line-height: 1.02; font-weight: 600; letter-spacing: -.04em; color: #111; }
-.bl .as-sub { margin: 18px 0 0; max-width: 520px; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.5; color: #55534e; }
+.bl .as-h { margin: 0; font-size: clamp(38px, 6.4vw, 76px); line-height: 1.02; font-weight: 600; letter-spacing: -.04em; color: #23291f; }
+.bl .as-sub { margin: 18px 0 0; max-width: 520px; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.5; color: #5a6150; }
 
 .as-pills { display: flex; gap: 10px; margin-top: 34px; }
-.bl .as-pills button { height: 44px; padding: 0 22px; border-radius: 999px; border: 1.5px solid #1a1a1a; background: transparent; color: #1a1a1a; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .25s, color .25s, transform .2s; }
+.bl .as-pills button { height: 44px; padding: 0 22px; border-radius: 999px; border: 1.5px solid #23291f; background: transparent; color: #23291f; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .25s, color .25s, transform .2s; }
 .bl .as-pills button:hover { transform: translateY(-1px); }
-.bl .as-pills button.on { background: #121212; color: #f4ecd9; }
+.bl .as-pills button.on { background: #23291f; color: #f4f3ec; }
 
 .as-stage { position: relative; margin-right: clamp(0px, 4vw, 60px); }
 .bl .as-phone { position: relative; width: clamp(240px, 21vw, 290px); aspect-ratio: 600 / 1304; padding: 11px; border-radius: 56px; box-sizing: content-box;
-  background: linear-gradient(145deg, #d9d6cf 0%, #8f8c86 22%, #e9e6df 48%, #77746e 74%, #c9c6bf 100%);
+  background: linear-gradient(145deg, #d9d6cf 0%, #8f8c86 22%, #e9e6df 48%, #7a7e6e 74%, #c9c6bf 100%);
   box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55), inset 0 0 0 4px #161616, 0 50px 90px -30px rgba(40,32,18,.45), 0 22px 40px -22px rgba(0,0,0,.4); }
 .as-screen { position: relative; width: 100%; height: 100%; border-radius: 46px; overflow: hidden; background: #050505; }
 .as-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.015); transition: opacity .55s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
@@ -23,7 +23,7 @@
 .as-btn-c { right: -3px; top: 25%; height: 11%; }
 .as-floor { position: absolute; left: 50%; bottom: -26px; width: 78%; height: 26px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(40,30,15,.28), transparent); filter: blur(4px); }
 
-.as-store { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 46px; text-decoration: none; color: #6b6862; font-size: 13px; }
+.as-store { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 46px; text-decoration: none; color: #6b7062; font-size: 13px; }
 .as-store img { display: block; height: 52px; width: auto; transition: transform .2s; }
 .as-store:hover img { transform: translateY(-2px); }
 
@@ -50,9 +50,9 @@
 .bl .as-screen { border-radius: 48px; }
 .as-btn { background: #1d1d1f; }
 .bl .as-pills { gap: 6px; margin-left: -14px; }
-.bl .as-pills button { border: 0; color: #77746e; padding: 0 16px; }
-.bl .as-pills button:hover { color: #111; }
-.bl .as-pills button.on { background: transparent; color: #111; box-shadow: inset 0 -2px 0 #111; border-radius: 0; }
+.bl .as-pills button { border: 0; color: #7a7e6e; padding: 0 16px; }
+.bl .as-pills button:hover { color: #23291f; }
+.bl .as-pills button.on { background: transparent; color: #23291f; box-shadow: inset 0 -2px 0 #23291f; border-radius: 0; }
 @media (max-width: 760px) { .bl .as-phone { padding: 7px; } .bl .as-screen { border-radius: 42px; } .bl .as-pills { margin-left: 0; } }
 
 /* a second phone with the next screen, tucked behind and lower; desktop only */
@@ -68,11 +68,11 @@
 .bl .as-phone { transform: rotateY(var(--ry, -6deg)) rotateX(var(--rx, 2deg)); transition: transform .5s cubic-bezier(.2,.7,.2,1); will-change: transform; width: clamp(250px, 23vw, 320px); }
 .bl .as-phone-2 { transform: rotateY(calc(var(--ry, -6deg) + 8deg)) rotateX(var(--rx, 2deg)); }
 .as-glow { position: absolute; left: 50%; top: 52%; width: 150%; aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(214,168,74,.42), rgba(214,168,74,.14) 55%, transparent 72%); filter: blur(10px); pointer-events: none; }
-.as-chip { position: absolute; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 11px 16px 11px 12px; border-radius: 16px; background: rgba(255,255,255,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 18px 40px -16px rgba(40,30,10,.35); color: #111; animation: as-float 7s ease-in-out infinite; pointer-events: none; }
-.as-chip i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #111; color: #ffd400; font-style: normal; font-size: 15px; font-weight: 700; }
+.as-chip { position: absolute; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 11px 16px 11px 12px; border-radius: 16px; background: rgba(255,255,255,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 18px 40px -16px rgba(40,30,10,.35); color: #23291f; animation: as-float 7s ease-in-out infinite; pointer-events: none; }
+.as-chip i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #2c3424; color: #c9da4f; font-style: normal; font-size: 15px; font-weight: 700; }
 .as-chip span { display: flex; flex-direction: column; gap: 1px; }
 .as-chip b { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
-.as-chip small { font-size: 12px; color: #6b6862; font-variant-numeric: tabular-nums; }
+.as-chip small { font-size: 12px; color: #6b7062; font-variant-numeric: tabular-nums; }
 .as-chip-a { left: -64px; top: 24%; animation-delay: -1s; }
 .as-chip-b { right: -52px; top: 46%; animation-delay: -3.5s; }
 .as-chip-c { left: 2%; top: 2px; animation-delay: -5s; }

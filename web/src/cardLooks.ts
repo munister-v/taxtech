@@ -12,7 +12,7 @@ export type Look = {
 };
 
 export const LOOKS: Look[] = [
-  { id: 'black', uk: 'Чорна', en: 'Black', a: '#202024', b: '#070708', ink: '#f4f4f6', line: '#ffd400', tint: '#d6a84a', metal: 0.92, rough: 0.42 },
+  { id: 'black', uk: 'Чорна', en: 'Black', a: '#202024', b: '#070708', ink: '#f4f4f6', line: '#c9da4f', tint: '#d6a84a', metal: 0.92, rough: 0.42 },
 ];
 
 /** Where each chapter sits on the scroll, as a share of the pinned track. */

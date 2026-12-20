@@ -37,7 +37,7 @@ const useMenu = (): { k: TabKey; s?: string; label: string; icon: IconName }[][]
 export function useLight() {
   useEffect(() => {
     const meta = document.querySelector('meta[name=theme-color]'), was = meta?.getAttribute('content') ?? '', bg = document.body.style.background;
-    meta?.setAttribute('content', '#20252a'); document.body.style.background = '#eef0f2';
+    meta?.setAttribute('content', '#2c3424'); document.body.style.background = '#f4f3ec';
     return () => { meta?.setAttribute('content', was); document.body.style.background = bg; };
   }, []);
 }

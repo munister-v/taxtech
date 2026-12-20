@@ -120,8 +120,8 @@ export default function RomeMap() {
             const r = routes[a], dur = 7 + (i % 4) * 1.6;
             const ph = (((t - i * 1.7) / dur) % 1 + 1) % 1;
             ctx.setLineDash([r.len * 0.04, r.len * 0.96]); ctx.lineDashOffset = -ph * r.len;
-            ctx.globalAlpha = pulseA * 0.28; stroke(r.path, '#ffd400', 8);
-            ctx.globalAlpha = pulseA; stroke(r.path, '#ffd400', 2.6);
+            ctx.globalAlpha = pulseA * 0.28; stroke(r.path, '#c9da4f', 8);
+            ctx.globalAlpha = pulseA; stroke(r.path, '#c9da4f', 2.6);
           });
           ctx.setLineDash([]); ctx.lineDashOffset = 0; ctx.globalAlpha = 1;
         }
@@ -130,8 +130,8 @@ export default function RomeMap() {
             if (prog <= 0.001) return;
             const r = routes[name];
             ctx.setLineDash([r.len * prog, r.len * 2]);
-            ctx.globalAlpha = 0.3; stroke(r.path, '#ffd400', 9);
-            ctx.globalAlpha = 1; stroke(r.path, '#ffd400', 3);
+            ctx.globalAlpha = 0.3; stroke(r.path, '#c9da4f', 9);
+            ctx.globalAlpha = 1; stroke(r.path, '#c9da4f', 3);
           };
           trail('l1', u < 1 ? e : 1);
           trail('l2', u < 1 ? 0 : e);

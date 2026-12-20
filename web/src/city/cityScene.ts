@@ -8,7 +8,7 @@ import { CATS, CAT_COLOR, type CitySim, type Tx, type Venue } from './citySim';
 // rioni, piazzas and monuments are labelled. A payment is a thin arc from where the payer stands to the roof of the place.
 // Motion is kept quiet on purpose: heat eases in, nothing blinks, rings only for declines and your own payments.
 
-const BG = 0x05060a;
+const BG = 0x0a0d08;
 const TEX_W = 128;
 const ARCS = 700, SEG = 32, RINGS = 120;
 
@@ -92,8 +92,8 @@ export function createCityScene(el: HTMLElement, sim: CitySim, opts: Opts = {}):
   };
 
   // the light follows Rome's clock: travertine by day, lit windows by night, dawn and dusk in between
-  const BG_NIGHT = new THREE.Color(BG), BG_DAY = new THREE.Color(0x101219);
-  const GROUND_NIGHT = new THREE.Color(BG), GROUND_DAY = new THREE.Color(0x101219);   // the ground is the sky: no slab under the city
+  const BG_NIGHT = new THREE.Color(BG), BG_DAY = new THREE.Color(0x151a10);
+  const GROUND_NIGHT = new THREE.Color(BG), GROUND_DAY = new THREE.Color(0x151a10);   // the ground is the sky: no slab under the city
   const nightAt = (h: number) => { const sm = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }; return 1 - sm(5.8, 8, h) + sm(18.6, 20.6, h); };
 
   // ── Heat: building turnover (eased), selection, has-places; venue selection ──
@@ -149,8 +149,8 @@ export function createCityScene(el: HTMLElement, sim: CitySim, opts: Opts = {}):
   };
   ribbon(D.river, 44, 0x0b1726, 0.2);
   fill(D.areas.water, 0x0b1726, 0.25);
-  fill(D.areas.park, 0x0b1510, 0.3);
-  fill(D.areas.square, 0x13141a, 0.35);
+  fill(D.areas.park, 0x0e1c0c, 0.3);
+  fill(D.areas.square, 0x161a11, 0.35);
 
   // ── Streets ──
   const roadLayer = (lines: number[][], color: number, opacity: number, y: number) => {
@@ -160,10 +160,10 @@ export function createCityScene(el: HTMLElement, sim: CitySim, opts: Opts = {}):
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     scene.add(new THREE.LineSegments(g, edged(new THREE.LineBasicMaterial({ color, transparent: true, opacity, fog: true }))));
   };
-  roadLayer(D.roads.foot, 0x262a35, 0.7, 0.5);
-  roadLayer(D.roads.minor, 0x313644, 0.9, 0.6);
-  roadLayer(D.roads.mid, 0x4a5062, 1, 0.7);
-  roadLayer(D.roads.major, 0x6e6c62, 1, 0.8);
+  roadLayer(D.roads.foot, 0x262b20, 0.7, 0.5);
+  roadLayer(D.roads.minor, 0x343a2b, 0.9, 0.6);
+  roadLayer(D.roads.mid, 0x4d5440, 1, 0.7);
+  roadLayer(D.roads.major, 0x777a5e, 1, 0.8);
 
   // ── Buildings: one merged mesh; building id, roof flag and distance along the wall per vertex ──
   let buildings!: THREE.Mesh;
@@ -264,7 +264,7 @@ export function createCityScene(el: HTMLElement, sim: CitySim, opts: Opts = {}):
     const eg = new THREE.BufferGeometry();
     eg.setAttribute('position', new THREE.Float32BufferAttribute(edges, 3));
     // (not on the landing: fine lines under a moving camera shimmer)
-    if (!preview) scene.add(new THREE.LineSegments(eg, edged(new THREE.LineBasicMaterial({ color: 0x5a5f70, transparent: true, opacity: 0.38, fog: true, depthWrite: false }))));
+    if (!preview) scene.add(new THREE.LineSegments(eg, edged(new THREE.LineBasicMaterial({ color: 0x5c6350, transparent: true, opacity: 0.38, fog: true, depthWrite: false }))));
   }
 
   // ── Places: a small dot on each roof, visible when close ──

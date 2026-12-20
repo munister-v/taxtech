@@ -15,7 +15,7 @@ function coverForeignHost() {
   const box = document.createElement('div');
   box.setAttribute('role', 'alert');
   box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#000;color:#fff;font:600 18px/1.4 system-ui,sans-serif;text-align:center';
-  box.innerHTML = '<div style="font-size:22px">This is not the TaxTech bank</div><div style="font-weight:400;opacity:.75;max-width:420px">The address of this page is not ours. Do not type anything here. Open the bank only at bank.munister.com.ua.</div><a style="margin-top:8px;padding:12px 22px;border-radius:99px;background:#ffd400;color:#111;text-decoration:none" href="https://bank.munister.com.ua/">Go to bank.munister.com.ua</a>';
+  box.innerHTML = '<div style="font-size:22px">This is not the TaxTech bank</div><div style="font-weight:400;opacity:.75;max-width:420px">The address of this page is not ours. Do not type anything here. Open the bank only at bank.munister.com.ua.</div><a style="margin-top:8px;padding:12px 22px;border-radius:99px;background:#c9da4f;color:#1f241b;text-decoration:none" href="https://bank.munister.com.ua/">Go to bank.munister.com.ua</a>';
   const mount = () => { document.body.appendChild(box); document.querySelectorAll('input,textarea,button,select').forEach(e => ((e as HTMLInputElement).disabled = true)); };
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount, { once: true });
 }

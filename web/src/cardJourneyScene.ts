@@ -134,7 +134,7 @@ function paintLook(look: Look, mark: HTMLImageElement | null, photo: HTMLImageEl
   ink((ctx, style) => {
     ctx.fillStyle = style; ctx.textAlign = 'right'; ctx.font = `600 ${2.4 * u}px ${SANS}`; spaced(ctx, 0.5 * u);
     ctx.fillText('VIRTUAL', 93.6 * u, 56.2 * u); ctx.textAlign = 'left'; spaced(ctx, 0);
-  }, photo ? (darkInk ? look.ink : '#ffd400') : darkInk ? look.ink : look.line);
+  }, photo ? (darkInk ? look.ink : '#c9da4f') : darkInk ? look.ink : look.line);
   return { cv, ov };
 }
 
@@ -153,7 +153,7 @@ function paintTerminal(amount: string) {
   // waiting: the amount
   rr(i, 52, 330, W - 104, 270, 26); i.fillStyle = '#12161a'; i.fill();
   i.textAlign = 'center'; i.fillStyle = '#ffffff'; i.font = `700 92px ${SANS}`; i.fillText(amount, W / 2, 486);
-  i.fillStyle = '#ffd400'; i.font = `600 34px ${SANS}`; spaced(i, 6); i.fillText('TAX', W / 2 + 3, 546);
+  i.fillStyle = '#c9da4f'; i.font = `600 34px ${SANS}`; spaced(i, 6); i.fillText('TAX', W / 2 + 3, 546);
   // paid: green with a tick
   const pg = p.createLinearGradient(0, 330, 0, 600); pg.addColorStop(0, '#22c97c'); pg.addColorStop(1, '#0c8a4f');
   rr(p, 52, 330, W - 104, 270, 26); p.fillStyle = pg; p.fill();
