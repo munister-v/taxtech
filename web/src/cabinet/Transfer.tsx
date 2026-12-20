@@ -1,0 +1,148 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { apiRequest, useApp, usePreferences } from '../core';
+import { tr } from '../appI18n';
+import { Field, Money, Row, Section, idem, toAmount } from './ui';
+
+interface Challenge { challenge_id: string; demo_otp: string; masked_phone: string; expires_in: number }
+type Mode = 'by_account' | 'by_card' | 'topup';
+
+/** Payments: to an account, to a card, or a top-up. A transfer is confirmed on the same page: by code, or on the phone. */
+export default function Transfer() {
+  const { sub, goTo } = useApp();
+  const { t } = usePreferences();
+  const mode: Mode = sub === 'by_card' || sub === 'topup' ? sub : 'by_account';
+  const tabs: [Mode, string][] = [['by_account', tr('На рахунок', 'To an account')], ['by_card', tr('На картку', 'To a card')], ['topup', t('quick_topup')]];
+  return (
+    <div className="cb-page">
+      <div className="cb-head"><h1>{tr('Платежі', 'Payments')}</h1></div>
+      <nav className="cb-subs" aria-label={tr('Платежі', 'Payments')}>{tabs.map(([k, label]) => <button key={k} type="button" aria-current={k === mode ? 'page' : undefined} onClick={() => goTo('transfer', k)}>{label}</button>)}</nav>
+      <Pay key={mode} mode={mode} />
+    </div>
+  );
+}
+
+function Pay({ mode }: { key?: React.Key; mode: Mode }) {
+  const { refreshDashboard, transactions, account, goTo } = useApp();
+  const { t } = usePreferences();
+  const topup = mode === 'topup', card = mode === 'by_card';
+  const [v, setV] = useState(''); const [to, setTo] = useState(''); const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
+  const [ask, setAsk] = useState<Challenge | null>(null);
+  const [done, setDone] = useState(false);
+  const n = toAmount(v);
+  const recent = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const x of transactions) if (x.direction === 'out' && x.tx_type === 'transfer' && x.related_account && !seen.has(x.related_account)) seen.set(x.related_account, x.description);
+    return [...seen].slice(0, 5);
+  }, [transactions]);
+
+  const send = async (session?: string) => {
+    setBusy(true); setErr('');
+    const key = idem('pay');
+    const title = topup ? t('transfer_topup_title') : card ? t('transfer_by_card_title') : t('transfer_by_account_title');
+    const body: Record<string, unknown> = { amount: n, description: note.trim() || title, idempotency_key: key, ...(session ? { tds_session: session } : {}) };
+    if (!topup) { if (card) body.card_number = to.replace(/\D/g, '').slice(0, 16); else body.recipient_account_number = to.trim(); }
+    try {
+      await apiRequest(topup ? '/api/transactions/topup' : card ? '/api/transactions/transfer-by-card' : '/api/transactions/transfer', { method: 'POST', headers: { 'Idempotency-Key': key }, body: JSON.stringify(body) });
+      setDone(true); refreshDashboard();
+    } catch (e) { setErr((e as Error).message); } finally { setAsk(null); setBusy(false); }
+  };
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!(n > 0)) return;
+    if (topup) { send(); return; }
+    setBusy(true); setErr('');
+    try { setAsk(await apiRequest<Challenge>('/api/3ds/challenge', { method: 'POST', body: JSON.stringify({ amount: n, recipient: to.trim() }) })); }
+    catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
+  };
+
+  const main = done ? (
+    <div className="cb-panel cb-done" role="status">
+      <b>{topup ? t('topup_success') : t('transfer_success')}</b>
+      <div className="cb-sum"><Money v={n} unit="TAX" /></div>
+      {to && <p className="cb-note">{to}</p>}
+      <div className="cb-acts">
+        <button type="button" className="cb-btn main" onClick={() => { setDone(false); setV(''); setTo(''); setNote(''); }}>{tr('Новий платіж', 'New payment')}</button>
+        <button type="button" className="cb-btn" onClick={() => goTo('operations')}>{t('operations_title')}</button>
+      </div>
+    </div>
+  ) : ask ? (
+    <Section title={tr('Підтвердження', 'Confirmation')}><Confirm ask={ask} amount={n} to={to} busy={busy} onDone={send} onBack={() => setAsk(null)} /></Section>
+  ) : (
+    <form className="cb-panel cb-pay" onSubmit={submit}>
+      {!topup && (
+        <Field label={card ? t('transfer_card_number') : t('transfer_account_number')}>
+          <input className="cb-in" value={to} autoComplete="off" autoFocus inputMode={card ? 'numeric' : 'text'} onChange={e => setTo(card ? e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})(?=.)/g, '$1 ') : e.target.value)} />
+        </Field>
+      )}
+      <Field label={tr('Сума, TAX', 'Amount, TAX')}>
+        <input className="cb-in cb-num" style={{ fontSize: 20, height: 52 }} inputMode="decimal" autoFocus={topup} placeholder="0" value={v} onChange={e => setV(e.target.value.replace(/[^\d.,\s]/g, ''))} />
+      </Field>
+      {!topup && <Field label={t('transfer_comment')}><input className="cb-in" value={note} maxLength={140} onChange={e => setNote(e.target.value)} /></Field>}
+      <div className="cb-pay-end">
+        {topup && <div className="cb-chips">{[500, 1000, 5000, 10000].map(x => <button key={x} type="button" className="cb-btn sm" onClick={() => setV(String(x))}>{x.toLocaleString('uk-UA')}</button>)}</div>}
+        {err && <p className="cb-err" role="alert">{err}</p>}
+        <button className="cb-btn main" style={{ minWidth: 200 }} disabled={busy || !(n > 0) || (!topup && !to.trim())}>{busy ? '…' : topup ? t('quick_topup') : tr('Переказати', 'Transfer')}</button>
+      </div>
+    </form>
+  );
+  return (
+    <div className="cb-cols">
+      {main}
+      <div className="cb-stack">
+        <Section title={topup ? tr('Рахунок', 'Account') : tr('З рахунку', 'From account')}>
+          <div className="cb-panel"><Row title={account?.account_number ?? ''} sub="TAX" end={<Money v={Number(account?.balance ?? 0)} />} /></div>
+        </Section>
+        {mode === 'by_account' && recent.length > 0 && !ask && !done && (
+          <Section title={tr('Останні отримувачі', 'Recent recipients')}>
+            <div className="cb-panel">{recent.map(([acc, name]) => <Row key={acc} title={acc} sub={name} onClick={() => setTo(acc)} />)}</div>
+          </Section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Confirm({ ask, amount, to, busy, onDone, onBack }: { ask: Challenge; amount: number; to: string; busy: boolean; onDone: (session: string) => void; onBack: () => void }) {
+  const [code, setCode] = useState(''); const [err, setErr] = useState(''); const [left, setLeft] = useState(ask.expires_in); const [checking, setChecking] = useState(false);
+  const done = useRef(false);
+  const finish = (s: string) => { if (!done.current) { done.current = true; onDone(s); } };
+  useEffect(() => {
+    let live = true;
+    const tick = window.setInterval(() => setLeft(x => Math.max(0, x - 1)), 1000);
+    // The account owner can approve the payment in the iPhone app instead of typing the code.
+    const poll = window.setInterval(() => {
+      if (done.current) return;
+      apiRequest<{ status: string; session_token?: string }>(`/api/3ds/challenge/${ask.challenge_id}`).then(d => {
+        if (!live) return;
+        if (d.session_token) finish(d.session_token);
+        else if (d.status === 'declined') setErr(tr('Платіж відхилено на телефоні', 'Payment declined on the phone'));
+      }).catch(() => {});
+    }, 2500);
+    return () => { live = false; window.clearInterval(tick); window.clearInterval(poll); };
+  }, [ask.challenge_id]);
+  const verify = async (e: React.FormEvent) => {
+    e.preventDefault(); setChecking(true); setErr('');
+    try { finish((await apiRequest<{ session_token: string }>('/api/3ds/verify', { method: 'POST', body: JSON.stringify({ challenge_id: ask.challenge_id, otp_code: code }) })).session_token); }
+    catch (x) { setErr((x as Error).message); } finally { setChecking(false); }
+  };
+  return (
+    <form className="cb-pay" onSubmit={verify}>
+      <div className="cb-f"><span>{tr('Отримувач', 'Recipient')}</span><span style={{ color: 'inherit' }}>{to}</span></div>
+      <div className="cb-f"><span>{tr('Сума', 'Amount')}</span><div className="cb-sum"><Money v={amount} unit="TAX" /></div></div>
+      <Field label={`${tr('Код', 'Code')}, ${tr('діє', 'valid for')} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`}>
+        <span style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          <input className="cb-in cb-num" style={{ width: 160, fontSize: 20, letterSpacing: '.2em' }} inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+          <button type="button" className="cb-btn" onClick={() => setCode(ask.demo_otp)}>{tr('Вставити код', 'Fill in the code')} {ask.demo_otp}</button>
+        </span>
+      </Field>
+      <div className="cb-pay-end">
+        {err && <p className="cb-err" role="alert">{err}</p>}
+        <div className="cb-acts" style={{ marginTop: 0 }}>
+          <button className="cb-btn main" disabled={busy || checking || code.length !== 6 || !left}>{busy || checking ? '…' : tr('Підтвердити', 'Confirm')}</button>
+          <button type="button" className="cb-btn" onClick={onBack}>{tr('Назад', 'Back')}</button>
+        </div>
+      </div>
+    </form>
+  );
+}

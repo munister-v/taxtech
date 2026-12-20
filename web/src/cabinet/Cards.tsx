@@ -1,0 +1,168 @@
+import React, { useEffect, useState } from 'react';
+import { CARD_DESIGN_OPTIONS, CARD_VARIANTS, CardBack, DESIGN_TITLE_EN, PremiumCard, apiCardToData, apiRequest, persistSelectedCardIndex, readSelectedCardIndex, useApp, useBankData, usePreferences, type CardInfo } from '../core';
+import { tr } from '../appI18n';
+import { CardThumb, cardFace } from './Home';
+import { Field, Icon, Money, Row, Sheet, idem, toAmount } from './ui';
+
+type Modal = 'pin' | 'design' | 'new' | 'topup' | 'close' | null;
+
+export default function Cards() {
+  const { t } = usePreferences();
+  const { cards: all, user, toast, refreshDashboard, sub, goTo } = useApp();
+  const { refresh } = useBankData();
+  const cards = all.filter(c => c.status !== 'closed');
+  const [at, setAt] = useState(readSelectedCardIndex);
+  const idx = Math.min(at, Math.max(0, cards.length - 1));
+  const card: CardInfo | undefined = cards[idx];
+  const [modal, setModal] = useState<Modal>(null);
+  const [flipped, setFlipped] = useState(false);
+  const [secret, setSecret] = useState<{ card_number: string; cvv: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setFlipped(false); setSecret(null); persistSelectedCardIndex(idx); }, [idx, card?.id]);
+  useEffect(() => { if (sub === 'new') setModal('new'); }, [sub]);
+  const shut = () => { setModal(null); if (sub) goTo('cards'); };
+
+  const run = async (path: string, init: RequestInit, done: string) => {
+    if (!card) return;
+    setBusy(true);
+    try { await apiRequest(`/api/cards/${card.id}/${path}`, init); toast(done); shut(); refreshDashboard(); }
+    catch (e) { toast((e as Error).message); } finally { setBusy(false); }
+  };
+  const flip = async () => {
+    if (!card) return;
+    if (flipped) { setFlipped(false); return; }
+    setBusy(true);
+    try { setSecret(await apiRequest(`/api/cards/${card.id}/reveal`)); setFlipped(true); }
+    catch (e) { toast((e as Error).message); } finally { setBusy(false); }
+  };
+
+  const holder = (user?.full_name || 'TAXTECH').toUpperCase();
+  const frozen = card?.status === 'blocked';
+  const face = cardFace(card?.design);
+  const last4 = (c: CardInfo) => (c.masked_number || '').slice(-4);
+
+  return (
+    <div className="cb-page">
+      <div className="cb-head">
+        <h1>{tr('Картки', 'Cards')}</h1>
+        <button type="button" className={`cb-btn sm${card ? '' : ' main'}`} onClick={() => setModal('new')}><Icon n="plus" size={18} />{tr('Нова картка', 'New card')}</button>
+      </div>
+      {!card ? <div className="cb-panel cb-empty">{tr('Карток ще немає', 'No cards yet')}</div> : (
+        <div className="cb-cards">
+          <div style={{ minWidth: 0 }}>
+            <div className="cb-flip" style={frozen ? { opacity: 0.5 } : undefined}>
+              <div className={flipped ? 'on' : ''}>
+                <div style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}><PremiumCard {...apiCardToData(card, holder)} /></div>
+                <CardBack bg={face.bg} image={face.image} expiry={card.expiry_display || ''} name={holder} last4={last4(card)} revealed={secret} toast={toast} />
+              </div>
+            </div>
+            {cards.length > 1 && (
+              <div className="cb-thumbs">
+                {cards.map((c, i) => <button key={c.id} type="button" aria-pressed={i === idx} aria-label={`•• ${last4(c)}`} onClick={() => setAt(i)}><CardThumb design={c.design} number={last4(c)} small={false} /></button>)}
+              </div>
+            )}
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div className="cb-cardhead">
+              <small>{card.card_type === 'physical' ? t('card_physical') : t('card_virtual')} •• {last4(card)}{card.is_primary ? ` · ${tr('головна', 'main')}` : ''}{frozen ? ` · ${t('card_frozen_status').toLowerCase()}` : ''}</small>
+              <Money v={card.display_balance ?? 0} unit="TAX" />
+            </div>
+            <div className="cb-panel">
+              <Row icon="eye" title={flipped ? tr('Сховати номер і CVV', 'Hide the number and CVV') : tr('Показати номер і CVV', 'Show the number and CVV')} onClick={busy ? undefined : flip} />
+              <Row icon="topup" title={tr('Поповнити картку', 'Top up card')} go onClick={() => setModal('topup')} />
+              <Row icon="lock" title={t('change_pin')} go onClick={() => setModal('pin')} />
+              <Row icon="brush" title={tr('Дизайн', 'Design')} go onClick={() => setModal('design')} />
+              {!card.is_primary && <Row icon="star" title={tr('Зробити головною', 'Make it the main card')} onClick={() => run('set_primary', { method: 'PATCH' }, tr('Головну картку змінено ✓', 'Main card changed ✓'))} />}
+            </div>
+            <div className="cb-panel" style={{ marginTop: 16 }}>
+              <Row icon="snow" title={frozen ? t('unfreeze_card') : t('freeze_card')} onClick={() => run('block', { method: 'PATCH' }, `${frozen ? t('card_unblocked') : t('card_blocked')} •• ${last4(card)}`)} />
+              <Row icon="close" bad title={tr('Закрити картку', 'Close the card')} onClick={() => setModal('close')} />
+            </div>
+          </div>
+        </div>
+      )}
+      {modal === 'close' && card && (
+        <Sheet title={`${tr('Закрити картку', 'Close the card')} •• ${last4(card)}?`} onClose={shut}>
+          <div className="cb-form">
+            <button type="button" className="cb-btn bad full" disabled={busy} onClick={() => { setAt(0); run('close', { method: 'PATCH' }, `${t('card_closed')} •• ${last4(card)}`); }}>{tr('Закрити картку', 'Close the card')}</button>
+            <button type="button" className="cb-btn full" onClick={shut}>{t('cancel_label')}</button>
+          </div>
+        </Sheet>
+      )}
+      {modal === 'pin' && <PinSheet busy={busy} onClose={shut} onSave={pin => run('pin', { method: 'PUT', body: JSON.stringify({ pin }) }, t('pin_saved'))} />}
+      {modal === 'topup' && <AmountSheet title={tr('Поповнити картку', 'Top up card')} busy={busy} onClose={shut} onSave={amount => {
+        const key = idem('topup');
+        run('topup', { method: 'POST', headers: { 'Idempotency-Key': key }, body: JSON.stringify({ amount, idempotency_key: key }) }, tr('Картку поповнено', 'Card topped up'));
+      }} />}
+      {(modal === 'design' || modal === 'new') && (
+        <DesignSheet start={modal === 'design' ? card?.design : undefined} title={modal === 'new' ? tr('Нова картка', 'New card') : tr('Дизайн', 'Design')} action={modal === 'new' ? t('issue_card') : t('profile_save')} busy={busy} onClose={shut}
+          onSave={async design => {
+            setBusy(true);
+            try {
+              if (modal === 'design' && card) { await apiRequest(`/api/cards/${card.id}/design`, { method: 'PATCH', body: JSON.stringify({ design }) }); toast(t('card_design_updated')); }
+              else {
+                const key = idem('card-issue');
+                await apiRequest('/api/cards', { method: 'POST', headers: { 'Idempotency-Key': key }, body: JSON.stringify({ card_type: 'virtual', design, idempotency_key: key }) });
+                toast(t('new_card_issued')); setAt(0);
+              }
+              await refresh(); shut();
+            } catch (e) { toast((e as Error).message); } finally { setBusy(false); }
+          }} />
+      )}
+    </div>
+  );
+}
+
+function PinSheet({ busy, onClose, onSave }: { busy: boolean; onClose: () => void; onSave: (pin: string) => void }) {
+  const { t } = usePreferences();
+  const [a, setA] = useState(''); const [b, setB] = useState('');
+  const digits = (s: string) => s.replace(/\D/g, '').slice(0, 4);
+  const bad = b.length === 4 && a !== b;
+  const inp = { className: 'cb-in', type: 'password', inputMode: 'numeric' as const, autoComplete: 'off' };
+  return (
+    <Sheet title={t('change_pin')} onClose={onClose}>
+      <form className="cb-form" onSubmit={e => { e.preventDefault(); if (a.length === 4 && a === b) onSave(a); }}>
+        <Field label={tr('Новий PIN, 4 цифри', 'New PIN, 4 digits')}><input {...inp} autoFocus value={a} onChange={e => setA(digits(e.target.value))} /></Field>
+        <Field label={tr('Ще раз', 'Once more')}><input {...inp} value={b} onChange={e => setB(digits(e.target.value))} aria-invalid={bad} /></Field>
+        {bad && <p className="cb-err" role="alert">{t('pin_mismatch')}</p>}
+        <button className="cb-btn main full" disabled={busy || a.length < 4 || a !== b}>{t('profile_save')}</button>
+      </form>
+    </Sheet>
+  );
+}
+
+export function AmountSheet({ title, label, action, busy, onClose, onSave, extra }: { title: string; label?: string; action?: string; busy?: boolean; onClose: () => void; onSave: (n: number) => void; extra?: React.ReactNode }) {
+  const [v, setV] = useState('');
+  const n = toAmount(v);
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <form className="cb-form" onSubmit={e => { e.preventDefault(); if (n > 0) onSave(n); }}>
+        <Field label={label ?? tr('Сума, TAX', 'Amount, TAX')}><input className="cb-in cb-num" style={{ fontSize: 20, height: 52 }} inputMode="decimal" autoFocus value={v} onChange={e => setV(e.target.value.replace(/[^\d.,\s]/g, ''))} placeholder="0" /></Field>
+        {extra}
+        <button className="cb-btn main full" disabled={busy || !(n > 0)}>{action ?? title}</button>
+      </form>
+    </Sheet>
+  );
+}
+
+function DesignSheet({ start, title, action, busy, onClose, onSave }: { start?: string; title: string; action: string; busy: boolean; onClose: () => void; onSave: (d: string) => void }) {
+  const [pick, setPick] = useState(start || 'roma_colosseum');
+  const name = (s: string) => tr(s, DESIGN_TITLE_EN[s] ?? s);
+  return (
+    <Sheet title={title} onClose={onClose} wide>
+      <div className="cb-designs" role="group" aria-label={tr('Дизайн', 'Design')}>
+        {CARD_DESIGN_OPTIONS.map(o => {
+          const credit = o.subtitle?.match(/[Фф]ото: (.+)$/)?.[1];
+          const v = CARD_VARIANTS[o.variant];
+          return (
+            <button key={o.design} type="button" aria-pressed={pick === o.design} onClick={() => setPick(o.design)}>
+              <div className="cb-mini" style={{ background: v.image ? `url(${v.image}) center/cover` : v.bg }} />
+              <span>{name(o.title)}</span>{credit && <small>{credit}</small>}
+            </button>
+          );
+        })}
+      </div>
+      <div style={{ position: 'sticky', bottom: -24, margin: '0 -24px -24px', padding: '14px 24px', background: 'var(--panel)', borderTop: '1px solid var(--line)' }}><button type="button" className="cb-btn main full" disabled={busy || pick === start} onClick={() => onSave(pick)}>{action}</button></div>
+    </Sheet>
+  );
+}

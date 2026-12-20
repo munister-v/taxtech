@@ -315,6 +315,16 @@ def tr_any(text: str) -> str:
     return tr(text) if out == text else out
 
 
+def with_local_error(data):
+    """Поряд з українською помилкою (на її текст спирається iOS) дає `error_local` мовою запиту - для вебу."""
+    err = data.get('error') if isinstance(data, dict) else None
+    if isinstance(err, str) and _CYR.search(err):
+        local = tr_any(err)
+        if local != err:
+            return {**data, 'error_local': local}
+    return data
+
+
 def translate_payload(obj):
     """Перекладає текстові поля JSON-відповіді на мову поточного запиту (на місці повертає нову структуру)."""
     if isinstance(obj, dict):

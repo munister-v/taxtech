@@ -27,7 +27,7 @@ from .config import (
     RESEARCH_ECHO_MAX_BYTES,
 )
 from .database import init_db
-from .i18n import current_lang, translate_payload
+from .i18n import current_lang, translate_payload, with_local_error
 from .routes.account_routes import account_bp
 from .routes.auth_routes import auth_bp
 from .routes.card_routes import card_bp
@@ -143,14 +143,14 @@ def create_app() -> Flask:
 
     def _translate_json(resp):
         # описи операцій, сповіщення й підказки - мовою застосунку (див. i18n.translate_payload)
-        # Відповіді з помилкою лишаються українською: застосунок iOS розпізнає деякі з них за текстом.
-        if resp.status_code >= 400 or resp.mimetype != 'application/json' or resp.direct_passthrough or current_lang() == 'uk':
+        # Текст помилки лишається українською (iOS розпізнає деякі з них за текстом), переклад іде поруч в error_local.
+        if resp.mimetype != 'application/json' or resp.direct_passthrough or current_lang() == 'uk':
             return
         try:
             data = json.loads(resp.get_data(as_text=True))
         except ValueError:
             return
-        resp.set_data(json.dumps(translate_payload(data), ensure_ascii=False))
+        resp.set_data(json.dumps(with_local_error(data) if resp.status_code >= 400 else translate_payload(data), ensure_ascii=False))
 
     @app.before_request
     def cors_preflight():

@@ -106,3 +106,6 @@ def test_api_responses_follow_the_request_language_and_errors_stay_ukrainian(cli
     assert [t.get('tx_type') for t in uk] == [t.get('tx_type') for t in en]
     bad = client.post('/api/auth/login', json={}, headers={'Accept-Language': 'en'}).get_json()
     assert re.search('[А-Яа-яІі]', bad['error'])
+    # the web reads the translated copy next to it
+    assert bad['error_local'] and not re.search('[А-Яа-яІі]', bad['error_local'])
+    assert 'error_local' not in client.post('/api/auth/login', json={}).get_json()
