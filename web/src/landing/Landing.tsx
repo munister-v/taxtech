@@ -114,8 +114,19 @@ function Secure({ t }: { t: T }) {
   );
 }
 
-type LivePay = { id: number; a: number; ok: boolean; w: string; n?: string; c?: string };
-type Live = { rome: string; stats: { vol: number; n: number }; payments: LivePay[]; last_id: number };
+type LivePay = { id: number; ts: number; a: number; ok: boolean; w: string; n?: string; c?: string };
+type Live = { rome: string; hour: number; now: number; stats: { vol: number; n: number; hours: number[] }; weather?: { t: number }; payments: LivePay[]; last_id: number };
+
+const CAT_ICON: Record<string, string> = {
+  cafe: 'M5 9h11v5a4 4 0 01-4 4H9a4 4 0 01-4-4zM16 10h1.5a2.5 2.5 0 010 5H16M8 3v3M11 3v3',
+  food: 'M7 3v18M4 3v5a3 3 0 006 0V3M17 3c-2 1.500-2.500 4-2.500 7H17v11',
+  bar: 'M6 4h12l-6 8zM12 12v8M8 20h8',
+  shop: 'M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2',
+  stay: 'M3 18V7M3 14h18v4M21 14v-3a3 3 0 00-3-3h-7v6M7 11.500a1.500 1.500 0 100 .01',
+  culture: 'M4 20h16M5 10h14M12 4l8 4H4zM7 10v8M12 10v8M17 10v8',
+  money: 'M12 4v16M16 7.500c-1-1-2.300-1.500-4-1.500-2.200 0-3.500 1-3.500 2.700 0 3.800 7.500 2 7.500 6 0 1.700-1.500 2.800-4 2.800-1.700 0-3.200-.600-4.200-1.600',
+  health: 'M12 5v14M5 12h14',
+};
 
 /** Rolls a number from where it was to where it is now. */
 function useRoll(to: number, ms = 2600) {
@@ -138,14 +149,16 @@ function useRoll(to: number, ms = 2600) {
   return v;
 }
 
-/** Real payments of Roma Live as they happen: the day's totals roll up and each new one slides in. */
-function RomeNow({ t }: { t: T }) {
+/** Real payments of Roma Live as they happen: the day's totals, the day by the hour, each new payment sliding in. */
+function RomeNow({ t, lang }: { t: T; lang: LandingLang }) {
   const sec = useRef<HTMLElement | null>(null);
   const [on, setOn] = useState(false);
   const [live, setLive] = useState<Live | null>(null);
   const [feed, setFeed] = useState<LivePay[]>([]);
+  const [tick, setTick] = useState(0);
   const queue = useRef<LivePay[]>([]);
   const last = useRef(0);
+  const skew = useRef(0);   // server clock minus ours, for "seconds ago"
   useEffect(() => {
     const el = sec.current;
     if (!el) return;
@@ -163,6 +176,7 @@ function RomeNow({ t }: { t: T }) {
         const j = await r.json();
         if (stop || !j?.ok) return;
         const d = j.data as Live;
+        skew.current = d.now - Date.now() / 1000;
         const fresh = d.payments.filter(p => p.ok && p.n);
         if (!last.current) setFeed(fresh.slice(-5).reverse());
         else queue.current.push(...fresh);
@@ -176,32 +190,57 @@ function RomeNow({ t }: { t: T }) {
     const drip = window.setInterval(() => {
       const p = queue.current.shift();
       if (p) setFeed(f => [p, ...f].slice(0, 5));
-    }, 700);
+      setTick(x => x + 1);
+    }, 800);
     return () => { stop = true; window.clearInterval(poll); window.clearInterval(drip); };
   }, [on]);
   const n = useRoll(live?.stats.n ?? 0);
   const vol = useRoll(live?.stats.vol ?? 0);
+  const loc = { uk: 'uk-UA', en: 'en-GB', it: 'it-IT', de: 'de-DE', ru: 'ru-RU' }[lang] ?? 'en-GB';
+  const big = (v: number) => new Intl.NumberFormat(loc, { notation: 'compact', maximumFractionDigits: 1 }).format(v);
+  const hours = live?.stats.hours ?? [];
+  const top = Math.max(1, ...hours);
+  const nowH = Math.floor(live?.hour ?? 0);
+  const cat: Record<string, string> = {
+    cafe: t('Кафе', 'Café'), food: t('Ресторан', 'Restaurant'), bar: t('Бар', 'Bar'), shop: t('Магазин', 'Shop'),
+    stay: t('Готель', 'Hotel'), culture: t('Культура', 'Culture'), money: t('Банк', 'Bank'), health: t('Аптека', 'Pharmacy'),
+  };
+  const ago = (ts: number) => {
+    void tick;
+    const s = Math.max(0, Math.round(Date.now() / 1000 + skew.current - ts));
+    return s < 5 ? t('щойно', 'just now') : s < 60 ? `${s} ${t('с', 's')}` : `${Math.round(s / 60)} ${t('хв', 'min')}`;
+  };
   return (
     <section ref={sec} id="now" className="ld-sec ld-now-sec">
       <div className="ld-wrap ld-now">
         <div className="ld-now-head" data-rv="">
-          <p className="ld-now-tag"><i aria-hidden="true" />Live · Roma {live?.rome ?? ''}</p>
+          <p className="ld-now-tag"><i aria-hidden="true" />Live<span>Roma {live?.rome ?? '··:··'}{live?.weather ? ` · ${Math.round(live.weather.t)}°` : ''}</span></p>
           <h2>{t('Рим зараз', 'Rome right now')}</h2>
-          <dl className="ld-now-stats">
-            <div><dt>{t('оплат сьогодні', 'payments today')}</dt><dd>{live ? group(n) : '—'}</dd></div>
-            <div><dt>{t('TAX сьогодні', 'TAX today')}</dt><dd>{live ? group(vol) : '—'}</dd></div>
-          </dl>
-          <a className="ld-btn main" href="/roma">{t('Відкрити карту', 'Open the map')}</a>
+          <div className="ld-now-stats">
+            <div><small>{t('Оплат сьогодні', 'Payments today')}</small><b>{live ? group(n) : '—'}</b></div>
+            <div><small>{t('Оборот сьогодні', 'Turnover today')}</small><b>{live ? big(vol) : '—'}<i>TAX</i></b></div>
+          </div>
+          <figure className="ld-now-day" aria-label={t('Оборот за годинами', 'Turnover by hour')}>
+            <div className="ld-now-bars">
+              {Array.from({ length: 24 }, (_, h) => (
+                <span key={h} className={h === nowH ? 'now' : h > nowH ? 'later' : ''} style={{ height: `${Math.max(3, (hours[h] || 0) / top * 100)}%` }} />
+              ))}
+            </div>
+            <figcaption><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></figcaption>
+          </figure>
         </div>
-        <ol className="ld-now-feed" aria-label={t('Останні оплати', 'Latest payments')} aria-live="off">
-          {feed.map(p => (
-            <li key={p.id} className={`c-${p.c}`}>
-              <span className="ld-now-dot" aria-hidden="true" />
-              <span className="ld-now-name"><b>{p.n}</b><small>{p.w}</small></span>
-              <span className="ld-now-sum">{money(p.a)} <i>TAX</i></span>
-            </li>
-          ))}
-        </ol>
+        <div className="ld-now-side">
+          <ol className="ld-now-feed" aria-label={t('Останні оплати', 'Latest payments')}>
+            {feed.map(p => (
+              <li key={p.id}>
+                <span className={`ld-now-ico c-${p.c}`} aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={CAT_ICON[p.c ?? ''] ?? CAT_ICON.shop} /></svg></span>
+                <span className="ld-now-name"><b>{p.n}</b><small>{cat[p.c ?? ''] ?? ''} · {p.w.replace(/ •••• /, ' ··')}</small></span>
+                <span className="ld-now-sum"><b>{money(p.a)}<i> TAX</i></b><small>{ago(p.ts)}</small></span>
+              </li>
+            ))}
+          </ol>
+          <a className="ld-now-go" href="/roma">{t('Відкрити карту', 'Open the map')}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+        </div>
       </div>
     </section>
   );
@@ -445,7 +484,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
             </div>
           </section>
 
-          <RomeNow t={t} />
+          <RomeNow t={t} lang={lang} />
 
           <QrRome t={t} />
 
