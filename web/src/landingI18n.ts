@@ -3,6 +3,7 @@
 export const LANDING_I18N: Record<'it' | 'de' | 'ru', Record<string, string>> = {
   it: {
     "From Marco": "Da Marco",
+    "Open an account today": "Apri un conto oggi",
     "Colosseum": "Colosseo",
     "Silver": "Argento",
     "Rome on your card": "Roma sulla tua carta",
@@ -200,6 +201,7 @@ export const LANDING_I18N: Record<'it' | 'de' | 'ru', Record<string, string>> = 
   },
   de: {
     "From Marco": "Von Marco",
+    "Open an account today": "Eröffnen Sie heute ein Konto",
     "Colosseum": "Kolosseum",
     "Silver": "Silber",
     "Rome on your card": "Rom auf deiner Karte",
@@ -397,6 +399,7 @@ export const LANDING_I18N: Record<'it' | 'de' | 'ru', Record<string, string>> = 
   },
   ru: {
     "From Marco": "От Марко",
+    "Open an account today": "Откройте счёт сегодня",
     "Colosseum": "Колизей",
     "Silver": "Серебро",
     "Rome on your card": "Карта с Римом",

@@ -295,3 +295,27 @@
   .ld-bar a { display: grid; place-items: center; flex: none; width: 50px; height: 50px; border-radius: 14px; background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line2); }
 }
 @media (prefers-reduced-motion: reduce) { .ld { scroll-behavior: auto; } }
+
+/* the last call before the footer: dark band, a fan of cards */
+.ld-end-sec { padding-bottom: 0; }
+.ld-end { position: relative; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: 32px; min-height: 340px; padding: 56px 64px; border-radius: 28px; background: var(--dark); color: #fff; overflow: hidden; }
+.ld-end::before { content: ""; position: absolute; right: -120px; top: -160px; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(201,218,79,.32), rgba(201,218,79,0) 68%); pointer-events: none; }
+.ld-end h2 { margin: 0 0 26px; font-size: clamp(32px, 4vw, 52px); line-height: 1.05; letter-spacing: -.02em; color: #fff; }
+.ld-end-text { position: relative; z-index: 1; }
+.ld-end-fan { position: relative; height: 240px; }
+.ld-end-fan .ld-face { position: absolute; left: 50%; top: 50%; width: 300px; margin: -94px 0 0 -150px; box-shadow: 0 24px 50px -20px rgba(0,0,0,.6); transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.ld-end-fan .f1 { transform: translate(-70px, 14px) rotate(-14deg); }
+.ld-end-fan .f2 { transform: translate(0, -6px) rotate(-3deg); }
+.ld-end-fan .f3 { transform: translate(74px, 18px) rotate(10deg); }
+.ld-end:hover .f1 { transform: translate(-104px, 18px) rotate(-18deg); }
+.ld-end:hover .f3 { transform: translate(108px, 22px) rotate(14deg); }
+.ld-anim .ld-end[data-rv]:not(.in) .ld-face { transform: translate(0, 40px) rotate(0); }
+@media (max-width: 767px) {
+  .ld-end { grid-template-columns: minmax(0,1fr); gap: 8px; min-height: 0; padding: 32px 22px 8px; border-radius: 24px; text-align: left; }
+  .ld-end h2 { font-size: 32px; margin-bottom: 20px; }
+  .ld-end-fan { height: 200px; }
+  .ld-end-fan .ld-face { width: 220px; margin: -69px 0 0 -110px; }
+  .ld-end-fan .f1 { transform: translate(-56px, 16px) rotate(-14deg); }
+  .ld-end-fan .f3 { transform: translate(58px, 20px) rotate(10deg); }
+}
+@media (prefers-reduced-motion: reduce) { .ld-end-fan .ld-face { transition: none; } }

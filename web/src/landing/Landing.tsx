@@ -333,6 +333,25 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
 
           <Questions t={t} lang={lang} />
 
+          <section className="ld-sec ld-end-sec">
+            <div className="ld-wrap">
+              <div className="ld-end" data-rv="">
+                <div className="ld-end-text">
+                  <h2>{t('Відкрийте рахунок сьогодні', 'Open an account today')}</h2>
+                  <div className="ld-go">
+                    <button type="button" className="ld-btn main" onClick={join}>{authed ? t('Кабінет', 'My account') : t('Відкрити рахунок', 'Open an account')}</button>
+                    <a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="144" height="48" loading="lazy" /></a>
+                  </div>
+                </div>
+                <div className="ld-end-fan" aria-hidden="true">
+                  <Face f={FACES[3]} num="2716" className="f1" />
+                  <Face f={FACES[2]} num="5390" className="f2" />
+                  <Face f={FACES[0]} num="8632" className="f3" />
+                </div>
+              </div>
+            </div>
+          </section>
+
           <section className="ld-sec">
             <div className="ld-wrap">
               <a className="ld-tile ld-story" href="/blog/how-i-built-my-own-bank" data-rv="">
