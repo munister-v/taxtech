@@ -114,6 +114,99 @@ function Secure({ t }: { t: T }) {
   );
 }
 
+type LivePay = { id: number; a: number; ok: boolean; w: string; n?: string; c?: string };
+type Live = { rome: string; stats: { vol: number; n: number }; payments: LivePay[]; last_id: number };
+
+/** Rolls a number from where it was to where it is now. */
+function useRoll(to: number, ms = 2600) {
+  const [v, setV] = useState(to);
+  const from = useRef(to);
+  useEffect(() => {
+    if (!to) return;
+    if (!from.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { from.current = to; setV(to); return; }
+    const a = from.current; let raf = 0, t0 = 0;
+    const step = (now: number) => {
+      if (!t0) t0 = now;
+      const k = Math.min(1, (now - t0) / ms);
+      const x = a + (to - a) * k;
+      from.current = x; setV(x);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to, ms]);
+  return v;
+}
+
+/** Real payments of Roma Live as they happen: the day's totals roll up and each new one slides in. */
+function RomeNow({ t }: { t: T }) {
+  const sec = useRef<HTMLElement | null>(null);
+  const [on, setOn] = useState(false);
+  const [live, setLive] = useState<Live | null>(null);
+  const [feed, setFeed] = useState<LivePay[]>([]);
+  const queue = useRef<LivePay[]>([]);
+  const last = useRef(0);
+  useEffect(() => {
+    const el = sec.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: '200px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!on) return;
+    let stop = false;
+    const pull = async () => {
+      if (document.hidden) return;
+      try {
+        const r = await fetch(`/api/city/live?since=${last.current}&names=1`);
+        const j = await r.json();
+        if (stop || !j?.ok) return;
+        const d = j.data as Live;
+        const fresh = d.payments.filter(p => p.ok && p.n);
+        if (!last.current) setFeed(fresh.slice(-5).reverse());
+        else queue.current.push(...fresh);
+        queue.current = queue.current.slice(-12);
+        last.current = d.last_id;
+        setLive(d);
+      } catch { /* the band just stays as it is */ }
+    };
+    pull();
+    const poll = window.setInterval(pull, 4000);
+    const drip = window.setInterval(() => {
+      const p = queue.current.shift();
+      if (p) setFeed(f => [p, ...f].slice(0, 5));
+    }, 700);
+    return () => { stop = true; window.clearInterval(poll); window.clearInterval(drip); };
+  }, [on]);
+  const n = useRoll(live?.stats.n ?? 0);
+  const vol = useRoll(live?.stats.vol ?? 0);
+  return (
+    <section ref={sec} id="now" className="ld-sec ld-now-sec">
+      <div className="ld-wrap ld-now">
+        <div className="ld-now-head" data-rv="">
+          <p className="ld-now-tag"><i aria-hidden="true" />Live · Roma {live?.rome ?? ''}</p>
+          <h2>{t('Рим зараз', 'Rome right now')}</h2>
+          <dl className="ld-now-stats">
+            <div><dt>{t('оплат сьогодні', 'payments today')}</dt><dd>{live ? group(n) : '—'}</dd></div>
+            <div><dt>{t('TAX сьогодні', 'TAX today')}</dt><dd>{live ? group(vol) : '—'}</dd></div>
+          </dl>
+          <a className="ld-btn main" href="/roma">{t('Відкрити карту', 'Open the map')}</a>
+        </div>
+        <ol className="ld-now-feed" aria-label={t('Останні оплати', 'Latest payments')} aria-live="off">
+          {feed.map(p => (
+            <li key={p.id} className={`c-${p.c}`}>
+              <span className="ld-now-dot" aria-hidden="true" />
+              <span className="ld-now-name"><b>{p.n}</b><small>{p.w}</small></span>
+              <span className="ld-now-sum">{money(p.a)} <i>TAX</i></span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 function Stage({ t }: { t: T }) {
   const tilt = useTilt<HTMLDivElement>(7);
   const bal = useCount(23930);
@@ -351,6 +444,8 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
               </div>
             </div>
           </section>
+
+          <RomeNow t={t} />
 
           <QrRome t={t} />
 

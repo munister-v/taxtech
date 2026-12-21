@@ -380,3 +380,46 @@
   .ld-3ds { min-height: 360px; border-radius: 24px; }
   .ld-3ds-sum { font-size: 32px; }
 }
+
+/* Rome right now: real payments of Roma Live */
+.ld-now-sec { background: var(--dark); color: #fff; padding: 88px 0; overflow: hidden; position: relative; }
+.ld-now-sec::before { content: ""; position: absolute; width: 760px; height: 760px; left: -220px; top: -260px; border-radius: 50%; background: radial-gradient(closest-side, rgba(201,218,79,.16), rgba(201,218,79,0)); pointer-events: none; }
+.ld-now { position: relative; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap: 56px; align-items: center; }
+.ld-now-tag { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 6px 12px 6px 10px; border-radius: 99px; background: rgba(255,255,255,.08); color: #dfe3d3; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ld-now-tag i { width: 8px; height: 8px; border-radius: 50%; background: #c9da4f; box-shadow: 0 0 0 0 rgba(201,218,79,.6); animation: ld-pulse 1.8s infinite; }
+@keyframes ld-pulse { 0% { box-shadow: 0 0 0 0 rgba(201,218,79,.55); } 70% { box-shadow: 0 0 0 10px rgba(201,218,79,0); } 100% { box-shadow: 0 0 0 0 rgba(201,218,79,0); } }
+.ld-now h2 { color: #fff; }
+.ld-now-stats { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 40px; margin: 22px 0 30px; }
+.ld-now-stats dd { margin: 0; font-size: clamp(30px, 4vw, 46px); font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #c9da4f; }
+.ld-now-stats dt { order: 2; color: #b9bdae; font-size: 15px; }
+.ld-now-stats div { display: flex; flex-direction: column; gap: 2px; }
+.ld-now-feed { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; min-height: 360px; }
+.ld-now-feed li { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 16px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); animation: ld-feed-in .55s cubic-bezier(.2,.8,.2,1); }
+.ld-now-feed li:first-child { background: rgba(201,218,79,.12); box-shadow: inset 0 0 0 1px rgba(201,218,79,.35); }
+.ld-now-feed li:nth-child(4) { opacity: .7; }
+.ld-now-feed li:nth-child(5) { opacity: .4; }
+@keyframes ld-feed-in { from { opacity: 0; transform: translateY(-14px) scale(.98); } }
+.ld-now-dot { flex: none; width: 36px; height: 36px; border-radius: 12px; background: #3a4234 center/18px no-repeat; position: relative; }
+.ld-now-dot::after { content: ""; position: absolute; inset: 13px; border-radius: 50%; background: #c9da4f; }
+.ld-now-feed .c-food .ld-now-dot::after { background: #e0915a; }
+.ld-now-feed .c-cafe .ld-now-dot::after { background: #c9a86a; }
+.ld-now-feed .c-shop .ld-now-dot::after { background: #8fb3d9; }
+.ld-now-feed .c-culture .ld-now-dot::after { background: #c79bd6; }
+.ld-now-feed .c-stay .ld-now-dot::after { background: #7fc4a8; }
+.ld-now-name { flex: 1; min-width: 0; display: grid; }
+.ld-now-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.ld-now-name small { color: #9aa08d; font-size: 13px; font-variant-numeric: tabular-nums; }
+.ld-now-sum { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ld-now-sum i { font-style: normal; font-size: 13px; opacity: .6; }
+@media (max-width: 960px) { .ld-now { grid-template-columns: minmax(0,1fr); gap: 32px; } }
+@media (max-width: 767px) {
+  .ld-now-sec { padding: 56px 0; }
+  .ld-now-stats { gap: 24px; margin: 16px 0 22px; }
+  .ld-now-feed { min-height: 330px; }
+  .ld-now-feed li { padding: 12px 14px; gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .ld-now-tag i, .ld-now-feed li { animation: none; } }
+.ld-now-feed .c-bar .ld-now-dot::after { background: #e07a9a; }
+.ld-now-feed .c-money .ld-now-dot::after { background: #e6d36a; }
+.ld-now-feed .c-health .ld-now-dot::after { background: #8fd0d9; }
+.ld-now-tag { margin-bottom: 18px; }

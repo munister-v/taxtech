@@ -70,6 +70,7 @@ export default function Login({ onLogin, initialMode, onBack }: { onLogin: () =>
               <button type="button" className="cb-ico" style={{ position: 'absolute', right: 0, top: 0 }} aria-pressed={show} aria-label={show ? tr('Сховати пароль', 'Hide the password') : tr('Показати пароль', 'Show the password')} onClick={() => setShow(s => !s)}><Icon n={show ? 'eyeOff' : 'eye'} /></button>
             </div>
           </div>
+          {reg && f.password && <Strength pass={f.password} />}
           {err && <p className="cb-err" role="alert">{err}</p>}
           <button className="cb-btn main full" disabled={busy}>{busy ? t('wait_processing') : reg ? t('create_account') : t('sign_in')}</button>
           {!reg && face && <button type="button" className="cb-btn full" disabled={busy} onClick={byFace}><Icon n="face" />{t('login_with_face_id')}</button>}
@@ -77,7 +78,51 @@ export default function Login({ onLogin, initialMode, onBack }: { onLogin: () =>
         </form>
       </div>
       <div className="cb-enter-pic" aria-hidden="true" />
+      <EnterSide name={reg ? f.full_name : ''} />
       </div>
+    </div>
+  );
+}
+
+const ROMA = ['roma-colosseum-night', 'roma-pantheon', 'roma-forum', 'roma-aqueduct'];
+
+/** The right side on a computer: a card that shows the name as it is typed, over a slowly changing Rome. */
+function EnterSide({ name }: { name: string }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => setI(n => (n + 1) % ROMA.length), 4200);
+    return () => window.clearInterval(id);
+  }, []);
+  const d = new Date();
+  const exp = `${String(d.getMonth() + 1).padStart(2, '0')}/${String((d.getFullYear() + 4) % 100).padStart(2, '0')}`;
+  const shown = name.trim().toUpperCase().slice(0, 26) || 'TAXTECH';
+  return (
+    <div className="cb-enter-side" aria-hidden="true">
+      <div className="cb-enter-card">
+        {ROMA.map((p, n) => <span key={p} className={`cb-enter-card-pic${n === i ? ' on' : ''}`} style={{ backgroundImage: `url(/cards/${p}.webp)` }} />)}
+        <span className="cb-enter-card-logo"><i dangerouslySetInnerHTML={{ __html: markSvg }} />TaxTech</span>
+        <svg className="cb-enter-card-chip" viewBox="0 0 44 34"><rect x=".5" y=".5" width="43" height="33" rx="6" fill="#d9b765" stroke="#8a6a24" /><path d="M0 12h14M0 22h14M30 12h14M30 22h14M14 5v24M30 5v24M14 17h16" stroke="#8a6a24" strokeWidth="1" fill="none" /></svg>
+        <span className="cb-enter-card-num cb-num">0000 •••• •••• ••••</span>
+        <span className="cb-enter-card-end"><span key={shown}>{shown}</span><span className="cb-num">{exp}</span></span>
+      </div>
+      <ul className="cb-enter-facts">
+        <li><b>0 TAX</b>{tr('комісії', 'fee')}</li>
+        <li><b>{tr('до 14%', 'up to 14%')}</b>{tr('депозити', 'deposits')}</li>
+        <li><b>Face ID</b>{tr('вхід', 'sign-in')}</li>
+      </ul>
+    </div>
+  );
+}
+
+/** Four bars for the password being made up. */
+function Strength({ pass }: { pass: string }) {
+  const score = Math.min(4, [pass.length >= 8, /\d/.test(pass) && /\D/.test(pass), /[a-zа-яії]/.test(pass) && /[A-ZА-ЯІЇ]/.test(pass), /[^\w\s]/.test(pass) || pass.length >= 14].filter(Boolean).length);
+  const word = [tr('Закороткий пароль', 'Password too short'), tr('Слабкий пароль', 'Weak password'), tr('Слабкий пароль', 'Weak password'), tr('Непоганий пароль', 'Fair password'), tr('Надійний пароль', 'Strong password')][score];
+  return (
+    <div className={`cb-strength s${score}`} role="status">
+      <span className="cb-strength-bars" aria-hidden="true"><i /><i /><i /><i /></span>
+      <small>{word}</small>
     </div>
   );
 }

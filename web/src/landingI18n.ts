@@ -4,6 +4,10 @@ export const LANDING_I18N: Record<'it' | 'de' | 'ru', Record<string, string>> = 
   it: {
     "From Marco": "Da Marco",
     "Open an account today": "Apri un conto oggi",
+    "Rome right now": "Roma in questo momento",
+    "payments today": "pagamenti oggi",
+    "TAX today": "TAX oggi",
+    "Latest payments": "Ultimi pagamenti",
     "Confirm the transfer": "Conferma il bonifico",
     "Decline": "Rifiuta",
     "Confirmed": "Confermato",
@@ -205,6 +209,10 @@ export const LANDING_I18N: Record<'it' | 'de' | 'ru', Record<string, string>> = 
   de: {
     "From Marco": "Von Marco",
     "Open an account today": "Eröffnen Sie heute ein Konto",
+    "Rome right now": "Rom gerade jetzt",
+    "payments today": "Zahlungen heute",
+    "TAX today": "TAX heute",
+    "Latest payments": "Letzte Zahlungen",
     "Confirm the transfer": "Überweisung bestätigen",
     "Decline": "Ablehnen",
     "Confirmed": "Bestätigt",
@@ -406,6 +414,10 @@ export const LANDING_I18N: Record<'it' | 'de' | 'ru', Record<string, string>> = 
   ru: {
     "From Marco": "От Марко",
     "Open an account today": "Откройте счёт сегодня",
+    "Rome right now": "Рим сейчас",
+    "payments today": "оплат сегодня",
+    "TAX today": "TAX сегодня",
+    "Latest payments": "Последние оплаты",
     "Confirm the transfer": "Подтвердите перевод",
     "Decline": "Отклонить",
     "Confirmed": "Подтверждено",

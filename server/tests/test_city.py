@@ -338,3 +338,14 @@ def test_qr_seen_is_reported_once_the_pay_page_opens(client):
     g = client.get(f"/api/city/qr/{q['code']}").get_json()['data']
     assert g['seen'] is True and g['status'] == 'pending'
     assert client.post('/api/city/qr/nope/seen').status_code == 404
+
+
+def test_live_names_places_only_when_asked(client):
+    h = _user(client, topup=500)
+    vid = cs.city().by_cat['cafe'][2]
+    assert client.post('/api/city/pay', json={'venue': vid, 'amount': 12}, headers=h).get_json()['data']['approved']
+    plain = client.get('/api/city/live?since=0').get_json()['data']['payments']
+    mine = [p for p in plain if p['v'] == vid]
+    assert mine and 'n' not in mine[-1]
+    named = [p for p in client.get('/api/city/live?since=0&names=1').get_json()['data']['payments'] if p['v'] == vid]
+    assert named[-1]['n'] == cs.place(vid)[3] and named[-1]['c'] == 'cafe'

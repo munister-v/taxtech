@@ -1,6 +1,7 @@
 """Roma Live API: the shared city (services/city_service.py) and paying its places with a real TaxTech account.
 
-GET  /api/city/live?since=<id>   city clock, today's totals, payments after <id> (the last ~45 s when since=0)
+GET  /api/city/live?since=<id>   city clock, today's totals, payments after <id> (the last ~45 s when since=0);
+                                 &names=1 adds each place's name and category (n, c)
 GET  /api/city/venues            today's turnover per place: {venue id: [TAX, payments]}
 GET  /api/city/venue/<id>        one place: hours, payer mix, rank among its kind, last payments
 GET  /api/city/me                (signed in) balance, card and today's own payments in the city
@@ -44,6 +45,11 @@ def city_live():
     now = time.time()
     d = cs.rome_now(now)
     pays = cs.payments_since(since)
+    if request.args.get('names') == '1':   # the landing has no map: it gets each place's name and kind
+        for p in pays:
+            pl = cs.place(p['v'])
+            if pl:
+                p['n'], p['c'] = pl[3], pl[2]
     return jsonify({'ok': True, 'data': {
         'now': round(now, 2), 'rome': d.strftime('%H:%M'), 'hour': d.hour + d.minute / 60, 'day': st['day'],
         'busy': round(cs.busy(d.hour + d.minute / 60), 3),

@@ -625,3 +625,50 @@ select.cb-in.auto { width: auto; }
 .cb-thumbs button:hover { transform: translateY(-2px); }
 .cb-thumbs .cb-mini { border-radius: 10px; box-shadow: 0 6px 14px -8px rgba(35,41,31,.5), inset 0 0 0 1px rgba(0,0,0,.12); }
 .cb-thumbs button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px #c9da4f; }
+
+/* sign in / sign up on a computer: form on the left, a living card on the right */
+.cb-enter-side { display: none; }
+@media (min-width: 768px) {
+  .cb-enter { max-width: 1120px; min-height: 640px; border: 0; border-radius: 28px; box-shadow: 0 30px 80px -40px rgba(35,41,31,.45); }
+  .cb-enter-pic { display: none; }
+  .cb-enter-side { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 40px; padding: 48px; background: #23291f; overflow: hidden; isolation: isolate; }
+  .cb-enter-side::before { content: ""; position: absolute; z-index: -1; width: 620px; height: 620px; left: 50%; top: 42%; transform: translate(-50%,-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(201,218,79,.34), rgba(201,218,79,0)); }
+  .cb-enter-side::after { content: ""; position: absolute; z-index: -1; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(180deg, transparent, #000 30%, #000 70%, transparent); }
+  .cb-enter-card { position: relative; width: min(380px, 90%); aspect-ratio: 1.586; border-radius: 20px; overflow: hidden; color: #fff; container-type: inline-size; text-shadow: 0 1px 3px rgba(0,0,0,.5); box-shadow: 0 40px 70px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.08) inset; transform: perspective(900px) rotateY(-12deg) rotateX(6deg); animation: cb-card-float 7s ease-in-out infinite; }
+  .cb-enter-card-pic { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.2s ease; }
+  .cb-enter-card-pic.on { opacity: 1; }
+  .cb-enter-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,12,16,.5), rgba(10,12,16,.15) 40%, rgba(10,12,16,.65)), linear-gradient(115deg, transparent 30%, rgba(255,255,255,.16) 45%, transparent 60%); background-size: 100% 100%, 250% 100%; animation: cb-card-shine 7s ease-in-out infinite; }
+  .cb-enter-card > :not(.cb-enter-card-pic) { position: absolute; z-index: 1; }
+  .cb-enter-card-logo { left: 6.5%; top: 8%; display: flex; align-items: center; gap: .4em; font-size: 4.6cqw; font-weight: 500; }
+  .cb-enter-card-logo i { display: grid; width: 1.2em; height: 1.2em; }
+  .cb-enter-card-logo svg { width: 100%; height: 100%; }
+  .cb-enter-card-chip { left: 6.5%; top: 36%; width: 12%; }
+  .cb-enter-card-num { left: 6.5%; top: 60%; font-size: 6.2cqw; letter-spacing: .06em; }
+  .cb-enter-card-end { left: 6.5%; right: 6.5%; bottom: 8%; display: flex; justify-content: space-between; gap: 12px; font-size: 4.2cqw; letter-spacing: .05em; }
+  .cb-enter-card-end > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: cb-name-in .25s ease; }
+  .cb-enter-facts { display: grid; grid-template-columns: repeat(3, auto); gap: 32px; margin: 0; padding: 0; list-style: none; color: #b9bdae; font-size: 14px; }
+  .cb-enter-facts b { display: block; margin-bottom: 2px; color: #fff; font-size: 18px; font-weight: 600; }
+  .cb-login { padding: 48px 40px; }
+  .cb-login h1 { font-size: 34px; letter-spacing: -.01em; margin-bottom: 20px; }
+  .cb-login .cb-subs { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4px; margin-bottom: 24px; border: 0; border-radius: 99px; background: #ecebe1; }
+  .cb-login .cb-subs button { height: 40px; border: 0; border-radius: 99px; color: var(--ink2); }
+  .cb-login .cb-subs button[aria-current] { background: #fff; color: var(--ink); font-weight: 500; box-shadow: 0 1px 2px rgba(35,41,31,.12), 0 4px 12px rgba(35,41,31,.06); }
+  .cb-login .cb-in { height: 48px; border-radius: 12px; }
+  .cb-login .cb-ico { height: 48px; width: 48px; }
+  .cb-login .cb-btn { height: 50px; border-radius: 12px; font-size: 16px; }
+  .cb-login { animation: cb-up .5s cubic-bezier(.2,.8,.2,1) both; }
+}
+@keyframes cb-card-float { 0%, 100% { transform: perspective(900px) rotateY(-12deg) rotateX(6deg) translateY(0); } 50% { transform: perspective(900px) rotateY(-6deg) rotateX(3deg) translateY(-10px); } }
+@keyframes cb-card-shine { 0%, 100% { background-position: 0 0, 120% 0; } 50% { background-position: 0 0, -20% 0; } }
+@keyframes cb-name-in { from { opacity: .3; transform: translateY(3px); } }
+
+/* password strength */
+.cb-strength { display: flex; align-items: center; gap: 12px; margin-top: -4px; }
+.cb-strength-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; flex: 1; max-width: 160px; }
+.cb-strength-bars i { height: 4px; border-radius: 2px; background: #e2e1d6; transition: background .2s; }
+.cb-strength small { font-size: 13px; color: var(--mut); }
+.cb-strength.s1 i:nth-child(-n+1), .cb-strength.s0 i:nth-child(-n+1) { background: #c4553b; }
+.cb-strength.s2 i:nth-child(-n+2) { background: #d79a3a; }
+.cb-strength.s3 i:nth-child(-n+3) { background: #9db437; }
+.cb-strength.s4 i { background: #6f8f1f; }
+@media (prefers-reduced-motion: reduce) { .cb-enter-card, .cb-enter-card::after, .cb-enter-card-end > span:first-child { animation: none; } .cb-enter-card-pic { transition: none; } }
