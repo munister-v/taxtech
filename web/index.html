@@ -107,16 +107,16 @@
       input[type="search"]  { -webkit-appearance: none; }
       input::-webkit-outer-spin-button,
       input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-      /* Autofill — dark background for Chrome/Android */
+      /* Autofill: keep the light fields light in Chrome/Android */
       input:-webkit-autofill,
       input:-webkit-autofill:hover,
       input:-webkit-autofill:focus {
-        -webkit-box-shadow: 0 0 0 1000px #1b1b1b inset !important;
-        -webkit-text-fill-color: #ececec !important;
-        caret-color: #b0b0b0;
+        -webkit-box-shadow: 0 0 0 1000px #fffef9 inset !important;
+        -webkit-text-fill-color: #23291f !important;
+        caret-color: #23291f;
       }
       /* Selection */
-      ::selection { background: rgba(171,171,171, 0.25); color: #ebebeb; }
+      ::selection { background: #c9da4f; color: #1f241b; }
     </style>
     <script>
       (function () {
