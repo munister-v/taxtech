@@ -47,19 +47,85 @@ const FACES: { id: string; uk: string; en: string; photo?: string; bg?: string; 
 ];
 const paint = (f: (typeof FACES)[number]) => ({ background: f.photo ? `url(/cards/${f.photo}.webp) center/cover` : f.bg });
 
+function Face({ f, num = '8632', name = 'GIULIA BIANCHI', exp = '10/29', className = '' }: { f: (typeof FACES)[number]; num?: string; name?: string; exp?: string; className?: string }) {
+  return (
+    <div className={`ld-face ${f.photo ? 'photo' : 'plain'} ${className}`} style={{ ...paint(f), color: f.dark ? '#111' : '#fff' }}>
+      <span className="ld-face-logo"><Mark />TaxTech</span>
+      <svg className="ld-chip" viewBox="0 0 44 34" aria-hidden="true"><rect x=".5" y=".5" width="43" height="33" rx="6" fill="#d9b765" stroke="#8a6a24" /><path d="M0 12h14M0 22h14M30 12h14M30 22h14M14 5v24M30 5v24M14 17h16" stroke="#8a6a24" strokeWidth="1" fill="none" /></svg>
+      <span className="ld-face-num">0000 •••• •••• {num}</span>
+      <span className="ld-face-end"><span>{name}</span><span>{exp}</span></span>
+    </div>
+  );
+}
+
+/** Follows the pointer with a small 3-D tilt (desktop only: touch has no hover). */
+function useTilt<E extends HTMLElement>(max = 8) {
+  const ref = useRef<E | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+    let raf = 0;
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => { el.style.setProperty('--ry', `${(x * max * 2).toFixed(2)}deg`); el.style.setProperty('--rx', `${(-y * max * 2).toFixed(2)}deg`); el.style.setProperty('--gx', `${((x + .5) * 100).toFixed(1)}%`); });
+    };
+    const leave = () => { cancelAnimationFrame(raf); el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerleave', leave);
+    return () => { cancelAnimationFrame(raf); el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); };
+  }, [max]);
+  return ref;
+}
+
+/** Counts up to `to` once, when first drawn; reduced motion shows the figure at once. */
+function useCount(to: number, ms = 1400, delay = 500) {
+  const [v, setV] = useState(() => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? to : 0));
+  useEffect(() => {
+    if (v === to) return;
+    let raf = 0, t0 = 0;
+    const step = (now: number) => {
+      if (!t0) t0 = now;
+      const k = Math.min(1, Math.max(0, (now - t0) / ms));
+      setV(to * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    const start = window.setTimeout(() => { raf = requestAnimationFrame(step); }, delay);
+    const done = window.setTimeout(() => { cancelAnimationFrame(raf); setV(to); }, delay + ms + 200);   // a background tab gets no frames
+    return () => { window.clearTimeout(start); window.clearTimeout(done); cancelAnimationFrame(raf); };
+  }, [to]);
+  return v;
+}
+
+/** The hero's picture: a fan of real card designs, the balance and a payment that has just arrived. */
+function Stage({ t }: { t: T }) {
+  const tilt = useTilt<HTMLDivElement>(7);
+  const bal = useCount(23930);
+  return (
+    <div className="ld-stage" ref={tilt} aria-hidden="true">
+      <div className="ld-deck">
+        <Face f={FACES[1]} num="4410" className="d3" />
+        <Face f={FACES[6]} num="0275" className="d2" />
+        <Face f={FACES[0]} className="d1" />
+      </div>
+      <div className="ld-float ld-bal"><small>{t('Баланс', 'Balance')}</small><b>{money(bal)} <i>TAX</i></b></div>
+      <div className="ld-float ld-toast">
+        <span className="ld-toast-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 7L7 17M7 9v8h8" /></svg></span>
+        <span><b>+250,00 TAX</b><small>{t('Від Марко', 'From Marco')}</small></span>
+      </div>
+      <div className="ld-float ld-pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>3-D Secure</div>
+    </div>
+  );
+}
+
 function Cards({ t, onOpen }: { t: T; onOpen: () => void }) {
   const [at, setAt] = useState(0);
   const f = FACES[at];
+  const tilt = useTilt<HTMLDivElement>(9);
   return (
     <section id="cards" className="ld-sec">
       <div className="ld-wrap ld-cards">
-        <div className={`ld-face ${f.photo ? 'photo' : 'plain'}`} style={{ ...paint(f), color: f.dark ? '#111' : '#fff' }}>
-          <span className="ld-face-logo"><Mark />TaxTech</span>
-          <svg className="ld-chip" viewBox="0 0 44 34" aria-hidden="true"><rect x=".5" y=".5" width="43" height="33" rx="6" fill="#d9b765" stroke="#8a6a24" /><path d="M0 12h14M0 22h14M30 12h14M30 22h14M14 5v24M30 5v24M14 17h16" stroke="#8a6a24" strokeWidth="1" fill="none" /></svg>
-          <span className="ld-face-num">0000 •••• •••• 8632</span>
-          <span className="ld-face-end"><span>GIULIA BIANCHI</span><span>10/29</span></span>
-        </div>
-        <div>
+        <div className="ld-tilt" ref={tilt} data-rv=""><Face key={f.id} f={f} className="ld-swap" /></div>
+        <div data-rv="">
           <h2>{t('Картка з Римом', 'Rome on your card')}</h2>
           <div className="ld-picks" role="group" aria-label={t('Дизайн картки', 'Card design')}>
             {FACES.map((x, i) => <button key={x.id} type="button" aria-pressed={i === at} onClick={() => setAt(i)}><span style={paint(x)} /><small>{t(x.uk, x.en)}</small></button>)}
@@ -78,7 +144,7 @@ function Calc({ t, lang, id, title, rates, min, max, step, start, go, onOpen, ro
   const [n, setN] = useState(start);
   const [term, setTerm] = useState(12);
   return (
-    <div id={id} className="ld-tile ld-calc">
+    <div id={id} className="ld-tile ld-calc" data-rv="">
       <div className="ld-calc-top"><h3>{title}</h3><b>{rates[term]}%</b></div>
       <label className="ld-calc-sum"><span>{t('Сума', 'Amount')}</span><output>{group(n)} TAX</output>
         <input type="range" min={min} max={max} step={step} value={n} onChange={e => setN(Number(e.target.value))} style={{ ['--p' as string]: `${(n - min) / (max - min) * 100}%` }} />
@@ -131,6 +197,28 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
     document.title = t('TaxTech · рахунок, картки, депозити й обмін валют', 'TaxTech · account, cards, deposits and currency exchange');
     return () => { window.clearTimeout(id); document.documentElement.lang = 'uk'; };
   }, [lang]);
+  // Blocks rise in as they scroll into view; the phone gets a sticky «Open an account» once the hero is gone.
+  const [bar, setBar] = useState(false);
+  useEffect(() => {
+    const box = root.current;
+    if (!box || !('IntersectionObserver' in window)) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let seen: IntersectionObserver | null = null;
+    if (!still) {
+      box.classList.add('ld-anim');
+      seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen?.unobserve(e.target); } }), { root: box, rootMargin: '0px 0px -8% 0px', threshold: .08 });
+      box.querySelectorAll('[data-rv]').forEach(el => seen!.observe(el));
+    }
+    const hero = box.querySelector('#top'), foot = box.querySelector('.ld-foot');
+    const state = { hero: true, foot: false };
+    const watch = new IntersectionObserver(es => {
+      es.forEach(e => { if (e.target === hero) state.hero = e.isIntersecting; else state.foot = e.isIntersecting; });
+      setBar(!state.hero && !state.foot);
+    }, { root: box, threshold: 0 });
+    if (hero) watch.observe(hero);
+    if (foot) watch.observe(foot);
+    return () => { seen?.disconnect(); watch.disconnect(); box.classList.remove('ld-anim'); };
+  }, []);
   useEffect(() => {
     if (!menu) return;
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); };
@@ -188,12 +276,12 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
                     <a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="144" height="48" /></a>
                   </div>
                 </div>
-                <div className="ld-hero-pic" aria-hidden="true" />
+                <Stage t={t} />
               </div>
               <div className="ld-svc">
                 <div className="ld-wrap">
                   <nav className="ld-services" aria-label={t('Послуги', 'Services')}>
-                    {services.map(([h, icon, name, sub]) => <a key={h} href={h}><Icon n={icon} size={28} /><b>{name}</b><small>{sub}</small></a>)}
+                    {services.map(([h, icon, name, sub]) => <a key={h} href={h}><i><Icon n={icon} size={24} /></i><b>{name}</b><small>{sub}</small></a>)}
                   </nav>
                 </div>
               </div>
@@ -213,7 +301,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
           <section id="apps" className="ld-sec ld-white ld-apps">
             <div className="ld-wrap">
               <div className="ld-head"><h2>{t('У браузері й на iPhone', 'In the browser and on iPhone')}</h2><a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="132" height="44" loading="lazy" /></a></div>
-              <div className="ld-screens">
+              <div className="ld-screens" data-rv="">
                 <img className="web" src={`/landing/web-${lang}.webp`} alt="" width="1920" height="1200" loading="lazy" decoding="async" />
                 <img className="ios" src="/landing/ph-home.webp" alt="" width="780" height="1611" loading="lazy" decoding="async" />
               </div>
@@ -223,7 +311,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
           <section id="safety" className="ld-sec">
             <div className="ld-wrap">
               <h2>{t('Безпека', 'Security')}</h2>
-              <ul className="ld-safety">{safety.map(([icon, name, text]) => <li key={name} className="ld-tile"><Icon n={icon} size={28} /><b>{name}</b><p>{text}</p></li>)}</ul>
+              <ul className="ld-safety">{safety.map(([icon, name, text]) => <li key={name} className="ld-tile" data-rv=""><Icon n={icon} size={28} /><b>{name}</b><p>{text}</p></li>)}</ul>
             </div>
           </section>
 
@@ -247,7 +335,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
 
           <section className="ld-sec">
             <div className="ld-wrap">
-              <a className="ld-tile ld-story" href="/blog/how-i-built-my-own-bank">
+              <a className="ld-tile ld-story" href="/blog/how-i-built-my-own-bank" data-rv="">
                 <img src="/landing/taxtech-general.webp" alt="" width="160" height="160" loading="lazy" decoding="async" />
                 <span><b>How I Built My Own Bank</b><small>{t('В’ячеслав Муністер', 'Viacheslav Munister')}</small></span>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
@@ -255,6 +343,11 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
             </div>
           </section>
         </main>
+
+        <div className={`ld-bar${bar ? ' on' : ''}`} aria-hidden={!bar}>
+          <button type="button" className="ld-btn ink" tabIndex={bar ? 0 : -1} onClick={join}>{authed ? t('Кабінет', 'My account') : t('Відкрити рахунок', 'Open an account')}</button>
+          <a href={APP_STORE} target="_blank" rel="noreferrer" tabIndex={bar ? 0 : -1} aria-label="App Store"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.9-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.2 5.8c.6-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.1 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z" /></svg></a>
+        </div>
 
         <footer className="ld-foot">
           <div className="ld-wrap">

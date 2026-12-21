@@ -2,6 +2,7 @@
 // English and Ukrainian stay inline next to the markup; a missing key falls back to English.
 export const LANDING_I18N: Record<'it' | 'de' | 'ru', Record<string, string>> = {
   it: {
+    "From Marco": "Da Marco",
     "Colosseum": "Colosseo",
     "Silver": "Argento",
     "Rome on your card": "Roma sulla tua carta",
@@ -198,6 +199,7 @@ export const LANDING_I18N: Record<'it' | 'de' | 'ru', Record<string, string>> = 
     "Your place": "Il tuo locale",
   },
   de: {
+    "From Marco": "Von Marco",
     "Colosseum": "Kolosseum",
     "Silver": "Silber",
     "Rome on your card": "Rom auf deiner Karte",
@@ -394,6 +396,7 @@ export const LANDING_I18N: Record<'it' | 'de' | 'ru', Record<string, string>> = 
     "Your place": "Dein Lokal",
   },
   ru: {
+    "From Marco": "От Марко",
     "Colosseum": "Колизей",
     "Silver": "Серебро",
     "Rome on your card": "Карта с Римом",
