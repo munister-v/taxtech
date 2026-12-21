@@ -38,6 +38,7 @@ const ROWS: Record<string, Row> = {
   'Out': ['Uscite', 'Ausgaben', 'Потрачено'],
   'Send {n} TAX to {acc}': ['Invia {n} TAX a {acc}', 'Sende {n} TAX an {acc}', 'Перевод {n} TAX на {acc}'],
   'My TaxTech account: {acc}': ['Il mio conto TaxTech: {acc}', 'Mein TaxTech-Konto: {acc}', 'Мой счёт TaxTech: {acc}'],
+  'Payment to': ['Pagamento a', 'Zahlung an', 'Перевод на'],
   'Top up the account': ['Ricarica il conto', 'Konto aufladen', 'Пополните счёт'],
   'Where to start': ['Da dove iniziare', 'Womit anfangen', 'С чего начать'],
   '↩ close': ['↩ chiudi', '↩ schließen', '↩ закрыть'],

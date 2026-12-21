@@ -141,7 +141,8 @@ export default function App({ initialAuthView }: { initialAuthView?: 'login' | '
       <PreferencesCtx.Provider value={prefs}>
         <Login key={authView} initialMode={authView as 'login' | 'register'} onBack={() => { history.replaceState(null, '', '/'); setAuthView('promo'); }} onLogin={() => {
           // came from Roma Live's "Sign in to pay": go back to the map, now signed in
-          try { const next = sessionStorage.getItem('tt-after-login'); sessionStorage.removeItem('tt-after-login'); if (next && /^\/(roma|pay\/[\w-]+)$/.test(next)) { location.replace(next); return; } } catch { /* ignore */ }
+          try { const next = sessionStorage.getItem('tt-after-login'); sessionStorage.removeItem('tt-after-login'); if (next && /^\/(roma|pay\/[\w-]+)$/.test(next)) { location.replace(next); return; }
+            if (next && /^#transfer\/to:KP-[\w-]+(:[\d.]+)?$/i.test(next)) history.replaceState(null, '', `/${next}`); } catch { /* ignore */ }
           markAppContinuation();
           setRoute(readRoute()); setLoading(true); setAuthed(true);
         }} />

@@ -20,8 +20,16 @@ function hasToken() {
   try { return !!localStorage.getItem('army_bank_token'); } catch { return false; }
 }
 
+/** A payment link opened while signed out: sign in first, then the transfer opens filled in. */
+function payLinkFirst(): boolean {
+  if (hasToken() || !/^#transfer\/to:KP-[\w-]+(:[\d.]+)?$/i.test(location.hash)) return false;
+  try { sessionStorage.setItem('tt-after-login', location.hash); } catch { /* storage can be blocked */ }
+  history.replaceState(null, '', '/#login');
+  return true;
+}
+
 function Root() {
-  const [view, setView] = useState<AuthView | 'app' | null>(() =>
+  const [view, setView] = useState<AuthView | 'app' | null>(() => payLinkFirst() ? 'login' :
     (hasToken() && !/[?&]home\b/.test(location.search)) || location.hash === '#login' || location.hash === '#register' ? 'app' : null);
   useEffect(() => {
     if (view) return;

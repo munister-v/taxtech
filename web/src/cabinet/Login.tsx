@@ -4,7 +4,8 @@ import { startAuthentication } from '@simplewebauthn/browser';
 import markSvg from '../assets/mark.svg?raw';
 import { usePreferences } from '../core';
 import { tr } from '../appI18n';
-import { Field, Icon } from './ui';
+import { Field, Icon, Money } from './ui';
+import { readPayLink } from './Receive';
 import { useLight } from './Shell';
 
 async function post<X>(url: string, body: unknown): Promise<X> {
@@ -40,6 +41,7 @@ export default function Login({ onLogin, initialMode, onBack }: { onLogin: () =>
     enter((await post<{ token: string }>('/api/auth/passkey/login', await startAuthentication({ optionsJSON }))).token);
   });
   const reg = mode === 'register';
+  const [payTo] = useState(() => { try { return readPayLink((sessionStorage.getItem('tt-after-login') || '').replace(/^#transfer\//, '')); } catch { return null; } });
   useLight();
   return (
     <div className="cb" style={{ overflowY: 'auto' }}>
@@ -54,6 +56,7 @@ export default function Login({ onLogin, initialMode, onBack }: { onLogin: () =>
         <nav className="cb-subs" aria-label="TaxTech">
           {([['login', tr('Увійти', 'Sign in')], ['register', tr('Новий рахунок', 'New account')]] as const).map(([k, label]) => <button key={k} type="button" aria-current={k === mode ? 'page' : undefined} onClick={() => { setMode(k); setErr(''); }}>{label}</button>)}
         </nav>
+        {payTo && <p className="cb-login-pay"><Icon n="send" size={18} /><span>{tr('Переказ на', 'Payment to')} <b className="cb-num">{payTo.to}</b>{payTo.amount ? <> · <Money v={payTo.amount} unit="TAX" /></> : null}</span></p>}
         <form className="cb-form" onSubmit={submit}>
           {reg ? <>
             <Field label={t('full_name_label')}><input className="cb-in" autoComplete="name" required value={f.full_name} onChange={set('full_name')} /></Field>

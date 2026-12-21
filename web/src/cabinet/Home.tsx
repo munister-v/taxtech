@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CARD_VARIANTS, DESIGN_TO_VARIANT, PremiumCard, apiCardToData, apiRequest, type CardInfo, fmtDateLabel, fmtTime, useApp, useBankData, useLayout, usePreferences, type TxItem } from '../core';
 import { tr } from '../appI18n';
-import { CATS, catName, catOf, longDay, monthStart, spendByCat, txTitle } from './data';
+import { CATS, catName, catOf, longDay, monthStart, spendByCat, txDate, txTitle } from './data';
 import Receive from './Receive';
 import { Icon, Money, Months, Row, Section } from './ui';
 
@@ -134,6 +134,7 @@ export default function Home() {
   );
   // Where the money went this month: one bar split by category, the biggest four named.
   const cats = spendByCat(transactions, monthStart());
+  const net = transactions.filter(x => txDate(x) >= monthStart()).reduce((s, x) => s + (x.direction === 'in' ? x.amount : -x.amount), 0);
   const spentAll = cats.reduce((s, x) => s + x.sum, 0);
   const top = cats.slice(0, 4), rest = spentAll - top.reduce((s, x) => s + x.sum, 0);
   const tone = ['#2c3424', '#7f9a24', '#c9da4f', '#a9b48a', '#dfe3c8'];
@@ -183,6 +184,9 @@ export default function Home() {
           <button type="button" className="ph-eye" onClick={hide} aria-pressed={hidden} aria-label={hidden ? tr('Показати баланс', 'Show the balance') : tr('Сховати баланс', 'Hide the balance')}><Icon n={hidden ? 'eyeOff' : 'eye'} size={19} /></button>
         </div>
         <div className="ph-bal cb-num">{hidden ? '••••••' : <CountUp v={balance} />}<small>TAX</small></div>
+        {!hidden && net !== 0 && <button type="button" className={`ph-net${net < 0 ? ' down' : ''}`} onClick={() => goTo('operations')}>
+          <Icon n={net < 0 ? 'topup' : 'up'} size={14} /><span className="cb-num">{net > 0 ? '+' : '−'}<Money v={Math.abs(net)} /></span>{tr('за місяць', 'this month')}
+        </button>}
         <div className="ph-acts">
           <button type="button" className="ph-btn dark" onClick={() => openTransfer('by_account')}><Icon n="send" />{tr('Переказати', 'Transfer')}</button>
           <button type="button" className="ph-btn" onClick={() => openTransfer('topup')}><Icon n="topup" />{t('quick_topup')}</button>
