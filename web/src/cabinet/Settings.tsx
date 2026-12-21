@@ -33,12 +33,14 @@ export default function Settings() {
       <div className="cb-page">
         <div className="cb-head"><h1>{tr('Більше', 'More')}</h1></div>
         <div className="cb-stack" style={{ gap: 16 }}>
-          <div className="cb-panel">
-            <Row lead={profilePhoto ? <img className="cb-row-ico" src={profilePhoto} alt="" style={{ objectFit: 'cover' }} /> : <span className="cb-row-ico"><Icon n="user" /></span>} title={user?.full_name ?? ''} sub={account?.account_number} go onClick={go('profile', 'profile')} />
-          </div>
-          <div className="cb-panel">
-            <Row icon="bag" title={tr('Магазин', 'Shop')} go onClick={go('market')} />
-            <Row icon="pin" title="Roma Live" go href="/roma" />
+          <button type="button" className="ph-me" onClick={go('profile', 'profile')}>
+            {profilePhoto ? <img src={profilePhoto} alt="" /> : <span className="ph-me-ava" aria-hidden="true">{initials(user?.full_name || '')}</span>}
+            <span className="ph-me-txt"><b>{user?.full_name ?? ''}</b><small>{account?.account_number}</small></span>
+            <Icon n="right" size={20} />
+          </button>
+          <div className="ph-tiles">
+            <button type="button" onClick={go('market')}><i><Icon n="bag" size={22} /></i><b>{tr('Магазин', 'Shop')}</b><small>Saint Agnes</small></button>
+            <a href="/roma"><i><Icon n="pin" size={22} /></i><b>Roma Live</b><small>{tr('Карта міста', 'City map')}</small></a>
           </div>
           <div className="cb-panel">
             {pages.slice(1).map(p => <Row key={p.k} icon={p.icon} title={p.label} end={p.k === 'language' ? <small>{t(`lang_${lang}` as 'lang_uk')}</small> : undefined} go onClick={go('profile', p.k)} />)}

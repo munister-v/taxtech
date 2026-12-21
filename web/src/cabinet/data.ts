@@ -21,8 +21,8 @@ export const catName = (c: Cat) => tr(...CATS[c].name);
 
 // The server translates descriptions into the app language, so the words come in every language we ship.
 const WORDS: [Cat, string[]][] = [
-  ['food', ['їж', 'продукт', 'супермаркет', 'кафе', "кав'яр", 'ресторан', 'кофейн', 'food', 'supermarket', 'grocer', 'café', 'cafe', 'supermercato', 'alimentari', 'caffè', 'supermarkt', 'lebensmittel']],
-  ['health', ['аптек', 'лікар', 'клінік', 'health', 'pharmacy', 'farmacia', 'apotheke']],
+  ['food', ['pizza', 'pizzer', 'trattoria', 'osteria', 'ristorant', 'gelat', 'pasticc', 'forno', 'enoteca', 'bar ', 'caffe', 'bistro', 'їж', 'продукт', 'супермаркет', 'кафе', "кав'яр", 'ресторан', 'кофейн', 'food', 'supermarket', 'grocer', 'café', 'cafe', 'supermercato', 'alimentari', 'caffè', 'supermarkt', 'lebensmittel']],
+  ['health', ['farmaci', 'аптек', 'лікар', 'клінік', 'health', 'pharmacy', 'farmacia', 'apotheke']],
   ['entertainment', ['кіно', 'кино', 'netflix', 'gaming', 'cinema', 'kino']],
   ['transport', ['таксі', 'такси', 'транспорт', 'азс', 'uber', 'bolt', 'metro', 'автобус', 'transport', 'trasport', 'verkehr', 'petrol', 'distributore', 'tankstelle']],
   ['shopping', ['шопінг', 'магаз', 'amazon', 'rozetka', 'store', 'shop', 'negozio', 'saint agnes']],
@@ -50,6 +50,9 @@ export function txTitle(tx: TxItem): string {
   if (fx) return `${fx[1]} → ${fx[2]}`;
   // A top-up made without a comment keeps the language it was made in.
   if (tx.tx_type === 'topup' && /^(поповнити рахунок|top up account|ricarica conto|konto aufladen|пополнить сч[её]т)$/i.test(d.trim())) return tr('Поповнення рахунку', 'Account top-up');
+  // A payment in Roma Live: just the place, the row's second line says it was in Rome
+  const roma = d.match(/^POS\s*·\s*Roma\s*·\s*(.+)$/);
+  if (roma) return roma[1];
   return (tx.description || '').replace(/\s*\((?:virtual|віртуальн|виртуальн|virtuell|acquisto virtual|pagamento virtual)[^)]*\)\s*$/i, '') || catName(catOf(tx));
 }
 

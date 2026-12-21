@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CARD_DESIGN_OPTIONS, CARD_VARIANTS, CardBack, DESIGN_TITLE_EN, PremiumCard, apiCardToData, apiRequest, persistSelectedCardIndex, readSelectedCardIndex, useApp, useBankData, usePreferences, type CardInfo } from '../core';
+import { CARD_DESIGN_OPTIONS, CARD_VARIANTS, CardBack, DESIGN_TITLE_EN, PremiumCard, apiCardToData, apiRequest, persistSelectedCardIndex, readSelectedCardIndex, useApp, useBankData, useLayout, usePreferences, type CardInfo } from '../core';
 import { tr } from '../appI18n';
 import { CardThumb, cardFace } from './Home';
 import { Field, Icon, Money, Row, Sheet, idem, toAmount } from './ui';
@@ -15,6 +15,7 @@ export default function Cards() {
   const idx = Math.min(at, Math.max(0, cards.length - 1));
   const card: CardInfo | undefined = cards[idx];
   const [modal, setModal] = useState<Modal>(null);
+  const phone = useLayout() !== 'desktop';
   const [flipped, setFlipped] = useState(false);
   const [secret, setSecret] = useState<{ card_number: string; cvv: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -72,15 +73,21 @@ export default function Cards() {
               <small>{card.card_type === 'physical' ? t('card_physical') : t('card_virtual')} •• {last4(card)}{card.is_primary ? ` · ${tr('головна', 'main')}` : ''}{frozen ? ` · ${t('card_frozen_status').toLowerCase()}` : ''}</small>
               <Money v={card.display_balance ?? 0} unit="TAX" />
             </div>
+            {phone && <nav className="ph-cardacts" aria-label={tr('Дії з карткою', 'Card actions')}>
+              <button type="button" aria-pressed={flipped} disabled={busy} onClick={flip}><i><Icon n={flipped ? 'eyeOff' : 'eye'} size={22} /></i><span>{flipped ? tr('Сховати', 'Hide') : tr('Реквізити', 'Details')}</span></button>
+              <button type="button" onClick={() => setModal('topup')}><i><Icon n="topup" size={22} /></i><span>{tr('Поповнити', 'Top up')}</span></button>
+              <button type="button" aria-pressed={frozen} disabled={busy} onClick={() => run('block', { method: 'PATCH' }, `${frozen ? t('card_unblocked') : t('card_blocked')} •• ${last4(card)}`)}><i><Icon n="snow" size={22} /></i><span>{frozen ? tr('Розморозити', 'Unfreeze') : tr('Заморозити', 'Freeze')}</span></button>
+              <button type="button" onClick={() => setModal('design')}><i><Icon n="brush" size={22} /></i><span>{tr('Дизайн', 'Design')}</span></button>
+            </nav>}
             <div className="cb-panel">
-              <Row icon="eye" title={flipped ? tr('Сховати номер і CVV', 'Hide the number and CVV') : tr('Показати номер і CVV', 'Show the number and CVV')} onClick={busy ? undefined : flip} />
-              <Row icon="topup" title={tr('Поповнити картку', 'Top up card')} go onClick={() => setModal('topup')} />
+              {!phone && <Row icon="eye" title={flipped ? tr('Сховати номер і CVV', 'Hide the number and CVV') : tr('Показати номер і CVV', 'Show the number and CVV')} onClick={busy ? undefined : flip} />}
+              {!phone && <Row icon="topup" title={tr('Поповнити картку', 'Top up card')} go onClick={() => setModal('topup')} />}
               <Row icon="lock" title={t('change_pin')} go onClick={() => setModal('pin')} />
-              <Row icon="brush" title={tr('Дизайн', 'Design')} go onClick={() => setModal('design')} />
+              {!phone && <Row icon="brush" title={tr('Дизайн', 'Design')} go onClick={() => setModal('design')} />}
               {!card.is_primary && <Row icon="star" title={tr('Зробити головною', 'Make it the main card')} onClick={() => run('set_primary', { method: 'PATCH' }, tr('Головну картку змінено ✓', 'Main card changed ✓'))} />}
             </div>
             <div className="cb-panel" style={{ marginTop: 16 }}>
-              <Row icon="snow" title={frozen ? t('unfreeze_card') : t('freeze_card')} onClick={() => run('block', { method: 'PATCH' }, `${frozen ? t('card_unblocked') : t('card_blocked')} •• ${last4(card)}`)} />
+              {!phone && <Row icon="snow" title={frozen ? t('unfreeze_card') : t('freeze_card')} onClick={() => run('block', { method: 'PATCH' }, `${frozen ? t('card_unblocked') : t('card_blocked')} •• ${last4(card)}`)} />}
               <Row icon="close" bad title={tr('Закрити картку', 'Close the card')} onClick={() => setModal('close')} />
             </div>
           </div>

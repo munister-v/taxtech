@@ -57,7 +57,17 @@ function useList<X>(url: string) {
   return { rows, busy, act };
 }
 const Add = ({ onClick, label }: { onClick: () => void; label: string }) => <button type="button" className="cb-btn sm" onClick={onClick}><Icon n="plus" size={18} />{label}</button>;
-const Empty = ({ rows, label }: { rows: unknown[] | null; label: string }) => (rows?.length ? null : <div className="cb-panel cb-empty">{rows ? label : '…'}</div>);
+/** Nothing here yet: an icon, one line, and on a phone the way to start. */
+const Empty = ({ rows, label, icon, hint, go }: { rows: unknown[] | null; label: string; icon?: IconName; hint?: string; go?: [string, () => void] }) => (rows?.length ? null : (
+  <div className="cb-panel cb-empty">
+    {!rows ? '…' : <>
+      {icon && <span className="cb-empty-ico" aria-hidden="true"><Icon n={icon} size={26} /></span>}
+      <b>{label}</b>
+      {hint && <small>{hint}</small>}
+      {go && <button type="button" className="cb-btn main" onClick={go[1]}><Icon n="plus" size={18} />{go[0]}</button>}
+    </>}
+  </div>
+));
 /** A deposit or a loan in a list: what it is, how far it has come, how much is there. */
 function Plan({ icon, title, sub, sum, pct, onClick }: { key?: React.Key; icon: IconName; title: string; sub: React.ReactNode; sum: number; pct: number; onClick: () => void }) {
   return (
@@ -105,14 +115,14 @@ function Savings() {
   const open1 = (b: Record<string, unknown>) => dep.act('/api/deposits', 'POST', b, tr('Депозит відкрито', 'Deposit opened'));
   return (
     <Split title={t('dep_open')} form={<DepositForm busy={dep.busy} onSave={open1} />}>
-      <Section title={t('dep_title')} action={phone && <Add label={tr('Відкрити', 'Open')} onClick={() => setSheet('deposit')} />}>
-        <Empty rows={live} label={t('dep_no_items')} />
+      <Section title={t('dep_title')} action={phone && !!live?.length && <Add label={tr('Відкрити', 'Open')} onClick={() => setSheet('deposit')} />}>
+        <Empty rows={live} label={t('dep_no_items')} icon="deposit" hint={tr('до 14% річних', 'up to 14% a year')} go={phone ? [tr('Відкрити депозит', 'Open a deposit'), () => setSheet('deposit')] : undefined} />
         {!!live?.length && <div className="cb-panel">{live.map(d => (
           <Plan key={d.id} icon="deposit" title={`${d.interest_rate}% · ${d.term_months} ${t('dep_monthly')}`} sub={d.status === 'matured' ? tr('Строк минув, можна забрати', 'Matured, ready to collect') : `${tr('до', 'until')} ${day(d.maturity_date)}`} sum={d.amount} pct={d.progress} onClick={() => setOpen(d)} />
         ))}</div>}
       </Section>
-      <Section title={tr('Цілі', 'Goals')} action={<Add label={tr('Нова ціль', 'New goal')} onClick={() => setSheet('goal')} />}>
-        <Empty rows={goals.rows} label={tr('Цілей поки немає', 'No goals yet')} />
+      <Section title={tr('Цілі', 'Goals')} action={!!goals.rows?.length && <Add label={tr('Нова ціль', 'New goal')} onClick={() => setSheet('goal')} />}>
+        <Empty rows={goals.rows} label={tr('Цілей поки немає', 'No goals yet')} icon="goal" hint={tr('Відкладайте на подорож чи подарунок', 'Put money aside for a trip or a gift')} go={[tr('Нова ціль', 'New goal'), () => setSheet('goal')]} />
         {!!goals.rows?.length && <div className="cb-panel">{goals.rows.map(g => (
           <button key={g.id} type="button" className="cb-row has-ico" onClick={() => setGoal(g)}>
             <span className="cb-row-ico"><Icon n="goal" /></span>
@@ -191,8 +201,8 @@ function Loans() {
   const take: Save = b => act('/api/credits', 'POST', b, tr('Кредит оформлено', 'Loan issued'));
   return (
     <Split title={tr('Взяти кредит', 'Get a loan')} form={<LoanForm busy={busy} onSave={take} />}>
-    <Section title={tr('Мої кредити', 'My loans')} action={phone && <Add label={tr('Взяти кредит', 'Get a loan')} onClick={() => setMake(true)} />}>
-      <Empty rows={live} label={tr('Активних кредитів немає', 'No active loans')} />
+    <Section title={tr('Мої кредити', 'My loans')} action={phone && !!live?.length && <Add label={tr('Взяти кредит', 'Get a loan')} onClick={() => setMake(true)} />}>
+      <Empty rows={live} label={tr('Активних кредитів немає', 'No active loans')} icon="loan" hint={tr('від 18% річних', 'from 18% a year')} go={phone ? [tr('Взяти кредит', 'Get a loan'), () => setMake(true)] : undefined} />
       {!!live?.length && <div className="cb-panel">{live.map(c => (
         <Plan key={c.id} icon="loan" title={`${c.interest_rate}% · ${c.term_months} ${tr('міс.', 'mo.')}`} onClick={() => setOpenId(c.id)} pct={c.progress}
           sub={c.days_to_payment != null && c.days_to_payment < 0 ? <span style={{ color: 'var(--bad)' }}>{tr('Платіж прострочено', 'Payment overdue')}</span> : <><Money v={c.monthly_payment} /> · {day(c.next_payment_date)}</>}
@@ -305,8 +315,8 @@ function Regular() {
   const create: Save = b => act('/api/recurring-transactions', 'POST', b, tr('Регулярний платіж створено ✓', 'Recurring payment created ✓'));
   return (
     <Split title={tr('Новий платіж', 'New payment')} form={<RegularForm busy={busy} onSave={create} />}>
-    <Section title={tr('Мої платежі', 'My payments')} action={phone && <Add label={tr('Новий', 'New')} onClick={() => setMake(true)} />}>
-      <Empty rows={rows} label={tr('Регулярних платежів немає', 'No recurring payments')} />
+    <Section title={tr('Мої платежі', 'My payments')} action={phone && !!rows?.length && <Add label={tr('Новий', 'New')} onClick={() => setMake(true)} />}>
+      <Empty rows={rows} label={tr('Регулярних платежів немає', 'No recurring payments')} icon="repeat" hint={tr('Оренда, підписки, зв’язок: списуються самі', 'Rent, subscriptions, phone: paid by themselves')} go={phone ? [tr('Новий платіж', 'New payment'), () => setMake(true)] : undefined} />
       {!!rows?.length && <div className="cb-panel">{rows.map(r => (
         <div key={r.id} className="cb-row has-ico cb-reg">
           <span className="cb-row-ico"><Icon n="repeat" /></span>
