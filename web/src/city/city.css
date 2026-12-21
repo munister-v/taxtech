@@ -532,3 +532,7 @@ a.cl-me:hover strong { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .cl .cl-map canvas { animation: none; } }
 .cl .cl-flash small { font-family: inherit; font-variant-numeric: tabular-nums; }
 .cl .cl-res i, .cl .cl-feed li > i, .cl .cl-v-kind i, .cl .cl-cats i, .cl .cl-draft-cats button i { box-shadow: inset 0 0 0 1px rgba(35,41,31,.22); }
+
+/* search: the ring goes round the whole pill, not a box inside it */
+.cl .cl-search input:focus-visible { outline: none; }
+.cl .cl-search.open:focus-within { box-shadow: 0 0 0 2px var(--y), var(--soft); }
