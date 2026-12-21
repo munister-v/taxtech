@@ -91,6 +91,7 @@ type Detail = { id: number; rev: number; n: number; hours: number[]; mix: Record
 type Tds = { venue: Venue; amount: number; challenge: string; otp: string; hint: string; phone?: string; busy?: boolean; err?: string };
 type Flash = { ok: boolean; text: string; sub?: string };
 
+const X = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>;
 const Ico = {
   city: <svg viewBox="0 0 24 24"><path d="M4 20V9l5-3v14M9 20V4l6 3v13M15 20v-9l5 2v7M3 20h18" /></svg>,
   live: <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13" /></svg>,
@@ -477,7 +478,7 @@ export default function CityLive() {
       : sel.last.map(x => ({ id: x.id, who: x.acc.id, a: x.amount, ok: x.ok, r: x.reason, mine: !!x.acc.you, real: !!x.acc.real }));
     return (
       <section className="cl-venue" style={{ ['--c' as string]: CAT_COLOR[sel.cat] }}>
-        <button type="button" className="cl-x" aria-label={t('Закрити', 'Close')} onClick={() => pick(null)}>×</button>
+        <button type="button" className="cl-x" aria-label={t('Закрити', 'Close')} onClick={() => pick(null)}>{X}</button>
         <span className="cl-v-kind"><i />{t(...CAT_NAME[sel.cat])}{sel.sub && sel.sub !== sel.cat ? ` · ${sel.sub.replace(/_/g, ' ')}` : ''}{sel.info.s ? ` · ${'★'.repeat(Math.min(5, parseInt(sel.info.s) || 0))}` : ''}</span>
         <h3>{sel.name}</h3>
         {sel.own && <p className="cl-v-own">{myShop && sel.i === myShop.id ? t('Ваш заклад', 'Your place') : `${t('Власник', 'Owner')} ${sel.own.owner}`} · {t('з', 'since')} {new Date(sel.own.since * 1000).toLocaleDateString({ uk: 'uk-UA', en: 'en-GB', it: 'it-IT', de: 'de-DE', ru: 'ru-RU' }[lang] || 'en-GB', { day: 'numeric', month: 'short' })}</p>}
@@ -592,7 +593,6 @@ export default function CityLive() {
   return (
     <div className={`cl${FILM ? ' cl-film' : ''}${ready ? ' ready' : ''}${panel ? ' p-' + panel : ''}${sel || draft ? ' has-sel' : ''}`}>
       <div className="cl-map" ref={box} />
-      {!ready && <div className="cl-load"><span>Roma</span><i /></div>}
 
       <header className="cl-top">
         <a className="cl-brand" href="/" aria-label="TaxTech"><img src="/icons/mark-white.svg" alt="" /><span>Roma <b>Live</b></span></a>
@@ -629,14 +629,14 @@ export default function CityLive() {
       </header>
 
       <aside className="cl-panel cl-panel-l" aria-hidden={panel !== 'city'}>
-        <button type="button" className="cl-x cl-panel-x" aria-label={t('Закрити', 'Close')} onClick={() => setPanel(null)}>×</button>
+        <button type="button" className="cl-x cl-panel-x" aria-label={t('Закрити', 'Close')} onClick={() => setPanel(null)}>{X}</button>
         <div className="cl-kpis">
           <div><span>{t('Оборот', 'Turnover')}</span><b>{short(st?.vol || 0)}<small>TAX</small></b></div>
           <div><span>{t('Платежі', 'Payments')}</span><b>{fmt(st?.n || 0)}</b></div>
           <div><span>{t('За хвилину', 'Per minute')}</span><b>{fmt(st?.perMin || 0)}</b></div>
           <div><span>{t('Середній чек', 'Avg ticket')}</span><b>{st?.n ? fmt(st.vol / st.n) : '—'}</b></div>
         </div>
-        {sim && <Bars data={sim.cityHours} now={hour} color="#c9da4f" />}
+        {sim && <Bars data={sim.cityHours} now={hour} color="#7f9a24" />}
         {sim && sim.events.length > 0 && (
           <>
             <h4>{t('Події', 'Events')}</h4>
@@ -674,7 +674,7 @@ export default function CityLive() {
       </aside>
 
       <aside className="cl-panel cl-panel-r" aria-hidden={panel !== 'feed'}>
-        <button type="button" className="cl-x cl-panel-x" aria-label={t('Закрити', 'Close')} onClick={() => setPanel(null)}>×</button>
+        <button type="button" className="cl-x cl-panel-x" aria-label={t('Закрити', 'Close')} onClick={() => setPanel(null)}>{X}</button>
         <h4><i className="cl-dot" />{t('Наживо', 'Live')}</h4>
         <ul className="cl-feed">
           {(sim?.feed || []).slice(0, 16).map(x => (
@@ -689,7 +689,7 @@ export default function CityLive() {
 
       <div className="cl-card-wrap">{draft ? (
         <section className="cl-venue cl-draft" style={{ ['--c' as string]: CAT_COLOR[draft.cat] }}>
-          <button type="button" className="cl-x" aria-label={t('Скасувати', 'Cancel')} onClick={stopClaim}>×</button>
+          <button type="button" className="cl-x" aria-label={t('Скасувати', 'Cancel')} onClick={stopClaim}>{X}</button>
           <span className="cl-v-kind"><i />{t('Новий заклад', 'New place')}{draft.rione ? ` · ${draft.rione}` : ''}</span>
           <input className="cl-draft-name" autoFocus maxLength={40} value={draft.name} placeholder={t('Назва', 'Name')} onChange={e => setDraft({ ...draft, name: e.target.value, err: undefined })} spellCheck={false} />
           <div className="cl-draft-cats">{SHOP_CATS.map(c => <button key={c} type="button" className={draft.cat === c ? 'on' : ''} style={{ ['--c' as string]: CAT_COLOR[c] }} onClick={() => setDraft({ ...draft, cat: c })}><i />{t(...CAT_NAME[c])}</button>)}</div>
