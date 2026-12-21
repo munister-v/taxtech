@@ -97,6 +97,23 @@ function useCount(to: number, ms = 1400, delay = 500) {
 }
 
 /** The hero's picture: a fan of real card designs, the balance and a payment that has just arrived. */
+/** A transfer being confirmed, on a loop: the code types itself in, the button is pressed, done. */
+function Secure({ t }: { t: T }) {
+  return (
+    <div className="ld-3ds" data-rv="" aria-hidden="true">
+      <div className="ld-3ds-card">
+        <div className="ld-3ds-head"><Mark /><span>TaxTech</span><small>{t('зараз', 'now')}</small></div>
+        <b>{t('Підтвердіть переказ', 'Confirm the transfer')}</b>
+        <div className="ld-3ds-sum">250,00<small>TAX</small></div>
+        <small className="ld-3ds-to">Marco Rossi · KP-100044</small>
+        <div className="ld-3ds-code">{['4', '8', '1', '2'].map((d, i) => <i key={i}><span>{d}</span></i>)}</div>
+        <div className="ld-3ds-btns"><span>{t('Відхилити', 'Decline')}</span><span className="ok">{t('Підтвердити', 'Confirm')}</span></div>
+        <div className="ld-3ds-done"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg><b>{t('Підтверджено', 'Confirmed')}</b><small>250,00 TAX · Marco Rossi</small></div>
+      </div>
+    </div>
+  );
+}
+
 function Stage({ t }: { t: T }) {
   const tilt = useTilt<HTMLDivElement>(7);
   const bal = useCount(23930);
@@ -199,6 +216,21 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
   }, [lang]);
   // Blocks rise in as they scroll into view; the phone gets a sticky «Open an account» once the hero is gone.
   const [bar, setBar] = useState(false);
+  const [at, setAt] = useState('');
+  // The section in view is marked in the header menu.
+  useEffect(() => {
+    const box = root.current;
+    if (!box) return;
+    const ids = ['cards', 'deposit', 'loan', 'city', 'faq'];
+    const els = ids.map(id => box.querySelector<HTMLElement>(`#${id}`)).filter((x): x is HTMLElement => !!x);
+    const seen = new Map<string, boolean>();
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => seen.set(e.target.id, e.isIntersecting));
+      setAt(ids.find(id => seen.get(id)) ?? '');
+    }, { root: box, rootMargin: '-40% 0px -55% 0px' });
+    els.forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, []);
   useEffect(() => {
     const box = root.current;
     if (!box || !('IntersectionObserver' in window)) return;
@@ -257,7 +289,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
         <header className="ld-top">
           <div className="ld-wrap">
             <a href="#top" className="ld-logo" aria-label="TaxTech"><Mark /><span>TaxTech</span></a>
-            <nav className="ld-nav" aria-label={t('Розділи', 'Sections')}>{nav.map(([h, x]) => <a key={h} href={h}>{x}</a>)}</nav>
+            <nav className="ld-nav" aria-label={t('Розділи', 'Sections')}>{nav.map(([h, x]) => <a key={h} href={h} aria-current={h === `#${at}` ? 'location' : undefined}>{x}</a>)}</nav>
             <div className="ld-tools">
               {langs}{enter}
               <button type="button" className="ld-burger" aria-label={t('Меню', 'Menu')} aria-expanded={menu} onClick={() => setMenu(v => !v)}><Icon n={menu ? 'close' : 'menu'} /></button>
@@ -310,8 +342,13 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
 
           <section id="safety" className="ld-sec">
             <div className="ld-wrap">
-              <h2>{t('Безпека', 'Security')}</h2>
-              <ul className="ld-safety">{safety.map(([icon, name, text]) => <li key={name} className="ld-tile" data-rv=""><Icon n={icon} size={28} /><b>{name}</b><p>{text}</p></li>)}</ul>
+              <div className="ld-safe">
+                <div>
+                  <h2>{t('Безпека', 'Security')}</h2>
+                  <ul className="ld-safety">{safety.map(([icon, name, text]) => <li key={name} className="ld-tile" data-rv=""><Icon n={icon} size={28} /><b>{name}</b><p>{text}</p></li>)}</ul>
+                </div>
+                <Secure t={t} />
+              </div>
             </div>
           </section>
 
@@ -377,6 +414,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
             <p>{t('TaxTech є навчальним банком лабораторії цифрових фінансів. TAX є віртуальним токеном: він не є грошима чи електронними грошима й не обмінюється на гривню чи іншу валюту. Справжніх платежів, карток і рахунків немає; номери карток починаються з 0000. Платформа не сертифікована EMVCo, PCI DSS чи FIDO. Face ID є торговельною маркою Apple Inc.', 'TaxTech is the training bank of a digital-finance lab. TAX is a virtual token: it is not money or e-money and cannot be exchanged for hryvnia or any other currency. There are no real payments, cards or accounts; card numbers start with 0000. The platform is not certified by EMVCo, PCI DSS or FIDO. Face ID is a trademark of Apple Inc.')}</p>
             <p>{t('Фото', 'Photos')}: <a href="https://unsplash.com/photos/payment-is-being-made-with-a-credit-card-AAYpF9Vx7Ek" target="_blank" rel="noreferrer">SumUp / Unsplash</a> · Wilfredor (CC0) · John Samuel, Nhartmannphotos, Nicholas Hartmann, Mario2912, Solarence (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>) · {t('Карта', 'Map')}: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a></p>
             <p>© {new Date().getFullYear()} TaxTech &amp; Munister</p>
+            <div className="ld-foot-word" aria-hidden="true">TaxTech</div>
           </div>
         </footer>
       </div>
