@@ -48,6 +48,8 @@ struct OperationsView: View {
             .sorted { sort == .oldest ? $0.day < $1.day : $0.day > $1.day }
     }
 
+    private var showsSpending: Bool { filter.search.isEmpty && filter.direction != "in" && !spent.isEmpty }
+    private var received: Double { items.filter { $0.isIncome && $0.date >= period.start }.reduce(0) { $0 + $1.amount } }
     private var spent: [API.Transaction] { items.filter { !$0.isIncome && $0.date >= period.start } }
 
     var body: some View {
@@ -55,13 +57,13 @@ struct OperationsView: View {
             ScrollView {
                 // лінива колонка: з історії на сотні операцій малюється лише те, що на екрані
                 LazyVStack(alignment: .leading, spacing: 24) {
-                    header
                     search
                     TextTabs(items: [(String?.none, L("Усі").s), (String?.some("in"), L("Надходження").s), (String?.some("out"), L("Витрати").s)],
                              selection: $filter.direction)
-                    if filter.search.isEmpty && !items.isEmpty { flow }
+                    // надходження й витрати окремими плитками - лише коли немає великої панелі витрат, що показує обидва
+                    if filter.search.isEmpty && !items.isEmpty && !showsSpending { flow }
                     // без витрат за період велика порожня панель нічого не каже
-                    if filter.search.isEmpty && filter.direction != "in" && !spent.isEmpty { spending }
+                    if showsSpending { spending }
                     if filter.search.isEmpty, let summary { byType(summary) }
                     if filter.search.isEmpty && !insights.isEmpty && model.expert { insightList }
                     history
@@ -114,8 +116,8 @@ struct OperationsView: View {
         }
     }
 
-    private var header: some View {
-        ScreenTitle(title: RootView.AppTab.operations.title) {
+    /// Дії екрана стоять в одному рядку з пошуком; поки шукають, поле забирає всю ширину.
+    private var headerActions: some View {
             HStack(spacing: 8) {
                 NavigationLink { StatementsView() } label: { RoundGlyph(symbol: "doc.text") }
                     .buttonStyle(.plain)
@@ -127,12 +129,15 @@ struct OperationsView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(L("Аналітика").s)
             }
-        }
     }
 
     private var search: some View {
         VStack(alignment: .leading, spacing: 10) {
-            searchField
+            HStack(spacing: 8) {
+                searchField
+                if !searchFocus && filter.search.isEmpty { headerActions.transition(.opacity) }
+            }
+            .padding(.top, 6)
             if searchFocus, filter.search.isEmpty, !recent.isEmpty { recentChips }
         }
         .animation(.snappy, value: searchFocus)
@@ -163,8 +168,10 @@ struct OperationsView: View {
 
     private var searchField: some View {
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(searchFocus ? Theme.accent : Theme.muted)
-            TextField(L("Пошук транзакцій…").s, text: $filter.search)
+            Image(systemName: "magnifyingglass").foregroundStyle(searchFocus ? Theme.accentText : Theme.muted)
+            TextField(Tx("Пошук", "Search", "Поиск"), text: $filter.search)
+                .font(Theme.ui(style: .body))
+                .accessibilityLabel(L("Пошук транзакцій…").s)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
                 .focused($searchFocus)
@@ -174,11 +181,10 @@ struct OperationsView: View {
                     .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 12)
+        .frame(minHeight: 40)
         .background(Theme.surface, in: .rect(cornerRadius: 10, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(searchFocus ? Theme.accent.opacity(0.7) : Theme.line, lineWidth: searchFocus ? 1.2 : Theme.hairline))
-        
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(searchFocus ? Theme.accentText : Theme.line2, lineWidth: 1))
         .animation(.easeOut(duration: 0.2), value: searchFocus)
     }
 
@@ -242,7 +248,7 @@ struct OperationsView: View {
                         BarMark(x: .value(L("Коли").s, b.day, unit: period.unit), y: .value(L("Сума").s, b.sum))
                             .foregroundStyle(b.day == byBucket.last?.day
                                 ? AnyShapeStyle(Theme.accent)
-                                : AnyShapeStyle(Theme.accent.opacity(0.32)))
+                                : AnyShapeStyle(Theme.bar))
                             .cornerRadius(5)
                     }
                     .chartYAxis(.hidden)
@@ -253,17 +259,29 @@ struct OperationsView: View {
                         AxisMarks(values: .automatic(desiredCount: 4)) {
                             AxisValueLabel(format: period == .year
                                 ? .dateTime.month(.abbreviated).locale(Lang.current.locale)
-                                : .dateTime.day().month(.twoDigits).locale(Lang.current.locale))
+                                : .dateTime.day().month(.twoDigits).locale(Lang.current.locale)).font(Theme.ui(11, .medium))
                         }
                     }
                     .frame(height: 130)
+                }
+                if filter.direction == nil {
+                    Rule()
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.down.left").font(Theme.ui(style: .caption1, .bold)).foregroundStyle(Theme.income)
+                        Text(L("Надійшло").s).font(Theme.ui(style: .subheadline, .medium)).foregroundStyle(Theme.muted)
+                        Spacer(minLength: 8)
+                        Text("+" + OverviewView.compactCents(received))
+                            .font(Theme.ui(18, .semibold)).monospacedDigit().foregroundStyle(Theme.income)
+                            .contentTransition(.numericText(value: received))
+                    }
+                    .animation(.snappy, value: period)
                 }
             }
         }
     }
 
     /// Палітра видів витрат: перший - фірмовий жовтий, далі спокійні, але розрізнені кольори.
-    static let palette: [Color] = [Theme.accent, Theme.info, Theme.expense, Theme.income, Theme.violet,
+    static let palette: [Color] = [Theme.bar, Theme.accent, Theme.info, Theme.expense, Theme.violet,
                                    Color(red: 0.49, green: 0.78, blue: 0.75), Color(red: 0.85, green: 0.66, blue: 0.77), Color(white: 0.58)]
 
     @ViewBuilder private func byType(_ s: API.Analytics) -> some View {

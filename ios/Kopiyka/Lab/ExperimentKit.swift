@@ -309,7 +309,7 @@ struct ExperimentScreen: View {
                 HStack(alignment: .firstTextBaseline, spacing: 16) {
                     Text(String(format: "%02d", i + 1))
                         .font(Theme.ui(13, .semibold)).tracking(1.5)
-                        .foregroundStyle(Theme.gold).frame(width: 24, alignment: .leading)
+                        .foregroundStyle(Theme.accentText).frame(width: 24, alignment: .leading)
                     Text(text).font(Theme.ui(17)).lineSpacing(5).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 16)
@@ -373,7 +373,7 @@ struct QuizView: View {
         let q = qs[i]
         return VStack(alignment: .leading, spacing: 14) {
             Text(String(format: "%02d / %02d", i + 1, qs.count))
-                .font(Theme.ui(13, .semibold)).tracking(1.5).foregroundStyle(Theme.gold)
+                .font(Theme.ui(13, .semibold)).tracking(1.5).foregroundStyle(Theme.accentText)
             Text(q.text).font(.display(24, .medium)).tracking(-0.4).fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 10) {
                 ForEach(q.options.indices, id: \.self) { o in option(i, q, o) }

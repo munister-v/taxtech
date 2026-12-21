@@ -274,7 +274,7 @@ struct RoutedNote: View {
             Text(summary)
                 .font(Theme.ui(style: .subheadline))
                 .monospacedDigit()
-            Text(record.reason)
+            Text(Translator.server(record.reason))
                 .font(Theme.ui(style: .footnote))
                 .foregroundStyle(.secondary)
             LearnLink(.router).padding(.top, 4).expertOnly()
@@ -282,7 +282,7 @@ struct RoutedNote: View {
     }
 
     var summary: String {
-        var parts = [record.placement.title, Format.ms(record.latencyMs), Format.joules(record.energyJ)]
+        var parts = [Translator.server(record.placement.title), Format.ms(record.latencyMs), Format.joules(record.energyJ)]
         if record.escalated { parts.append(L("телефон засумнівався").s) }
         if record.redactions > 0 { parts.append(L("замасковано \(record.redactions)").s) }
         return parts.joined(separator: ", ")

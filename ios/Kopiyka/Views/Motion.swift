@@ -150,12 +150,8 @@ struct LaunchSplash: View {
 
     var body: some View {
         ZStack {
-            Theme.bg.ignoresSafeArea().opacity(open ? 0 : 1)
-            Circle()
-                .fill(Theme.accent)
-                .frame(width: 120, height: 120)
-                .scaleEffect(open ? 16 : (markIn ? 1 : 0.2))
-                .opacity(open ? 0 : 1)
+            // той самий лайм, що в системному екрані запуску й угорі головної: переходу кольору не видно
+            Theme.accent.ignoresSafeArea().opacity(open ? 0 : 1)
             BrandSeal(size: 86, color: Theme.onAccent)
                 .scaleEffect(markIn ? 1 : 0.4)
                 .rotationEffect(.degrees(markIn || reduce ? 0 : -90))

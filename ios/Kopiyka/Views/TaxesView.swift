@@ -12,6 +12,17 @@ struct TaxesView: View {
 
     enum Part: String { case overview, salary, fop, deduction, calendar }
 
+    /// Податкова знижка, а не знижка в магазині: у словнику той самий український ключ уже зайнятий розпродажем.
+    private static var deductionTab: String {
+        switch Lang.current {
+        case .uk: "Знижка"
+        case .en: "Deduction"
+        case .it: "Detrazione"
+        case .de: "Abzug"
+        case .ru: "Вычет"
+        }
+    }
+
     private var r: TaxRates { tax.rates }
     private var year: Int { Calendar.current.component(.year, from: .now) }
     private var yearIncome: [API.Transaction] {
@@ -25,14 +36,9 @@ struct TaxesView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    ScreenTitle(title: RootView.AppTab.taxes.title) {
-                        Button { editingRates = true } label: { RoundGlyph(symbol: "slider.horizontal.3") }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(L("Ставки").s)
-                    }
-                    hero
+                    hero.padding(.top, 8)
                     SegmentBar(items: [(Part.overview, L("Огляд").s), (.salary, L("Зарплата").s), (.fop, L("ФОП").s),
-                                       (.deduction, L("Знижка").s), (.calendar, L("Календар").s)], selection: $part)
+                                       (.deduction, Self.deductionTab), (.calendar, L("Календар").s)], selection: $part)
                     switch part {
                     case .overview: OverviewPart(rates: r, income: yearIncome, interest: interest, deposits: deposits)
                     case .salary: SalaryPart(rates: r)
@@ -70,10 +76,21 @@ struct TaxesView: View {
     }
 
     private var hero: some View {
-        HeroPanel {
-            HeroCaption(L("Доходи \(String(year))").s)
+        HeroPanel(olive: true) {
+            HStack {
+                HeroCaption(L("Доходи \(String(year))").s)
+                Spacer()
+                // ставки правлять тут-таки: окремий рядок угорі лишав порожню смугу
+                Button { editingRates = true } label: {
+                    Image(systemName: "slider.horizontal.3").font(Theme.ui(16, .medium))
+                        .frame(width: 44, height: 44)
+                        .background(Color.white.opacity(0.1), in: .rect(cornerRadius: 10, style: .continuous))
+                        .contentShape(.rect)
+                }
+                .buttonStyle(PressScale())
+                .accessibilityLabel(L("Ставки").s)
+            }
             BigAmount(value: incomeTotal, size: 44)
-                .padding(.top, 6)
             HStack(alignment: .top, spacing: 16) {
                 Stat(value: Format.money(incomeTotal * (r.pdfo + r.military)), label: L("податки, якщо це зарплата").s, inverted: true)
                 Stat(value: Format.money(TaxMath.depositTax(interest: interest, r)), label: L("податок з депозитів").s, inverted: true)
@@ -81,20 +98,20 @@ struct TaxesView: View {
             .padding(.top, 16)
             if let next {
                 HStack(alignment: .center, spacing: 12) {
-                    GuillocheBadge(symbol: "calendar.badge.clock", tint: Theme.accent, size: 40)
+                    GuillocheBadge(symbol: "calendar.badge.clock", tint: Theme.accent, size: 40, onDark: true)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(L("Найближчий строк").s).font(Theme.ui(style: .caption1, .medium)).foregroundStyle(.secondary)
+                        Text(L("Найближчий строк").s).font(Theme.ui(style: .caption1, .medium)).foregroundStyle(.white.opacity(0.76))
                         Text(next.title).font(Theme.ui(style: .subheadline, .semibold)).lineLimit(2)
                     }
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 3) {
                         Text(next.date.formatted(.dateTime.day().month(.abbreviated).locale(Lang.current.locale)))
                             .font(Theme.ui(style: .subheadline, .semibold))
-                        Text(CalendarPart.left(next.date)).font(Theme.ui(style: .caption1, .semibold)).foregroundStyle(CalendarPart.urgency(next.date))
+                        Text(CalendarPart.left(next.date)).font(Theme.ui(style: .caption1, .semibold)).foregroundStyle(Theme.accent)
                     }
                 }
                 .padding(14)
-                .background(Theme.ink.opacity(0.06), in: .rect(cornerRadius: 12, style: .continuous))
+                .background(Color.white.opacity(0.08), in: .rect(cornerRadius: 12, style: .continuous))
                 .padding(.top, 18)
             }
         }
@@ -125,18 +142,18 @@ private struct OverviewPart: View {
                             BarMark(x: .value(L("Місяць").s, m.month, unit: .month), y: .value(L("Сума").s, m.sum))
                                 .foregroundStyle(m.month == byMonth.last?.month
                                     ? AnyShapeStyle(Theme.accent)
-                                    : AnyShapeStyle(LinearGradient(colors: [Theme.gold.opacity(0.5), Theme.gold.opacity(0.2)], startPoint: .top, endPoint: .bottom)))
-                                .cornerRadius(7)
+                                    : AnyShapeStyle(Theme.bar))
+                                .cornerRadius(5)
                         }
                         .chartXAxis {
                             AxisMarks(values: .stride(by: .month)) {
-                                AxisValueLabel(format: .dateTime.month(.abbreviated).locale(Lang.current.locale))
+                                AxisValueLabel(format: .dateTime.month(.abbreviated).locale(Lang.current.locale)).font(Theme.ui(11, .medium))
                             }
                         }
                         .chartYAxis {
                             AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) {
                                 AxisGridLine().foregroundStyle(Theme.line)
-                                AxisValueLabel()
+                                AxisValueLabel().font(Theme.ui(11, .medium))
                             }
                         }
                         .frame(height: 160)

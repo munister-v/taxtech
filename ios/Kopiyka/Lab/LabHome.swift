@@ -95,7 +95,7 @@ struct LabHome: View {
         HStack(alignment: .top, spacing: 16) {
             Text(String(format: "%02d", e.number))
                 .font(Theme.ui(13, .semibold)).tracking(1.5)
-                .foregroundStyle(Theme.gold)
+                .foregroundStyle(Theme.accentText)
                 .frame(width: 24, alignment: .leading)
                 .padding(.top, 6)
             VStack(alignment: .leading, spacing: 4) {

@@ -278,7 +278,7 @@ struct PosTerminalView: View {
     private var processing: some View {
         VStack(spacing: 28) {
             Spacer(minLength: 0)
-            ProgressView().controlSize(.large).tint(Theme.accent).opacity(stagesShown < 4 ? 1 : 0)
+            ProgressView().controlSize(.large).tint(Theme.accentText).opacity(stagesShown < 4 ? 1 : 0)
             VStack(spacing: 0) {
                 ForEach(Array(["terminal", "acquirer", "network", "issuer"].enumerated()), id: \.offset) { i, s in
                     HStack(spacing: 14) {

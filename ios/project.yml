@@ -38,7 +38,6 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: TaxTech
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.education
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIUserInterfaceStyle: Light
         INFOPLIST_KEY_NSFaceIDUsageDescription: Щоб підтвердити особу в навчальній перевірці. Біометрія лишається в iPhone.
@@ -56,6 +55,8 @@ targets:
       properties:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+        UILaunchScreen:
+          UIColorName: LaunchBackground
         UIAppFonts: [Cousine-Regular.ttf, Cousine-Bold.ttf, Nunito.ttf]
         CFBundleURLTypes:
           - CFBundleURLName: com.eprisjournal.kopiyka.pay

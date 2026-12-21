@@ -225,6 +225,7 @@ struct CardDesignPicker: View {
             Text(L("Назва на картці").s).caption()
             HStack {
                 TextField(Brand.name, text: $look.name)
+                    .font(Theme.ui(style: .body))
                     .focused($naming)
                     .submitLabel(.done)
                     .onChange(of: look.name) { _, v in

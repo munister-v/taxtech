@@ -68,8 +68,11 @@ struct PrivacyShield: View {
         ZStack {
             Theme.bg
             VStack(spacing: 14) {
-                Image(systemName: recording ? "record.circle" : "lock.fill")
-                    .font(Theme.ui(34, .semibold)).foregroundStyle(Theme.accentText)
+                if recording {
+                    Image(systemName: "record.circle").font(Theme.ui(34, .semibold)).foregroundStyle(Theme.accentText)
+                } else {
+                    MarkView(height: 56, color: Theme.ink)
+                }
                 if recording {
                     Text(Tx("Іде запис екрана", "Screen recording is on", "Идёт запись экрана"))
                         .font(Theme.ui(style: .headline, .semibold))

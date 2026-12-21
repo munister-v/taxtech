@@ -1,4 +1,10 @@
 {
+"Пошук": {
+  "en": "Search",
+  "it": "Cerca",
+  "de": "Suche",
+  "ru": "Поиск"
+ },
 "Сервер не повернув полів чека": {
 "en": "The server returned no receipt fields",
 "it": "Il server non ha restituito i campi dello scontrino",

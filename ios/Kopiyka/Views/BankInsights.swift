@@ -235,7 +235,7 @@ struct AnalyticsView: View {
                 .chartYAxis {
                     AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) {
                         AxisGridLine().foregroundStyle(Theme.line)
-                        AxisValueLabel()
+                        AxisValueLabel().font(Theme.ui(11, .medium))
                     }
                 }
                 .frame(height: 190)
@@ -257,13 +257,13 @@ struct AnalyticsView: View {
                     .chartYScale(domain: .automatic(includesZero: false))
                     .chartXAxis {
                         AxisMarks(values: .automatic(desiredCount: 4)) {
-                            AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(Lang.current.locale))
+                            AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(Lang.current.locale)).font(Theme.ui(11, .medium))
                         }
                     }
                     .chartYAxis {
                         AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) {
                             AxisGridLine().foregroundStyle(Theme.line)
-                            AxisValueLabel()
+                            AxisValueLabel().font(Theme.ui(11, .medium))
                         }
                     }
                     .frame(height: 160)

@@ -19,6 +19,7 @@ struct AuthView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            VStack(spacing: 0) {
             HStack(spacing: 10) {
                 // довге натискання на знак - адреса навчального сервера; у звичайному вході її не видно
                 MarkView(height: 26, color: Theme.ink)
@@ -31,21 +32,19 @@ struct AuthView: View {
                 } label: {
                     Text(Lang.current.rawValue.uppercased())
                         .font(Theme.ui(13, .semibold)).tracking(1.2)
-                        .foregroundStyle(Theme.ink.opacity(0.9))
-                        .frame(width: 44, height: 44)
-                        .glassCircle()
+                        .foregroundStyle(Theme.ink)
+                        .planeGlyph()
                 }
                 .accessibilityLabel(L("Мова").s)
                 if let onClose {
                     Button(action: onClose) {
                         Image(systemName: "xmark").font(Theme.ui(14, .semibold)).foregroundStyle(Theme.ink)
-                            .frame(width: 44, height: 44)
-                            .glassCircle()
+                            .planeGlyph()
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(L("Закрити").s)
                 } else {
-                    GearButton()
+                    GearButton(plane: true)
                 }
             }
             .padding(.top, 8)
@@ -58,6 +57,10 @@ struct AuthView: View {
                 .rise(1)
 
             Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background { Theme.accent.padding(.horizontal, -24).ignoresSafeArea(edges: .top) }
+            .padding(.bottom, 26)
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(Brand.name)
@@ -104,8 +107,8 @@ struct AuthView: View {
                     .buttonStyle(LineButton())
 
                 Button(PrivacyPolicy.heading) { policy = true }
-                    .font(Theme.ui(style: .caption1)).foregroundStyle(.tertiary)
-                    .frame(maxWidth: .infinity, minHeight: 36)
+                    .font(Theme.ui(style: .footnote)).foregroundStyle(Theme.muted)
+                    .frame(maxWidth: .infinity, minHeight: 44)
                     .buttonStyle(.plain)
             }
             .padding(.top, 22)
@@ -174,9 +177,9 @@ struct AuthView: View {
     }
 }
 
-/// Одна пряма чорна картка з гільйошем: без нахилу й поворотів.
+/// Одна пряма оливкова картка на лаймі: без нахилу й поворотів.
 struct WelcomeCard: View {
-    private let look = CardLook(material: .solid, color: .black, pattern: .guilloche)
+    private let look = CardLook(material: .solid, color: .olive, pattern: .mark)
 
     var body: some View {
         // одна спокійна картка: без відблиску, що бігає, і без золотого сяйва під нею
@@ -517,6 +520,7 @@ struct AuthField: View {
                 .keyboardType(keyboard)
                 .textInputAutocapitalization(plain || secure ? .never : .words)
                 .autocorrectionDisabled(plain || secure)
+                .font(Theme.ui(style: .body))
                 .submitLabel(submit)
                 .onSubmit { onSubmit?() }
                 .focused($focused)

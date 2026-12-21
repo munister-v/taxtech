@@ -31,7 +31,6 @@ struct OverviewView: View {
                 VStack(spacing: 0) {
                     hero
                     VStack(spacing: 12) {
-                        terminalTile.rise(3)
                         activity.rise(4)
                         spending.rise(6)
                         HStack(spacing: 12) {
@@ -115,14 +114,15 @@ struct OverviewView: View {
     /// Живе тло, привітання, великий баланс, картка-предмет, що нахиляється за телефоном, і круглі дії.
     private var hero: some View {
         VStack(spacing: 0) {
+            VStack(spacing: 0) {
             HStack(spacing: 12) {
                 // без кружка-аватарки: привітання й ім'я самі ведуть у профіль
                 Button { showProfile = true } label: {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(Self.greeting).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
+                        Text(Self.greeting).font(Theme.ui(style: .footnote, .medium)).foregroundStyle(Theme.ink.opacity(0.72))
                         HStack(spacing: 4) {
                             Text(firstName).font(Theme.ui(20, .bold)).lineLimit(1)
-                            Image(systemName: "chevron.right").font(Theme.ui(12, .bold)).foregroundStyle(.tertiary)
+                            Image(systemName: "chevron.right").font(Theme.ui(12, .bold)).foregroundStyle(Theme.ink.opacity(0.5))
                         }
                     }
                     .contentShape(.rect)
@@ -130,16 +130,15 @@ struct OverviewView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(L("Профіль").s)
                 Spacer()
-                GearButton()
+                GearButton(plane: true)
                 NavigationLink { NoticesView() } label: {
-                    Image(systemName: "bell").font(Theme.ui(16, .semibold)).foregroundStyle(Theme.ink)
+                    Image(systemName: "bell").font(Theme.ui(17, .semibold)).foregroundStyle(Theme.ink)
                         .symbolEffect(.wiggle, value: unread)
-                        .frame(width: 40, height: 40)
-                        .glassCircle()
+                        .planeGlyph()
                         .overlay(alignment: .topTrailing) {
                             if unread > 0 {
                                 Circle().fill(Theme.alert).frame(width: 11, height: 11)
-                                    .overlay(Circle().strokeBorder(Theme.bg, lineWidth: 2))
+                                    .overlay(Circle().strokeBorder(Theme.accent, lineWidth: 2))
                                     .offset(x: -1, y: 1)
                                     .transition(.scale.combined(with: .opacity))
                             }
@@ -153,50 +152,55 @@ struct OverviewView: View {
             .rise(0)
 
             accountPanel
-                .padding(.top, 18)
+                .padding(.top, 26)
                 .rise(1)
+            }
+            .padding(.bottom, 24 + Self.cardOverlap)
+            .limePlane()
 
-            heroCard.padding(.top, 22).rise(2)
+            // картка лежить на стику лайму й паперу
+            heroCard.padding(.top, -Self.cardOverlap).rise(2)
 
             VStack(spacing: 0) {
                 StartRow(title: L("На картку").s, symbol: "creditcard") { sheet = .byCard }
                 Rule().padding(.leading, 64)
-                StartRow(title: L("Податки").s, symbol: "percent") { open(.taxes) }
+                StartRow(title: L("Термінал").s, symbol: "wave.3.right") { showTerminal = true }
             }
             .glass(12)
-            .padding(.top, 22)
-            .padding(.bottom, 10)
+            .padding(.top, 20)
             .rise(3)
         }
         .padding(.horizontal, Theme.gutter)
     }
 
-    /// Рахунок, як у кабінеті на сайті: біла панель з лаймовою смужкою зверху, номер, баланс і дві дії.
+    /// Скільки картки заходить на лаймову площину.
+    private static let cardOverlap: CGFloat = 116
+
+    /// Рахунок просто на лаймі: номер, великий баланс і дві дії. Без окремої панелі - площина сама є панеллю.
     private var accountPanel: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(L("Рахунок").s).font(Theme.ui(style: .footnote)).foregroundStyle(Theme.muted)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 6) {
+                Text(L("Рахунок").s)
                 Text(bank.account?.accountNumber ?? "KP-000000")
-                    .font(Theme.ui(style: .callout, .medium)).foregroundStyle(Theme.ink)
+                    .monospacedDigit()
                     .redacted(reason: bank.loaded ? [] : .placeholder)
             }
+            .font(Theme.ui(style: .subheadline, .medium)).foregroundStyle(Theme.ink.opacity(0.72))
             HeroBalance(balance: bank.account?.balance, loaded: bank.loaded)
+                .padding(.top, 2)
             HStack(spacing: 10) {
                 Button { prefill = ""; sheet = .byAccount } label: {
                     HStack(spacing: 8) { Image(systemName: "arrow.right"); Text(L("Переказ").s) }
                 }
-                .buttonStyle(InkButton())
+                .buttonStyle(PlaneButton())
                 Button { sheet = .topUp } label: {
                     HStack(spacing: 8) { Image(systemName: "arrow.down.to.line"); Text(L("Поповнити").s) }
                 }
-                .buttonStyle(LineButton())
+                .buttonStyle(PlaneButton(solid: false))
             }
+            .padding(.top, 20)
         }
-        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glass(12)
-        .overlay(alignment: .top) { Rectangle().fill(Theme.accent).frame(height: 4) }
-        .clipShape(.rect(cornerRadius: 12, style: .continuous))
     }
 
     /// Головна картка великою: решта колоди визирає з-за неї. Торкання відкриває «Carte».
@@ -231,38 +235,6 @@ struct OverviewView: View {
         }
         .buttonStyle(PressScale())
         .sensoryFeedback(.impact(weight: .light), trigger: bank.cards.count)
-    }
-
-    /// Сканер QR: оплата рахунку з екрана (карта Roma Live, магазин).
-    private var scanTile: some View {
-        Button { showScan = true } label: {
-            Image(systemName: "qrcode.viewfinder").font(Theme.ui(24, .semibold)).foregroundStyle(Theme.ink)
-                .frame(width: 80, height: 80)
-                .glass(24)
-        }
-        .buttonStyle(PressScale())
-        .accessibilityLabel(Tx("Сканувати QR", "Scan QR", "Сканировать QR"))
-    }
-
-    /// Вхід у віртуальний POS-термінал.
-    private var terminalTile: some View {
-        Button { showTerminal = true } label: {
-            HStack(spacing: 14) {
-                Image(systemName: "wave.3.right").font(Theme.ui(20, .semibold)).foregroundStyle(Theme.onAccent)
-                    .frame(width: 48, height: 48)
-                    .background(Theme.accent, in: .circle)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L("Термінал").s).font(Theme.ui(20, .semibold))
-                    Text("POS · 3-D Secure").font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Image(systemName: "arrow.up.right").font(Theme.ui(style: .footnote, .bold)).foregroundStyle(.secondary)
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity)
-            .glass(24)
-        }
-        .buttonStyle(PressScale())
     }
 
     private var firstName: String {
@@ -337,8 +309,7 @@ struct OverviewView: View {
                     HStack(alignment: .bottom, spacing: 3) {
                         ForEach(Array(days.enumerated()), id: \.offset) { i, v in
                             Capsule()
-                                .fill(i == days.count - 1 ? AnyShapeStyle(Theme.accent)
-                                      : AnyShapeStyle(v > 0 ? Theme.gold.opacity(0.5) : Theme.ink.opacity(0.1)))
+                                .fill(i == days.count - 1 ? Theme.accent : (v > 0 ? Theme.bar : Theme.ink.opacity(0.1)))
                                 .frame(height: max(4, barHeight * CGFloat(ringIn ? v / top : 0.05)))
                                 .frame(maxWidth: .infinity)
                         }
@@ -368,7 +339,7 @@ struct OverviewView: View {
 
     private var taxesCard: some View {
         let next = TaxDeadline.upcoming(group: nil).first
-        let left = next.map { max(0, Calendar.current.dateComponents([.day], from: .now, to: $0.date).day ?? 0) } ?? 0
+        let left = next.map { max(0, Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now), to: Calendar.current.startOfDay(for: $0.date)).day ?? 0) } ?? 0
         return Button { open(.taxes) } label: {
             Card {
                 VStack(alignment: .leading, spacing: 4) {
@@ -430,7 +401,7 @@ private struct HeroBalance: View {
 
     var body: some View {
         Button { withAnimation(.snappy) { hidden.toggle() } } label: {
-            HeroAmount(value: shown, hidden: hidden, size: 44)
+            HeroAmount(value: shown, hidden: hidden, size: 58, unit: Theme.ink.opacity(0.72))
         }
         .buttonStyle(.plain)
         .contextMenu {
@@ -576,6 +547,7 @@ struct HeroAmount: View {
     let value: Double
     var hidden = false
     var size: CGFloat = 56
+    var unit = Theme.accentText
 
     var body: some View {
         let s = value.formatted(.number.precision(.fractionLength(2)).locale(Lang.current.locale))
@@ -590,7 +562,7 @@ struct HeroAmount: View {
                     Text("\(sep)\(parts[1])").font(Theme.mono(24, .regular)).opacity(0.45)
                 }
             }
-            Text(" TAX").font(Theme.ui(17, .bold)).tracking(1.5).foregroundStyle(Theme.accentText)
+            Text(" TAX").font(Theme.ui(17, .bold)).tracking(1.5).foregroundStyle(unit)
         }
         .monospacedDigit()
         .foregroundStyle(Theme.ink)
@@ -614,9 +586,9 @@ enum Digits {
             }
             let isSep = between(i)
             let beforeSep = between(i + 1)
-            let pull = ch.isWhitespace ? size * 0.34 : size * 0.15
+            let pull = ch.isWhitespace ? size * 0.34 : size * 0.10
             if isSep { run.kern = tracking - pull }
-            else if beforeSep { run.kern = tracking - (chars[i + 1].isWhitespace ? size * 0.10 : size * 0.13) }
+            else if beforeSep { run.kern = tracking - (chars[i + 1].isWhitespace ? size * 0.10 : size * 0.09) }
             else { run.kern = tracking }
             out.append(run)
         }

@@ -308,7 +308,8 @@ struct CardsTab: View {
                         // головна картка не має окремих грошей - вона платить з рахунку
                         Text(L("Головна картка списує з основного рахунку.").s).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
                     }
-                    if let monthOut {
+                    // сума рахунку: під іншими картками вона видавала б чужі витрати за їхні
+                    if c.isPrimary, let monthOut {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(L("За місяць витрачено").s).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
                             Spacer()

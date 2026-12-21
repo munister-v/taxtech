@@ -145,6 +145,7 @@ struct LabForm<Content: View>: View {
         Form {
             Group { content }.listRowBackground(Theme.surface)
         }
+        .font(Theme.ui(style: .body))
         .tint(Theme.ink)
         .keyboardDone()
     }
@@ -173,7 +174,7 @@ struct MarkView: View {
 extension View {
     /// Мала підпис-мітка над блоком: капітель, розряджений набір.
     func caption() -> some View {
-        font(.subheadline.weight(.medium))
+        font(Theme.ui(style: .subheadline, .medium))
             .foregroundStyle(.secondary)
     }
 
@@ -341,6 +342,44 @@ struct LineButton: ButtonStyle {
             .scaleEffect(configuration.isPressed ? 0.975 : 1)
             .opacity(configuration.isPressed ? 0.8 : 1)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+    }
+}
+
+/// Дві дії на лаймовій площині: оливкова суцільна й прозора з контуром.
+struct PlaneButton: ButtonStyle {
+    var solid = true
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        configuration.label
+            .font(Theme.ui(style: .body, .semibold))
+            .foregroundStyle(solid ? Color.white : Theme.ink)
+            .lineLimit(1).minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 16)
+            .background(solid ? Theme.bar : Color.clear, in: shape)
+            .overlay { if !solid { shape.strokeBorder(Theme.ink.opacity(0.45), lineWidth: 1) } }
+            .contentShape(shape)
+            .scaleEffect(configuration.isPressed ? 0.975 : 1)
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+            .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, new in new }
+    }
+}
+
+extension View {
+    /// Кнопка-значок на лаймі: темніша пляма того самого кольору замість білої плитки з контуром.
+    func planeGlyph() -> some View {
+        frame(width: 44, height: 44)
+            .background(Theme.ink.opacity(0.09), in: .rect(cornerRadius: 10, style: .continuous))
+            .contentShape(.rect)
+    }
+
+    /// Лаймова площина, що йде під рядок стану й далі вгору: при відтягуванні списку папір зверху не визирає.
+    func limePlane() -> some View {
+        background(alignment: .bottom) {
+            Theme.accent.padding(.top, -900).padding(.horizontal, -Theme.gutter)
+        }
     }
 }
 
@@ -536,7 +575,8 @@ struct VirtualCardView: View {
                 Spacer()
                 if let expiry { Text(expiry).monospacedDigit() }
                 Text(L("ВІРТУАЛЬНА").s).font(Theme.ui(9, .bold)).tracking(1.4).opacity(0.7)
-                NetworkMark().padding(.leading, 4)
+                // великий знак у візерунку вже є підписом банку: другий поруч був би зайвим
+                if l.pattern != .mark || !flat { NetworkMark(tint: l.color.isLight ? l.text : Theme.accent).padding(.leading, 4) }
             }
             .font(Theme.ui(style: .caption1, .medium))
             .opacity(0.85)
@@ -558,10 +598,11 @@ struct AnyLabelStyle: LabelStyle {
 
 /// Знак на картці: власний логотип у золоті.
 struct NetworkMark: View {
+    var tint: Color = Theme.accentText
     var body: some View {
         Image("Mark").renderingMode(.template).resizable().scaledToFit()
             .frame(height: 26)
-            .foregroundStyle(Theme.accentText)
+            .foregroundStyle(tint)
     }
 }
 

@@ -67,12 +67,12 @@ struct AccountsView: View {
                     }
                 }
                 if let rates {
-                    BlockTitle(Tx("Курси", "Rates", "Курсы"), trailing: rates.updatedAt)
+                    BlockTitle(Tx("Курси", "Rates", "Курсы"), trailing: rates.updatedLabel)
                     Surface {
                         HStack {
                             Text("").frame(width: 56, alignment: .leading)
                             Spacer()
-                            Text(Tx("Продаж", "Sell", "Продажа")).frame(width: 84, alignment: .trailing)
+                            Text(Lang.current == .en ? "Sell" : Tx("Продаж", "Sell", "Продажа")).frame(width: 84, alignment: .trailing)
                             Text(Tx("Купівля", "Buy", "Покупка")).frame(width: 84, alignment: .trailing)
                         }
                         .font(Theme.ui(style: .caption1)).foregroundStyle(.secondary).padding(.horizontal, 16).padding(.top, 12)
@@ -119,25 +119,33 @@ struct AccountsView: View {
     }
 }
 
-/// Рахунок як картка з гільйошем: валюта, залишок, IBAN.
+extension API.FXRates {
+    /// «21 груд., 10:00» за годинником телефона; незнайомий формат показуємо як є.
+    var updatedLabel: String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "yyyy-MM-dd HH:mm 'UTC'"
+        guard let d = f.date(from: updatedAt) else { return updatedAt }
+        return d.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(Lang.current.locale))
+    }
+}
+
+/// Рахунок як оливкова картка: валюта, залишок, IBAN.
 struct AccountCard: View {
     let account: API.FXAccount
     var large = false
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            LinearGradient(colors: [Color(red: 0.14, green: 0.13, blue: 0.11), Color(red: 0.06, green: 0.06, blue: 0.05)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            Canvas { ctx, size in
-                var c = ctx
-                Engraving.rosette(in: &c, center: CGPoint(x: size.width * 0.9, y: size.height * 0.2), radius: size.height * 0.7,
-                                  curves: 10, lobes: 8, color: Theme.gold.opacity(0.28))
-            }
+            Theme.bar
+            CardPatternLayer(pattern: .mark, ink: .white)
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text(account.currency).font(Theme.mono(14, .bold)).foregroundStyle(Theme.accentText)
-                    Text(account.name).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
+                    Text(account.currency).font(Theme.ui(style: .subheadline, .bold)).foregroundStyle(Theme.accent)
+                    Text(account.name).font(Theme.ui(style: .subheadline)).foregroundStyle(.white.opacity(0.72))
                     Spacer()
-                    Text(symbol(account.currency)).font(Theme.mono(22, .bold)).foregroundStyle(Theme.gold.opacity(0.9))
+                    Text(symbol(account.currency)).font(Theme.mono(22, .bold)).foregroundStyle(Theme.accent)
                 }
                 Spacer(minLength: 14)
                 Text(Digits.tight(Format.amount(account.balance), size: 30)).font(Theme.mono(30)).minimumScaleFactor(0.6).lineLimit(1)
@@ -148,17 +156,16 @@ struct AccountCard: View {
                         Text(g.prefix(half).joined(separator: " "))
                         Text(g.dropFirst(half).joined(separator: " "))
                     }
-                    .font(Theme.mono(14, .semibold)).foregroundStyle(Theme.ink.opacity(0.8)).padding(.top, 8)
+                    .font(Theme.mono(14, .semibold)).foregroundStyle(.white.opacity(0.85)).padding(.top, 8)
                 } else {
-                    Text(account.ibanPretty).font(Theme.mono(11)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6).padding(.top, 6)
+                    Text(account.ibanPretty).font(Theme.mono(11)).foregroundStyle(.white.opacity(0.72)).lineLimit(1).minimumScaleFactor(0.6).padding(.top, 6)
                 }
             }
             .padding(18)
         }
         .frame(height: large ? 214 : 148)
         .clipShape(.rect(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.gold.opacity(0.3), lineWidth: 1))
-        .foregroundStyle(Theme.ink)
+        .foregroundStyle(.white)
     }
 }
 

@@ -519,7 +519,7 @@ struct SecurityView: View {
                             Picker("", selection: Binding(get: { model.lockDelay }, set: { model.lockDelay = $0 })) {
                                 ForEach(AutoLock.options, id: \.seconds) { Text($0.title).tag($0.seconds) }
                             }
-                            .labelsHidden().tint(Theme.accent)
+                            .labelsHidden().tint(Theme.accentText)
                         }
                         .padding(.horizontal, 16).padding(.vertical, 8)
                         Rule()

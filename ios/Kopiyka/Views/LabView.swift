@@ -168,7 +168,7 @@ struct LabView: View {
             if !judged.isEmpty {
                 parts.append(L("правильно \(judged.filter { $0 }.count) з \(judged.count)").s)
             }
-            return Row(title: "\(Self.taskTitles[first.task] ?? first.task), \(first.placement.title.lowercased())",
+            return Row(title: "\(Self.taskTitles[first.task] ?? first.task), \(Translator.server(first.placement.title).lowercased())",
                        detail: parts.joined(separator: ", "))
         }
     }

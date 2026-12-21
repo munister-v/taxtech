@@ -41,25 +41,41 @@ extension EnvironmentValues {
     }
 }
 
+/// Вміст на темній оливі: підписи беруть світліший тон, бо системний сірий там ледь видно.
+private struct OnOliveKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    var onOlive: Bool {
+        get { self[OnOliveKey.self] }
+        set { self[OnOliveKey.self] = newValue }
+    }
+}
+
 /// Панель головної цифри екрана. Жовта - лише одна на застосунок (баланс), решта - плоскі з тонкою лінією.
 struct HeroPanel<Content: View>: View {
     var yellow = false
+    /// Темна олива: одна найважливіша цифра розділу.
+    var olive = false
     @ViewBuilder var content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(22)
-            .foregroundStyle(yellow ? Theme.onAccent : Theme.ink)
+            .padding(20)
+            .foregroundStyle(yellow ? Theme.onAccent : (olive ? Color.white : Theme.ink),
+                             olive ? Color.white.opacity(0.74) : (yellow ? Theme.onAccent.opacity(0.7) : Theme.muted))
             .environment(\.onYellow, yellow)
+            .environment(\.onOlive, olive)
             .background { if yellow { Theme.accent.clipShape(.rect(cornerRadius: 12, style: .continuous)) } }
-            .modifier(HeroGlass(on: !yellow))
+            .background { if olive { Theme.bar.clipShape(.rect(cornerRadius: 12, style: .continuous)) } }
+            .modifier(HeroGlass(on: !yellow && !olive))
     }
 }
 
 /// Підпис-мітка всередині інвертованої панелі.
 struct HeroCaption: View {
     @Environment(\.onYellow) private var onYellow
+    @Environment(\.onOlive) private var onOlive
     let text: String
 
     init(_ text: String) { self.text = text }
@@ -67,13 +83,14 @@ struct HeroCaption: View {
     var body: some View {
         Text(text)
             .font(Theme.ui(style: .subheadline, .semibold))
-            .foregroundStyle(onYellow ? AnyShapeStyle(Theme.onAccent.opacity(0.75)) : AnyShapeStyle(.secondary))
+            .foregroundStyle(onYellow ? AnyShapeStyle(Theme.onAccent.opacity(0.75)) : (onOlive ? AnyShapeStyle(Color.white.opacity(0.76)) : AnyShapeStyle(.secondary)))
     }
 }
 
 /// Пара «цифра - підпис» для рядів показників.
 struct Stat: View {
     @Environment(\.onYellow) private var onYellow
+    @Environment(\.onOlive) private var onOlive
     let value: String
     let label: String
     var inverted = false
@@ -87,7 +104,7 @@ struct Stat: View {
                 .minimumScaleFactor(0.6)
             Text(label)
                 .font(Theme.ui(style: .footnote, .medium))
-                .foregroundStyle(onYellow ? AnyShapeStyle(Theme.onAccent.opacity(0.7)) : AnyShapeStyle(.secondary))
+                .foregroundStyle(onYellow ? AnyShapeStyle(Theme.onAccent.opacity(0.7)) : (onOlive ? AnyShapeStyle(Color.white.opacity(0.76)) : AnyShapeStyle(.secondary)))
                 .lineLimit(2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

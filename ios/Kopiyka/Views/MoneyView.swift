@@ -108,13 +108,13 @@ struct MoneyView: View {
             .chartXScale(domain: monthRange)
             .chartXAxis {
                 AxisMarks(values: .stride(by: .day, count: 7)) {
-                    AxisValueLabel(format: .dateTime.day())
+                    AxisValueLabel(format: .dateTime.day()).font(Theme.ui(11, .medium))
                 }
             }
             .chartYAxis {
                 AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) {
                     AxisGridLine().foregroundStyle(Theme.line)
-                    AxisValueLabel()
+                    AxisValueLabel().font(Theme.ui(11, .medium))
                 }
             }
             .frame(height: 160)

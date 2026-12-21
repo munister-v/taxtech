@@ -131,7 +131,7 @@ struct CardLook: Codable, Equatable, Sendable {
         case .slate: self.init(material: .solid, color: .graphite, pattern: .none, emblem: .none)
         case .navy: self.init(material: .solid, color: .navy, pattern: .none, emblem: .none)
         case .forest: self.init(material: .solid, color: .white, pattern: .none, emblem: .none)
-        case .gold: self.init(material: .solid, color: .olive, pattern: .none, emblem: .none)
+        case .gold: self.init(material: .solid, color: .olive, pattern: .mark, emblem: .none)
         case .rose: self.init(material: .solid, color: .burgundy, pattern: .none, emblem: .none)
         }
     }
@@ -288,9 +288,9 @@ struct CardPatternLayer: View {
                     .renderingMode(.template)
                     .resizable()
                     .scaledToFit()
-                    .frame(height: g.size.height * 1.05)
-                    .foregroundStyle(ink.opacity(0.1))
-                    .position(x: g.size.width * 0.86, y: g.size.height * 0.72)
+                    .frame(height: g.size.height * 1.32)
+                    .foregroundStyle(ink.opacity(0.09))
+                    .position(x: g.size.width * 0.86, y: g.size.height * 0.56)
             }
         case .guilloche:
             Canvas { ctx, size in
@@ -487,16 +487,16 @@ struct CardPreset: Identifiable {
 
     /// Однотонні: чистий колір, без візерунка, лише знак у куті - як справжні банківські картки.
     static let solids: [CardPreset] = [
-        CardPreset(title: Tx("Оливка", "Olive", "Олива"), look: CardLook(material: .solid, color: .olive, pattern: .none, emblem: .none)),
-        CardPreset(title: Tx("Лайм", "Lime", "Лайм"), look: CardLook(material: .solid, color: .lime, pattern: .none, emblem: .none)),
-        CardPreset(title: Tx("Чорна", "Black", "Чёрная"), look: CardLook(material: .solid, color: .black, pattern: .none, emblem: .mark)),
-        CardPreset(title: Tx("Графіт", "Graphite", "Графит"), look: CardLook(material: .solid, color: .graphite, pattern: .none, emblem: .mark)),
-        CardPreset(title: Tx("Біла", "White", "Белая"), look: CardLook(material: .solid, color: .white, pattern: .none, emblem: .mark)),
-        CardPreset(title: Tx("Нічна", "Midnight", "Ночная"), look: CardLook(material: .solid, color: .navy, pattern: .none, emblem: .mark)),
-        CardPreset(title: Tx("Смарагд", "Emerald", "Изумруд"), look: CardLook(material: .solid, color: .emerald, pattern: .none, emblem: .mark)),
-        CardPreset(title: Tx("Бордо", "Bordeaux", "Бордо"), look: CardLook(material: .solid, color: .burgundy, pattern: .none, emblem: .mark)),
-        CardPreset(title: Tx("Фіалка", "Violet", "Фиалка"), look: CardLook(material: .solid, color: .violet, pattern: .none, emblem: .mark)),
-        CardPreset(title: Tx("Пісок", "Sand", "Песок"), look: CardLook(material: .solid, color: .sand, pattern: .none, emblem: .mark)),
+        CardPreset(title: Tx("Оливка", "Olive", "Олива"), look: CardLook(material: .solid, color: .olive, pattern: .mark, emblem: .none)),
+        CardPreset(title: Tx("Лайм", "Lime", "Лайм"), look: CardLook(material: .solid, color: .lime, pattern: .mark, emblem: .none)),
+        CardPreset(title: Tx("Чорна", "Black", "Чёрная"), look: CardLook(material: .solid, color: .black, pattern: .mark, emblem: .none)),
+        CardPreset(title: Tx("Графіт", "Graphite", "Графит"), look: CardLook(material: .solid, color: .graphite, pattern: .mark, emblem: .none)),
+        CardPreset(title: Tx("Біла", "White", "Белая"), look: CardLook(material: .solid, color: .white, pattern: .mark, emblem: .none)),
+        CardPreset(title: Tx("Нічна", "Midnight", "Ночная"), look: CardLook(material: .solid, color: .navy, pattern: .mark, emblem: .none)),
+        CardPreset(title: Tx("Смарагд", "Emerald", "Изумруд"), look: CardLook(material: .solid, color: .emerald, pattern: .mark, emblem: .none)),
+        CardPreset(title: Tx("Бордо", "Bordeaux", "Бордо"), look: CardLook(material: .solid, color: .burgundy, pattern: .mark, emblem: .none)),
+        CardPreset(title: Tx("Фіалка", "Violet", "Фиалка"), look: CardLook(material: .solid, color: .violet, pattern: .mark, emblem: .none)),
+        CardPreset(title: Tx("Пісок", "Sand", "Песок"), look: CardLook(material: .solid, color: .sand, pattern: .mark, emblem: .none)),
         CardPreset(title: Tx("Чорний метал", "Black metal", "Чёрный металл"), look: CardLook(material: .metal, color: .black, pattern: .none, emblem: .mark)),
         CardPreset(title: Tx("Золото", "Gold", "Золото"), look: CardLook(material: .metal, color: .gold, pattern: .none, emblem: .mark)),
     ]
