@@ -164,7 +164,18 @@ export function Sheet({ title, onClose, wide, children }: { title: React.ReactNo
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener('keydown', key);
-    return () => { document.removeEventListener('keydown', key); before?.focus?.(); };
+    // Back closes the sheet instead of leaving the page: the sheet gets its own history entry. It is added a tick
+    // later so React's test double-mount adds none, and taken away again when the sheet closes another way.
+    const id = Math.random().toString(36).slice(2);
+    let pushed = false;
+    const pushTimer = window.setTimeout(() => { history.pushState({ ...(history.state || {}), cbSheet: id }, ''); pushed = true; }, 0);
+    const pop = () => { if (pushed && history.state?.cbSheet !== id) { pushed = false; close.current(); } };
+    window.addEventListener('popstate', pop);
+    return () => {
+      document.removeEventListener('keydown', key); window.removeEventListener('popstate', pop); window.clearTimeout(pushTimer);
+      if (pushed && history.state?.cbSheet === id) history.back();
+      before?.focus?.();
+    };
   }, []);
   return createPortal(
     <div className="cb-veil" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>

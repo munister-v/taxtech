@@ -137,6 +137,7 @@ function Security() {
   const dropPin = () => guard(async () => { await apiRequest('/api/auth/pin', { method: 'DELETE' }); setPin(false); setSheet(null); toast(tr('✓ PIN видалено', '✓ PIN removed')); });
   const savePwd = () => guard(async () => { await apiRequest('/api/auth/password', { method: 'PUT', body: JSON.stringify({ old_password: a, new_password: b }) }); setSheet(null); toast(t('password_changed')); });
   return (
+    <div className="cb-stack">
     <div className="cb-panel">
       {face !== null && <Row icon="face" title="Face ID / Touch ID" end={<Switch on={face} label="Face ID / Touch ID" disabled={busy} onChange={toggleFace} />} />}
       <Row icon="lock" title={t('settings_pin')} end={<small>{pin ? tr('Увімкнено', 'On') : tr('Вимкнено', 'Off')}</small>} go onClick={() => open('pin')} />
@@ -160,6 +161,55 @@ function Security() {
         </Sheet>
       )}
     </div>
+    <Sessions />
+    </div>
+  );
+}
+
+interface Session { id: number; user_agent?: string; ip_address?: string; created_at?: string; last_seen_at?: string; is_current?: boolean; auth_method?: string }
+/** «iPhone · Safari», «Mac · Chrome», «TaxTech for iPhone»: enough to recognise one's own device. */
+function deviceName(ua = '') {
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : '';
+  if (/CFNetwork|Kopiyka|TaxTech/i.test(ua) && !/Mozilla/.test(ua)) return `TaxTech · ${os || 'iPhone'}`;
+  const br = /Edg\//.test(ua) ? 'Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : '';
+  return [os, br].filter(Boolean).join(' · ') || tr('Невідомий пристрій', 'Unknown device');
+}
+function Sessions() {
+  const { toast } = useApp();
+  const { lang } = usePreferences();
+  const [list, setList] = useState<Session[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = () => apiRequest<Session[]>('/api/auth/sessions').then(d => setList(Array.isArray(d) ? d : [])).catch(() => setList([]));
+  useEffect(() => { load(); }, []);
+  const when = (s?: string) => {
+    if (!s) return '';
+    const d = new Date(s.replace(' ', 'T') + (/[zZ+]/.test(s.slice(10)) ? '' : 'Z'));
+    return isNaN(+d) ? '' : d.toLocaleString(lang === 'uk' ? 'uk-UA' : lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  };
+  const end = async (s: Session) => {
+    setBusy(true);
+    try { await apiRequest(`/api/auth/sessions/${s.id}`, { method: 'DELETE' }); await load(); } catch (e) { toast((e as Error).message); } finally { setBusy(false); }
+  };
+  const endOthers = async () => {
+    setBusy(true);
+    try { await apiRequest('/api/auth/sessions', { method: 'DELETE' }); await load(); toast(tr('Вихід на інших пристроях виконано', 'Signed out on other devices')); }
+    catch (e) { toast((e as Error).message); } finally { setBusy(false); }
+  };
+  if (!list) return null;
+  const sorted = [...list].sort((a, b) => Number(!!b.is_current) - Number(!!a.is_current) || String(b.last_seen_at).localeCompare(String(a.last_seen_at)));
+  const others = sorted.filter(s => !s.is_current).length;
+  return (
+    <Section title={tr('Активні сеанси', 'Active sessions')}>
+      <div className="cb-panel">
+        {sorted.map(s => (
+          <Row key={s.id} icon={/iPhone|Android|iPad/.test(s.user_agent || '') ? 'card' : 'globe'}
+            title={<>{deviceName(s.user_agent)}{s.is_current && <span className="cb-sess-me">{tr('Цей пристрій', 'This device')}</span>}</>}
+            sub={[when(s.last_seen_at || s.created_at), s.ip_address].filter(Boolean).join(' · ')}
+            end={s.is_current ? undefined : <button type="button" className="cb-btn sm" disabled={busy} onClick={() => end(s)}>{tr('Вийти', 'Sign out')}</button>} />
+        ))}
+      </div>
+      {others > 0 && <button type="button" className="cb-foot" disabled={busy} onClick={endOthers}>{tr('Вийти на інших пристроях', 'Sign out on other devices')}</button>}
+    </Section>
   );
 }
 

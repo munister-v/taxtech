@@ -4,6 +4,12 @@ import { tr } from '../appI18n';
 import { longDay } from './data';
 import { Field, Icon, Money, Row, Section, idem, toAmount, type IconName } from './ui';
 
+/** A payment to fill in on the next visit to Payments: «Repeat» on an operation, or a template. */
+export interface Draft { to: string; amount?: number; note?: string }
+let draft: Draft | null = null;
+export function prefillTransfer(d: Draft) { draft = d; }
+interface Template { id: number; name: string; recipient_account: string; amount: number | null; description: string; is_system?: boolean | number; user_id?: number }
+
 interface Challenge { challenge_id: string; demo_otp: string; masked_phone: string; expires_in: number }
 type Mode = 'by_account' | 'by_card' | 'topup';
 
@@ -27,14 +33,33 @@ export default function Transfer() {
 }
 
 function Pay({ mode }: { key?: React.Key; mode: Mode }) {
-  const { refreshDashboard, transactions, account, goTo } = useApp();
+  const { refreshDashboard, transactions, account, goTo, toast } = useApp();
   const { t } = usePreferences();
   const topup = mode === 'topup', card = mode === 'by_card';
-  const [v, setV] = useState(''); const [to, setTo] = useState(''); const [note, setNote] = useState('');
+  const [start] = useState(() => { const d = mode === 'by_account' ? draft : null; draft = null; return d; });
+  const [v, setV] = useState(start?.amount ? String(start.amount).replace('.', ',') : ''); const [to, setTo] = useState(start?.to ?? ''); const [note, setNote] = useState(start?.note ?? '');
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const [naming, setNaming] = useState<string | null>(null);
+  useEffect(() => { if (mode === 'by_account') apiRequest<Template[]>('/api/payment-templates').then(d => setTemplates(Array.isArray(d) ? d : [])).catch(() => {}); }, [mode]);
+  const pick = (x: Template) => { setTo(x.recipient_account); if (x.amount) setV(String(x.amount).replace('.', ',')); setNote(x.description || ''); };
+  const saveTemplate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const name = (naming || '').trim();
+    if (!name) return;
+    try {
+      const list = await apiRequest<Template[]>('/api/payment-templates', { method: 'POST', body: JSON.stringify({ name: name.slice(0, 60), recipient_account: to.trim(), amount: n, description: note.trim() }) });
+      setTemplates(Array.isArray(list) ? list : templates); setNaming(null); toast(tr('Шаблон збережено', 'Template saved'));
+    } catch (x) { toast((x as Error).message); }
+  };
+  const dropTemplate = async (x: Template) => {
+    try { const list = await apiRequest<Template[]>(`/api/payment-templates/${x.id}`, { method: 'DELETE' }); setTemplates(Array.isArray(list) ? list : templates.filter(y => y.id !== x.id)); }
+    catch (er) { toast((er as Error).message); }
+  };
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
   const [ask, setAsk] = useState<Challenge | null>(null);
   const [done, setDone] = useState(false);
   const n = toAmount(v);
+  const saved = templates.some(x => x.recipient_account === to.trim() && Number(x.amount || 0) === n);
   const recent = useMemo(() => {
     const seen = new Map<string, { acc: string; sub: string; amount: number }>();
     for (const x of transactions) {
@@ -71,6 +96,12 @@ function Pay({ mode }: { key?: React.Key; mode: Mode }) {
       <b>{topup ? t('topup_success') : t('transfer_success')}</b>
       <div className="cb-sum"><Money v={n} unit="TAX" /></div>
       {to && <p className="cb-note">{to}</p>}
+      {mode === 'by_account' && !saved && (naming === null
+        ? <button type="button" className="cb-link" onClick={() => setNaming(note.trim() || to.trim())}>{tr('Зберегти як шаблон', 'Save as a template')}</button>
+        : <form className="cb-tplname" onSubmit={saveTemplate}>
+            <input className="cb-in" aria-label={tr('Назва шаблону', 'Template name')} autoFocus maxLength={60} value={naming} onChange={e => setNaming(e.target.value)} />
+            <button className="cb-btn main" disabled={!naming.trim()}>{t('profile_save')}</button>
+          </form>)}
       <div className="cb-acts">
         <button type="button" className="cb-btn main" onClick={() => { setDone(false); setV(''); setTo(''); setNote(''); }}>{tr('Новий платіж', 'New payment')}</button>
         <button type="button" className="cb-btn" onClick={() => goTo('operations')}>{t('operations_title')}</button>
@@ -104,6 +135,16 @@ function Pay({ mode }: { key?: React.Key; mode: Mode }) {
         <Section title={topup ? tr('Рахунок', 'Account') : tr('З рахунку', 'From account')}>
           <div className="cb-panel"><Row title={account?.account_number ?? ''} sub="TAX" end={<Money v={have} />} />{n > 0 && after >= 0 && !done && <Row title={tr('Після платежу', 'After the payment')} end={<Money v={after} />} />}</div>
         </Section>
+        {mode === 'by_account' && templates.length > 0 && !ask && !done && (
+          <Section title={tr('Шаблони', 'Templates')}>
+            <div className="cb-panel">{templates.map(x => (
+              <div key={x.id} className="cb-tpl">
+                <Row icon="doc" title={x.name} sub={x.recipient_account} end={x.amount ? <Money v={x.amount} /> : undefined} onClick={() => pick(x)} />
+                {!x.is_system && <button type="button" className="cb-ico" onClick={() => dropTemplate(x)} aria-label={`${tr('Видалити шаблон', 'Delete the template')} ${x.name}`}><Icon n="close" size={18} /></button>}
+              </div>
+            ))}</div>
+          </Section>
+        )}
         {mode !== 'by_card' && recent.length > 0 && !ask && !done && (
           <Section title={topup ? tr('Останні поповнення', 'Recent top-ups') : tr('Останні отримувачі', 'Recent recipients')}>
             <div className="cb-panel">{recent.map(x => topup

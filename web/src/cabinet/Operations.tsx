@@ -4,6 +4,7 @@ import { tr, trLang } from '../appI18n';
 import { catName, catOf, spendByCat, txDate, txTitle, type Cat } from './data';
 import { Bar, Drop, Field, Icon, Money, Row, Section, Seg, Sheet } from './ui';
 import { TxRow } from './Home';
+import { prefillTransfer } from './Transfer';
 
 interface DocRecord {
   id: number; kind: 'receipt' | 'statement'; code: string; title: string;
@@ -128,8 +129,19 @@ export default function Operations() {
 
 function TxSheet({ tx, onClose }: { tx: TxItem; onClose: () => void }) {
   const { t, lang } = usePreferences();
-  const { toast, refreshDashboard } = useApp();
+  const { toast, refreshDashboard, goTo } = useApp();
   const [note, setNote] = useState(tx.note ?? '');
+  const [withThem, setWithThem] = useState<TxItem[]>([]);
+  const other = tx.tx_type === 'transfer' && tx.related_account && /^KP-/i.test(tx.related_account) ? tx.related_account : '';
+  useEffect(() => {
+    if (!other) return;
+    let live = true;
+    apiRequest<TxItem[]>(`/api/transactions/with-contact/${encodeURIComponent(other)}`).then(d => { if (live) setWithThem(Array.isArray(d) ? d : []); }).catch(() => {});
+    return () => { live = false; };
+  }, [other]);
+  const sent = withThem.filter(x => x.direction === 'out').reduce((a, x) => a + Number(x.amount || 0), 0);
+  const got = withThem.filter(x => x.direction === 'in').reduce((a, x) => a + Number(x.amount || 0), 0);
+  const repeat = () => { prefillTransfer({ to: other, amount: Number(tx.amount), note: tx.description || '' }); onClose(); goTo('transfer', 'by_account'); };
   const [busy, setBusy] = useState('');
   const [doc, setDoc] = useState<DocRecord | null>(null);
   useEffect(() => {
@@ -159,10 +171,22 @@ function TxSheet({ tx, onClose }: { tx: TxItem; onClose: () => void }) {
         {doc && <div><dt>{tr('Код документа', 'Document code')}</dt><dd><a href={verifyHref(doc)} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>{doc.code}</a></dd></div>}
       </dl>
       <div className="cb-form" style={{ marginTop: 14 }}>
+        {other && tx.direction === 'out' && <button type="button" className="cb-btn main full" onClick={repeat}><Icon n="repeat" />{tr('Повторити', 'Repeat')}</button>}
         <button type="button" className="cb-btn full" onClick={receipt} disabled={!!busy}><Icon n="save" />{t('download_receipt')}</button>
         <Field label={t('tx_note_label')}><input className="cb-in" value={note} onChange={e => setNote(e.target.value)} maxLength={200} /></Field>
         {note !== (tx.note ?? '') && <button type="button" className="cb-btn main full" onClick={save} disabled={!!busy}>{t('profile_save')}</button>}
       </div>
+      {withThem.length > 1 && (
+        <section className="cb-with" aria-label={tr('З цією людиною', 'With this person')}>
+          <h3>{tr('З цією людиною', 'With this person')}</h3>
+          <p className="cb-note">
+            {sent > 0 && <>{tr('Надіслано', 'Sent')} <Money v={sent} unit="TAX" /> · </>}
+            {got > 0 && <>{tr('Отримано', 'Received')} <Money v={got} unit="TAX" /> · </>}
+            {tr('Операцій', 'Operations')}: {withThem.length}
+          </p>
+          <div className="cb-panel">{withThem.filter(x => x.id !== tx.id).slice(0, 5).map(x => <TxRow key={x.id} tx={x} day />)}</div>
+        </section>
+      )}
     </Sheet>
   );
 }

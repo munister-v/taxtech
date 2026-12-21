@@ -44,7 +44,8 @@ export function useLight() {
 
 export default function Shell({ tab, children }: { tab: TabKey; children: React.ReactNode }) {
   const phone = useLayout() !== 'desktop';
-  const { goTo, tabBarHidden, sub } = useApp();
+  const { goTo, tabBarHidden, sub, refreshDashboard } = useApp();
+  const pull = usePull(phone, refreshDashboard);
   const { loading, error } = useBankData();
   const { t, profilePhoto } = usePreferences();
   const { user, logout } = useApp();
@@ -111,7 +112,8 @@ export default function Shell({ tab, children }: { tab: TabKey; children: React.
               ))}
             </nav>
           )}
-          <main className="cb-scroll" ref={scroll}>
+          <main className="cb-scroll" ref={el => { scroll.current = el; pull.ref(el); }}>
+            {phone && <div className={`cb-ptr${pull.busy ? ' spin' : ''}`} style={{ height: pull.busy ? 44 : pull.dy }} aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" style={{ transform: `rotate(${pull.dy * 4}deg)` }}><path d="M20 12a8 8 0 11-2.3-5.6M20 4v4h-4" /></svg></div>}
             {error && <div className="cb-page" style={{ paddingBottom: 0 }}><p className="cb-err" role="alert">{error}</p></div>}
             {loading ? <Loading label={t('loading_data')} /> : children}
           </main>
@@ -126,6 +128,39 @@ export default function Shell({ tab, children }: { tab: TabKey; children: React.
         {search && <Search onClose={() => setSearch(false)} />}
       </div>
   );
+}
+
+/** Phone: pull the page down from the very top to load the balance and operations again. */
+function usePull(on: boolean, refresh: () => void) {
+  const [dy, setDy] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const el = useRef<HTMLElement | null>(null);
+  const live = useRef({ y0: -1, dy: 0 });
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
+  useEffect(() => {
+    const box = el.current;
+    if (!on || !box) return;
+    const start = (e: TouchEvent) => { live.current.y0 = box.scrollTop <= 0 ? e.touches[0].clientY : -1; live.current.dy = 0; };
+    const move = (e: TouchEvent) => {
+      if (live.current.y0 < 0) return;
+      const d = e.touches[0].clientY - live.current.y0;
+      if (d <= 0) { live.current.dy = 0; setDy(0); return; }
+      live.current.dy = Math.min(80, d * 0.45); setDy(live.current.dy);
+    };
+    const end = () => {
+      if (live.current.dy >= 60) {
+        setBusy(true); refreshRef.current();
+        window.setTimeout(() => setBusy(false), 900);
+      }
+      live.current.y0 = -1; live.current.dy = 0; setDy(0);
+    };
+    box.addEventListener('touchstart', start, { passive: true });
+    box.addEventListener('touchmove', move, { passive: true });
+    box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
+    return () => { box.removeEventListener('touchstart', start); box.removeEventListener('touchmove', move); box.removeEventListener('touchend', end); box.removeEventListener('touchcancel', end); };
+  }, [on]);
+  return { dy, busy, ref: (node: HTMLElement | null) => { el.current = node; } };
 }
 
 function Loading({ label }: { label: string }) {

@@ -35,10 +35,16 @@ export default function Home() {
   const [loans, setLoans] = useState<Loan[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [regular, setRegular] = useState<Regular[]>([]);
+  const [trend, setTrend] = useState<{ day: string; balance: number }[]>([]);
   const balance = Number(account?.balance ?? 0);
   useEffect(() => {
     list('/api/fx/accounts', setWallets); list('/api/deposits', setDeposits); list('/api/credits', setLoans);
     list('/api/savings-goals', setGoals); list('/api/recurring-transactions', setRegular);
+    apiRequest<{ day: string; balance: number }[]>('/api/analytics/balance-history?days=30').then(d => {
+      const rows = Array.isArray(d) ? d : [];
+      const first = rows.findIndex(x => Number(x.balance) !== 0);   // a new account: start a day before the first money
+      setTrend(first > 0 ? rows.slice(first - 1) : rows);
+    }).catch(() => {});
   }, [balance]);
 
   const open = cards.filter(c => c.status !== 'closed').sort((a, b) => Number(!!b.is_primary) - Number(!!a.is_primary));
@@ -117,6 +123,13 @@ export default function Home() {
       <div className="cb-panel">{due.map(x => <Row key={x.key} icon={x.icon} title={x.title} sub={longDay(x.date, false)} end={sum(x.amount)} onClick={() => goTo('finance', x.page)} />)}</div>
     </Section>
   );
+  // The balance over the last 30 days: one line, the first and the last figure, the change.
+  const moved = trend.some(x => Number(x.balance) !== Number(trend[0]?.balance));
+  const chart = trend.length > 1 && moved && (
+    <Section title={tr('Баланс, 30 днів', 'Balance, 30 days')}>
+      <div className="cb-panel cb-pad"><Trend rows={trend} hidden={hidden} /></div>
+    </Section>
+  );
   const months = analytics?.monthly ?? [];
   const flow = months.length > 0 && (
     <Section title={tr('Рух коштів', 'Money in and out')}>
@@ -157,15 +170,41 @@ export default function Home() {
       <nav className="ph-quick" aria-label={tr('Швидкі дії', 'Quick actions')}>
         {quick.map(q => <button key={q.label} type="button" onClick={q.run}><span><Icon n={q.icon} size={22} /></span>{q.label}</button>)}
       </nav>
-      <div className="cb-stack ph-flow">{operations}{upcoming}{products}{flow}</div>
+      <div className="cb-stack ph-flow">{operations}{chart}{upcoming}{products}{flow}</div>
     </>
   );
   return (
     <div className={`cb-page${phone ? ' ph-home' : ''}`}>
       {phone
         ? phoneHome
-        : <div className="cb-cols"><div className="cb-stack">{accountTile}{operations}</div><div className="cb-stack">{flow}{upcoming}{products}</div></div>}
+        : <div className="cb-cols"><div className="cb-stack">{accountTile}{operations}</div><div className="cb-stack">{chart}{flow}{upcoming}{products}</div></div>}
     </div>
+  );
+}
+
+function Trend({ rows, hidden }: { rows: { day: string; balance: number }[]; hidden: boolean }) {
+  const { lang } = usePreferences();
+  const W = 320, H = 96, P = 4;
+  const vals = rows.map(r => Number(r.balance) || 0);
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+  const pts = vals.map((v, i) => [P + (i * (W - 2 * P)) / (vals.length - 1), P + (H - 2 * P) * (1 - (v - lo) / span)] as const);
+  const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
+  const first = vals[0], last = vals[vals.length - 1], diff = last - first;
+  const day = (d: string) => fmtDateLabel(d, lang);
+  return (
+    <figure className="cb-trend">
+      <figcaption>
+        <span><small>{day(rows[0].day)}</small>{hidden ? '••••' : <Money v={first} />}</span>
+        <b className={diff >= 0 ? 'cb-plus' : ''}>{hidden ? '' : <Money v={diff} sign={diff >= 0 ? 'in' : 'out'} />}</b>
+        <span style={{ textAlign: 'right' }}><small>{day(rows[rows.length - 1].day)}</small>{hidden ? '••••' : <Money v={last} />}</span>
+      </figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={tr('Баланс, 30 днів', 'Balance, 30 days')}>
+        <defs><linearGradient id="cb-trend-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c9da4f" stopOpacity=".55" /><stop offset="1" stopColor="#c9da4f" stopOpacity="0" /></linearGradient></defs>
+        <path d={`${line}L${W - P},${H}L${P},${H}Z`} fill="url(#cb-trend-fill)" />
+        <path d={line} fill="none" stroke="#4f6a1f" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+        <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r="3.5" fill="#2c3424" />
+      </svg>
+    </figure>
   );
 }
 
