@@ -320,13 +320,12 @@ def _medal(ok: bool, glyph: str = '') -> str:
 
 def _sheet_head(label: str) -> str:
     return (f'<section class="sheet"><div class="band"><div class="glow"></div>{_MARK}'
-            '<div class="word">TaxTech</div><div class="uni">State Tax University</div>'
+            '<div class="word">TaxTech</div>'
             f'<div class="tag">{escape(label)}</div></div><div class="body">')
 
 
 def _sheet_end() -> str:
-    return ('</div></section><p class="foot">' + tr('Навчальний документ TaxTech: токени TAX не є грошима.') +
-            '<br>' + tr('Особисті дані приховано.') + '</p>')
+    return '</div></section><p class="foot">' + tr('Особисті дані приховано.') + '</p>'
 
 
 def _page(title: str, body: str, ok: bool = True) -> str:

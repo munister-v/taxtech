@@ -824,7 +824,7 @@ class StatementService:
         # Banner styles (white on navy)
         banner_brand  = ParagraphStyle('bb', parent=styles['Normal'], fontSize=18, fontName=_f(True), textColor=_WHITE)
         banner_type   = ParagraphStyle('bt', parent=styles['Normal'], fontSize=9.5, fontName=_f(True),
-                                       textColor=colors.HexColor('#acacac'), alignment=1)
+                                       textColor=_LIME, alignment=1)
         banner_period = ParagraphStyle('bp', parent=styles['Normal'], fontSize=9.5, fontName=_f(),
                                        textColor=colors.HexColor('#c3c3c3'), alignment=2)
 
@@ -840,7 +840,7 @@ class StatementService:
 
         # ── Row 0: navy banner spanning full width ────────────────────────────
         banner = Table(
-            [[Table([[_mark_drawing(7.2 * mm), Paragraph('TaxTech', banner_brand)]], colWidths=[9 * mm, None],
+            [[Table([[_mark_drawing(7.2 * mm, _LIME), Paragraph('TaxTech', banner_brand)]], colWidths=[9 * mm, None],
                     style=TableStyle([('VALIGN', (0, 0), (-1, -1), 'MIDDLE'), ('LEFTPADDING', (0, 0), (-1, -1), 0),
                                       ('RIGHTPADDING', (0, 0), (-1, -1), 0), ('TOPPADDING', (0, 0), (-1, -1), 0),
                                       ('BOTTOMPADDING', (0, 0), (-1, -1), 0)]), hAlign='LEFT'),
@@ -849,7 +849,7 @@ class StatementService:
             colWidths=['35%', '35%', '30%'],
         )
         banner.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#0d0d0f')),
+            ('BACKGROUND', (0, 0), (-1, -1), _OLIVE),
             ('ROUNDEDCORNERS', [8, 8, 8, 8]),
             ('TOPPADDING', (0, 0), (-1, -1), 13),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 13),
@@ -879,7 +879,7 @@ class StatementService:
             Paragraph(current_balance, balance),
             Spacer(1, 1.5 * mm),
             Paragraph(tr('Валюта'), subtitle),
-            Paragraph(tr('TAX — навчальний токен лабораторії'), value),
+            Paragraph('TAX', value),
             Spacer(1, 1.5 * mm),
             Paragraph(tr('Дата формування'), subtitle),
             Paragraph(now_str, ParagraphStyle('nw', parent=styles['Normal'], fontSize=8.5, fontName=_f(), textColor=_STEEL)),
@@ -1114,7 +1114,7 @@ class StatementService:
 
         table = Table(data, colWidths=['28%', '12%', '20%', '20%', '20%'], repeatRows=1)
         table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), _NAVY),
+            ('BACKGROUND', (0, 0), (-1, 0), _OLIVE),
             ('LINEBELOW', (0, 1), (-1, -1), 0.3, colors.HexColor('#e6e6e4')),
             ('ROWBACKGROUNDS', (0, 1), (-1, -1), [_WHITE, colors.HexColor('#f8f8f7')]),
             ('TOPPADDING', (0, 0), (-1, -1), 4),
@@ -1152,7 +1152,7 @@ class StatementService:
 
         table = Table(data, colWidths=['20%', '14%', '22%', '22%', '22%'], repeatRows=1)
         table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, 0), _NAVY),
+            ('BACKGROUND', (0, 0), (-1, 0), _OLIVE),
             ('LINEBELOW', (0, 1), (-1, -1), 0.3, colors.HexColor('#e6e6e4')),
             ('ROWBACKGROUNDS', (0, 1), (-1, -1), [_WHITE, colors.HexColor('#f8f8f7')]),
             ('TOPPADDING', (0, 0), (-1, -1), 3.5),
@@ -1224,7 +1224,7 @@ class StatementService:
         n = len(data)
         table = Table(data, colWidths=['28%', '10%', '22%', '20%', '20%'], repeatRows=1)
         ts = [
-            ('BACKGROUND', (0, 0), (-1, 0), _NAVY),
+            ('BACKGROUND', (0, 0), (-1, 0), _OLIVE),
             ('LINEBELOW', (0, 1), (-1, -1), 0.3, colors.HexColor('#e6e6e4')),
             ('ROWBACKGROUNDS', (0, 1), (-1, -2), [_WHITE, colors.HexColor('#f8f8f7')]),
             ('TOPPADDING', (0, 0), (-1, -1), 4),
@@ -1287,13 +1287,18 @@ class StatementService:
             except Exception:
                 date_str = raw_dt[:16]
 
-            desc = tr_text(str(tx.get('description') or '—'))
+            raw_desc = str(tx.get('description') or '—')
+            related = tx.get('related_account')
+            pos = re.match(r'^POS · (Roma) · (.+)$', raw_desc)
+            if pos:   # a card payment in Roma Live: the place, then how it was paid instead of the terminal code
+                desc, related = pos.group(2), f"{tr('Оплата карткою')} · {pos.group(1)}"
+            else:
+                desc = tr_text(raw_desc)
             if len(desc) > 70:
                 desc = desc[:67] + '…'
-            related = tx.get('related_account')
-            desc_cells = [Paragraph(desc, cell)]
+            desc_cells = [Paragraph(_esc(desc), cell)]
             if related:
-                desc_cells.append(Paragraph(str(related), muted))
+                desc_cells.append(Paragraph(_esc(str(related)), muted))
             h = record_hashes.get(int(tx.get('id') or 0))
             if h:
                 desc_cells.append(Paragraph(f'#{h[:16]}', muted))
@@ -1333,7 +1338,7 @@ class StatementService:
         n = len(data)
         table = Table(data, colWidths=[7 * mm, 20 * mm, None, 22 * mm, 26 * mm, 30 * mm], repeatRows=1)
         ts = [
-            ('BACKGROUND', (0, 0), (-1, 0), _NAVY),
+            ('BACKGROUND', (0, 0), (-1, 0), _OLIVE),
             ('LINEBELOW', (0, 1), (-1, -2), 0.25, colors.HexColor('#e6e6e4')),
             ('ROWBACKGROUNDS', (0, 1), (-1, -2), [_WHITE, colors.HexColor('#f8f8f7')]),
             ('TOPPADDING', (0, 0), (-1, -1), 3.5),
