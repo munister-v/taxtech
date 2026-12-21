@@ -5,6 +5,7 @@ import io
 import os
 import re
 import uuid
+from xml.sax.saxutils import escape as _esc
 from datetime import datetime, timezone
 from urllib.parse import urlencode
 
@@ -96,6 +97,9 @@ def _f(bold: bool = False) -> str:
 
 
 _INK = colors.HexColor('#111111')
+_OLIVE = colors.HexColor('#23291f')   # the bank's dark and lime, as on the site
+_LIME = colors.HexColor('#c9da4f')
+_LEAF = colors.HexColor('#6f8f1f')
 _OKGREEN = colors.HexColor('#16a05a')
 _MARK_CACHE: list = []
 
@@ -624,30 +628,28 @@ class StatementService:
 
         # ── Темна шапка: знак і назва ────────────────────────────────────────
         band = Table(
-            [[_mark_drawing(11 * mm)],
+            [[_mark_drawing(10 * mm, _LIME)],
              [P('TaxTech', 15, True, colors.white)],
-             [P('STATE TAX UNIVERSITY', 6.3, True, colors.HexColor('#8c8c8c'))],
-             [P(tr('КВИТАНЦІЯ'), 6.8, True, colors.HexColor('#e8e8e8'))]],
+             [P(tr('КВИТАНЦІЯ').upper(), 6.6, True, _LIME)]],
             colWidths=[width], rowHeights=None)
         band.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#0d0d0f')),
+            ('BACKGROUND', (0, 0), (-1, -1), _OLIVE),
             ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
             ('TOPPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
             ('TOPPADDING', (0, 0), (0, 0), 7 * mm), ('TOPPADDING', (0, 1), (0, 1), 2.4 * mm),
-            ('TOPPADDING', (0, 2), (0, 2), 1.2 * mm), ('TOPPADDING', (0, 3), (0, 3), 3.4 * mm),
-            ('BOTTOMPADDING', (0, 3), (0, 3), 9 * mm),
+            ('TOPPADDING', (0, 2), (0, 2), 2.2 * mm), ('BOTTOMPADDING', (0, 2), (0, 2), 8 * mm),
         ]))
         story.append(band)
 
         # ── Статус, сума, вид операції ───────────────────────────────────────
-        badge = Table([[_check_badge(9 * mm)]], colWidths=[width])
+        badge = Table([[_check_badge(9 * mm, _LEAF)]], colWidths=[width])
         badge.setStyle(TableStyle([('ALIGN', (0, 0), (-1, -1), 'CENTER'), ('TOPPADDING', (0, 0), (-1, -1), 6 * mm),
                                    ('BOTTOMPADDING', (0, 0), (-1, -1), 0)]))
         story.append(badge)
         story.append(Spacer(1, 2.5 * mm))
         story.append(P(tr('Операцію виконано'), 8.2, False, _MUTED))
         story.append(Spacer(1, 2.5 * mm))
-        story.append(P(amount_str, 22, True, _OKGREEN if is_in else _INK, leading=26))
+        story.append(P(amount_str, 22, True, _LEAF if is_in else _INK, leading=26))
         story.append(Spacer(1, 1 * mm))
         story.append(P(tx_type, 9, False, colors.HexColor('#555555')))
         story.append(Spacer(1, 5 * mm))
@@ -659,9 +661,15 @@ class StatementService:
         rows = [(tr('Дата й час'), date_str), (tr('Власник'), user.get('full_name') or '—'),
                 (tr('Рахунок'), account.get('account_number') or '—')]
         related = tx.get('related_account')
-        if related:
-            rows.append((tr('Контрагент'), str(related)))
-        desc = tr_text(str(tx.get('description') or '').strip())
+        raw_desc = str(tx.get('description') or '').strip()
+        pos = re.match(r'^POS · (Roma) · (.+)$', raw_desc)
+        if pos:
+            # a card payment in Roma Live: the place is the counterparty, not the terminal's code
+            rows.append((tr('Контрагент'), _esc(pos.group(2))))
+            rows.append((tr('Призначення'), f"{tr('Оплата карткою')} · {pos.group(1)}"))
+        elif related:
+            rows.append((tr('Контрагент'), _esc(str(related))))
+        desc = '' if pos else tr_text(raw_desc)
         if desc:
             rows.append((tr('Призначення'), desc if len(desc) <= 60 else desc[:57] + '…'))
         rows.append((tr('№ операції'), f'#{tx_num}'))
@@ -702,8 +710,7 @@ class StatementService:
                                     dash=[2, 2.4], spaceAfter=4 * mm, hAlign='CENTER'))
             story.append(check)
 
-        story.append(Spacer(1, 4 * mm))
-        story.append(P(tr('Навчальний документ: токени TAX не є грошима'), 6.3, False, _MUTED))
+        story.append(Spacer(1, 6 * mm))
 
         # Висота сторінки рахується за вмістом: довге призначення чи контрагент не зсуне підвал на другу сторінку.
         needed = 0.0

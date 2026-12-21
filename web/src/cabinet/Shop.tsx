@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { apiRequest, apiUrl, fmtDateLabel, getToken, openPdfBlobInNewTab, useApp, usePreferences } from '../core';
+import { apiRequest, apiUrl, fmtDateLabel, getStoredLanguage, getToken, openPdfBlobInNewTab, useApp, usePreferences } from '../core';
 import { tr } from '../appI18n';
 import { Icon, Money, Row, Sheet } from './ui';
 
@@ -81,7 +81,7 @@ export default function Shop() {
   const receipt = async (id?: number) => {
     if (!id) return;
     try {
-      const r = await fetch(apiUrl(`/api/marketplace/order/${id}/receipt`), { headers: { Authorization: `Bearer ${getToken()}` } });
+      const r = await fetch(apiUrl(`/api/marketplace/order/${id}/receipt`), { headers: { Authorization: `Bearer ${getToken()}`, 'Accept-Language': getStoredLanguage() } });
       if (!r.ok) throw new Error(t('receipt_download_error'));
       openPdfBlobInNewTab(await r.blob(), `receipt-${id}.pdf`, toast);
     } catch (e) { toast((e as Error).message); }

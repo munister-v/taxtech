@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { apiRequest, apiUrl, fmtDateLabel, getToken, localeForLang, openPdfBlobInNewTab, useApp, usePreferences, type TxItem } from '../core';
+import { apiRequest, apiUrl, fmtDateLabel, getStoredLanguage, getToken, localeForLang, openPdfBlobInNewTab, useApp, usePreferences, type TxItem } from '../core';
 import { tr, trLang } from '../appI18n';
 import { catName, catOf, monthStart, spendByCat, txDate, txTitle, type Cat } from './data';
 import { Bar, Drop, Field, Icon, Money, Row, Section, Seg, Sheet } from './ui';
@@ -14,7 +14,8 @@ const PAGE = 40;
 const verifyHref = (d: DocRecord) => `${d.verify_url}${d.verify_url.includes('?') ? '&' : '?'}lang=${trLang()}`;
 
 async function grab(url: string): Promise<Blob> {
-  const r = await fetch(apiUrl(url), { headers: { Authorization: `Bearer ${getToken()}` } });
+  // the PDF speaks the language of the app, not of the browser
+  const r = await fetch(apiUrl(url), { headers: { Authorization: `Bearer ${getToken()}`, 'Accept-Language': getStoredLanguage() } });
   if (!r.ok) throw new Error(tr('Не вдалося завантажити файл', 'The file could not be downloaded'));
   return r.blob();
 }

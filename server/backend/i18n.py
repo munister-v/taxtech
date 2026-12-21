@@ -296,6 +296,7 @@ _T: dict[str, tuple[str, str, str, str]] = {
     'Кіно (віртуальна покупка)': ('Cinema (virtual purchase)', 'Кино (виртуальная покупка)', 'Kino (virtueller Einkauf)', 'Cinema (acquisto virtuale)'),
     'Стартове поповнення': ('Opening top-up', 'Стартовое пополнение', 'Startaufladung', 'Ricarica iniziale'),
     'Переказ знайомому': ('Transfer to a friend', 'Перевод знакомому', 'Überweisung an einen Bekannten', 'Bonifico a un amico'),
+    'Оплата карткою': ('Card payment', 'Оплата картой', 'Kartenzahlung', 'Pagamento con carta'),
     'Повернення боргу': ('Debt repaid', 'Возврат долга', 'Schuld zurückgezahlt', 'Restituzione di un debito'),
 }
 
