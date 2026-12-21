@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { apiRequest, useApp, useLayout, usePreferences } from '../core';
 import { tr } from '../appI18n';
 import { longDay } from './data';
+import { readPayLink } from './Receive';
 import { Field, Icon, Money, Row, Section, idem, toAmount, type IconName } from './ui';
 
 /** A payment to fill in on the next visit to Payments: «Repeat» on an operation, or a template. */
@@ -17,6 +18,7 @@ type Mode = 'by_account' | 'by_card' | 'topup';
 export default function Transfer() {
   const { sub, goTo } = useApp();
   const { t } = usePreferences();
+  const link = readPayLink(sub);
   const mode: Mode = sub === 'by_card' || sub === 'topup' ? sub : 'by_account';
   const phone = useLayout() !== 'desktop';
   const kinds: [string, string, IconName, (() => void)?][] = [
@@ -27,16 +29,16 @@ export default function Transfer() {
     <div className="cb-page">
       <div className="cb-head"><h1>{tr('Платежі', 'Payments')}</h1></div>
       <nav className="cb-kinds" aria-label={tr('Платежі', 'Payments')}>{kinds.map(([k, label, icon, go]) => <button key={k} type="button" aria-current={k === mode ? 'page' : undefined} onClick={go ?? (() => goTo('transfer', k))}><Icon n={icon} size={22} /><span>{label}</span></button>)}</nav>
-      <Pay key={mode} mode={mode} />
+      <Pay key={link ? sub : mode} mode={mode} link={link} />
     </div>
   );
 }
 
-function Pay({ mode }: { key?: React.Key; mode: Mode }) {
+function Pay({ mode, link }: { key?: React.Key; mode: Mode; link?: Draft | null }) {
   const { refreshDashboard, transactions, account, goTo, toast } = useApp();
   const { t } = usePreferences();
   const topup = mode === 'topup', card = mode === 'by_card';
-  const [start] = useState(() => { const d = mode === 'by_account' ? draft : null; draft = null; return d; });
+  const [start] = useState(() => { const d = mode === 'by_account' ? draft ?? link ?? null : null; draft = null; return d; });
   const [v, setV] = useState(start?.amount ? String(start.amount).replace('.', ',') : ''); const [to, setTo] = useState(start?.to ?? ''); const [note, setNote] = useState(start?.note ?? '');
   const [templates, setTemplates] = useState<Template[]>([]);
   const [naming, setNaming] = useState<string | null>(null);

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { apiRequest, apiUrl, fmtDateLabel, getToken, localeForLang, openPdfBlobInNewTab, useApp, usePreferences, type TxItem } from '../core';
 import { tr, trLang } from '../appI18n';
-import { catName, catOf, spendByCat, txDate, txTitle, type Cat } from './data';
+import { catName, catOf, monthStart, spendByCat, txDate, txTitle, type Cat } from './data';
 import { Bar, Drop, Field, Icon, Money, Row, Section, Seg, Sheet } from './ui';
 import { TxRow } from './Home';
 import { prefillTransfer } from './Transfer';
@@ -52,6 +52,12 @@ export default function Operations() {
   const spend = useMemo(() => spendByCat(transactions, new Date(Date.now() - days * 864e5)), [transactions, days]);
   const total = spend.reduce((s, x) => s + x.sum, 0);
 
+  // This month at a glance: what came in, what went out.
+  const month = useMemo(() => {
+    const since = monthStart(); let inn = 0, out = 0;
+    for (const x of transactions) if (txDate(x) >= since) { if (x.direction === 'in') inn += x.amount; else out += x.amount; }
+    return { inn, out, name: since.toLocaleDateString(localeForLang(lang), { month: 'long' }) };
+  }, [transactions, lang]);
   const statement = async () => { setMenu(false); try { openPdfBlobInNewTab(await grab('/api/transactions/statement'), 'statement.pdf', toast); } catch (e) { toast((e as Error).message); } };
   const csv = async () => {
     setMenu(false);
@@ -77,6 +83,12 @@ export default function Operations() {
           </div>
         </Drop>
       </div>
+      {(month.inn > 0 || month.out > 0) && (
+        <div className="ph-month" aria-label={month.name}>
+          <button type="button" aria-pressed={dir === 'in'} onClick={() => { setCat(null); setDir(d => (d === 'in' ? 'all' : 'in')); }}><small>{tr('Надійшло', 'In')} · {month.name}</small><Money v={month.inn} sign="in" /></button>
+          <button type="button" aria-pressed={dir === 'out'} onClick={() => { setCat(null); setDir(d => (d === 'out' ? 'all' : 'out')); }}><small>{tr('Витрачено', 'Out')} · {month.name}</small><Money v={month.out} sign="out" /></button>
+        </div>
+      )}
       <div className="cb-cols">
         <div style={{ minWidth: 0 }}>
           <div className="cb-tools2">

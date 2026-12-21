@@ -529,3 +529,44 @@ select.cb-in.auto { width: auto; }
   .cb.ph .cb-empty { padding: 30px 20px 26px; }
   .cb.ph .cb-empty .cb-btn { min-width: 0; }
 }
+
+/* get paid: QR, account, link */
+.cb-recv { display: grid; justify-items: center; gap: 6px; margin: 4px 0 20px; text-align: center; }
+.cb-recv-qr { position: relative; width: 216px; padding: 16px; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -24px rgba(35,41,31,.5); }
+.cb-recv-qr svg { display: block; width: 100%; height: auto; }
+.cb-recv-logo { position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px; display: grid; place-items: center; border-radius: 12px; border: 4px solid #fff; background: #2c3424; color: #c9da4f; font-weight: 700; font-size: 19px; }
+.cb-recv-name { margin-top: 10px; font-size: 18px; font-weight: 500; }
+.cb-recv-acc { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 0; border-radius: 99px; background: #eef0d9; color: var(--ink); font-size: 15px; cursor: pointer; }
+.cb-recv-sum { font-size: 22px; font-weight: 500; }
+
+/* spent this month: a split bar and the biggest categories */
+.cb-spent-top { display: flex; align-items: baseline; gap: 6px; }
+.cb-spent-top b { font-size: 26px; font-weight: 500; }
+.cb-spent-top small { color: var(--mut); }
+.cb-spent-bar { display: flex; gap: 3px; height: 12px; margin: 12px 0 8px; }
+.cb-spent-bar i { min-width: 6px; border-radius: 99px; transform-origin: left; animation: cb-grow .7s cubic-bezier(.2,.8,.2,1) both; }
+.cb-spent-bar i:nth-child(2) { animation-delay: .06s } .cb-spent-bar i:nth-child(3) { animation-delay: .12s } .cb-spent-bar i:nth-child(4) { animation-delay: .18s } .cb-spent-bar i:nth-child(5) { animation-delay: .24s }
+@keyframes cb-grow { from { transform: scaleX(0); opacity: 0; } }
+.cb-spent ul { list-style: none; margin: 0; padding: 0; }
+.cb-spent li button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.cb-spent li:first-child button { border-top: 0; }
+.cb-spent li span:not(.cb-spent-dot) { flex: 1; min-width: 0; }
+.cb-spent li small { color: var(--mut); font-size: 13px; }
+.cb-spent li b { min-width: 72px; text-align: right; font-weight: 500; }
+.cb-spent-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.cb-spent li svg { flex: none; color: var(--mut); }
+
+/* operations: the month at a glance (phones) */
+.ph-month { display: none; }
+@media (max-width: 767px) {
+  .cb.ph .ph-month { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .cb.ph .ph-month button { display: grid; gap: 4px; padding: 14px 16px; border: 0; border-radius: 18px; background: var(--panel); box-shadow: var(--soft); color: var(--ink); text-align: left; font: inherit; cursor: pointer; transition: background .2s, color .2s, transform .12s; }
+  .cb.ph .ph-month button:active { transform: scale(.97); }
+  .cb.ph .ph-month small { font-size: 13px; color: var(--mut); }
+  .cb.ph .ph-month .cb-num, .cb.ph .ph-month button > span { font-size: 19px; font-weight: 500; }
+  .cb.ph .ph-month button[aria-pressed=true] { background: #2c3424; color: #fff; }
+  .cb.ph .ph-month button[aria-pressed=true] small, .cb.ph .ph-month button[aria-pressed=true] * { color: inherit; }
+  .cb.ph .ph-month button[aria-pressed=true] small { color: #c9da4f; }
+  .cb.ph .cb-recv-qr { width: 232px; }
+}
+@media (prefers-reduced-motion: reduce) { .cb-spent-bar i { animation: none; } }

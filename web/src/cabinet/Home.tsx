@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CARD_VARIANTS, DESIGN_TO_VARIANT, PremiumCard, apiCardToData, apiRequest, type CardInfo, fmtDateLabel, fmtTime, useApp, useBankData, useLayout, usePreferences, type TxItem } from '../core';
 import { tr } from '../appI18n';
-import { CATS, catName, catOf, longDay, txTitle } from './data';
+import { CATS, catName, catOf, longDay, monthStart, spendByCat, txTitle } from './data';
+import Receive from './Receive';
 import { Icon, Money, Months, Row, Section } from './ui';
 
 export function TxRow({ tx, onClick, day }: { key?: React.Key; tx: TxItem; onClick?: () => void; day?: boolean }) {
@@ -36,6 +37,7 @@ export default function Home() {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [regular, setRegular] = useState<Regular[]>([]);
   const [trend, setTrend] = useState<{ day: string; balance: number }[]>([]);
+  const [recv, setRecv] = useState(false);
   const balance = Number(account?.balance ?? 0);
   useEffect(() => {
     list('/api/fx/accounts', setWallets); list('/api/deposits', setDeposits); list('/api/credits', setLoans);
@@ -71,7 +73,7 @@ export default function Home() {
       <div className="cb-acts">
         <button type="button" className="cb-btn main" onClick={() => openTransfer('by_account')}><Icon n="send" />{tr('Переказати', 'Transfer')}</button>
         <button type="button" className="cb-btn" onClick={() => openTransfer('topup')}><Icon n="topup" />{t('quick_topup')}</button>
-        {!phone && <button type="button" className="cb-btn" onClick={() => goTo('finance', 'exchange')}><Icon n="exchange" />{tr('Обміняти', 'Exchange')}</button>}
+        {!phone && <button type="button" className="cb-btn" onClick={() => setRecv(true)}><Icon n="qr" />{tr('Отримати', 'Get paid')}</button>}
       </div>
       {open.length > 0 && (
         <div className="cb-acct-cards">
@@ -130,6 +132,30 @@ export default function Home() {
       <div className="cb-panel cb-pad"><Trend rows={trend} hidden={hidden} /></div>
     </Section>
   );
+  // Where the money went this month: one bar split by category, the biggest four named.
+  const cats = spendByCat(transactions, monthStart());
+  const spentAll = cats.reduce((s, x) => s + x.sum, 0);
+  const top = cats.slice(0, 4), rest = spentAll - top.reduce((s, x) => s + x.sum, 0);
+  const tone = ['#2c3424', '#7f9a24', '#c9da4f', '#a9b48a', '#dfe3c8'];
+  const spent = spentAll > 0 && (
+    <Section title={tr('Витрати цього місяця', 'Spent this month')}>
+      <div className="cb-panel cb-pad cb-spent">
+        <div className="cb-spent-top"><b className="cb-num">{sum(spentAll)}</b><small>TAX</small></div>
+        <div className="cb-spent-bar" aria-hidden="true">
+          {top.map((x, i) => <i key={x.cat} style={{ flexGrow: x.sum, background: tone[i] }} />)}
+          {rest > 0 && <i style={{ flexGrow: rest, background: tone[4] }} />}
+        </div>
+        <ul>
+          {top.map((x, i) => (
+            <li key={x.cat}><button type="button" onClick={() => goTo('operations')}>
+              <span className="cb-spent-dot" style={{ background: tone[i] }} /><Icon n={CATS[x.cat].icon} size={18} />
+              <span>{catName(x.cat)}</span><small>{Math.round(x.sum / spentAll * 100)}%</small><b className="cb-num">{sum(x.sum)}</b>
+            </button></li>
+          ))}
+        </ul>
+      </div>
+    </Section>
+  );
   const months = analytics?.monthly ?? [];
   const flow = months.length > 0 && (
     <Section title={tr('Рух коштів', 'Money in and out')}>
@@ -143,9 +169,9 @@ export default function Home() {
   const first = (user?.full_name || '').trim().split(/\s+/)[0];
   const main = open[0];
   const quick: { icon: Parameters<typeof Icon>[0]['n']; label: string; run: () => void }[] = [
+    { icon: 'qr', label: tr('Отримати', 'Get paid'), run: () => setRecv(true) },
     { icon: 'exchange', label: tr('Обміняти', 'Exchange'), run: () => goTo('finance', 'exchange') },
     { icon: 'deposit', label: tr('Заощадження', 'Savings'), run: () => goTo('finance', 'savings') },
-    { icon: 'card', label: tr('Картки', 'Cards'), run: () => goTo('cards') },
     { icon: 'pin', label: 'Roma Live', run: () => { location.href = '/roma'; } },
   ];
   const phoneHome = (
@@ -170,14 +196,15 @@ export default function Home() {
       <nav className="ph-quick" aria-label={tr('Швидкі дії', 'Quick actions')}>
         {quick.map(q => <button key={q.label} type="button" onClick={q.run}><span><Icon n={q.icon} size={22} /></span>{q.label}</button>)}
       </nav>
-      <div className="cb-stack ph-flow">{operations}{chart}{upcoming}{products}{flow}</div>
+      <div className="cb-stack ph-flow">{operations}{spent}{chart}{upcoming}{products}{flow}</div>
     </>
   );
   return (
     <div className={`cb-page${phone ? ' ph-home' : ''}`}>
       {phone
         ? phoneHome
-        : <div className="cb-cols"><div className="cb-stack">{accountTile}{operations}</div><div className="cb-stack">{chart}{flow}{upcoming}{products}</div></div>}
+        : <div className="cb-cols"><div className="cb-stack">{accountTile}{operations}</div><div className="cb-stack">{chart}{spent}{flow}{upcoming}{products}</div></div>}
+      {recv && <Receive onClose={() => setRecv(false)} />}
     </div>
   );
 }
