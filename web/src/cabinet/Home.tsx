@@ -271,6 +271,6 @@ function BigCard({ card, name, onClick }: { card: CardInfo; name?: string; onCli
 
 export function CardThumb({ design, number, small = true }: { design?: string; number?: string; small?: boolean }) {
   const v = cardFace(design);
-  return <span className={`cb-mini${small ? ' s' : ''}`} style={{ background: v.image ? `url(${v.image}) center/cover` : v.bg }}>{number && <em style={{ color: v.text, textShadow: v.image ? undefined : 'none' }}>{number}</em>}</span>;
+  return <span className={`cb-mini${small ? ' s' : ''}`} style={{ background: v.image ? `url(${v.image}) center/cover` : v.bg }}>{!small && <i className="cb-mini-chip" />}{number && <em style={{ color: v.text, textShadow: v.image ? undefined : 'none' }}>{number}</em>}</span>;
 }
 export const cardFace = (design?: string) => CARD_VARIANTS[DESIGN_TO_VARIANT[String(design || 'gold').toLowerCase()] ?? 'gold'];

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CARD_DESIGN_OPTIONS, CARD_VARIANTS, CardBack, DESIGN_TITLE_EN, PremiumCard, apiCardToData, apiRequest, persistSelectedCardIndex, readSelectedCardIndex, useApp, useBankData, useLayout, usePreferences, type CardInfo } from '../core';
+import { CARD_DESIGN_OPTIONS, CARD_VARIANTS, DESIGN_TITLE_EN, PremiumCard, apiCardToData, apiRequest, persistSelectedCardIndex, readSelectedCardIndex, useApp, useBankData, useLayout, usePreferences, type CardInfo } from '../core';
 import { tr } from '../appI18n';
 import { CardThumb, cardFace } from './Home';
 import { Field, Icon, Money, Row, Sheet, idem, toAmount } from './ui';
@@ -176,5 +176,36 @@ function DesignSheet({ start, title, action, busy, onClose, onSave }: { start?: 
       </div>
       <div style={{ position: 'sticky', bottom: -24, margin: '0 -24px -24px', padding: '14px 24px', background: 'var(--panel)', borderTop: '1px solid var(--line)' }}><button type="button" className="cb-btn main full" disabled={busy || pick === start} onClick={() => onSave(pick)}>{action}</button></div>
     </Sheet>
+  );
+}
+
+/** The back of the card: the number, the date and the CVV, large enough to read, each copied with one press. */
+function CardBack({ bg, image, expiry, name, last4, revealed, toast }: {
+  bg: string; image?: string; expiry: string; name: string; last4: string;
+  revealed: { cvv: string; card_number: string } | null | undefined; toast: (m: string) => void;
+}) {
+  const copy = (value: string | undefined, msg: string) => (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (value) navigator.clipboard?.writeText(value).then(() => toast(msg)).catch(() => {});
+  };
+  const number = revealed ? revealed.card_number.replace(/\s/g, '').replace(/(.{4})/g, '$1 ').trim() : `•••• •••• •••• ${last4}`;
+  const cp = <Icon n="copy" size={16} />;
+  return (
+    <div className="cb-back" style={{ background: bg }}>
+      {image && <span className="cb-back-pic" style={{ backgroundImage: `url(${image})` }} />}
+      <span className="cb-back-stripe" />
+      <div className="cb-back-body">
+        <span className="cb-back-cap">{tr('Номер картки', 'Card number')}</span>
+        <button type="button" className="cb-back-num cb-num" disabled={!revealed} onClick={copy(revealed?.card_number.replace(/\s/g, ''), tr('Номер скопійовано ✓', 'Number copied ✓'))}
+          aria-label={revealed ? `${tr('Скопіювати номер', 'Copy the number')} ${number}` : undefined}>{number}{revealed && cp}</button>
+        <div className="cb-back-row">
+          <div><span className="cb-back-cap">{tr('Діє до', 'Valid until')}</span><b className="cb-num">{expiry}</b></div>
+          <div><span className="cb-back-cap">CVV</span>
+            <button type="button" className="cb-back-cvv cb-num" disabled={!revealed} onClick={copy(revealed?.cvv, tr('CVV скопійовано ✓', 'CVV copied ✓'))}
+              aria-label={revealed ? `${tr('Скопіювати CVV', 'Copy the CVV')} ${revealed.cvv}` : undefined}>{revealed?.cvv || '•••'}{revealed && cp}</button></div>
+          <div className="cb-back-name"><span className="cb-back-cap">{tr('Власник', 'Holder')}</span><b>{name}</b></div>
+        </div>
+      </div>
+    </div>
   );
 }
