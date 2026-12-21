@@ -115,7 +115,7 @@ function Secure({ t }: { t: T }) {
 }
 
 type LivePay = { id: number; ts: number; a: number; ok: boolean; w: string; n?: string; c?: string };
-type Live = { rome: string; hour: number; now: number; stats: { vol: number; n: number; hours: number[] }; weather?: { t: number }; payments: LivePay[]; last_id: number };
+type Live = { rome: string; hour: number; now: number; stats: { vol: number; n: number }; weather?: { t: number }; payments: LivePay[]; last_id: number };
 
 const CAT_ICON: Record<string, string> = {
   cafe: 'M5 9h11v5a4 4 0 01-4 4H9a4 4 0 01-4-4zM16 10h1.5a2.5 2.5 0 010 5H16M8 3v3M11 3v3',
@@ -149,7 +149,7 @@ function useRoll(to: number, ms = 2600) {
   return v;
 }
 
-/** Real payments of Roma Live as they happen: the day's totals, the day by the hour, each new payment sliding in. */
+/** Real payments of Roma Live as they happen: the day's totals and each new payment sliding in. */
 function RomeNow({ t, lang }: { t: T; lang: LandingLang }) {
   const sec = useRef<HTMLElement | null>(null);
   const [on, setOn] = useState(false);
@@ -198,9 +198,6 @@ function RomeNow({ t, lang }: { t: T; lang: LandingLang }) {
   const vol = useRoll(live?.stats.vol ?? 0);
   const loc = { uk: 'uk-UA', en: 'en-GB', it: 'it-IT', de: 'de-DE', ru: 'ru-RU' }[lang] ?? 'en-GB';
   const big = (v: number) => new Intl.NumberFormat(loc, { notation: 'compact', maximumFractionDigits: 1 }).format(v);
-  const hours = live?.stats.hours ?? [];
-  const top = Math.max(1, ...hours);
-  const nowH = Math.floor(live?.hour ?? 0);
   const cat: Record<string, string> = {
     cafe: t('Кафе', 'Café'), food: t('Ресторан', 'Restaurant'), bar: t('Бар', 'Bar'), shop: t('Магазин', 'Shop'),
     stay: t('Готель', 'Hotel'), culture: t('Культура', 'Culture'), money: t('Банк', 'Bank'), health: t('Аптека', 'Pharmacy'),
@@ -220,14 +217,6 @@ function RomeNow({ t, lang }: { t: T; lang: LandingLang }) {
             <div><small>{t('Оплат сьогодні', 'Payments today')}</small><b>{live ? group(n) : '—'}</b></div>
             <div><small>{t('Оборот сьогодні', 'Turnover today')}</small><b>{live ? big(vol) : '—'}<i>TAX</i></b></div>
           </div>
-          <figure className="ld-now-day" aria-label={t('Оборот за годинами', 'Turnover by hour')}>
-            <div className="ld-now-bars">
-              {Array.from({ length: 24 }, (_, h) => (
-                <span key={h} className={h === nowH ? 'now' : h > nowH ? 'later' : ''} style={{ height: `${Math.max(3, (hours[h] || 0) / top * 100)}%` }} />
-              ))}
-            </div>
-            <figcaption><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></figcaption>
-          </figure>
         </div>
         <div className="ld-now-side">
           <ol className="ld-now-feed" aria-label={t('Останні оплати', 'Latest payments')}>
