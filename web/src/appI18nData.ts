@@ -3,6 +3,8 @@
 type Row = [it: string, de: string, ru: string];
 
 const ROWS: Record<string, Row> = {
+  'Quick actions': ['Azioni rapide', 'Schnellaktionen', 'Быстрые действия'],
+  'Card': ['Carta', 'Karte', 'Карта'],
   'Top up the account': ['Ricarica il conto', 'Konto aufladen', 'Пополните счёт'],
   'Where to start': ['Da dove iniziare', 'Womit anfangen', 'С чего начать'],
   '↩ close': ['↩ chiudi', '↩ schließen', '↩ закрыть'],

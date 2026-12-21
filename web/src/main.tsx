@@ -49,7 +49,7 @@ function Root() {
   if (/^\/roma\/?$/.test(location.pathname)) return <Suspense fallback={<div style={{ position: 'fixed', inset: 0, background: '#040507' }} />}><CityLive /></Suspense>;
   if (!view) return <Landing authed={hasToken()} onAuth={v => { if (v === 'app') history.replaceState(null, '', '/'); else history.pushState(null, '', '/#' + v); setView(v); }} />;
   return (
-    <Suspense fallback={<div style={{ position: 'fixed', inset: 0, background: '#eef0f2' }} />}>
+    <Suspense fallback={<div style={{ position: 'fixed', inset: 0, background: '#f4f3ec' }} />}>
       <App initialAuthView={view === 'app' ? undefined : view} />
     </Suspense>
   );

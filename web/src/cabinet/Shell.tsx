@@ -54,6 +54,13 @@ export default function Shell({ tab, children }: { tab: TabKey; children: React.
   const tabs = useTabs();
   const sections = useMenu();
   useLight();
+  // On a phone the browser bar takes the colour of the top: lime on the home screen, the page colour elsewhere.
+  useEffect(() => {
+    if (!phone) return;
+    const meta = document.querySelector('meta[name=theme-color]');
+    meta?.setAttribute('content', tab === 'overview' ? '#c9da4f' : '#f4f3ec');
+    return () => meta?.setAttribute('content', '#2c3424');
+  }, [phone, tab]);
   const page = tab === 'operations' ? tab : `${tab}/${sub}`;
   useEffect(() => { scroll.current?.scrollTo(0, 0); }, [page]);
   useEffect(() => {
@@ -65,7 +72,7 @@ export default function Shell({ tab, children }: { tab: TabKey; children: React.
   const name = (user?.full_name || '').trim();
 
   return (
-      <div className="cb">
+      <div className={`cb${phone ? ' ph' : ''}${phone && tab === 'overview' ? ' is-home' : ''}`}>
         <header className="cb-top">
           <button type="button" className="cb-logo" onClick={() => go('overview')} aria-label="TaxTech">
             <i aria-hidden="true" style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: markSvg }} /><span>TaxTech</span>
@@ -112,7 +119,7 @@ export default function Shell({ tab, children }: { tab: TabKey; children: React.
         {phone && !tabBarHidden && (
           <nav className="cb-tabs">
             {[...tabs, { k: 'profile' as TabKey, label: tr('Більше', 'More'), icon: 'more' as IconName }].map(x => (
-              <button key={x.k} type="button" aria-current={x.k === tab || (x.k === 'profile' && tab === 'market') || (x.k === 'overview' && tab === 'transfer') ? 'page' : undefined} onClick={() => go(x.k)}><Icon n={x.icon} size={23} /><span>{x.label}</span></button>
+              <button key={x.k} type="button" aria-current={x.k === tab || (x.k === 'profile' && tab === 'market') || (x.k === 'overview' && tab === 'transfer') ? 'page' : undefined} onClick={() => go(x.k)}><i><Icon n={x.icon} size={22} /></i><span>{x.label}</span></button>
             ))}
           </nav>
         )}

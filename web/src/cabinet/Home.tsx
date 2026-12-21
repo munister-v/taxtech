@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { CARD_VARIANTS, DESIGN_TO_VARIANT, apiRequest, fmtDateLabel, fmtTime, useApp, useBankData, useLayout, usePreferences, type TxItem } from '../core';
+import React, { useEffect, useRef, useState } from 'react';
+import { CARD_VARIANTS, DESIGN_TO_VARIANT, PremiumCard, apiCardToData, apiRequest, type CardInfo, fmtDateLabel, fmtTime, useApp, useBankData, useLayout, usePreferences, type TxItem } from '../core';
 import { tr } from '../appI18n';
 import { CATS, catName, catOf, longDay, txTitle } from './data';
 import { Icon, Money, Months, Row, Section } from './ui';
@@ -24,7 +24,7 @@ interface Regular { id: number; title: string; amount: number; next_run_date?: s
 const list = <X,>(url: string, set: (x: X[]) => void) => apiRequest<X[] | { accounts: X[] }>(url).then(d => set(Array.isArray(d) ? d : d.accounts)).catch(() => {});
 
 export default function Home() {
-  const { account, cards, transactions, openTransfer, goTo, toast } = useApp();
+  const { account, cards, transactions, openTransfer, goTo, toast, user } = useApp();
   const { analytics } = useBankData();
   const { t } = usePreferences();
   const phone = useLayout() !== 'desktop';
@@ -124,12 +124,78 @@ export default function Home() {
       <button type="button" className="cb-foot" onClick={() => goTo('finance', 'budget')}>{tr('Бюджет', 'Budget')}</button>
     </Section>
   );
+  // Phone: the lime top runs on from the header, the main card sits across its edge, sections follow as soft tiles.
+  const hour = new Date().getHours();
+  const hello = t(hour < 5 ? 'greeting_night' : hour < 12 ? 'greeting_morning' : hour < 18 ? 'greeting_day' : 'greeting_evening');
+  const first = (user?.full_name || '').trim().split(/\s+/)[0];
+  const main = open[0];
+  const quick: { icon: Parameters<typeof Icon>[0]['n']; label: string; run: () => void }[] = [
+    { icon: 'exchange', label: tr('Обміняти', 'Exchange'), run: () => goTo('finance', 'exchange') },
+    { icon: 'deposit', label: tr('Заощадження', 'Savings'), run: () => goTo('finance', 'savings') },
+    { icon: 'card', label: tr('Картки', 'Cards'), run: () => goTo('cards') },
+    { icon: 'pin', label: 'Roma Live', run: () => { location.href = '/roma'; } },
+  ];
+  const phoneHome = (
+    <>
+      <section className="ph-hero">
+        <button type="button" className="ph-hi" onClick={() => goTo('profile')}><small>{hello}</small><b>{first || tr('Профіль', 'Profile')}<Icon n="right" size={18} /></b></button>
+        <div className="ph-acc">
+          {account?.account_number && <button type="button" onClick={copy} aria-label={`${t('dk_copy_account')} ${account.account_number}`}>{tr('Рахунок', 'Account')} <span className="cb-num">{account.account_number}</span><Icon n="copy" size={15} /></button>}
+          <button type="button" className="ph-eye" onClick={hide} aria-pressed={hidden} aria-label={hidden ? tr('Показати баланс', 'Show the balance') : tr('Сховати баланс', 'Hide the balance')}><Icon n={hidden ? 'eyeOff' : 'eye'} size={19} /></button>
+        </div>
+        <div className="ph-bal cb-num">{hidden ? '••••••' : <CountUp v={balance} />}<small>TAX</small></div>
+        <div className="ph-acts">
+          <button type="button" className="ph-btn dark" onClick={() => openTransfer('by_account')}><Icon n="send" />{tr('Переказати', 'Transfer')}</button>
+          <button type="button" className="ph-btn" onClick={() => openTransfer('topup')}><Icon n="topup" />{t('quick_topup')}</button>
+        </div>
+      </section>
+      <div className="ph-cardbay">
+        {main
+          ? <BigCard card={main} name={user?.full_name} onClick={() => goTo('cards')} />
+          : <button type="button" className="ph-card ph-card-new" onClick={() => goTo('cards', 'new')}><Icon n="plus" size={26} /><b>{tr('Випустіть картку', 'Issue a card')}</b></button>}
+      </div>
+      <nav className="ph-quick" aria-label={tr('Швидкі дії', 'Quick actions')}>
+        {quick.map(q => <button key={q.label} type="button" onClick={q.run}><span><Icon n={q.icon} size={22} /></span>{q.label}</button>)}
+      </nav>
+      <div className="cb-stack ph-flow">{operations}{upcoming}{products}{flow}</div>
+    </>
+  );
   return (
-    <div className="cb-page">
+    <div className={`cb-page${phone ? ' ph-home' : ''}`}>
       {phone
-        ? <div className="cb-stack">{accountTile}{operations}{upcoming}{products}{flow}</div>
+        ? phoneHome
         : <div className="cb-cols"><div className="cb-stack">{accountTile}{operations}</div><div className="cb-stack">{flow}{upcoming}{products}</div></div>}
     </div>
+  );
+}
+
+// The balance runs up from zero the first time the home screen opens in a visit, then just shows.
+let counted = false;
+function CountUp({ v }: { v: number }) {
+  const [x, setX] = useState(() => (counted || v <= 0 || matchMedia('(prefers-reduced-motion: reduce)').matches ? v : 0));
+  const raf = useRef(0);
+  useEffect(() => {
+    if (x === v) { counted = true; return; }
+    const from = x, t0 = performance.now(), len = 900;
+    const step = (now: number) => {
+      const k = Math.min(1, Math.max(0, (now - t0) / len)), e = 1 - Math.pow(1 - k, 3);
+      setX(k < 1 ? from + (v - from) * e : v);
+      if (k < 1) raf.current = requestAnimationFrame(step); else counted = true;
+    };
+    raf.current = requestAnimationFrame(step);
+    // A background tab gets no frames: the real figure must still be there when the visitor looks.
+    const done = window.setTimeout(() => { cancelAnimationFrame(raf.current); setX(v); counted = true; }, len + 150);
+    return () => { cancelAnimationFrame(raf.current); window.clearTimeout(done); };
+  }, [v]);
+  return <Money v={Math.round(x * 100) / 100} />;
+}
+
+/** The main card, drawn exactly as on the Cards screen, lifted onto the lime top. */
+function BigCard({ card, name, onClick }: { card: CardInfo; name?: string; onClick: () => void }) {
+  return (
+    <button type="button" className="ph-card" onClick={onClick} aria-label={`${tr('Картка', 'Card')} •• ${(card.masked_number || '').slice(-4)}`} style={card.status === 'blocked' ? { opacity: .55 } : undefined}>
+      <PremiumCard {...apiCardToData(card, (name || 'TAXTECH').toUpperCase())} />
+    </button>
   );
 }
 
