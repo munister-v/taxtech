@@ -3,6 +3,7 @@ import markSvg from '../assets/mark.svg?raw';
 import { FAQ } from '../landingFaq';
 import { LandingLangContext, LANDING_LANGS, initialLandingLang, landingText, saveLandingLang, type LandingLang } from '../landingLang';
 import QrRome from '../QrRome';
+import Lupo from './Lupo';
 import './landing.css';
 
 // The signed-out page of the bank. It looks like the bank inside: light page, white tiles, dark header, yellow as the
@@ -96,7 +97,6 @@ function useCount(to: number, ms = 1400, delay = 500) {
   return v;
 }
 
-/** The hero's picture: a fan of real card designs, the balance and a payment that has just arrived. */
 /** A transfer being confirmed, on a loop: the code types itself in, the button is pressed, done. */
 function Secure({ t }: { t: T }) {
   return (
@@ -114,15 +114,15 @@ function Secure({ t }: { t: T }) {
   );
 }
 
+/** The hero's picture: Lupo behind a real card, the balance and a payment that has just arrived. */
 function Stage({ t }: { t: T }) {
   const tilt = useTilt<HTMLDivElement>(7);
   const bal = useCount(23930);
   return (
     <div className="ld-stage" ref={tilt} aria-hidden="true">
-      <div className="ld-deck">
-        <Face f={FACES[1]} num="4410" className="d3" />
-        <Face f={FACES[6]} num="0275" className="d2" />
-        <Face f={FACES[0]} className="d1" />
+      <div className="ld-lupo">
+        <Lupo pose="card" />
+        <div className="ld-deck"><Face f={FACES[0]} className="d1" /><img className="ld-grip" src="/landing/lupo/grip.webp" alt="" draggable={false} /></div>
       </div>
       <div className="ld-float ld-bal"><small>{t('Баланс', 'Balance')}</small><b>{money(bal)} <i>TAX</i></b></div>
       <div className="ld-float ld-toast">
@@ -380,11 +380,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
                     <a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="144" height="48" loading="lazy" /></a>
                   </div>
                 </div>
-                <div className="ld-end-fan" aria-hidden="true">
-                  <Face f={FACES[3]} num="2716" className="f1" />
-                  <Face f={FACES[2]} num="5390" className="f2" />
-                  <Face f={FACES[0]} num="8632" className="f3" />
-                </div>
+                <Lupo pose="coin" className="ld-end-lupo" />
               </div>
             </div>
           </section>
