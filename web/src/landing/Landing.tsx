@@ -4,6 +4,7 @@ import { FAQ } from '../landingFaq';
 import { LandingLangContext, LANDING_LANGS, initialLandingLang, landingText, saveLandingLang, type LandingLang } from '../landingLang';
 import QrRome from '../QrRome';
 import Lupo from './Lupo';
+import grip from './lupo/grip.webp';
 import './landing.css';
 
 // The signed-out page of the bank. It looks like the bank inside: light page, white tiles, dark header, yellow as the
@@ -123,7 +124,7 @@ function Stage({ t }: { t: T }) {
     <div className="ld-stage" ref={tilt} aria-hidden="true">
       <div className="ld-lupo">
         <Lupo pose="card" />
-        <div className="ld-deck"><Face f={FACES[0]} className="d1" /><img className="ld-grip" src="/landing/lupo/grip.webp" alt="" draggable={false} /></div>
+        <div className="ld-deck"><Face f={FACES[0]} className="d1" /><img className="ld-grip" src={grip} alt="" draggable={false} /></div>
       </div>
       <div className="ld-float ld-bal"><small>{t('Баланс', 'Balance')}</small><b>{money(bal)} <i>TAX</i></b></div>
       <div className="ld-float ld-toast">

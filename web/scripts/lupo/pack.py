@@ -3,7 +3,7 @@
 import json,sys,os
 from PIL import Image,ImageChops,ImageDraw,ImageFilter
 src=sys.argv[1]; RES=int(sys.argv[2]); web=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
-out=web+'/public/landing/lupo'; ios=os.path.join(web,'..','ios','Kopiyka','Resources','Lupo'); WEB=1120
+out=web+'/src/landing/lupo'; ios=os.path.join(web,'..','ios','Kopiyka','Resources','Lupo'); WEB=1120
 os.makedirs(out,exist_ok=True); os.makedirs(ios,exist_ok=True)
 load=lambda n: json.load(open(f'{src}/{n}.json'))
 h={}

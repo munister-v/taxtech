@@ -1,6 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BOX, PIVOT } from './lupoBoxes';
 import './lupo.css';
+// Imported, not linked from public/: the file name carries a hash, so a new drawing never mixes with a cached old one.
+import tail from './lupo/tail.webp';
+import arm from './lupo/arm.webp';
+import body from './lupo/body.webp';
+import coin from './lupo/coin.webp';
+import cover from './lupo/cover.webp';
+import headPic from './lupo/head.webp';
+
+const ART = { tail, arm, body, coin, cover };
 
 // Lupo, the bank's wolf cub. He is a paper puppet of rendered layers (tail, body, head, eyes, paw), so he can sway,
 // wave and look around on plain CSS transforms. He smiles when you reach for the main button or touch him, and he puts
@@ -62,13 +71,13 @@ export default function Lupo({ pose, hide = false, className = '' }: { pose: 'ca
   }, [pose]);
 
   const load = pose === 'card' ? 'eager' : 'lazy';
-  const img = (k: 'tail' | 'arm' | 'body' | 'coin' | 'cover') => <img src={`/landing/lupo/${k}.webp`} alt="" loading={load} decoding="async" draggable={false} />;
+  const img = (k: keyof typeof ART) => <img src={ART[k]} alt="" loading={load} decoding="async" draggable={false} />;
   return (
     <div ref={box} className={`lupo lupo-${pose}${joy ? ' joy' : ''}${hide ? ' hide' : ''} ${className}`} aria-hidden="true">
       <div className="lupo-l lupo-tail" style={{ ...place('tail'), transformOrigin: PIVOT.tail }}>{img('tail')}</div>
       <div className="lupo-l" style={place(pose === 'coin' ? 'coin' : 'body')}>{img(pose === 'coin' ? 'coin' : 'body')}</div>
       <div className="lupo-head" style={{ transformOrigin: PIVOT.head }}>
-        <div className="lupo-l" style={place('head')}><img src="/landing/lupo/head.webp" alt="" loading={load} decoding="async" draggable={false} ref={n => { if (n?.complete && n.naturalWidth) setHead(true); }} onLoad={() => setHead(true)} /></div>
+        <div className="lupo-l" style={place('head')}><img src={headPic} alt="" loading={load} decoding="async" draggable={false} ref={n => { if (n?.complete && n.naturalWidth) setHead(true); }} onLoad={() => setHead(true)} /></div>
         {head && <div className="lupo-l lupo-eyes" style={{ ...place('eyes'), backgroundPosition: `0 ${(joy && !hide ? JOY : eye) / (TILES - 1) * 100}%` }} />}
       </div>
       {pose === 'card' && <div className="lupo-l lupo-arm" style={{ ...place('arm'), transformOrigin: PIVOT.arm }}>{img('arm')}</div>}
