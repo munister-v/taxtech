@@ -703,3 +703,5 @@
 .ld-hero > .ld-photo img { filter: grayscale(.82) contrast(1.12) brightness(.78); }
 .ld-hero > .ld-photo::after { background: linear-gradient(90deg, rgba(10,13,13,.86) 0, rgba(10,13,13,.58) 40%, rgba(10,13,13,.10) 74%), linear-gradient(0deg, rgba(10,13,13,.8) 0, rgba(10,13,13,0) 40%); }
 .ld:not(:has(.ld-fly)) .ld-top { background: #0a0d0d; }
+/* the card turns into place as you scroll, it does not fade in on top of that */
+.ld-anim .ld-cards-top [data-rv], .ld-anim .ld-cards-top[data-rv], .ld-anim .ld-screens[data-rv] { opacity: 1; transform: none; transition: none; }
