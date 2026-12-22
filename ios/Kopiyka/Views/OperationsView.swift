@@ -346,10 +346,10 @@ struct OperationsView: View {
         } else if items.isEmpty {
             if filter.search.isEmpty && filter.direction == nil {
                 BrandEmpty(title: L("Операцій ще немає").s, detail: L("Поповніть рахунок, і тут з'являться покупки, перекази та графіки").s,
-                           symbol: "list.bullet.rectangle", action: L("Поповнити рахунок").s) { topUp = true }
+                           action: L("Поповнити рахунок").s) { topUp = true }
                     .sheet(isPresented: $topUp) { TopUpView { items = (try? await model.api.history(filter)) ?? []; summary = try? await model.api.analytics() } }
             } else {
-                BrandEmpty(title: L("Нічого не знайдено").s, detail: L("Спробуйте інше слово або змініть фільтр").s, symbol: "magnifyingglass",
+                BrandEmpty(title: L("Нічого не знайдено").s, detail: L("Спробуйте інше слово або змініть фільтр").s,
                            action: Tx("Скинути пошук", "Clear search", "Сбросить поиск")) {
                     withAnimation(.snappy) { filter.search = ""; filter.direction = nil }
                 }

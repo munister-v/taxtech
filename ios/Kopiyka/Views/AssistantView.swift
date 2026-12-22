@@ -78,6 +78,8 @@ struct AssistantView: View {
     }
 
     private var intro: some View {
+        VStack(spacing: 14) {
+        LupoView(joy: working).frame(width: 150)
         Surface {
             ForEach(Array(Self.suggestions.enumerated()), id: \.offset) { i, s in
                 if i > 0 { Rule() }
@@ -96,6 +98,7 @@ struct AssistantView: View {
                 }
                 .buttonStyle(.plain)
             }
+        }
         }
         .padding(.top, 8)
     }

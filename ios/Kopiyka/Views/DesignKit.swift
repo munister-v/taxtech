@@ -253,25 +253,16 @@ struct MoneyField: View {
     }
 }
 
-/// Порожній стан: великий знак TaxTech, заголовок і, якщо є, головна дія.
+/// Порожній стан: Лупо з монетою, заголовок і, якщо є, головна дія.
 struct BrandEmpty: View {
     let title: String
     var detail: String?
-    var symbol: String?
     var action: String?
     var perform: (() -> Void)?
 
     var body: some View {
         VStack(spacing: 16) {
-            // тихий знак без кола-підкладки: порожній стан не має кричати
-            Group {
-                if let symbol {
-                    Image(systemName: symbol).font(.system(size: 34, weight: .light)).foregroundStyle(Theme.muted)
-                } else {
-                    MarkView(height: 38, color: Theme.muted)
-                }
-            }
-            .padding(.bottom, 4)
+            LupoView().frame(width: 168)
             Text(title).font(Theme.ui(style: .title3, .bold)).multilineTextAlignment(.center)
             if let detail {
                 Text(detail).font(Theme.ui(style: .subheadline, .regular)).foregroundStyle(.secondary)
@@ -282,7 +273,7 @@ struct BrandEmpty: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 72)
+        .padding(.top, 32)
         .padding(.bottom, 36)
     }
 }

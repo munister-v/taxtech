@@ -792,7 +792,7 @@ struct PinPad: View {
     var body: some View {
         VStack(spacing: 0) {
             Spacer(minLength: 24)
-            MarkView(height: 40)
+            LupoTile(height: 92, width: 124, hide: !pin.isEmpty || busy)
             Text(title)
                 .font(Theme.ui(28, .semibold))
                 .tracking(-0.4)

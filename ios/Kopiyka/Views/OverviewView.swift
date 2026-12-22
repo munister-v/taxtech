@@ -272,6 +272,7 @@ struct OverviewView: View {
                 Spacer().frame(height: 6)
             } else if bank.history.isEmpty {
                 VStack(spacing: 6) {
+                    LupoView().frame(width: 116)
                     Text(L("Операцій ще немає").s).font(Theme.ui(style: .body, .semibold))
                     Text(L("Перша операція з'явиться тут").s).font(Theme.ui(style: .footnote, .regular)).foregroundStyle(.secondary)
                 }.frame(maxWidth: .infinity).padding(22)

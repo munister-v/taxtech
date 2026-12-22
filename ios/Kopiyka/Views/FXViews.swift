@@ -429,7 +429,7 @@ struct ExchangeView: View {
 
     private func receipt(_ q: API.FXQuote) -> some View {
         VStack(spacing: 16) {
-            Image(systemName: "checkmark.seal.fill").font(Theme.ui(56)).foregroundStyle(Theme.accentText).padding(.top, 30)
+            LupoDone().padding(.top, 16)
             Text(Tx("Обмін виконано", "Exchange completed", "Обмен выполнен")).font(Theme.ui(22, .bold))
             Surface {
                 line(Tx("Списано", "Paid", "Списано"), amount(q.fromAmount, q.from))

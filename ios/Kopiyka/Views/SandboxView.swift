@@ -258,10 +258,7 @@ struct TransferView: View {
     /// Підсумок замість форми: переказ пішов, правити вже нічого.
     private func sent(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Image(systemName: "checkmark").font(Theme.ui(26, .bold)).foregroundStyle(Theme.onAccent)
-                .frame(width: 60, height: 60)
-                .background(Theme.accent, in: .rect(cornerRadius: 14, style: .continuous))
-                .accessibilityHidden(true)
+            LupoDone()
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(Format.amount(amount ?? 0)).font(Theme.balance(52)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                 Text("TAX").font(Theme.ui(17, .bold)).tracking(1.5).foregroundStyle(Theme.accentText)

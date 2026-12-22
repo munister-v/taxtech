@@ -50,13 +50,9 @@ struct AuthView: View {
             .padding(.top, 8)
             .rise(0)
 
-            Spacer(minLength: 0)
-
             WelcomeCard()
                 .frame(maxWidth: .infinity)
                 .rise(1)
-
-            Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background { Theme.accent.padding(.horizontal, -24).ignoresSafeArea(edges: .top) }
@@ -177,14 +173,34 @@ struct AuthView: View {
     }
 }
 
-/// Одна пряма оливкова картка на лаймі: без нахилу й поворотів.
+/// Лупо тримає оливкову картку на лаймі й махає лапою. Розмір бере з вільного місця: на малому екрані він менший.
 struct WelcomeCard: View {
     private let look = CardLook(material: .solid, color: .olive, pattern: .mark)
 
     var body: some View {
-        // одна спокійна картка: без відблиску, що бігає, і без золотого сяйва під нею
-        VirtualCardView(number: "•••• 2048", expiry: "09/29", holder: nil, design: .gold, look: look)
-            .frame(width: 300)
+        GeometryReader { g in
+            let s = min(g.size.width * 1.08, g.size.height - 26)
+            let card = s * 0.64
+            ZStack(alignment: .topLeading) {
+                LupoView(pose: .card).frame(width: s, height: s)
+                // картка намальована на свою ширину й зменшена цілою: шрифти лишаються в пропорції
+                VirtualCardView(number: "•••• 2048", expiry: "09/29", holder: nil, design: .gold, look: look)
+                    .frame(width: 300, height: 300 / 1.586)
+                    .scaleEffect(card / 300, anchor: .topLeading)
+                    .frame(width: card, height: card / 1.586, alignment: .topLeading)
+                    .shadow(color: .black.opacity(0.28), radius: 14, y: 10)
+                    .overlay(alignment: .topLeading) {
+                        Image(uiImage: LupoArt.image("grip")).resizable().scaledToFit()
+                            .frame(width: card * 0.25)
+                            .shadow(color: .black.opacity(0.4), radius: 3, y: 3)
+                            .offset(x: card * 0.62, y: -card * 0.082)
+                    }
+                    .rotationEffect(.degrees(-3))
+                    .offset(x: s * 0.16, y: s * 0.6)
+            }
+            .frame(width: s, height: s, alignment: .topLeading)
+            .position(x: g.size.width / 2, y: g.size.height - s / 2 - 22)
+        }
     }
 }
 
@@ -198,6 +214,11 @@ struct SignInSheet: View {
     @State private var working = false
     @State private var forgot = false
     @State private var shakes = 0
+    /// Де курсор: Лупо дивиться на пошту й затуляє очі від пароля.
+    @State private var typing: Typing?
+
+    private enum Typing { case identity, password(shown: Bool) }
+    private var secret: Bool { if case .password(shown: false) = typing { true } else { false } }
 
     private var valid: Bool { !identity.trimmingCharacters(in: .whitespaces).isEmpty && !password.isEmpty }
 
@@ -218,7 +239,8 @@ struct SignInSheet: View {
                     .rise(0)
 
                     VStack(alignment: .leading, spacing: 10) {
-                        AuthBadge(symbol: "person.crop.circle.fill")
+                        LupoTile(height: 118, hide: secret, look: typing == nil ? nil : .down)
+                            .padding(.bottom, 10)
                         Text(L("З поверненням").s)
                             .font(Theme.ui(34, .bold)).tracking(-0.8)
                         Text(L("Увійдіть у свій рахунок TaxTech").s)
@@ -229,10 +251,13 @@ struct SignInSheet: View {
 
                     VStack(alignment: .leading, spacing: 16) {
                         AuthField(title: L("Телефон або пошта").s, placeholder: L("+380… або you@example.com").s, text: $identity,
-                                  content: .username, keyboard: .emailAddress, plain: true)
+                                  content: .username, keyboard: .emailAddress, plain: true,
+                                  onFocus: { on, _ in typing = on ? .identity : nil })
                         VStack(alignment: .leading, spacing: 12) {
                             AuthField(title: L("Пароль").s, placeholder: L("Пароль").s, text: $password, secure: true,
-                                      content: .password, submit: .go) { Task { await submit() } }
+                                      content: .password, submit: .go,
+                                      onSubmit: { Task { await submit() } },
+                                      onFocus: { on, shown in typing = on ? .password(shown: shown) : nil })
                             Button(L("Забули пароль?").s) { forgot = true }
                                 .font(Theme.ui(style: .subheadline, .semibold))
                                 .foregroundStyle(Theme.accentText)
@@ -322,7 +347,7 @@ struct SignUpFlow: View {
                 .padding(.top, 4)
 
                 HStack(alignment: .center) {
-                    AuthBadge(symbol: stepSymbol).id("s\(step)").transition(.scale.combined(with: .opacity))
+                    LupoTile(height: 58, width: 76, hide: step == steps - 1, look: .down)
                     Spacer()
                     Text("\(step + 1) / \(steps)").font(Theme.mono(13, .semibold)).foregroundStyle(Theme.muted)
                 }
@@ -400,8 +425,6 @@ struct SignUpFlow: View {
     private var question: String {
         [L("Як вас звати?").s, L("Ваш номер телефону").s, L("Пошта для входу").s, L("Придумайте пароль").s][step]
     }
-
-    private var stepSymbol: String { ["person.fill", "phone.fill", "envelope.fill", "lock.fill"][step] }
 
     private var stepValid: Bool {
         switch step {
@@ -502,6 +525,8 @@ struct AuthField: View {
     var plain = false
     var submit: SubmitLabel = .next
     var onSubmit: (() -> Void)?
+    /// Курсор у полі чи ні, і чи видно введене.
+    var onFocus: ((Bool, Bool) -> Void)?
     @FocusState private var focused: Bool
     @State private var reveal = false
 
@@ -543,6 +568,8 @@ struct AuthField: View {
                                   lineWidth: focused ? 1.4 : 0.9)
             )
             .animation(.snappy(duration: 0.15), value: focused)
+            .onChange(of: focused) { onFocus?(focused, reveal || !secure) }
+            .onChange(of: reveal) { onFocus?(focused, reveal || !secure) }
             if let hint {
                 Text(hint).font(Theme.ui(style: .footnote)).foregroundStyle(Theme.ink.opacity(0.75))
                     .transition(.opacity)
