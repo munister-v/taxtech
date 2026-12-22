@@ -11134,5 +11134,35 @@
 "it": "Questo telefono non riceve ancora notifiche. Riprova tra un minuto.",
 "de": "Dieses Telefon empfängt noch keine Benachrichtigungen. Versuche es in einer Minute erneut.",
 "ru": "Телефон ещё не получает уведомлений. Попробуйте через минуту."
+},
+"Сплатити усмішкою": {
+"en": "Pay with a smile",
+"it": "Paga con un sorriso",
+"de": "Mit einem Lächeln zahlen",
+"ru": "Оплатить улыбкой"
+},
+"Без усмішки": {
+"en": "No smile",
+"it": "Senza sorriso",
+"de": "Ohne Lächeln",
+"ru": "Без улыбки"
+},
+"Усміхніться": {
+"en": "Smile",
+"it": "Sorridi",
+"de": "Bitte lächeln",
+"ru": "Улыбнитесь"
+},
+"Не підтверджено": {
+"en": "Not confirmed",
+"it": "Non confermato",
+"de": "Nicht bestätigt",
+"ru": "Не подтверждено"
+},
+"Авторизація…": {
+"en": "Authorising…",
+"it": "Autorizzazione…",
+"de": "Autorisierung…",
+"ru": "Авторизация…"
 }
 }

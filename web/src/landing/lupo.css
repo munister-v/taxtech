@@ -4,6 +4,11 @@
 .lupo-l img { width: 100%; height: 100%; }
 .lupo-head { position: absolute; inset: 0; transform: translate(calc(var(--lx, 0) * .7%), calc(var(--ly, 0) * .5%)) rotate(calc(var(--lx, 0) * 2.4deg)); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
 .lupo-eyes { background: url(./lupo/eyes.webp) 0 0 / 100% auto no-repeat; }
+/* the open mouth lies over the shut one */
+.lupo-grin { background-size: 100% auto; background-repeat: no-repeat; }
+/* daylight over the evening layers */
+.lupo-lit { position: absolute; inset: 0; opacity: 0; transition: opacity .7s; }
+.lupo.lit .lupo-lit { opacity: 1; transition-duration: .28s; }
 /* the paws wait below and come up over the eyes */
 .lupo-cover { opacity: 0; transform: translateY(62%); transition: transform .38s cubic-bezier(.3,.9,.3,1.08), opacity .12s .2s; }
 /* a touch lighter than the forehead, or the paws read as a mask */
@@ -14,10 +19,12 @@
 @media (prefers-reduced-motion: no-preference) {
   .lupo.joy .lupo-head { transform: translateY(-1.4%) rotate(-3deg); }
   .lupo.on.joy .lupo-tail { animation-duration: .55s; }
+  .lupo.grin .lupo-head { transform: translateY(-2.2%) rotate(-4deg); animation: lupo-laugh .26s .12s ease-in-out 4 alternate; }
   .lupo.on .lupo-tail { animation: lupo-tail 2.8s ease-in-out infinite alternate; }
   .lupo.on .lupo-arm { animation: lupo-wave 6.5s 1s ease-in-out infinite; }
   .lupo.on { animation: lupo-breathe 3.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
 }
 @keyframes lupo-tail { from { transform: rotate(-3deg); } to { transform: rotate(6deg); } }
 @keyframes lupo-wave { 0%, 46%, 100% { transform: rotate(0); } 6%, 22%, 38% { transform: rotate(-13deg); } 14%, 30% { transform: rotate(8deg); } }
+@keyframes lupo-laugh { from { translate: 0 0; } to { translate: 0 1.1%; } }
 @keyframes lupo-breathe { from { transform: scaleY(1); } to { transform: scaleY(1.010); } }

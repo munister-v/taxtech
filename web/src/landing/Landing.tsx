@@ -4,6 +4,7 @@ import { FAQ } from '../landingFaq';
 import { LandingLangContext, LANDING_LANGS, initialLandingLang, landingText, saveLandingLang, type LandingLang } from '../landingLang';
 import QrRome from '../QrRome';
 import Lupo from './Lupo';
+import Smile from './Smile';
 import Flight, { RomaNow, canFly } from './flight/Flight';
 import still from './flight/first.webp';
 import stillM from './flight/first-m.webp';
@@ -247,7 +248,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
       setBar(!top && !own.size);
       setPast(!top);
     }, { root: box, threshold: 0 });
-    box.querySelectorAll('#top, .qr-side, .ld-cards:not(.stage) .ld-btn, .ld-end .ld-go, .ld-foot').forEach(el => watch.observe(el));
+    box.querySelectorAll('#top, .ld-smile .ld-btn, .qr-side, .ld-cards:not(.stage) .ld-btn, .ld-end .ld-go, .ld-foot').forEach(el => watch.observe(el));
     return () => { seen?.disconnect(); watch.disconnect(); box.classList.remove('ld-anim'); };
   }, [fly]);
   // The page scrolls inside its own box: with the focus on it Space, the arrows and Page Down work from the start.
@@ -318,6 +319,8 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
           )}
 
           {!fly && <Cards t={t} onOpen={join} />}
+
+          <Smile t={t} />
 
           <section className="ld-two">
               <Calc t={t} lang={lang} id="deposit" title={t('Депозит', 'Deposit')} rates={DEPOSIT} min={500} max={100000} step={500} start={20000} go={t('Відкрити депозит', 'Open a deposit')} onOpen={join}

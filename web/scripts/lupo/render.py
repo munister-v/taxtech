@@ -77,8 +77,9 @@ def furry(o,col,length,dens,comb,L,count,seed=1,clump=.35,kids=70):
     return o
 # ── голова ──
 T=Matrix.Identity(4)
+GRIN=A.get('grin',0)   # 0 рот закрыт, 1 широкая улыбка: слой «grin» поверх закрытого рта
 def head():
-    return blob('head',[((0,0,0),(1.12,.94,.94),(0,0,0)),((-.62,-.28,-.34),(.52,.5,.44),(0,0,0)),((.62,-.28,-.34),(.52,.5,.44),(0,0,0)),
+    return blob('head',([((0,-.66,-.60-.20*GRIN),(.31,.30,.17),(0,0,0))] if GRIN else [])+[((0,0,0),(1.12,.94,.94),(0,0,0)),((-.62,-.28,-.34),(.52,.5,.44),(0,0,0)),((.62,-.28,-.34),(.52,.5,.44),(0,0,0)),
       ((0,-.72,-.36),(.42,.46,.30),(0,0,0)),((-.17,-.90,-.40),(.25,.24,.2),(0,0,0)),((.17,-.90,-.40),(.25,.24,.2),(0,0,0)),((0,-.72,-.55),(.3,.3,.18),(0,0,0))],vox=.03,smooth=10)
 EX,EY,EZ,ER=.415,-.70,.115,.265
 def facemask(c):
@@ -99,11 +100,47 @@ def build():
     # рот: линия вниз от носа и широкая хитрая улыбка
     pts=[(-.50,-.40),(-.44,-.465),(-.33,-.525),(-.2,-.55),(-.08,-.53),(0,-.475),(.08,-.53),(.2,-.55),(.34,-.52),(.47,-.44),(.55,-.345)]
     M=[hit(x,z)+Vector((0,-.012,0)) for x,z in pts]
+    if GRIN:   # уголки вверх, нижняя губа опускается
+        pts=[(x*(1+.07*GRIN*abs(x)*2),z+.07*GRIN*max(0,abs(x)-.2)) for x,z in pts]; M=[hit(x,z)+Vector((0,-.012,0)) for x,z in pts]
     dense=[]
     for i in range(len(M)-1):
         for k in range(8): dense.append(M[i].lerp(M[i+1],k/8))
     line=[hit(0,z)+Vector((0,-.012,0)) for z in (-.30,-.36,-.42,-.475)]; dense+=line
     eyes=[Vector((s*EX,EY,EZ)) for s in (-1,1)]; nose=Vector((0,ny,nose_z))
+    inner=lambda x,z:0
+    if GRIN:
+        X0,X1=pts[0][0],pts[-1][0]
+        def zu(x):
+            for (a,za),(b,zb) in zip(pts,pts[1:]):
+                if a<=x<=b: return za+(zb-za)*(x-a)/(b-a)
+            return pts[0][1] if x<X0 else pts[-1][1]
+        def zl(x):
+            u=max(-1,min(1,(x-(X0+X1)/2)/((X1-X0)/2))); e=pts[0][1]+(pts[-1][1]-pts[0][1])*(u+1)/2
+            return min(zu(x),e-(e+.545)*(1-u*u)-GRIN*.37*(1-abs(u)**2.1)**.95)
+        def inner(x,z):
+            if not X0<x<X1: return 0
+            a,b=zl(x),zu(x); v=(z-a)/max(1e-4,b-a); return max(0,4*v*(1-v))*ss(0,.12,b-a) if 0<v<1 else 0
+        NU,NV=72,30; V=[]; F=[]
+        for i in range(NU+1):
+            x=X0+(X1-X0)*i/NU
+            for j in range(NV+1):
+                z=zl(x)+(zu(x)-zl(x))*j/NV; V.append(hit(x,z)+Vector((0,-.022+.32*inner(x,z)**.6,0)))
+        for i in range(NU):
+            for j in range(NV): q=i*(NV+1)+j; F.append((q,q+1,q+NV+2,q+NV+1))
+        me=bpy.data.meshes.new('grin'); me.from_pydata(V,[],F); GR=link(bpy.data.objects.new('grin',me)); activate(GR); bpy.ops.object.shade_smooth(); GR.data.materials.append(mat_plain('gum',lin('#5b1f1d'),.45,.3))
+        LOW=[hit(X0+(X1-X0)*i/14,zl(X0+(X1-X0)*i/14))+Vector((0,-.012,0)) for i in range(15)]
+        for _ in range(3): LOW=[LOW[0]]+[Vector((b.x,(a.y+b.y*2+c.y)/4,b.z)) for a,b,c in zip(LOW,LOW[1:],LOW[2:])]+[LOW[-1]]
+        for i in range(14):
+            for k in range(6): dense.append(LOW[i].lerp(LOW[i+1],k/6))
+        TG=[]
+        zb=zl(.02); bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=32,radius=1,location=hit(.02,zb+.10*GRIN)+Vector((0,.13+.07*GRIN,.005+.025*GRIN))); g=bpy.context.object; g.scale=(.235*GRIN**.5,.17,.115*GRIN); bpy.ops.object.shade_smooth(); g.data.materials.append(mat_plain('tongue',lin('#e8867a'),.35,.5,0,.1)); TG.append(g)
+        for x in (-.235,.255):
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=16,radius=1,location=hit(x,zu(x)-.035)+Vector((0,.012,0))); g=bpy.context.object; g.scale=(.040,.032,.075*GRIN**.5); bpy.ops.object.shade_smooth(); g.data.materials.append(mat_plain('fang',lin('#fffaf0'),.25,.6)); TG.append(g)
+        for v in H.data.vertices:
+            if v.co.y<-.2:
+                k=inner(v.co.x,v.co.z)
+                if k>0: v.co.y+=.09+.36*k**.6
+                elif X0<v.co.x<X1 and zl(v.co.x)-.02<v.co.z<zu(v.co.x)+.012: v.co.y+=.03
     def col(c,n): return mix(OLIVE,CREAM,facemask(c)) if c.z<.9 else OLIVE
     def length(c,n):
         l=.55+.95*ss(.55,1.05,abs(c.x))*ss(.35,-.3,c.z)+.35*ss(-.45,-.85,c.z)*ss(-.9,-.3,c.y)
@@ -115,9 +152,10 @@ def build():
     def dens(c,n):
         if min((c-e).length for e in eyes)<ER+.02: return 0
         if min((c-q).length for q in dense[::2])<.022: return 0
+        if c.y<-.1 and GRIN and X0-.02<c.x<X1+.02 and zl(c.x)-.03<c.z<zu(c.x)+.02: return 0
         return 0 if (Vector((c.x*1.0,(c.y-ny)*.8,c.z-nose_z))).length<.115 else 1
     furry(H,col,length,dens,(0,.15,-.62),.34,5200,1)
-    parts=[H]
+    parts=[H]+([GR]+TG if GRIN else [])
     # глаза
     em=bpy.data.materials.new('eye'); em.use_nodes=True; n=em.node_tree; b=n.nodes['Principled BSDF']
     tc=n.nodes.new('ShaderNodeTexCoord'); nm=n.nodes.new('ShaderNodeVectorMath'); nm.operation='NORMALIZE'; dt=n.nodes.new('ShaderNodeVectorMath'); dt.operation='DOT_PRODUCT'; dt.inputs[1].default_value=(0,-1,0)
@@ -160,6 +198,7 @@ def build():
         for bp,q in zip(sp.bezier_points,P): bp.co=q; bp.handle_left_type=bp.handle_right_type='AUTO'
         o=link(bpy.data.objects.new('m',cu)); cu.materials.append(mat_plain('mouth',lin('#2b1d17'),.6)); parts.append(o)
     wire(M,.017); wire(line,.012)
+    if GRIN: wire(LOW,.014)
     # уши
     pink=lin('#e8a58f')
     for s in (-1,1):
@@ -301,6 +340,9 @@ def objbox(k,pad):
             w=o.matrix_world@Vector(c); P+= [w+Vector((a,0,b)) for a in(-pad,pad) for b in(-pad,pad)]
     return pxbox(P)
 want=A.get('layers',list(GRP))
+if 'grin' in want:   # тот же кадр, вырезан вокруг рта
+    only('head'); P=[root.matrix_world@Vector((x,y,z)) for x in(-.80,.84) for y in(-.9,-.5) for z in(-.17,-1.22)]
+    b=pxbox(P); info['grin']=b; shot(f"{OUT}/grin-{A['name']}.png",b); json.dump(info,open(f'{OUT}/grin.json','w')); sys.exit()
 for k in want:
     if k=='eyes': continue
     only(k); b=objbox(k,.32 if k!='tail' else .45); info[k]=b; shot(f'{OUT}/{POSE}-{k}.png',b)

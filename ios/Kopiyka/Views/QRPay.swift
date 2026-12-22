@@ -141,6 +141,9 @@ struct QRPayView: View {
     @State private var otp = ""
     @State private var error: String?
     @State private var left = 0
+    @State private var smile = false
+    @State private var asked: API.Challenge?   // 3-D Secure waits until the smile screen has closed
+    @State private var faceID = Biometrics.kind == .faceID
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
@@ -167,6 +170,9 @@ struct QRPayView: View {
             .sheet(item: $challenge) { c in
                 PaymentConfirmSheet(challengeId: c.challengeId, amount: inv?.amount ?? 0, recipient: inv.map { "Roma · \($0.name)" } ?? "",
                                     demoOtp: c.demoOtp, onToken: { t in challenge = nil; await pay(tds: t, skipBiometrics: true) }) { challenge = nil }
+            }
+            .fullScreenCover(isPresented: $smile, onDismiss: { if let a = asked { asked = nil; challenge = a } }) {
+                SmilePayView(amount: inv?.amount ?? 0, name: inv?.name ?? "") { await pay(tds: nil, smiled: true); return inv?.status == "paid" }
             }
             .sensoryFeedback(.success, trigger: inv?.status == "paid")
             .sensoryFeedback(.error, trigger: inv?.status == "declined")
@@ -218,15 +224,27 @@ struct QRPayView: View {
                 if let me, me.balance < q.amount {
                     Text(Tx("Бракує коштів на рахунку.", "Not enough on the account.", "Недостаточно средств.")).font(Theme.ui(style: .footnote)).foregroundStyle(Theme.alert)
                 }
-                Button { Task { await pay(tds: nil) } } label: {
-                    HStack(spacing: 8) {
-                        if step == .paying { ProgressView().tint(Theme.onAccent) } else if model.biometricsEnabled { Image(systemName: Biometrics.symbol) }
-                        Text(step == .paying ? Tx("Авторизація…", "Authorising…", "Авторизация…") : "\(L("Підтвердити").s) · \(Format.short(q.amount))")
+                if faceID {
+                    Button { smile = true } label: {
+                        Label(Tx("Сплатити усмішкою", "Pay with a smile", "Оплатить улыбкой"), systemImage: "faceid")
                     }
-                    .frame(maxWidth: .infinity)
+                    .buttonStyle(InkButton())
+                    .disabled(step == .paying)
+                    Button(Tx("Без усмішки", "No smile", "Без улыбки")) { Task { await pay(tds: nil) } }
+                        .font(Theme.ui(style: .subheadline, .semibold)).foregroundStyle(Theme.ink2)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .disabled(step == .paying)
+                } else {
+                    Button { Task { await pay(tds: nil) } } label: {
+                        HStack(spacing: 8) {
+                            if step == .paying { ProgressView().tint(Theme.onAccent) } else if model.biometricsEnabled { Image(systemName: Biometrics.symbol) }
+                            Text(step == .paying ? Tx("Авторизація…", "Authorising…", "Авторизация…") : "\(L("Підтвердити").s) · \(Format.short(q.amount))")
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(InkButton())
+                    .disabled(step == .paying)
                 }
-                .buttonStyle(InkButton())
-                .disabled(step == .paying)
                 if let error { Text(error).font(Theme.ui(style: .footnote)).foregroundStyle(Theme.alert) }
                 HStack {
                     if q.sca { Label("3-D Secure", systemImage: "lock.shield").font(Theme.ui(style: .caption1)).foregroundStyle(.secondary) }
@@ -312,18 +330,20 @@ struct QRPayView: View {
         }
     }
 
-    private func pay(tds: String?, skipBiometrics: Bool = false) async {
+    /// `smiled`: Face ID has already said yes on the smile screen.
+    private func pay(tds: String?, skipBiometrics: Bool = false, smiled: Bool = false) async {
         guard let q = inv else { return }
         error = nil
         // Face ID before money leaves, when the client turned it on for the bank
-        if model.biometricsEnabled && !skipBiometrics && Biometrics.kind != .none {
+        if model.biometricsEnabled && !skipBiometrics && !smiled && Biometrics.kind != .none {
             guard await Biometrics.unlock(reason: "\(L("Підтвердити").s) · \(Format.short(q.amount)) · \(q.name)") else { return }
         }
         step = .paying
         do {
             let r = try await model.api.qrConfirm(code, cardId: me?.cardId, tds: tds)
             if r.outcome == "sca_required" {
-                challenge = try await model.api.challenge(amount: q.amount, recipient: "Roma · \(q.name)")
+                let c = try await model.api.challenge(amount: q.amount, recipient: "Roma · \(q.name)")
+                if smiled { asked = c } else { challenge = c }
                 step = .review
                 return
             }

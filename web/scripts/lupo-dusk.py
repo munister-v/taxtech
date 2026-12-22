@@ -7,12 +7,20 @@ here = os.path.join(os.path.dirname(__file__), '..', 'src', 'landing')
 box = {k: [float(x) for x in v.split(',')] for k, v in re.findall(r"(\w+):\s*\[([^\]]+)\]", open(os.path.join(here, 'lupoBoxes.ts')).read())}
 os.makedirs(os.path.join(here, 'lupo', 'dusk'), exist_ok=True)
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
-RIM = {'head': 1.0, 'tail': 1.15, 'arm': .9, 'body': .5, 'eyes': 0, 'grip': .35, 'coin': .5, 'cover': .6}
+RIM = {'grin0': 1.0, 'grin1': 1.0, 'grin2': 1.0, 'head': 1.0, 'tail': 1.15, 'arm': .9, 'body': .5, 'eyes': 0, 'grip': .35, 'coin': .5, 'cover': .6}
 for name, rim in RIM.items():
-    im = Image.open(os.path.join(here, 'lupo', name + '.webp')).convert('RGBA'); w, h = im.size
+    part = None
+    if name.startswith('grin'):
+        sheet = Image.open(os.path.join(here, 'lupo', 'grin.webp')).convert('RGBA'); gh = sheet.height // 3; i = int(name[4:])
+        part = sheet.crop((0, i * gh, sheet.width, (i + 1) * gh)); im = Image.open(os.path.join(here, 'lupo', 'head.webp')).convert('RGBA')
+        k1 = im.width / box['head'][2]; at = (round((box['grin'][0] - box['head'][0]) * k1), round((box['grin'][1] - box['head'][1]) * k1))
+        big_ = Image.new('RGBA', (max(im.width, at[0] + part.width), max(im.height, at[1] + part.height))); big_.paste(im, (0, 0)); big_.alpha_composite(part, at); im = big_
+    else: im = Image.open(os.path.join(here, 'lupo', name + '.webp')).convert('RGBA')
+    w, h = im.size
     a = np.asarray(im).astype(np.float32) / 255; al = a[..., 3]; lin = a[..., :3] ** 2.2
     tiles = 18 if name == 'eyes' else 1
-    l, t, bw, bh = box.get(name, [52, 58, 16, 8])
+    l, t, bw, bh = box.get('head' if part else name, [52, 58, 16, 8])
+    if part: bw, bh = w / k1, h / k1
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     gx = (l + bw * xx / w) / 100; gy = (t + bh * ((yy % (h / tiles)) / (h / tiles))) / 100
     # shade: the sky above, the face kept readable, the street light from below
@@ -38,5 +46,11 @@ for name, rim in RIM.items():
         out += (edge * fur * rim)[..., None] * np.array([.86, .92, .78], np.float32) * .42
     out = np.clip(out, 0, 1) ** (1 / 2.2)
     res = Image.fromarray((np.dstack([out, al]) * 255 + .5).astype(np.uint8), 'RGBA')
+    if part:
+        res = res.crop((*at, at[0] + part.width, at[1] + gh)); res.putalpha(part.getchannel('A'))
+        if i == 0: strip = Image.new('RGBA', (part.width, gh * 3))
+        strip.paste(res, (0, i * gh))
+        if i < 2: continue
+        name, res = 'grin', strip
     res.save(os.path.join(here, 'lupo', 'dusk', name + '.webp'), quality=88, method=6)
     print(name, os.path.getsize(os.path.join(here, 'lupo', 'dusk', name + '.webp')) // 1024, 'KB')

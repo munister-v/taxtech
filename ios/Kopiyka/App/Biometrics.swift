@@ -33,9 +33,9 @@ enum Biometrics {
     }
 
     /// true - власника впізнано; скасування чи збій - false, тоді лишається PIN.
-    static func unlock(reason: String) async -> Bool {
+    static func unlock(reason: String, cancel: String = L("Ввести PIN").s) async -> Bool {
         let context = LAContext()
-        context.localizedCancelTitle = L("Ввести PIN").s
+        context.localizedCancelTitle = cancel
         return (try? await context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason)) ?? false
     }
 }

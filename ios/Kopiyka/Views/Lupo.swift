@@ -8,6 +8,8 @@ struct LupoView: View {
     /// Лапи на очах: пароль або PIN.
     var hide = false
     var joy = false
+    /// Сміється з відкритим ротом: оплата усмішкою.
+    var grin = false
     /// Погляд, який диктує екран (поле вводу); nil - дивиться сам.
     var look: Gaze?
 
@@ -24,8 +26,10 @@ struct LupoView: View {
     @State private var sway = false
     @State private var wave = false
     @State private var smiling = false
+    /// Кадр рота: -1 закритий, далі ширше.
+    @State private var mouth = -1
 
-    private var happy: Bool { joy || smiling }
+    private var happy: Bool { joy || smiling || grin }
     private var tile: Int { hide ? 7 : happy ? 17 : lid ?? (look ?? gaze).tile }
 
     var body: some View {
@@ -37,6 +41,12 @@ struct LupoView: View {
                 ZStack(alignment: .topLeading) {
                     layer("head", LupoBox.head, s)
                     eyes(s)
+                    if LupoArt.mouth.indices.contains(mouth) {
+                        Image(uiImage: LupoArt.mouth[mouth]).resizable()
+                            .frame(width: LupoBox.grin.width * s, height: LupoBox.grin.height * s)
+                            .offset(x: LupoBox.grin.minX * s, y: LupoBox.grin.minY * s)
+                            .transaction { $0.animation = nil }
+                    }
                 }
                 .frame(width: s, height: s, alignment: .topLeading)
                 .rotationEffect(.degrees(happy ? -3 : Double((look ?? gaze).x) * 1.2), anchor: LupoBox.headPivot)
@@ -60,6 +70,14 @@ struct LupoView: View {
         .aspectRatio(1, contentMode: .fit)
         .accessibilityHidden(true)
         .task { await live() }
+        .task(id: grin) {
+            let to = grin ? LupoArt.mouth.count - 1 : -1
+            guard !reduce else { mouth = to; return }
+            while mouth != to {
+                mouth += mouth < to ? 1 : -1
+                guard await pause(0.055) else { return }
+            }
+        }
     }
 
     private func layer(_ name: String, _ box: CGRect, _ s: CGFloat, turn: Double = 0, about: UnitPoint = .center) -> some View {
@@ -132,6 +150,15 @@ struct LupoView: View {
         guard let strip = image("eyes").cgImage else { return [] }
         let h = strip.height / 18
         return (0..<18).compactMap { strip.cropping(to: CGRect(x: 0, y: $0 * h, width: strip.width, height: h)).map { UIImage(cgImage: $0) } }
+    }()
+}
+
+/// Рот: три кадри від усмішки до сміху, лежать поверх закритого.
+extension LupoArt {
+    static let mouth: [UIImage] = {
+        guard let strip = image("grin").cgImage else { return [] }
+        let h = strip.height / 3
+        return (0..<3).compactMap { strip.cropping(to: CGRect(x: 0, y: $0 * h, width: strip.width, height: h)).map { UIImage(cgImage: $0) } }
     }()
 }
 

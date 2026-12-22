@@ -16,6 +16,8 @@ import headD from './lupo/dusk/head.webp';
 import eyesD from './lupo/dusk/eyes.webp';
 import coinD from './lupo/dusk/coin.webp';
 import coverD from './lupo/dusk/cover.webp';
+import grinD from './lupo/dusk/grin.webp';
+import laugh from './lupo/laugh.webp';
 
 const ART = { tail, arm, body, coin, cover };
 const DUSK: Partial<typeof ART> = { tail: tailD, arm: armD, body: bodyD, coin: coinD, cover: coverD };
@@ -24,15 +26,23 @@ const DUSK: Partial<typeof ART> = { tail: tailD, arm: armD, body: bodyD, coin: c
 // wave and look around on plain CSS transforms. He smiles when you reach for the main button or touch him, and he puts
 // his paws over his eyes while a password is typed (hide). Every layer is placed by its box inside one square frame.
 
-const W = 5, H = 3, HALF = 15, SHUT = 16, JOY = 17, TILES = 18;
+const W = 5, H = 3, HALF = 15, SHUT = 16, JOY = 17, TILES = 18, GRINS = 3;
 const place = (k: keyof typeof BOX): React.CSSProperties => { const [l, t, w, h] = BOX[k]; return { left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%` }; };
 
-export default function Lupo({ pose, hide = false, dusk = false, className = '' }: { pose: 'card' | 'coin' | 'bust'; hide?: boolean; dusk?: boolean; className?: string }) {
+/** `grin`: he can laugh with his mouth open, the screen says when; `lit` turns the light on over the evening set. The pictures load only where they are asked for. */
+export default function Lupo({ pose, hide = false, dusk = false, grin, lit = false, className = '' }: { pose: 'card' | 'coin' | 'bust'; hide?: boolean; dusk?: boolean; grin?: boolean; lit?: boolean; className?: string }) {
   const box = useRef<HTMLDivElement | null>(null);
   const [eye, setEye] = useState(7);   // the middle tile: looking at you
   const [joy, setJoy] = useState(false);
   const [head, setHead] = useState(false);   // no eyes hanging in the air before the head has loaded
   const gaze = useRef(7);
+  const [mouth, setMouth] = useState(-1);   // -1 shut, then wider and wider
+  useEffect(() => {
+    if (grin === undefined) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setMouth(grin ? GRINS - 1 : -1); return; }
+    const id = window.setInterval(() => setMouth(m => { const to = grin ? GRINS - 1 : -1; if (m === to) { window.clearInterval(id); return m; } return m + (grin ? 1 : -1); }), 55);
+    return () => window.clearInterval(id);
+  }, [grin]);
 
   useEffect(() => {
     const el = box.current;
@@ -81,13 +91,16 @@ export default function Lupo({ pose, hide = false, dusk = false, className = '' 
 
   const load = pose === 'card' ? 'eager' : 'lazy';
   const img = (k: keyof typeof ART) => <img src={(dusk && DUSK[k]) || ART[k]} alt="" loading={load} decoding="async" draggable={false} />;
+  const light = (src: string) => grin !== undefined && <img className="lupo-lit" src={src} alt="" loading="lazy" decoding="async" draggable={false} />;
   return (
-    <div ref={box} className={`lupo lupo-${pose}${joy ? ' joy' : ''}${hide ? ' hide' : ''} ${className}`} aria-hidden="true">
-      <div className="lupo-l lupo-tail" style={{ ...place('tail'), transformOrigin: PIVOT.tail }}>{img('tail')}</div>
-      <div className="lupo-l" style={place(pose === 'coin' ? 'coin' : 'body')}>{img(pose === 'coin' ? 'coin' : 'body')}</div>
+    <div ref={box} className={`lupo lupo-${pose}${joy || grin ? ' joy' : ''}${grin ? ' grin' : ''}${lit ? ' lit' : ''}${hide ? ' hide' : ''} ${className}`} aria-hidden="true">
+      <div className="lupo-l lupo-tail" style={{ ...place('tail'), transformOrigin: PIVOT.tail }}>{img('tail')}{light(tail)}</div>
+      <div className="lupo-l" style={place(pose === 'coin' ? 'coin' : 'body')}>{img(pose === 'coin' ? 'coin' : 'body')}{pose !== 'coin' && light(body)}</div>
       <div className="lupo-head" style={{ transformOrigin: PIVOT.head }}>
         <div className="lupo-l" style={place('head')}><img src={dusk ? headD : headPic} alt="" loading={load} decoding="async" draggable={false} ref={n => { if (n?.complete && n.naturalWidth) setHead(true); }} onLoad={() => setHead(true)} /></div>
-        {head && <div className="lupo-l lupo-eyes" style={{ ...place('eyes'), ...(dusk ? { backgroundImage: `url(${eyesD})` } : null), backgroundPosition: `0 ${(joy && !hide ? JOY : eye) / (TILES - 1) * 100}%` }} />}
+        {head && <div className="lupo-l lupo-eyes" style={{ ...place('eyes'), ...(dusk ? { backgroundImage: `url(${eyesD})` } : null), backgroundPosition: `0 ${((joy || grin) && !hide ? JOY : eye) / (TILES - 1) * 100}%` }} />}
+        {head && grin !== undefined && <div className="lupo-l lupo-grin" style={{ ...place('grin'), backgroundImage: `url(${grinD})`, backgroundPosition: `0 ${Math.max(0, mouth) / (GRINS - 1) * 100}%`, opacity: mouth < 0 ? 0 : 1 }} />}
+        {grin !== undefined && <div className="lupo-l" style={place('laugh')}>{light(laugh)}</div>}
       </div>
       {pose === 'card' && <div className="lupo-l lupo-arm" style={{ ...place('arm'), transformOrigin: PIVOT.arm }}>{img('arm')}</div>}
       {pose === 'bust' && <div className="lupo-l lupo-cover" style={place('cover')}>{img('cover')}</div>}
