@@ -538,3 +538,44 @@
   .ld-calc .ld-terms button { min-width: 0; padding: 0 1px; font-size: 14px; }
 }
 @media (max-width: 350px) { .ld-calc .ld-terms button { font-size: 12.5px; } }
+
+/* ── The flight over Rome (flight/Flight.tsx): a long section with a pinned stage ── */
+.ld-fly { position: relative; height: 520svh; margin-top: calc(-68px - env(safe-area-inset-top, 0px)); background: var(--y); color: #fff; }
+.ld-fly-in { position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: hidden; background: #0a0d0d; }
+.ld-fly canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s; }
+.ld-fly canvas.on { opacity: 1; }
+.ld-fly-in > picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ld-fly-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,8,8,.55) 0, rgba(5,8,8,0) 22%); pointer-events: none; }
+.ld-fly .ld-hero-box { height: 100%; padding-top: calc(68px + env(safe-area-inset-top, 0px)); pointer-events: none; }
+.ld-fly .ld-hero-text > * { pointer-events: auto; }
+.ld-fly h1 { text-shadow: 0 2px 40px rgba(5,8,8,.6); }
+@media (min-width: 1600px) { .ld-fly .ld-lupo { width: min(118%, 780px, calc(100svh - 230px)); } }
+.ld-fly-wolf { display: grid; align-items: end; will-change: transform; transform-origin: 50% 60%; }
+.ld-fly-roma { position: absolute; left: var(--gut); right: var(--gut); bottom: clamp(36px, 8svh, 88px); display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 14px 40px; }
+.ld-fly-roma h2 { grid-column: 1 / -1; font-size: clamp(64px, 13vw, 216px); line-height: .84; }
+.ld-fly-roma::before { content: ""; position: absolute; z-index: -1; left: calc(var(--gut) * -1); right: calc(var(--gut) * -1); bottom: -90px; height: 72svh; background: linear-gradient(0deg, rgba(5,8,8,.82), rgba(5,8,8,.42) 45%, rgba(5,8,8,0)); pointer-events: none; }
+.ld-fly-roma p { max-width: 34em; text-wrap: balance; font-size: 20px; color: #eceade; }
+.ld-fly-roma .ld-btn { min-height: 56px; padding: 0 32px; font-size: 18px; }
+.ld-fly-paid { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.ld-fly-paid > div { position: absolute; left: 0; bottom: 0; padding: 0 0 clamp(90px, 16svh, 170px) 22px; border-left: 1px solid var(--y); white-space: nowrap; text-shadow: 0 1px 24px rgba(4,7,6,.9); }
+.ld-fly-paid b { display: block; font-size: clamp(38px, 5.2vw, 84px); font-weight: 600; line-height: .95; letter-spacing: -.035em; }
+.ld-fly-paid b i { font-style: normal; font-weight: 500; font-size: .42em; letter-spacing: 0; color: var(--y); }
+.ld-fly-paid small { display: block; margin-top: 10px; font-size: 20px; color: #fff; }
+.ld-fly-light { position: absolute; inset: 0; background: var(--y); }
+.ld-fly-city { position: absolute; left: 0; top: calc(420svh * .47); width: 1px; height: 60svh; pointer-events: none; }
+.ld-fly :focus-visible { outline-color: #fff; }
+@media (max-width: 767px) {
+  .ld-fly { height: 440svh; margin-top: calc(-58px - env(safe-area-inset-top, 0px)); }
+  .ld-fly .ld-hero-box { grid-template-rows: auto minmax(0,1fr); padding-top: calc(58px + env(safe-area-inset-top, 0px)); }
+  .ld-fly-city { top: calc(340svh * .47); }
+  .ld-fly-roma { grid-template-columns: minmax(0,1fr); justify-items: start; left: 16px; right: 16px; }
+  .ld-fly-roma p { font-size: 17px; }
+  .ld-fly-paid small { font-size: 15px; }
+}
+
+/* what stands in front of the model: a matte black card in the same low light, a quiet header */
+.ld-lupo::before { display: none; }
+.ld-deck > .ld-face { background: linear-gradient(155deg, #23272a 0, #121517 46%, #08090a 100%) !important; box-shadow: 0 40px 80px -16px rgba(0,0,0,.9), inset 0 1px 0 rgba(222,230,205,.42), inset 1px 0 0 rgba(222,230,205,.16); }
+.ld-deck .ld-mark { color: var(--y); }
+.ld-deck .ld-chip { filter: grayscale(1) brightness(.92); }
+.ld-top:not(.solid) { background: linear-gradient(180deg, rgba(5,8,8,.72), rgba(5,8,8,0)); -webkit-backdrop-filter: none; backdrop-filter: none; }

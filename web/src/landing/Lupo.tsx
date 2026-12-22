@@ -8,8 +8,15 @@ import body from './lupo/body.webp';
 import coin from './lupo/coin.webp';
 import cover from './lupo/cover.webp';
 import headPic from './lupo/head.webp';
+// the same layers in evening light (scripts/lupo-dusk.py): the hero stands over Rome after sunset
+import tailD from './lupo/dusk/tail.webp';
+import armD from './lupo/dusk/arm.webp';
+import bodyD from './lupo/dusk/body.webp';
+import headD from './lupo/dusk/head.webp';
+import eyesD from './lupo/dusk/eyes.webp';
 
 const ART = { tail, arm, body, coin, cover };
+const DUSK: Partial<typeof ART> = { tail: tailD, arm: armD, body: bodyD };
 
 // Lupo, the bank's wolf cub. He is a paper puppet of rendered layers (tail, body, head, eyes, paw), so he can sway,
 // wave and look around on plain CSS transforms. He smiles when you reach for the main button or touch him, and he puts
@@ -18,7 +25,7 @@ const ART = { tail, arm, body, coin, cover };
 const W = 5, H = 3, HALF = 15, SHUT = 16, JOY = 17, TILES = 18;
 const place = (k: keyof typeof BOX): React.CSSProperties => { const [l, t, w, h] = BOX[k]; return { left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%` }; };
 
-export default function Lupo({ pose, hide = false, className = '' }: { pose: 'card' | 'coin' | 'bust'; hide?: boolean; className?: string }) {
+export default function Lupo({ pose, hide = false, dusk = false, className = '' }: { pose: 'card' | 'coin' | 'bust'; hide?: boolean; dusk?: boolean; className?: string }) {
   const box = useRef<HTMLDivElement | null>(null);
   const [eye, setEye] = useState(7);   // the middle tile: looking at you
   const [joy, setJoy] = useState(false);
@@ -71,14 +78,14 @@ export default function Lupo({ pose, hide = false, className = '' }: { pose: 'ca
   }, [pose]);
 
   const load = pose === 'card' ? 'eager' : 'lazy';
-  const img = (k: keyof typeof ART) => <img src={ART[k]} alt="" loading={load} decoding="async" draggable={false} />;
+  const img = (k: keyof typeof ART) => <img src={(dusk && DUSK[k]) || ART[k]} alt="" loading={load} decoding="async" draggable={false} />;
   return (
     <div ref={box} className={`lupo lupo-${pose}${joy ? ' joy' : ''}${hide ? ' hide' : ''} ${className}`} aria-hidden="true">
       <div className="lupo-l lupo-tail" style={{ ...place('tail'), transformOrigin: PIVOT.tail }}>{img('tail')}</div>
       <div className="lupo-l" style={place(pose === 'coin' ? 'coin' : 'body')}>{img(pose === 'coin' ? 'coin' : 'body')}</div>
       <div className="lupo-head" style={{ transformOrigin: PIVOT.head }}>
-        <div className="lupo-l" style={place('head')}><img src={headPic} alt="" loading={load} decoding="async" draggable={false} ref={n => { if (n?.complete && n.naturalWidth) setHead(true); }} onLoad={() => setHead(true)} /></div>
-        {head && <div className="lupo-l lupo-eyes" style={{ ...place('eyes'), backgroundPosition: `0 ${(joy && !hide ? JOY : eye) / (TILES - 1) * 100}%` }} />}
+        <div className="lupo-l" style={place('head')}><img src={dusk ? headD : headPic} alt="" loading={load} decoding="async" draggable={false} ref={n => { if (n?.complete && n.naturalWidth) setHead(true); }} onLoad={() => setHead(true)} /></div>
+        {head && <div className="lupo-l lupo-eyes" style={{ ...place('eyes'), ...(dusk ? { backgroundImage: `url(${eyesD})` } : null), backgroundPosition: `0 ${(joy && !hide ? JOY : eye) / (TILES - 1) * 100}%` }} />}
       </div>
       {pose === 'card' && <div className="lupo-l lupo-arm" style={{ ...place('arm'), transformOrigin: PIVOT.arm }}>{img('arm')}</div>}
       {pose === 'bust' && <div className="lupo-l lupo-cover" style={place('cover')}>{img('cover')}</div>}

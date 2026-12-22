@@ -4,7 +4,8 @@ import { FAQ } from '../landingFaq';
 import { LandingLangContext, LANDING_LANGS, initialLandingLang, landingText, saveLandingLang, type LandingLang } from '../landingLang';
 import QrRome from '../QrRome';
 import Lupo from './Lupo';
-import grip from './lupo/grip.webp';
+import Flight, { canFly } from './flight/Flight';
+import grip from './lupo/dusk/grip.webp';
 import colosseum from './photo/colosseum.webp';
 import colosseumM from './photo/colosseum-m.webp';
 import pantheon from './photo/pantheon.webp';
@@ -81,25 +82,6 @@ function useTilt<E extends HTMLElement>(max = 8) {
   return ref;
 }
 
-/** Counts up to `to` once, when first drawn; reduced motion shows the figure at once. */
-function useCount(to: number, ms = 1400, delay = 500) {
-  const [v, setV] = useState(() => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? to : 0));
-  useEffect(() => {
-    if (v === to) return;
-    let raf = 0, t0 = 0;
-    const step = (now: number) => {
-      if (!t0) t0 = now;
-      const k = Math.min(1, Math.max(0, (now - t0) / ms));
-      setV(to * (1 - Math.pow(1 - k, 3)));
-      if (k < 1) raf = requestAnimationFrame(step);
-    };
-    const start = window.setTimeout(() => { raf = requestAnimationFrame(step); }, delay);
-    const done = window.setTimeout(() => { cancelAnimationFrame(raf); setV(to); }, delay + ms + 200);   // a background tab gets no frames
-    return () => { window.clearTimeout(start); window.clearTimeout(done); cancelAnimationFrame(raf); };
-  }, [to]);
-  return v;
-}
-
 /** A transfer being confirmed, on a loop: the code types itself in, the button is pressed, done. */
 function Secure({ t }: { t: T }) {
   return (
@@ -118,20 +100,14 @@ function Secure({ t }: { t: T }) {
   );
 }
 
-/** The hero's picture: Lupo behind a real card, the balance and a payment that has just arrived. */
-function Stage({ t }: { t: T }) {
+/** The hero's picture: Lupo in the dark behind a black card. */
+function Stage() {
   const tilt = useTilt<HTMLDivElement>(7);
-  const bal = useCount(23930);
   return (
     <div className="ld-stage" ref={tilt} aria-hidden="true">
       <div className="ld-lupo">
-        <Lupo pose="card" />
-        <div className="ld-deck"><Face f={FACES[0]} className="d1" /><img className="ld-grip" src={grip} alt="" draggable={false} /></div>
-      </div>
-      <div className="ld-float ld-bal"><small>{t('Баланс', 'Balance')}</small><b>{money(bal)} <i>TAX</i></b></div>
-      <div className="ld-float ld-toast">
-        <span className="ld-toast-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 7L7 17M7 9v8h8" /></svg></span>
-        <span><b>+250,00 TAX</b><small>{t('Від Марко', 'From Marco')}</small></span>
+        <Lupo pose="card" dusk />
+        <div className="ld-deck"><Face f={FACES[6]} className="d1" /><img className="ld-grip" src={grip} alt="" draggable={false} /></div>
       </div>
     </div>
   );
@@ -209,6 +185,7 @@ function Questions({ t, lang }: { t: T; lang: LandingLang }) {
 export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login' | 'register' | 'app') => void; authed?: boolean }) {
   const [lang, setLang] = useState<LandingLang>(initialLandingLang);
   const [menu, setMenu] = useState(false);
+  const [fly, setFly] = useState(canFly);
   const root = useRef<HTMLDivElement | null>(null);
   const t: T = (uk, en) => landingText(lang, uk, en);
   const join = () => onAuth(authed ? 'app' : 'register');
@@ -221,7 +198,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
   }, []);
   useEffect(() => {
     const meta = document.querySelector('meta[name=theme-color]'), was = meta?.getAttribute('content') ?? '', bg = document.body.style.background;
-    meta?.setAttribute('content', '#2c3424'); document.body.style.background = '#f4f3ec';
+    meta?.setAttribute('content', '#141a24'); document.body.style.background = '#f4f3ec';
     return () => { meta?.setAttribute('content', was); document.body.style.background = bg; };
   }, []);
   useEffect(() => {
@@ -247,7 +224,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
     }, { root: box, rootMargin: '-40% 0px -55% 0px' });
     els.forEach(el => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [fly]);
   useEffect(() => {
     const box = root.current;
     if (!box || !('IntersectionObserver' in window)) return;
@@ -268,7 +245,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
     if (hero) watch.observe(hero);
     if (foot) watch.observe(foot);
     return () => { seen?.disconnect(); watch.disconnect(); box.classList.remove('ld-anim'); };
-  }, []);
+  }, [fly]);
   useEffect(() => {
     if (!menu) return;
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); };
@@ -286,13 +263,15 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
     ? <button type="button" className="ld-btn main sm" onClick={() => onAuth('app')}>{t('Кабінет', 'My account')}</button>
     : <><button type="button" className="ld-btn dark sm" onClick={() => onAuth('login')}>{t('Увійти', 'Sign in')}</button><button type="button" className="ld-btn main sm ld-wide" onClick={join}>{t('Відкрити рахунок', 'Open an account')}</button></>;
 
-  const services: [string, string, string][] = [
-    ['#cards', t('Картки', 'Cards'), t('14 дизайнів', '14 designs')],
-    ['#deposit', t('Депозити', 'Deposits'), t('до 14%', 'up to 14%')],
-    ['#loan', t('Кредити', 'Loans'), t('від 18%', 'from 18%')],
-    ['#apps', t('Перекази', 'Transfers'), t('0 TAX комісії', 'no fee')],
-    ['#qr', t('Оплата за QR', 'Pay by QR'), t('у Римі', 'in Rome')],
-  ];
+  const hello = (
+    <>
+      <h1>{t('Рахунок і картка за хвилину', 'An account and a card in a minute')}</h1>
+      <div className="ld-go">
+        <button type="button" className="ld-btn main" onClick={join}>{authed ? t('Кабінет', 'My account') : t('Відкрити рахунок', 'Open an account')}</button>
+        <a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="168" height="56" /></a>
+      </div>
+    </>
+  );
   const safety: [keyof typeof ICONS, string, string][] = [
     ['code', '3-D Secure', t('Переказ підтверджується кодом або на iPhone.', 'A transfer is confirmed by a code or on your iPhone.')],
     ['face', 'Face ID', t('Вхід без пароля на телефоні й комп’ютері.', 'Sign in without a password on a phone or a computer.')],
@@ -316,25 +295,15 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
         </header>
 
         <main>
-          <section id="top" className="ld-hero">
-            <picture className="ld-photo" aria-hidden="true">
-              <source media="(max-width: 767px)" srcSet={colosseumM} />
-              <img src={colosseum} alt="" width="2000" height="1334" decoding="async" fetchPriority="high" />
-            </picture>
-            <div className="ld-hero-box">
-              <div className="ld-hero-text">
-                <h1>{t('Рахунок і картка за хвилину', 'An account and a card in a minute')}</h1>
-                <div className="ld-go">
-                  <button type="button" className="ld-btn main" onClick={join}>{authed ? t('Кабінет', 'My account') : t('Відкрити рахунок', 'Open an account')}</button>
-                  <a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="168" height="56" /></a>
-                </div>
-              </div>
-              <Stage t={t} />
-            </div>
-            <nav className="ld-services" aria-label={t('Послуги', 'Services')}>
-              {services.map(([h, name, sub]) => <a key={h} href={h}><small>{name}</small><b>{sub}</b></a>)}
-            </nav>
-          </section>
+          {fly ? <Flight t={t} box={root} onFail={() => setFly(false)} lupo={<Stage />}>{hello}</Flight> : (
+            <section id="top" className="ld-hero">
+              <picture className="ld-photo" aria-hidden="true">
+                <source media="(max-width: 767px)" srcSet={colosseumM} />
+                <img src={colosseum} alt="" width="2000" height="1334" decoding="async" fetchPriority="high" />
+              </picture>
+              <div className="ld-hero-box"><div className="ld-hero-text">{hello}</div><Stage /></div>
+            </section>
+          )}
 
           <Cards t={t} onOpen={join} />
 
@@ -368,7 +337,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
 
           <QrRome t={t} />
 
-          <section id="city" className="ld-bleed">
+          {!fly && <section id="city" className="ld-bleed">
               <div className="ld-city">
                 <picture>
                   <source media="(max-width: 767px)" srcSet="/landing/roma-live-m.webp" />
@@ -380,7 +349,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
                   <a className="ld-btn main" href="/roma">{t('Відкрити карту', 'Open the map')}</a>
                 </div>
               </div>
-          </section>
+          </section>}
 
           <Questions t={t} lang={lang} />
 

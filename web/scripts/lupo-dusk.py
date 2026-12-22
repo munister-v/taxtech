@@ -1,0 +1,40 @@
+# Relights Lupo's layers for the evening city of the landing: low key, one soft light, a pale rim along the
+# fur, and the lime of the eyes left glowing. Reads src/landing/lupo, writes src/landing/lupo/dusk.   python3 scripts/lupo-dusk.py
+import re, os
+import numpy as np
+from PIL import Image, ImageFilter
+here = os.path.join(os.path.dirname(__file__), '..', 'src', 'landing')
+box = {k: [float(x) for x in v.split(',')] for k, v in re.findall(r"(\w+):\s*\[([^\]]+)\]", open(os.path.join(here, 'lupoBoxes.ts')).read())}
+os.makedirs(os.path.join(here, 'lupo', 'dusk'), exist_ok=True)
+ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+RIM = {'head': 1.0, 'tail': 1.15, 'arm': .9, 'body': .5, 'eyes': 0, 'grip': .35}
+for name, rim in RIM.items():
+    im = Image.open(os.path.join(here, 'lupo', name + '.webp')).convert('RGBA'); w, h = im.size
+    a = np.asarray(im).astype(np.float32) / 255; al = a[..., 3]; lin = a[..., :3] ** 2.2
+    tiles = 18 if name == 'eyes' else 1
+    l, t, bw, bh = box.get(name, [52, 58, 16, 8])
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    gx = (l + bw * xx / w) / 100; gy = (t + bh * ((yy % (h / tiles)) / (h / tiles))) / 100
+    # shade: the sky above, the face kept readable, the street light from below
+    face = np.exp(-(((gx - .47) / .26) ** 2 + ((gy - .42) / .26) ** 2))
+    low = ss(.42, .95, gy)
+    lum0 = lin @ np.array([.25, .67, .08], np.float32)
+    lime = np.clip((np.minimum(lin[..., 0], lin[..., 1]) - lin[..., 2]) / (lin[..., 1] + 1e-3) - .45, 0, .4) / .4 * (name == 'eyes') * ss(.10, .25, lin[..., 1])   # the irises keep their own light
+    grey = lum0[..., None] * np.array([.97, 1.0, .93], np.float32)
+    base = lin * .34 + grey * .66                                     # nearly monochrome fur
+    side_ = ss(.72, .30, gx) * .75 + .25                             # one soft light from the left
+    k = (.045 + .20 * face * side_ + .055 * low)
+    out = base * k[..., None] + lin * lime[..., None] * 1.0
+    if rim:
+        px = w / bw            # layer pixels in one percent of the frame
+        pad = 40; big = Image.new('L', (w + pad * 2, h + pad * 2)); big.paste(im.getchannel('A'), (pad, pad))
+        bl = lambda r: np.asarray(big.filter(ImageFilter.GaussianBlur(r * px))).astype(np.float32)[pad:-pad, pad:-pad] / 255
+        b1, b2 = bl(.75), bl(2.0); gyy, gxx = np.gradient(b2); n = np.hypot(gxx, gyy) + 1e-5
+        side = np.clip((gxx * .55 + gyy * .83) / n, -1, 1)          # the inward normal: positive where the edge looks up or left
+        edge = ss(1.0, .42, b1) * ss(-.25, .75, side) * 1.25 + ss(1.0, .5, b2) * ss(0, .9, side) * .28
+        lum = lin.mean(-1); fur = .55 + 1.1 * np.sqrt(np.clip(lum, 0, 1))
+        out += (edge * fur * rim)[..., None] * np.array([.86, .92, .78], np.float32) * .42
+    out = np.clip(out, 0, 1) ** (1 / 2.2)
+    res = Image.fromarray((np.dstack([out, al]) * 255 + .5).astype(np.uint8), 'RGBA')
+    res.save(os.path.join(here, 'lupo', 'dusk', name + '.webp'), quality=88, method=6)
+    print(name, os.path.getsize(os.path.join(here, 'lupo', 'dusk', name + '.webp')) // 1024, 'KB')

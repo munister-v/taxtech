@@ -7,7 +7,7 @@ import { brotliCompressSync, gzipSync, constants } from 'node:zlib';
 const dir = new URL('../../server/frontend/assets/', import.meta.url).pathname;
 let before = 0, after = 0;
 for (const name of readdirSync(dir)) {
-  if (!/\.(js|css|svg|json)$/.test(name)) continue;
+  if (!/\.(js|css|svg|json|bin)$/.test(name)) continue;
   const file = join(dir, name), buf = readFileSync(file);
   if (statSync(file).size < 1024) continue;
   const br = brotliCompressSync(buf, { params: { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_SIZE_HINT]: buf.length } });
