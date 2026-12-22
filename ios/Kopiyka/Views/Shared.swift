@@ -204,7 +204,9 @@ struct RootView: View {
             if model.signedIn && model.bankUnlocked && !showConsent && !splash { await PushCenter.shared.enable() }
         }
         // торкання пуша «Підтвердіть платіж»: аркуш із Face ID поверх будь-якого екрана
-        .sheet(item: Binding(get: { model.signedIn ? model.pushApproval : nil }, set: { model.pushApproval = $0 })) { a in
+        .sheet(item: Binding(get: { approvalReady ? model.pushApproval : nil },
+                             // банк зачинився під відкритим аркушем: запит не губиться, а чекає на PIN
+                             set: { if approvalReady { model.pushApproval = $0 } })) { a in
             PaymentConfirmSheet(challengeId: a.challengeId, amount: a.amount, recipient: a.recipient) { model.pushApproval = nil }
         }
         .sheet(item: $invoice) { p in
@@ -222,6 +224,11 @@ extension RootView {
         } else {
             model.showToast(L("У буфері немає посилання на оплату").s, symbol: "doc.on.clipboard")
         }
+    }
+
+    /// Без Face ID власника на аркуші ніхто не перевіряє, тож запит чекає, доки банк відімкнуть PIN-кодом.
+    private var approvalReady: Bool {
+        model.signedIn && pinKnown && (!pinRequired || model.bankUnlocked || Biometrics.kind != .none)
     }
 
     func showInvoiceIfReady() {

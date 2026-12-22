@@ -58,6 +58,8 @@ struct PushApproval: Identifiable, Equatable {
 final class PushCenter: NSObject, UNUserNotificationCenterDelegate {
     static let shared = PushCenter()
     weak var model: AppModel?
+    /// Запит із пуша, який відкрив закритий застосунок: чекає, доки з'явиться модель.
+    private var waiting: PushApproval?
 
     static let confirmCategory = "TDS_CONFIRM"
     static let approveAction = "TDS_APPROVE"
@@ -74,6 +76,7 @@ final class PushCenter: NSObject, UNUserNotificationCenterDelegate {
 
     func start(_ model: AppModel) {
         self.model = model
+        if let waiting { model.pushApproval = waiting; self.waiting = nil }
         #if DEBUG && targetEnvironment(simulator)
         // SIMCTL_CHILD_KOPIYKA_PUSH_APPROVAL=<challenge_id>: як торкання пуша «Підтвердіть платіж»
         // "new" - спершу створити справжній виклик від імені того, хто увійшов
@@ -89,6 +92,12 @@ final class PushCenter: NSObject, UNUserNotificationCenterDelegate {
             }
         }
         #endif
+        listen()
+    }
+
+    /// Делегат має стояти ще до кінця запуску: інакше торкання пуша, яке відкрило закритий застосунок, губиться.
+    /// Удруге кличе `start`: після зміни мови кнопки підписано наново.
+    func listen() {
         let center = UNUserNotificationCenter.current()
         center.delegate = self
         // «Підтвердити» вимагає розблокованого телефона: Face ID чи код пристрою спитає сама система
@@ -138,39 +147,54 @@ final class PushCenter: NSObject, UNUserNotificationCenterDelegate {
 
     // MARK: UNUserNotificationCenterDelegate
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async
-        -> UNNotificationPresentationOptions {
-        [.banner, .sound, .list]
+    // Обидва методи - з completionHandler: async-форма завершується у фоновому потоці, і UIKit закриває застосунок.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound, .list])
     }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
         let info = response.notification.request.content.userInfo
         let action = response.actionIdentifier
-        guard let id = info["challenge_id"] as? String else { return }
         let amount = (info["amount"] as? Double) ?? (info["amount"] as? NSNumber)?.doubleValue ?? 0
         let recipient = info["recipient"] as? String ?? ""
-        await handle(action: action, approval: PushApproval(challengeId: id, amount: amount, recipient: recipient))
+        let approval = (info["challenge_id"] as? String).map { PushApproval(challengeId: $0, amount: amount, recipient: recipient) }
+        nonisolated(unsafe) let done = completionHandler
+        Task { @MainActor in
+            if let approval { await self.handle(action: action, approval: approval) }
+            done()
+        }
     }
 
     private func handle(action: String, approval: PushApproval) async {
-        guard let model else { return }
+        // кнопка в пуші може розбудити застосунок без екрана: моделі ще немає, а відповісти серверу треба
+        let api = model?.api ?? AppModel.savedAPI
         switch action {
         case Self.approveAction:
             // система вже перевірила власника (authenticationRequired)
-            if (try? await model.api.tdsApprove(approval.challengeId)) != nil {
-                model.showToast(L("Платіж підтверджено").s, symbol: "checkmark.shield.fill")
+            if (try? await api.tdsApprove(approval.challengeId)) != nil {
+                model?.showToast(L("Платіж підтверджено").s, symbol: "checkmark.shield.fill")
             }
         case Self.declineAction:
-            try? await model.api.tdsDecline(approval.challengeId)
-        default:
+            try? await api.tdsDecline(approval.challengeId)
+        case UNNotificationDefaultActionIdentifier:
             // торкання самого сповіщення: застосунок показує аркуш підтвердження
-            model.pushApproval = approval
+            if let model { model.pushApproval = approval } else { waiting = approval }
+        default:
+            break
         }
     }
 }
 
-/// Делегат застосунку: лише для токена APNs.
+/// Делегат застосунку: токен APNs і торкання пушів від самого запуску.
 final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        PushCenter.shared.listen()
+        return true
+    }
+
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         MainActor.assumeIsolated { PushCenter.shared.didRegister(deviceToken) }
     }

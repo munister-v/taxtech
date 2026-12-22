@@ -84,13 +84,20 @@ final class AppModel {
         let dir = URL.applicationSupportDirectory.appending(path: "EdgeRouter")
         let provider = contextProvider
         router = EdgeRouter(directory: dir) { await provider.snapshot() }
-        let saved = UserDefaults.standard.string(forKey: "serverURL").flatMap(URL.init(string:))
-        serverURL = saved.flatMap { Self.reachable($0) ? $0 : nil } ?? Self.defaultServer
+        serverURL = Self.savedServer
         #if DEBUG
         // simctl launch з SIMCTL_CHILD_KOPIYKA_SIGNED_OUT=1: застосунок як без входу (токен у Keychain лишається)
         if ProcessInfo.processInfo.environment["KOPIYKA_SIGNED_OUT"] == "1" { token = nil }
         #endif
     }
+
+    private static var savedServer: URL {
+        let saved = UserDefaults.standard.string(forKey: "serverURL").flatMap(URL.init(string:))
+        return saved.flatMap { reachable($0) ? $0 : nil } ?? defaultServer
+    }
+
+    /// Банк того, хто увійшов, коли моделі немає: пуш розбудив застосунок без екрана.
+    static var savedAPI: API { API(baseURL: savedServer, token: Keychain.read("sandboxToken")) }
 
     /// Чи має сенс збережена адреса. На телефоні localhost, 127.0.0.1 і Mac у домашній мережі (.local)
     /// лишилися від старих збірок: телефон шукав би сервер сам у собі.
