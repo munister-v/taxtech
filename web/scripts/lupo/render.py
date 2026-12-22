@@ -73,7 +73,7 @@ def furry(o,col,length,dens,comb,L,count,seed=1,clump=.35,kids=70):
     ps.vertex_group_length='len'; ps.vertex_group_density='den'
     s.child_type='INTERPOLATED'; s.rendered_child_count=int(kids); s.child_percent=2; s.clump_factor=clump; s.clump_shape=-.2
     s.roughness_1=.02; s.roughness_1_size=.6; s.roughness_2=.045; s.roughness_2_size=.8; s.roughness_endpoint=.035; s.child_length=1; s.child_length_threshold=.0
-    s.material=2; s.root_radius=.55; s.tip_radius=.08; s.radius_scale=.0085; s.render_step=4; s.display_step=3
+    s.material=2; s.root_radius=.55; s.tip_radius=.08; s.radius_scale=A.get('hair',.0085); s.render_step=4; s.display_step=3
     return o
 # ── голова ──
 T=Matrix.Identity(4)
@@ -89,7 +89,7 @@ def facemask(c):
     m=ss(brow+.07,brow-.07,z+noise.noise(c*6)*.05)*front
     side=ss(.98,.78,x-.10*ss(.1,-.6,z))
     return max(0,min(1,m*max(side,ss(-.1,-.45,z))))
-GRP={}; EYES=[]; LIDS=[]
+GRP={}; EYES=[]; LIDS=[]; SHUT=[]; ARCS={'blink':[],'happy':[]}
 def build():
     H=head()
     dg=bpy.context.evaluated_depsgraph_get()
@@ -139,6 +139,17 @@ def build():
             if up: L.matrix_world=Matrix.Translation(c)@Matrix.Rotation(brow,4,'Y')@Matrix.Rotation(math.radians(-lid),4,'X')
             else: L.matrix_world=Matrix.Translation(c)@Matrix.Rotation(-brow*.5,4,'Y')@Matrix.Rotation(math.radians(180+A.get('low',56)),4,'X')
             parts.append(L)
+    cr=mat_plain('shut',lin('#f3ead2'),.75); lash=mat_plain('lash',lin('#2b2a1c'),.5)
+    for s,c in zip((-1,1),eyes):
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=64,ring_count=40,radius=ER*1.03,location=c); o=bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(cr); SHUT.append(o); parts.append(o)
+        for kind in ARCS:
+            P=[]
+            for i in range(9):
+                t=(i-4)/4; az=t*math.radians(52); el=math.radians(-26+20*t*t if kind=='blink' else 14-30*t*t); R=ER*1.05
+                P.append(c+Vector((R*math.sin(az)*math.cos(el),-R*math.cos(az)*math.cos(el),R*math.sin(el))))
+            cu=bpy.data.curves.new('m','CURVE'); cu.dimensions='3D'; cu.bevel_depth=.022; cu.bevel_resolution=6; cu.use_fill_caps=True; sp=cu.splines.new('BEZIER'); sp.bezier_points.add(8)
+            for bp,q in zip(sp.bezier_points,P): bp.co=q; bp.handle_left_type=bp.handle_right_type='AUTO'
+            a=link(bpy.data.objects.new('m',cu)); cu.materials.append(lash); ARCS[kind].append(a); parts.append(a)
     # нос — ромб из знака
     bpy.ops.mesh.primitive_cube_add(size=1); N=bpy.context.object; N.rotation_euler=(0,math.radians(45),0); bpy.ops.object.transform_apply(rotation=True)
     N.scale=(.245,.17,.195); N.location=(0,ny-.03,nose_z); bpy.ops.object.transform_apply(location=False,scale=True)
@@ -215,15 +226,19 @@ if POSE=='hero':
     arms.append(limb('hold',[(.46,.1,-1.22),(.80,-.05,-1.5),(.78,-.45,-1.62)],[.2,.185,.17],[],(.78,-.45,-1.62),22)); GRP['body']+=[arms[-1],U]
 if POSE=='coin':
     for s in (-1,1): arms.append(limb('c%d'%s,[(s*.46,.1,-1.2),(s*.95,-.15,-1.5),(s*.86,-.66,-1.62)],[.2,.185,.17],paw((s*.80,-.80,-1.62),(-s*.75,-.45,.1),(0,-.05,1),1.0),(s*.86,-.66,-1.62),30+s))
+if POSE=='hide':
+    GRP['cover']=[]
+    for s_ in (-1,1):
+        w=Vector((s_*.60,-1.28,-.40)); d=Vector((-s_*.20,0,1)).normalized(); sd=Vector((s_*d.z,0,-s_*d.x))
+        GRP['cover'].append(limb('cv%d'%s_,[(s_*.95,-.95,-1.75),(s_*.80,-1.2,-1.05),tuple(w)],[.23,.22,.21],paw(w+d*.20,d,sd,1.52),w,60+s_))
 grip=None
 if layer=='grip':
-    pr=[]
+    pr=[((0,.05,.06),(.40,.20,.21),(0,0,0)),((-.18,.03,.04),(.22,.19,.20),(0,0,0)),((.18,.03,.04),(.22,.19,.20),(0,0,0))]
     for k in range(4):
-        x=(k-1.5)*.225
-        for j in range(8):
-            t=j/7; an=t*math.pi*.92; pr.append(((x*(1+.05*t),.02-.16*math.sin(an),.10*math.cos(an)+(-.15*t)-.05*abs(k-1.5)),(.105-.008*abs(k-1.5),)*3,(0,0,0)))
-    grip=blob('grip',pr,vox=.022,smooth=4)
-    furry(grip,lambda c,n:mix(DARK,OLIVE,.35),lambda c,n:.16,lambda c,n:1,(0,0,-.6),.26,1500,41,.3,60)
+        x=(k-1.5)*.205; dz=.035*abs(k-1.5)
+        pr+=[((x,-.10,-.06+dz),(.098,.13,.15),(0,0,0)),((x,-.13,-.17+dz),(.092,.12,.115),(0,0,0))]
+    grip=blob('grip',pr,vox=.022,smooth=3)
+    furry(grip,lambda c,n:mix(DARK,OLIVE,.30),lambda c,n:.17,lambda c,n:1,(0,0,-.6),.26,1500,41,.3,60)
 n1=set(S.objects)
 # ── хвост ──
 tp=[(.35,.55,-2.2),(1.05,.62,-2.15),(1.70,.55,-1.62),(1.88,.45,-.92),(1.62,.38,-.30)]
@@ -260,6 +275,7 @@ S.render.image_settings.file_format='PNG'; S.render.image_settings.color_mode='R
 import time
 from bpy_extras.object_utils import world_to_camera_view as wcv
 def shot(path,box=None):
+    if 'eye-' in path and A.get('tiles') and int(path[-6:-4]) not in A['tiles']: return
     t=time.time()
     S.render.use_border=S.render.use_crop_to_border=bool(box)
     if box: S.render.border_min_x,S.render.border_min_y,S.render.border_max_x,S.render.border_max_y=box
@@ -271,7 +287,13 @@ def pxbox(pts):
     return (max(0,f(min(p.x for p in q),0)),max(0,f(min(p.y for p in q),0)),min(1,f(max(p.x for p in q),1)),min(1,f(max(p.y for p in q),1)))
 allo=[o for o in S.objects if o.type in('MESH','CURVE')]; info={}
 def only(k):
-    for o in allo: o.hide_render=o not in GRP[k]
+    for o in allo:
+        o.hide_render=o not in GRP[k]; o.visible_camera=True
+        for m in o.modifiers:
+            if m.type=='PARTICLE_SYSTEM': m.show_render=o in GRP[k]
+    if k in('body','cover') or k=='tail':
+        for o in GRP['head'] if k!='tail' else GRP['body']: o.hide_render=False; o.visible_camera=False
+    for o in SHUT+ARCS['blink']+ARCS['happy']: o.hide_render=True
 def objbox(k,pad):
     P=[]
     for o in GRP[k]:
@@ -285,6 +307,7 @@ for k in want:
 if 'eyes' in want:
     for o in allo:
         if o not in GRP['head']: o.hide_render=True
+    ONLY=A.get('tiles')
     S.cycles.samples=max(12,SPP//2)
     only('head'); P=[root.matrix_world@Vector((sx*EX+dx*.40,EY-.2,EZ+dz*.36)) for sx in(-1,1) for dx in(-1,1) for dz in(-1,1)]
     b=pxbox(P); info['eyes']=b
@@ -297,5 +320,10 @@ if 'eyes' in want:
     for y in (1,0,-1):
         for x in (-1,-.5,0,.5,1): setg(x,y); shot(f'{OUT}/eye-{i:02d}.png',b); i+=1
     setg(0,0)
-    for a,l in ((2,50),(-72,56)): setlid(a,l); shot(f'{OUT}/eye-{i:02d}.png',b); i+=1
-json.dump(info,open(f'{OUT}/{POSE}.json','w'))
+    setlid(2,50); shot(f'{OUT}/eye-{i:02d}.png',b); i+=1; setlid(lid,56)
+    for kind in ('blink','happy'):
+        for o in SHUT: o.hide_render=False
+        for q in ARCS: 
+            for o in ARCS[q]: o.hide_render=q!=kind
+        shot(f'{OUT}/eye-{i:02d}.png',b); i+=1
+json.dump(info,open(f'{OUT}/{POSE}-{want[0]}.json','w'))

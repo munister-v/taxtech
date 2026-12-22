@@ -3,14 +3,16 @@ import { BOX, PIVOT } from './lupoBoxes';
 import './lupo.css';
 
 // Lupo, the bank's wolf cub. He is a paper puppet of rendered layers (tail, body, head, eyes, paw), so he can sway,
-// wave and look around on plain CSS transforms. Every layer is placed by its box inside one square frame.
+// wave and look around on plain CSS transforms. He smiles when you reach for the main button or touch him, and he puts
+// his paws over his eyes while a password is typed (hide). Every layer is placed by its box inside one square frame.
 
-const W = 5, H = 3, HALF = 15, SHUT = 16, TILES = 17;
+const W = 5, H = 3, HALF = 15, SHUT = 16, JOY = 17, TILES = 18;
 const place = (k: keyof typeof BOX): React.CSSProperties => { const [l, t, w, h] = BOX[k]; return { left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%` }; };
 
-export default function Lupo({ pose, className = '' }: { pose: 'card' | 'coin'; className?: string }) {
+export default function Lupo({ pose, hide = false, className = '' }: { pose: 'card' | 'coin' | 'bust'; hide?: boolean; className?: string }) {
   const box = useRef<HTMLDivElement | null>(null);
   const [eye, setEye] = useState(7);   // the middle tile: looking at you
+  const [joy, setJoy] = useState(false);
   const [head, setHead] = useState(false);   // no eyes hanging in the air before the head has loaded
   const gaze = useRef(7);
 
@@ -33,6 +35,13 @@ export default function Lupo({ pose, className = '' }: { pose: 'card' | 'coin'; 
         look(Math.max(-1, Math.min(1, dx / k)), Math.max(-1, Math.min(1, dy / k)));
       });
     };
+    // A smile: over the main button, on a touch, and once when the payment lands in the hero.
+    const smile = (ms: number) => { setJoy(true); later(() => setJoy(false), ms); };
+    const over = (e: PointerEvent) => { if (seen && e.pointerType !== 'touch') setJoy(!!(e.target as Element).closest?.('.ld-go .ld-btn, .ld-btn.main, .cb-btn.main')); };
+    const down = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      if (seen && x > .18 && x < .8 && y > .05 && y < .7) smile(1100);
+    };
     const blink = () => {
       if (seen) { shut = true; setEye(HALF); later(() => setEye(SHUT), 45); later(() => setEye(HALF), 130); later(() => { shut = false; setEye(gaze.current); }, 180); }
       later(blink, 2600 + Math.random() * 3200);
@@ -44,22 +53,26 @@ export default function Lupo({ pose, className = '' }: { pose: 'card' | 'coin'; 
     };
     const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; el.classList.toggle('on', seen); }, { threshold: .15 });
     io.observe(el);
-    later(blink, 1800); later(wander, 3000);
+    later(blink, 3600); later(wander, 4200);
+    if (pose === 'card') later(() => smile(1300), 1900);
     window.addEventListener('pointermove', move, { passive: true });
-    return () => { io.disconnect(); timers.forEach(id => window.clearTimeout(id)); cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); };
-  }, []);
+    window.addEventListener('pointerover', over, { passive: true });
+    window.addEventListener('pointerdown', down, { passive: true });
+    return () => { io.disconnect(); timers.forEach(id => window.clearTimeout(id)); cancelAnimationFrame(raf); window.removeEventListener('pointermove', move); window.removeEventListener('pointerover', over); window.removeEventListener('pointerdown', down); };
+  }, [pose]);
 
   const load = pose === 'card' ? 'eager' : 'lazy';
-  const img = (k: 'tail' | 'arm' | 'body' | 'coin') => <img src={`/landing/lupo/${k}.webp`} alt="" loading={load} decoding="async" draggable={false} />;
+  const img = (k: 'tail' | 'arm' | 'body' | 'coin' | 'cover') => <img src={`/landing/lupo/${k}.webp`} alt="" loading={load} decoding="async" draggable={false} />;
   return (
-    <div ref={box} className={`lupo lupo-${pose} ${className}`} aria-hidden="true">
+    <div ref={box} className={`lupo lupo-${pose}${joy ? ' joy' : ''}${hide ? ' hide' : ''} ${className}`} aria-hidden="true">
       <div className="lupo-l lupo-tail" style={{ ...place('tail'), transformOrigin: PIVOT.tail }}>{img('tail')}</div>
-      <div className="lupo-l" style={place(pose === 'card' ? 'body' : 'coin')}>{img(pose === 'card' ? 'body' : 'coin')}</div>
+      <div className="lupo-l" style={place(pose === 'coin' ? 'coin' : 'body')}>{img(pose === 'coin' ? 'coin' : 'body')}</div>
       <div className="lupo-head" style={{ transformOrigin: PIVOT.head }}>
         <div className="lupo-l" style={place('head')}><img src="/landing/lupo/head.webp" alt="" loading={load} decoding="async" draggable={false} ref={n => { if (n?.complete && n.naturalWidth) setHead(true); }} onLoad={() => setHead(true)} /></div>
-        {head && <div className="lupo-l lupo-eyes" style={{ ...place('eyes'), backgroundPosition: `0 ${eye / (TILES - 1) * 100}%` }} />}
+        {head && <div className="lupo-l lupo-eyes" style={{ ...place('eyes'), backgroundPosition: `0 ${(joy && !hide ? JOY : eye) / (TILES - 1) * 100}%` }} />}
       </div>
       {pose === 'card' && <div className="lupo-l lupo-arm" style={{ ...place('arm'), transformOrigin: PIVOT.arm }}>{img('arm')}</div>}
+      {pose === 'bust' && <div className="lupo-l lupo-cover" style={place('cover')}>{img('cover')}</div>}
     </div>
   );
 }

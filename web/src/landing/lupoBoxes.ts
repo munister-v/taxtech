@@ -1,10 +1,11 @@
-// Where each layer of Lupo sits in his square frame: left, top, width, height in percent. Written by the render script.
+// Where each layer of Lupo sits in his square frame: left, top, width, height in percent. Written by scripts/lupo/pack.py.
 export const BOX = {
-  tail: [48.438, 40.208, 49.375, 51.667],
-  body: [14.688, 56.979, 56.563, 43.021],
-  head: [19.583, 6.875, 56.563, 61.771],
-  arm: [9.479, 45.0, 19.479, 36.875],
-  coin: [20.417, 56.979, 54.062, 43.021],
-  eyes: [26.146, 31.354, 37.917, 19.583],
+  tail: [48.14, 39.435, 49.851, 52.679],
+  body: [14.807, 56.994, 56.25, 43.006],
+  head: [19.643, 6.845, 56.473, 61.83],
+  arm: [9.449, 45.164, 19.494, 36.905],
+  coin: [20.387, 56.994, 54.092, 43.006],
+  cover: [17.857, 30.729, 58.482, 60.64],
+  eyes: [26.116, 31.324, 38.021, 19.568],
 };
-export const PIVOT = { tail: '17.1% 89.1%', arm: '64.7% 74.6%', head: '47.5% 61%' };
+export const PIVOT = { tail: '17.5% 88.9%', arm: '64.8% 74.1%', head: '47.5% 61%' };

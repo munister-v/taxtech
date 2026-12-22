@@ -101,6 +101,7 @@ function useCount(to: number, ms = 1400, delay = 500) {
 function Secure({ t }: { t: T }) {
   return (
     <div className="ld-3ds" data-rv="" aria-hidden="true">
+      <Lupo pose="bust" className="ld-3ds-lupo" />
       <div className="ld-3ds-card">
         <div className="ld-3ds-head"><Mark /><span>TaxTech</span><small>{t('зараз', 'now')}</small></div>
         <b>{t('Підтвердіть переказ', 'Confirm the transfer')}</b>
@@ -154,22 +155,30 @@ function Cards({ t, onOpen }: { t: T; onOpen: () => void }) {
   );
 }
 
-function Calc({ t, lang, id, title, rates, min, max, step, start, go, onOpen, rows }: {
+function Calc({ t, lang, id, title, rates, min, max, step, start, go, onOpen, rows, left }: {
   t: T; lang: LandingLang; id: string; title: string; rates: Record<number, number>; min: number; max: number; step: number; start: number; go: string; onOpen: () => void;
   rows: (n: number, term: number, rate: number) => [string, number][];
+  /** How full the bar is at the part k of the term: a deposit grows, a debt melts. */
+  left: (k: number, term: number, rate: number) => number;
 }) {
   const [n, setN] = useState(start);
   const [term, setTerm] = useState(12);
+  const [main, ...rest] = rows(n, term, rates[term]);
+  const size = .4 + .6 * Math.sqrt((n - min) / (max - min));
   return (
-    <div id={id} className="ld-tile ld-calc" data-rv="">
+    <div id={id} className={`ld-tile ld-calc ${id}`} data-rv="">
       <div className="ld-calc-top"><h3>{title}</h3><b>{rates[term]}%</b></div>
+      <div className="ld-calc-main">
+        <div><span>{main[0]}</span><output>{money(main[1])}<small>TAX</small></output></div>
+        <div className="ld-calc-bars" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ height: `${8 + 92 * size * left((i + 1) / 12, term, rates[term])}%` }} />)}</div>
+      </div>
       <label className="ld-calc-sum"><span>{t('Сума', 'Amount')}</span><output>{group(n)} TAX</output>
         <input type="range" min={min} max={max} step={step} value={n} onChange={e => setN(Number(e.target.value))} style={{ ['--p' as string]: `${(n - min) / (max - min) * 100}%` }} />
       </label>
       <div className="ld-terms" role="group" aria-label={t('Строк', 'Term')}>
         {Object.keys(rates).map(m => <button key={m} type="button" aria-pressed={Number(m) === term} onClick={() => setTerm(Number(m))}>{m} {m === '1' && lang === 'it' ? 'mese' : t('міс.', 'mo.')}</button>)}
       </div>
-      <dl>{rows(n, term, rates[term]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{money(v)} TAX</dd></div>)}</dl>
+      <dl>{rest.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{money(v)} TAX</dd></div>)}</dl>
       <button type="button" className="ld-btn main" onClick={onOpen}>{go}</button>
     </div>
   );
@@ -324,9 +333,9 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
           <section className="ld-sec">
             <div className="ld-wrap ld-two">
               <Calc t={t} lang={lang} id="deposit" title={t('Депозит', 'Deposit')} rates={DEPOSIT} min={500} max={100000} step={500} start={20000} go={t('Відкрити депозит', 'Open a deposit')} onOpen={join}
-                rows={(n, m, r) => { const x = n * r / 100 * m * 30 / 365; return [[t('Дохід', 'Interest'), x], [t('Наприкінці строку', 'At the end of the term'), n + x]]; }} />
+                rows={(n, m, r) => { const x = n * r / 100 * m * 30 / 365; return [[t('Дохід', 'Interest'), x], [t('Наприкінці строку', 'At the end of the term'), n + x]]; }} left={(k, m) => k * Math.sqrt(m / 12)} />
               <Calc t={t} lang={lang} id="loan" title={t('Кредит', 'Loan')} rates={CREDIT} min={1000} max={200000} step={1000} start={30000} go={t('Оформити кредит', 'Get a loan')} onOpen={join}
-                rows={(n, m, r) => { const k = r / 1200, x = n * k * (1 + k) ** m / ((1 + k) ** m - 1); return [[t('Платіж на місяць', 'Monthly payment'), x], [t('Усього до сплати', 'Total to pay'), x * m]]; }} />
+                rows={(n, m, r) => { const k = r / 1200, x = n * k * (1 + k) ** m / ((1 + k) ** m - 1); return [[t('Платіж на місяць', 'Monthly payment'), x], [t('Усього до сплати', 'Total to pay'), x * m]]; }} left={(k, m, r) => { const q = 1 + r / 1200, d = k - 1 / 12; return (q ** m - q ** (m * d)) / (q ** m - 1); }} />
             </div>
           </section>
 

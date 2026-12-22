@@ -7,6 +7,7 @@ import { tr } from '../appI18n';
 import { Field, Icon, Money } from './ui';
 import { readPayLink } from './Receive';
 import { useLight } from './Shell';
+import Lupo from '../landing/Lupo';
 
 async function post<X>(url: string, body: unknown): Promise<X> {
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -23,6 +24,7 @@ export default function Login({ onLogin, initialMode, onBack }: { onLogin: () =>
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [face, setFace] = useState(false);
+  const [typing, setTyping] = useState(false);   // in the password: Lupo covers his eyes until it is shown
   useEffect(() => { window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable().then(setFace).catch(() => {}); }, []);
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const enter = (token?: string) => { if (!token) throw new Error(t('verification_error')); localStorage.setItem('army_bank_token', token); onLogin(); };
@@ -66,7 +68,7 @@ export default function Login({ onLogin, initialMode, onBack }: { onLogin: () =>
           <div className="cb-f">
             <label htmlFor="cb-pass">{t('password_label')}</label>
             <div style={{ position: 'relative' }}>
-              <input id="cb-pass" className="cb-in" style={{ paddingRight: 52 }} type={show ? 'text' : 'password'} autoComplete={reg ? 'new-password' : 'current-password'} required value={f.password} onChange={set('password')} />
+              <input id="cb-pass" className="cb-in" style={{ paddingRight: 52 }} type={show ? 'text' : 'password'} autoComplete={reg ? 'new-password' : 'current-password'} required value={f.password} onChange={set('password')} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} />
               <button type="button" className="cb-ico" style={{ position: 'absolute', right: 0, top: 0 }} aria-pressed={show} aria-label={show ? tr('Сховати пароль', 'Hide the password') : tr('Показати пароль', 'Show the password')} onClick={() => setShow(s => !s)}><Icon n={show ? 'eyeOff' : 'eye'} /></button>
             </div>
           </div>
@@ -77,8 +79,8 @@ export default function Login({ onLogin, initialMode, onBack }: { onLogin: () =>
           {!reg && <button type="button" className="cb-link" style={{ justifySelf: 'center' }} onClick={() => setErr(t('forgot_password_contact_support'))}>{t('forgot_password')}</button>}
         </form>
       </div>
-      <div className="cb-enter-pic" aria-hidden="true" />
-      <EnterSide name={reg ? f.full_name : ''} />
+      <div className="cb-enter-pic" aria-hidden="true"><Lupo pose="bust" hide={typing && !show} className="cb-enter-lupo" /></div>
+      <EnterSide name={reg ? f.full_name : ''} hide={typing && !show} />
       </div>
     </div>
   );
@@ -87,7 +89,7 @@ export default function Login({ onLogin, initialMode, onBack }: { onLogin: () =>
 const ROMA = ['roma-colosseum-night', 'roma-pantheon', 'roma-forum', 'roma-aqueduct'];
 
 /** The right side on a computer: a card that shows the name as it is typed, over a slowly changing Rome. */
-function EnterSide({ name }: { name: string }) {
+function EnterSide({ name, hide }: { name: string; hide: boolean }) {
   const [i, setI] = useState(0);
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -99,12 +101,15 @@ function EnterSide({ name }: { name: string }) {
   const shown = name.trim().toUpperCase().slice(0, 26) || 'TAXTECH';
   return (
     <div className="cb-enter-side" aria-hidden="true">
+      <div className="cb-enter-duo">
+      <Lupo pose="bust" hide={hide} />
       <div className="cb-enter-card">
         {ROMA.map((p, n) => <span key={p} className={`cb-enter-card-pic${n === i ? ' on' : ''}`} style={{ backgroundImage: `url(/cards/${p}.webp)` }} />)}
         <span className="cb-enter-card-logo"><i dangerouslySetInnerHTML={{ __html: markSvg }} />TaxTech</span>
         <svg className="cb-enter-card-chip" viewBox="0 0 44 34"><rect x=".5" y=".5" width="43" height="33" rx="6" fill="#d9b765" stroke="#8a6a24" /><path d="M0 12h14M0 22h14M30 12h14M30 22h14M14 5v24M30 5v24M14 17h16" stroke="#8a6a24" strokeWidth="1" fill="none" /></svg>
         <span className="cb-enter-card-num cb-num">0000 •••• •••• ••••</span>
         <span className="cb-enter-card-end"><span key={shown}>{shown}</span><span className="cb-num">{exp}</span></span>
+      </div>
       </div>
       <ul className="cb-enter-facts">
         <li><b>0 TAX</b>{tr('комісії', 'fee')}</li>

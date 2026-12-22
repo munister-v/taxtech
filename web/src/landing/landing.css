@@ -1,6 +1,6 @@
-/* The signed-out bank. Same paint as cabinet/cabinet.css: light page, white tiles with 4px corners, dark header, yellow accent. */
+/* The signed-out bank. Same paint as cabinet/cabinet.css: light page, white tiles, dark header, lime accent; soft corners everywhere. */
 .ld {
-  --bg: #f4f3ec; --panel: #fffef9; --panel2: #f0efe5; --line: #e3e1d3; --line2: #c9c7b4; --ink: #23291f; --ink2: #4a5243; --mut: #6b7062; --y: #c9da4f; --dark: #2c3424; --r: 4px;
+  --bg: #f4f3ec; --panel: #fffef9; --panel2: #f0efe5; --line: #e3e1d3; --line2: #c9c7b4; --ink: #23291f; --ink2: #4a5243; --mut: #6b7062; --y: #c9da4f; --dark: #2c3424; --r: 14px;
   position: fixed; inset: 0; overflow: hidden auto; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; scroll-padding-top: 76px; color-scheme: light;
   background: var(--bg); color: var(--ink); font-family: "Fira Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; font-size: 17px; line-height: 1.45; -webkit-font-smoothing: antialiased; letter-spacing: 0;
 }
@@ -206,10 +206,12 @@
 .ld-stage { position: relative; display: grid; place-items: center; min-height: 100%; padding: 56px 40px; perspective: 1400px; }
 .ld-lupo { position: relative; width: min(100%, 560px, calc(100svh - 270px)); min-width: 420px; aspect-ratio: 1; margin-top: -44px; }
 .ld-lupo > .lupo { position: absolute; inset: 0; }
+/* the bank's mark, huge and quiet, stands behind him: he looks out of it and his ears and tail break its edge */
+.ld-lupo::before { content: ""; position: absolute; left: 13%; top: 16%; width: 68%; aspect-ratio: 1; border-radius: 21%; background: linear-gradient(135deg, #b4c63c, #c3d44a); transform: rotate(45deg); }
 .ld-deck { position: absolute; left: 16%; top: 65%; width: 64%; aspect-ratio: 1.586; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
 .ld-deck > .ld-face { position: absolute; inset: 0; box-shadow: 0 30px 60px -24px rgba(35,41,31,.55), 0 8px 18px -8px rgba(35,41,31,.35); }
 .ld-deck .d1 { transform: rotate(-3deg); }
-.ld-grip { position: absolute; left: 62%; top: -13%; width: 25%; transform: rotate(-3deg); filter: drop-shadow(0 6px 6px rgba(20,24,16,.45)); }
+.ld-grip { position: absolute; left: 62%; top: -13%; width: 25%; transform: rotate(-3deg); filter: drop-shadow(0 5px 5px rgba(20,24,16,.5)); }
 .ld-float { position: absolute; z-index: 2; display: flex; align-items: center; gap: 10px; border-radius: 16px; background: rgba(255,254,249,.92); box-shadow: 0 18px 40px -18px rgba(35,41,31,.45), 0 2px 6px rgba(35,41,31,.08); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .ld-bal { left: 0; bottom: 12%; display: grid; gap: 0; padding: 12px 18px; }
 .ld-bal small { font-size: 13px; color: var(--mut); }
@@ -292,16 +294,17 @@
 
 /* the last call before the footer: dark band, a fan of cards */
 .ld-end-sec { padding-bottom: 0; }
-.ld-end { position: relative; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: 32px; min-height: 392px; padding: 56px 64px; border-radius: 28px; background: var(--dark); color: #fff; overflow: hidden; }
+.ld-end { position: relative; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: 32px; min-height: 392px; padding: 56px 64px; border-radius: 28px; background: var(--dark); color: #fff; }
 .ld-end-text .ld-go { max-width: 420px; }
-.ld-end::before { content: ""; position: absolute; right: -120px; top: -160px; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(201,218,79,.32), rgba(201,218,79,0) 68%); pointer-events: none; }
+.ld-end::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle 420px at 78% 62%, rgba(201,218,79,.42), rgba(201,218,79,0) 72%); pointer-events: none; }
 .ld-end h2 { margin: 0 0 26px; font-size: clamp(32px, 4vw, 52px); line-height: 1.05; letter-spacing: -.02em; color: #fff; }
 .ld-end-text { position: relative; z-index: 1; }
-.ld-end-lupo { position: absolute !important; right: 5%; bottom: -3%; width: min(400px, 42%); }
+/* his ears stand over the edge of the block */
+.ld-end-lupo { position: absolute !important; right: 4%; bottom: 0; width: min(470px, 44%); }
 @media (max-width: 767px) {
   .ld-end { grid-template-columns: minmax(0,1fr); gap: 8px; min-height: 0; padding: 32px 22px 8px; border-radius: 24px; text-align: left; }
   .ld-end h2 { font-size: 32px; margin-bottom: 20px; }
-  .ld-end-lupo { position: relative !important; right: auto; bottom: auto; width: min(300px, 100%); margin: 0 auto -9px; }
+  .ld-end-lupo { position: relative !important; right: auto; bottom: auto; width: min(300px, 100%); margin: 0 auto -8px; }
 }
 
 /* header: the section in view */
@@ -310,8 +313,10 @@
 /* security: the list on the left, a transfer being confirmed on the right */
 .ld-safe { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap: 40px; align-items: center; }
 .ld-safe .ld-safety { grid-template-columns: 1fr 1fr; }
-.ld-3ds { position: relative; display: grid; place-items: center; min-height: 420px; border-radius: 28px; background: var(--y); overflow: hidden; }
+.ld-3ds { position: relative; display: grid; place-items: center; min-height: 560px; padding-top: 172px; border-radius: 28px; background: var(--y); overflow: hidden; }
 .ld-3ds::before { content: ""; position: absolute; inset: auto -30% -55% -30%; height: 80%; border-radius: 50%; background: radial-gradient(closest-side, rgba(44,52,36,.18), rgba(44,52,36,0)); }
+/* he sits behind the request and shuts his eyes while the code is typed */
+.ld-3ds-lupo { position: absolute !important; left: 50%; top: 18px; width: 300px; margin-left: -146px; }
 .ld-3ds-card { position: relative; width: min(320px, 86%); padding: 20px 20px 18px; border-radius: 24px; background: var(--panel); box-shadow: 0 30px 60px -28px rgba(35,41,31,.55), 0 8px 18px -10px rgba(35,41,31,.25); overflow: hidden; }
 .ld-3ds-head { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
 .ld-3ds-head .ld-mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--dark); color: var(--y); }
@@ -337,6 +342,8 @@
 .ld-3ds.in .ld-3ds-code i:nth-child(3) span { animation: ld-dig3 7s infinite; }
 .ld-3ds.in .ld-3ds-code i:nth-child(4) span { animation: ld-dig4 7s infinite; }
 .ld-3ds.in .ld-3ds-code i { animation: ld-box 7s infinite; }
+@media (prefers-reduced-motion: no-preference) { .ld-3ds.in .lupo-cover { animation: ld-cover 7s infinite; } }
+@keyframes ld-cover { 0%, 5% { opacity: 0; transform: translateY(62%); } 6% { opacity: 1; } 10%, 40% { opacity: 1; transform: none; } 45% { opacity: 1; } 46%, 100% { opacity: 0; transform: translateY(62%); } }
 .ld-3ds.in .ld-3ds-btns .ok { animation: ld-press 7s infinite; }
 .ld-3ds.in .ld-3ds-done { animation: ld-done 7s infinite; }
 .ld-3ds.in .ld-3ds-done svg { animation: ld-tick 7s infinite; }
@@ -382,4 +389,72 @@
 }
 @media (min-width: 768px) and (max-width: 1100px) {
   .ld-services { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+
+/* one set of corners and shadows for the whole page */
+.ld h2 { font-size: clamp(30px, 3.5vw, 44px); line-height: 1.08; letter-spacing: -.015em; }
+.ld-tile { border: 0; border-radius: 24px; box-shadow: 0 1px 2px rgba(35,41,31,.05), 0 18px 40px -26px rgba(35,41,31,.35); }
+.ld-btn.sm { border-radius: 12px; }
+.ld-picks span { border-radius: 10px; }
+.ld-face { border-radius: 22px; }
+.ld-deck .ld-face { border-radius: 18px; }
+.ld-safety li > svg { box-sizing: content-box; padding: 10px; border-radius: 50%; background: #eef0d9; }
+#city { margin-bottom: 0; }
+#faq { margin-top: 0; }
+.ld-faq { align-items: start; }
+
+/* deposit in lime, loan in olive: the figure people came for is the largest thing on the tile */
+.ld-calc { gap: 22px; align-content: start; }
+.ld-calc.deposit { background: var(--y); }
+.ld-calc.loan { background: var(--dark); color: #fff; }
+.ld-calc-top { align-items: center; }
+.ld-calc-top b { padding: 8px 14px; border-radius: 99px; background: var(--dark); color: var(--y); font-size: 20px; font-variant-numeric: tabular-nums; }
+.ld-calc.loan .ld-calc-top b { background: var(--y); color: var(--dark); }
+.ld-calc-main { display: grid; grid-template-columns: minmax(0,1fr) 150px; gap: 20px; align-items: end; min-height: 112px; }
+.ld-calc-main span { display: block; margin-bottom: 4px; }
+.ld-calc-main output { display: block; font-size: clamp(34px, 3.6vw, 50px); line-height: 1.05; letter-spacing: -.02em; white-space: nowrap; }
+.ld-calc-main small { margin-left: 8px; font-size: 16px; letter-spacing: 0; opacity: .7; }
+.ld-calc-bars { display: flex; align-items: flex-end; gap: 4px; height: 104px; }
+.ld-calc-bars i { flex: 1; min-height: 6px; border-radius: 4px; background: var(--dark); transition: height .35s cubic-bezier(.2,.8,.2,1); }
+.ld-calc.loan .ld-calc-bars i { background: var(--y); }
+.ld-calc.deposit .ld-calc-sum > span, .ld-calc.deposit dt { color: #414a2c; }
+.ld-calc.loan .ld-calc-sum > span, .ld-calc.loan dt, .ld-calc.loan .ld-calc-main span { color: #c7ccb9; }
+.ld-calc.deposit { --line2: rgba(44,52,36,.28); --line: rgba(44,52,36,.18); }
+.ld-calc.loan { --line2: rgba(255,255,255,.28); --line: rgba(255,255,255,.16); }
+.ld-calc.loan input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--y) var(--p), var(--line2) var(--p)); }
+.ld-calc.loan input[type=range]::-moz-range-track { background: linear-gradient(90deg, var(--y) var(--p), var(--line2) var(--p)); }
+.ld-calc.deposit input[type=range]::-webkit-slider-thumb { background: #fffef9; }
+.ld-calc.deposit input[type=range]::-moz-range-thumb { background: #fffef9; }
+.ld-calc .ld-terms { gap: 4px; padding: 4px; border: 0; border-radius: 14px; background: rgba(44,52,36,.12); }
+.ld-calc.loan .ld-terms { background: rgba(255,255,255,.1); }
+.ld-calc .ld-terms button { min-height: 44px; border: 0; border-radius: 10px; }
+.ld-calc .ld-terms button:hover { background: rgba(44,52,36,.1); }
+.ld-calc.loan .ld-terms button:hover { background: rgba(255,255,255,.1); }
+.ld-calc .ld-terms button[aria-pressed=true] { background: var(--dark); color: #fff; }
+.ld-calc.loan .ld-terms button[aria-pressed=true] { background: var(--y); color: var(--dark); }
+.ld-calc.loan :focus-visible { outline-color: #fff; }
+.ld-calc dl > div { padding: 14px 0 0; }
+.ld-calc.deposit .ld-btn { border-color: var(--dark); background: var(--dark); color: #fff; }
+.ld-calc.deposit .ld-btn:hover { background: #1f251a; }
+
+/* the bank on two screens */
+.ld-screens .web { aspect-ratio: 1906 / 1200; object-fit: cover; object-position: 0 0; box-shadow: 0 30px 70px -40px rgba(35,41,31,.7); }
+.ld-screens .ios { position: absolute; filter: drop-shadow(0 24px 30px rgba(35,41,31,.35)); }
+
+@media (max-width: 767px) {
+  .ld-calc-main { grid-template-columns: minmax(0,1fr) 92px; gap: 12px; min-height: 92px; }
+  .ld-calc-bars { gap: 3px; height: 84px; }
+  .ld-calc-main output { font-size: 32px; }
+  .ld-tile { border-radius: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .ld-calc-bars i { transition: none; } }
+.ld-3ds { padding-bottom: 32px; }
+@media (max-width: 767px) { .ld-3ds { padding-top: 158px; padding-bottom: 24px; } .ld-3ds-lupo { top: 10px; } }
+@media (min-width: 768px) and (max-width: 1080px) {
+  .ld-calc { padding: 26px 24px; }
+  .ld-calc-main { grid-template-columns: minmax(0,1fr) 76px; gap: 10px; }
+  .ld-calc-bars { gap: 2px; height: 80px; }
+  .ld-calc-main output { font-size: 31px; }
+  .ld-calc .ld-terms { gap: 0; }
+  .ld-calc .ld-terms button { min-width: 0; padding: 0 1px; font-size: 13px; }
 }
