@@ -5,10 +5,12 @@ import { LandingLangContext, LANDING_LANGS, initialLandingLang, landingText, sav
 import QrRome from '../QrRome';
 import Lupo from './Lupo';
 import grip from './lupo/grip.webp';
+import colosseum from './photo/colosseum.webp';
+import colosseumM from './photo/colosseum-m.webp';
+import pantheon from './photo/pantheon.webp';
 import './landing.css';
 
-// The signed-out page of the bank. It looks like the bank inside: light page, white tiles, dark header, yellow as the
-// accent. Rates, terms and formulas are the ones of server/backend/services (deposit, credit, fx).
+// The signed-out page of the bank: Rome edge to edge, large type, one idea per screen; lime is the accent. Rates, terms and formulas are the ones of server/backend/services (deposit, credit, fx).
 
 type T = (uk: string, en: string) => string;
 const APP_STORE = 'https://apps.apple.com/ua/app/tax-tech-digital-finance-lab/id6830268604';
@@ -131,7 +133,6 @@ function Stage({ t }: { t: T }) {
         <span className="ld-toast-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17 7L7 17M7 9v8h8" /></svg></span>
         <span><b>+250,00 TAX</b><small>{t('Від Марко', 'From Marco')}</small></span>
       </div>
-      <div className="ld-float ld-pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>3-D Secure</div>
     </div>
   );
 }
@@ -141,16 +142,16 @@ function Cards({ t, onOpen }: { t: T; onOpen: () => void }) {
   const f = FACES[at];
   const tilt = useTilt<HTMLDivElement>(9);
   return (
-    <section id="cards" className="ld-sec">
-      <div className="ld-wrap ld-cards">
-        <div className="ld-tilt" ref={tilt} data-rv=""><Face key={f.id} f={f} className="ld-swap" /></div>
+    <section id="cards" className="ld-cards">
+      <div className="ld-cards-top">
         <div data-rv="">
           <h2>{t('Картка з Римом', 'Rome on your card')}</h2>
-          <div className="ld-picks" role="group" aria-label={t('Дизайн картки', 'Card design')}>
-            {FACES.map((x, i) => <button key={x.id} type="button" aria-pressed={i === at} onClick={() => setAt(i)}><span style={paint(x)} /><small>{t(x.uk, x.en)}</small></button>)}
-          </div>
-          <button type="button" className="ld-btn main" onClick={onOpen}>{t('Випустити картку', 'Get a card')}</button>
+          <button type="button" className="ld-btn ink" onClick={onOpen}>{t('Випустити картку', 'Get a card')}</button>
         </div>
+        <div className="ld-tilt" ref={tilt} data-rv=""><Face key={f.id} f={f} className="ld-swap" /></div>
+      </div>
+      <div className="ld-picks" role="group" aria-label={t('Дизайн картки', 'Card design')}>
+        {FACES.map((x, i) => <button key={x.id} type="button" aria-pressed={i === at} onClick={() => setAt(i)}><span style={paint(x)} /><small>{t(x.uk, x.en)}</small></button>)}
       </div>
     </section>
   );
@@ -167,7 +168,7 @@ function Calc({ t, lang, id, title, rates, min, max, step, start, go, onOpen, ro
   const [main, ...rest] = rows(n, term, rates[term]);
   const size = .4 + .6 * Math.sqrt((n - min) / (max - min));
   return (
-    <div id={id} className={`ld-tile ld-calc ${id}`} data-rv="">
+    <div id={id} className={`ld-calc ${id}`}>
       <div className="ld-calc-top"><h3>{title}</h3><b>{rates[term]}%</b></div>
       <div className="ld-calc-main">
         <div><span>{main[0]}</span><output>{money(main[1])}<small>TAX</small></output></div>
@@ -195,6 +196,11 @@ function Questions({ t, lang }: { t: T; lang: LandingLang }) {
           <div className="ld-topics" role="group" aria-label={t('Питання', 'Questions')}>{FAQ.map((g, i) => <button key={g.title.en} type="button" aria-pressed={i === at} onClick={() => setAt(i)}>{g.title[lang]}</button>)}</div>
         </div>
         <div key={at}>{FAQ[at].items.map((x, i) => <details key={x.q.en} open={i === 0}><summary>{x.q[lang]}</summary><p>{x.a[lang]}</p></details>)}</div>
+        <a className="ld-story" href="/blog/how-i-built-my-own-bank">
+          <img src="/landing/taxtech-general.webp" alt="" width="160" height="160" loading="lazy" decoding="async" />
+          <span><b>How I Built My Own Bank</b><small>{t('В’ячеслав Муністер', 'Viacheslav Munister')}</small></span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </a>
       </div>
     </section>
   );
@@ -226,6 +232,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
   }, [lang]);
   // Blocks rise in as they scroll into view; the phone gets a sticky «Open an account» once the hero is gone.
   const [bar, setBar] = useState(false);
+  const [past, setPast] = useState(false);   // the header is glass over the photograph and solid below it
   const [at, setAt] = useState('');
   // The section in view is marked in the header menu.
   useEffect(() => {
@@ -256,6 +263,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
     const watch = new IntersectionObserver(es => {
       es.forEach(e => { if (e.target === hero) state.hero = e.isIntersecting; else state.foot = e.isIntersecting; });
       setBar(!state.hero && !state.foot);
+      setPast(!state.hero);
     }, { root: box, threshold: 0 });
     if (hero) watch.observe(hero);
     if (foot) watch.observe(foot);
@@ -278,13 +286,12 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
     ? <button type="button" className="ld-btn main sm" onClick={() => onAuth('app')}>{t('Кабінет', 'My account')}</button>
     : <><button type="button" className="ld-btn dark sm" onClick={() => onAuth('login')}>{t('Увійти', 'Sign in')}</button><button type="button" className="ld-btn main sm ld-wide" onClick={join}>{t('Відкрити рахунок', 'Open an account')}</button></>;
 
-  const services: [string, keyof typeof ICONS, string, string][] = [
-    ['#cards', 'card', t('Картки', 'Cards'), t('14 дизайнів', '14 designs')],
-    ['#deposit', 'deposit', t('Депозити', 'Deposits'), t('до 14%', 'up to 14%')],
-    ['#loan', 'loan', t('Кредити', 'Loans'), t('від 18%', 'from 18%')],
-    ['#apps', 'send', t('Перекази', 'Transfers'), t('0 TAX комісії', 'no fee')],
-    ['#qr', 'qr', t('Оплата за QR', 'Pay by QR'), t('у Римі', 'in Rome')],
-    ['#safety', 'shield', t('Безпека', 'Security'), 'Face ID · 3-D Secure'],
+  const services: [string, string, string][] = [
+    ['#cards', t('Картки', 'Cards'), t('14 дизайнів', '14 designs')],
+    ['#deposit', t('Депозити', 'Deposits'), t('до 14%', 'up to 14%')],
+    ['#loan', t('Кредити', 'Loans'), t('від 18%', 'from 18%')],
+    ['#apps', t('Перекази', 'Transfers'), t('0 TAX комісії', 'no fee')],
+    ['#qr', t('Оплата за QR', 'Pay by QR'), t('у Римі', 'in Rome')],
   ];
   const safety: [keyof typeof ICONS, string, string][] = [
     ['code', '3-D Secure', t('Переказ підтверджується кодом або на iPhone.', 'A transfer is confirmed by a code or on your iPhone.')],
@@ -296,7 +303,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
   return (
     <LandingLangContext.Provider value={lang}>
       <div className="ld" ref={root}>
-        <header className="ld-top">
+        <header className={`ld-top${past ? ' solid' : ''}`}>
           <div className="ld-wrap">
             <a href="#top" className="ld-logo" aria-label="TaxTech"><Mark /><span>TaxTech</span></a>
             <nav className="ld-nav" aria-label={t('Розділи', 'Sections')}>{nav.map(([h, x]) => <a key={h} href={h} aria-current={h === `#${at}` ? 'location' : undefined}>{x}</a>)}</nav>
@@ -310,34 +317,32 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
 
         <main>
           <section id="top" className="ld-hero">
-              <div className="ld-hero-box">
-                <div className="ld-hero-text">
-                  <h1>{t('Рахунок і картка за хвилину', 'An account and a card in a minute')}</h1>
-                  <div className="ld-go">
-                    <button type="button" className="ld-btn ink" onClick={join}>{authed ? t('Кабінет', 'My account') : t('Відкрити рахунок', 'Open an account')}</button>
-                    <a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="144" height="48" /></a>
-                  </div>
-                </div>
-                <Stage t={t} />
-              </div>
-              <div className="ld-svc">
-                <div className="ld-wrap">
-                  <nav className="ld-services" aria-label={t('Послуги', 'Services')}>
-                    {services.map(([h, icon, name, sub]) => <a key={h} href={h}><i><Icon n={icon} size={24} /></i><b>{name}</b><small>{sub}</small></a>)}
-                  </nav>
+            <picture className="ld-photo" aria-hidden="true">
+              <source media="(max-width: 767px)" srcSet={colosseumM} />
+              <img src={colosseum} alt="" width="2000" height="1334" decoding="async" fetchPriority="high" />
+            </picture>
+            <div className="ld-hero-box">
+              <div className="ld-hero-text">
+                <h1>{t('Рахунок і картка за хвилину', 'An account and a card in a minute')}</h1>
+                <div className="ld-go">
+                  <button type="button" className="ld-btn main" onClick={join}>{authed ? t('Кабінет', 'My account') : t('Відкрити рахунок', 'Open an account')}</button>
+                  <a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="168" height="56" /></a>
                 </div>
               </div>
+              <Stage t={t} />
+            </div>
+            <nav className="ld-services" aria-label={t('Послуги', 'Services')}>
+              {services.map(([h, name, sub]) => <a key={h} href={h}><small>{name}</small><b>{sub}</b></a>)}
+            </nav>
           </section>
 
           <Cards t={t} onOpen={join} />
 
-          <section className="ld-sec">
-            <div className="ld-wrap ld-two">
+          <section className="ld-two">
               <Calc t={t} lang={lang} id="deposit" title={t('Депозит', 'Deposit')} rates={DEPOSIT} min={500} max={100000} step={500} start={20000} go={t('Відкрити депозит', 'Open a deposit')} onOpen={join}
                 rows={(n, m, r) => { const x = n * r / 100 * m * 30 / 365; return [[t('Дохід', 'Interest'), x], [t('Наприкінці строку', 'At the end of the term'), n + x]]; }} left={(k, m) => k * Math.sqrt(m / 12)} />
               <Calc t={t} lang={lang} id="loan" title={t('Кредит', 'Loan')} rates={CREDIT} min={1000} max={200000} step={1000} start={30000} go={t('Оформити кредит', 'Get a loan')} onOpen={join}
                 rows={(n, m, r) => { const k = r / 1200, x = n * k * (1 + k) ** m / ((1 + k) ** m - 1); return [[t('Платіж на місяць', 'Monthly payment'), x], [t('Усього до сплати', 'Total to pay'), x * m]]; }} left={(k, m, r) => { const q = 1 + r / 1200, d = k - 1 / 12; return (q ** m - q ** (m * d)) / (q ** m - 1); }} />
-            </div>
           </section>
 
           <section id="apps" className="ld-sec ld-white ld-apps">
@@ -350,15 +355,14 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
             </div>
           </section>
 
-          <section id="safety" className="ld-sec">
-            <div className="ld-wrap">
-              <div className="ld-safe">
-                <div>
-                  <h2>{t('Безпека', 'Security')}</h2>
-                  <ul className="ld-safety">{safety.map(([icon, name, text]) => <li key={name} className="ld-tile" data-rv=""><Icon n={icon} size={28} /><b>{name}</b><p>{text}</p></li>)}</ul>
-                </div>
-                <Secure t={t} />
+          <section id="safety" className="ld-safe">
+            <div className="ld-photo" aria-hidden="true"><img src={pantheon} alt="" width="1800" height="1193" loading="lazy" decoding="async" /></div>
+            <div className="ld-safe-in">
+              <div>
+                <h2>{t('Безпека', 'Security')}</h2>
+                <ul className="ld-safety">{safety.map(([icon, name, text]) => <li key={name} data-rv=""><Icon n={icon} size={26} /><b>{name}</b><p>{text}</p></li>)}</ul>
               </div>
+              <Secure t={t} />
             </div>
           </section>
 
@@ -380,29 +384,15 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
 
           <Questions t={t} lang={lang} />
 
-          <section className="ld-sec ld-end-sec">
-            <div className="ld-wrap">
-              <div className="ld-end" data-rv="">
-                <div className="ld-end-text">
-                  <h2>{t('Відкрийте рахунок сьогодні', 'Open an account today')}</h2>
-                  <div className="ld-go">
-                    <button type="button" className="ld-btn main" onClick={join}>{authed ? t('Кабінет', 'My account') : t('Відкрити рахунок', 'Open an account')}</button>
-                    <a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="144" height="48" loading="lazy" /></a>
-                  </div>
-                </div>
-                <Lupo pose="coin" className="ld-end-lupo" />
+          <section className="ld-end">
+            <div className="ld-end-text" data-rv="">
+              <h2>{t('Відкрийте рахунок сьогодні', 'Open an account today')}</h2>
+              <div className="ld-go">
+                <button type="button" className="ld-btn ink" onClick={join}>{authed ? t('Кабінет', 'My account') : t('Відкрити рахунок', 'Open an account')}</button>
+                <a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="168" height="56" loading="lazy" /></a>
               </div>
             </div>
-          </section>
-
-          <section className="ld-sec">
-            <div className="ld-wrap">
-              <a className="ld-tile ld-story" href="/blog/how-i-built-my-own-bank" data-rv="">
-                <img src="/landing/taxtech-general.webp" alt="" width="160" height="160" loading="lazy" decoding="async" />
-                <span><b>How I Built My Own Bank</b><small>{t('В’ячеслав Муністер', 'Viacheslav Munister')}</small></span>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
-              </a>
-            </div>
+            <Lupo pose="coin" className="ld-end-lupo" />
           </section>
         </main>
 
@@ -418,7 +408,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
               <nav aria-label={t('Розділи', 'Sections')}>{nav.map(([h, x]) => <a key={h} href={h}>{x}</a>)}<a href="https://shop.munister.com.ua/" target="_blank" rel="noreferrer">Saint Agnes</a><a href="/privacy.html">{t('Приватність', 'Privacy')}</a></nav>
             </div>
             <p>{t('TaxTech є навчальним банком лабораторії цифрових фінансів. TAX є віртуальним токеном: він не є грошима чи електронними грошима й не обмінюється на гривню чи іншу валюту. Справжніх платежів, карток і рахунків немає; номери карток починаються з 0000. Платформа не сертифікована EMVCo, PCI DSS чи FIDO. Face ID є торговельною маркою Apple Inc.', 'TaxTech is the training bank of a digital-finance lab. TAX is a virtual token: it is not money or e-money and cannot be exchanged for hryvnia or any other currency. There are no real payments, cards or accounts; card numbers start with 0000. The platform is not certified by EMVCo, PCI DSS or FIDO. Face ID is a trademark of Apple Inc.')}</p>
-            <p>{t('Фото', 'Photos')}: <a href="https://unsplash.com/photos/payment-is-being-made-with-a-credit-card-AAYpF9Vx7Ek" target="_blank" rel="noreferrer">SumUp / Unsplash</a> · Wilfredor (CC0) · John Samuel, Nhartmannphotos, Nicholas Hartmann, Mario2912, Solarence (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>) · {t('Карта', 'Map')}: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a></p>
+            <p>{t('Фото', 'Photos')}: <a href="https://unsplash.com/photos/payment-is-being-made-with-a-credit-card-AAYpF9Vx7Ek" target="_blank" rel="noreferrer">SumUp / Unsplash</a> · <a href="https://commons.wikimedia.org/wiki/File:Early_morning_Colosseo_-_Flickr_-_radkuch.13.jpg" target="_blank" rel="noreferrer">Radek Kucharski</a> (<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer">CC BY 2.0</a>) · Unsplash · Wilfredor (CC0) · John Samuel, Nhartmannphotos, Nicholas Hartmann, Mario2912, Solarence (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>) · {t('Карта', 'Map')}: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a></p>
             <p>© {new Date().getFullYear()} TaxTech &amp; Munister</p>
             <div className="ld-foot-word" aria-hidden="true">TaxTech</div>
           </div>
