@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /api/
+Disallow: /pay/
+
+Sitemap: https://bank.munister.com.ua/sitemap.xml

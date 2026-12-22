@@ -4,16 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>TaxTech · рахунок, картки, депозити й обмін валют</title>
-    <meta name="description" content="TaxTech: навчальний цифровий банк. Рахунок, картки Roma, перекази, депозити й кредит під захистом Face ID, 3-D Secure і антифроду. Гроші віртуальні (токен TAX)." />
+    <meta name="description" content="TaxTech: рахунок, картки з Римом, депозити, кредити й оплата за QR на віртуальному токені TAX. У браузері й на iPhone." />
     <meta name="color-scheme" content="light" />
     <!-- theme-color: Android Chrome status bar + address bar color -->
     <meta name="theme-color" content="#20252a" />
-    <!-- OG -->
-    <meta property="og:title" content="TaxTech" />
-    <meta property="og:description" content="Навчальний цифровий банк: картки, перекази, депозити, Face ID і антифрод. Гроші віртуальні." />
+    <!-- the card of a shared link -->
+    <meta property="og:site_name" content="TaxTech" />
+    <meta property="og:title" content="TaxTech · рахунок і картка за хвилину" />
+    <meta property="og:description" content="TaxTech: рахунок, картки з Римом, депозити, кредити й оплата за QR на віртуальному токені TAX. У браузері й на iPhone." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://bank.munister.com.ua/" />
-    <meta property="og:image" content="https://bank.munister.com.ua/icons/icon-512.png" />
+    <meta property="og:locale" content="uk_UA" />
+    <meta property="og:image" content="https://bank.munister.com.ua/landing/og-rome.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Вовченя Лупо з чорною карткою TaxTech над нічним Римом" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- iOS PWA -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -27,6 +33,16 @@
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cousine:wght@400;700&family=Jost:wght@300;400;500&family=Inter:wght@400;500;600&family=Nunito:wght@300;400;600;700&family=Fira+Sans:wght@400;500;600&display=swap" /></noscript>
     <!-- Fonts -->
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png" />
+    <script>
+      // A visitor without a session gets the dark landing: paint it dark before the scripts arrive, so nothing flashes white.
+      (function () {
+        try {
+          if (location.pathname !== '/' || /^#(login|register|transfer)/.test(location.hash) || (localStorage.getItem('army_bank_token') && !/[?&]home\b/.test(location.search))) return;
+          document.documentElement.classList.add('land');
+          document.querySelector('meta[name=theme-color]').setAttribute('content', '#0a0d0d');
+        } catch (_) {}
+      })();
+    </script>
     <style>
       *, *::before, *::after {
         box-sizing: border-box;
@@ -115,6 +131,7 @@
         -webkit-text-fill-color: #23291f !important;
         caret-color: #23291f;
       }
+      html.land, html.land body { background: #0a0d0d; }
       /* Selection */
       ::selection { background: #c9da4f; color: #1f241b; }
     </style>
@@ -193,6 +210,12 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="position:fixed;inset:0;display:grid;place-content:center;gap:12px;padding:24px;background:#0a0d0d;color:#f4f5ee;text-align:center">
+        <h1 style="margin:0">TaxTech</h1>
+        <p style="margin:0">Рахунок, картки з Римом, депозити, кредити й оплата за QR. Увімкніть JavaScript.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

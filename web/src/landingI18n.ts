@@ -2,6 +2,11 @@
 // English and Ukrainian stay inline next to the markup; a missing key falls back to English.
 export const LANDING_I18N: Record<'it' | 'de' | 'ru', Record<string, string>> = {
   it: {
+    "In Rome it is": "Ora di Roma:",
+    "The city has spent {n} today.": "Oggi la città ha speso {n}.",
+    "Skip to content": "Vai al contenuto",
+    "The bank’s home page in a browser": "La home della banca nel browser",
+    "The TaxTech app on an iPhone": "L’app TaxTech su iPhone",
     "From Marco": "Da Marco",
     "Open an account today": "Apri un conto oggi",
     "Confirm the transfer": "Conferma il bonifico",
@@ -203,6 +208,11 @@ export const LANDING_I18N: Record<'it' | 'de' | 'ru', Record<string, string>> = 
     "Your place": "Il tuo locale",
   },
   de: {
+    "In Rome it is": "In Rom ist es",
+    "The city has spent {n} today.": "Heute hat die Stadt {n} ausgegeben.",
+    "Skip to content": "Zum Inhalt",
+    "The bank’s home page in a browser": "Die Startseite der Bank im Browser",
+    "The TaxTech app on an iPhone": "Die TaxTech-App auf dem iPhone",
     "From Marco": "Von Marco",
     "Open an account today": "Eröffnen Sie heute ein Konto",
     "Confirm the transfer": "Überweisung bestätigen",
@@ -404,6 +414,11 @@ export const LANDING_I18N: Record<'it' | 'de' | 'ru', Record<string, string>> = 
     "Your place": "Dein Lokal",
   },
   ru: {
+    "In Rome it is": "В Риме",
+    "The city has spent {n} today.": "Сегодня город потратил {n}.",
+    "Skip to content": "К содержанию",
+    "The bank’s home page in a browser": "Главная страница банка в браузере",
+    "The TaxTech app on an iPhone": "Приложение TaxTech на iPhone",
     "From Marco": "От Марко",
     "Open an account today": "Откройте счёт сегодня",
     "Confirm the transfer": "Подтвердите перевод",

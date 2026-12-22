@@ -71,6 +71,7 @@ a.qr-code[href]:hover { border-color: var(--ink); }
   .qr-in { grid-template-columns: minmax(0,1fr); }
   .qr-map { order: 1; min-height: 300px; }
   .qr-side { padding: 22px 16px; }
+  .qr-pin span { left: 0; top: 20px; max-width: min(300px, 78vw); overflow: hidden; text-overflow: ellipsis; translate: -50% 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .qr *, .qr *::before { animation: none !important; }

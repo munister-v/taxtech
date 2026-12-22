@@ -393,7 +393,7 @@
 .ld-calc { gap: 30px; padding: 88px 64px 88px var(--gut); }
 .ld-calc.loan { padding: 88px var(--gut) 88px 64px; }
 .ld-calc.deposit { --line2: #d3d1bd; --line: var(--line); background: var(--panel); }
-.ld-calc h3 { font-size: clamp(28px, 2.6vw, 40px); font-weight: 600; letter-spacing: -.025em; }
+.ld .ld-calc h2 { font-size: clamp(28px, 2.6vw, 40px); font-weight: 600; letter-spacing: -.025em; }
 .ld-calc-top b { padding: 9px 18px; font-size: 24px; font-weight: 600; }
 .ld-calc.deposit .ld-calc-top b { background: var(--y); color: var(--dark); }
 .ld-calc-main { grid-template-columns: minmax(0,1fr); gap: 28px; }
@@ -540,7 +540,7 @@
 @media (max-width: 350px) { .ld-calc .ld-terms button { font-size: 12.5px; } }
 
 /* ── The flight over Rome (flight/Flight.tsx): a long section with a pinned stage ── */
-.ld-fly { position: relative; height: 520svh; margin-top: calc(-68px - env(safe-area-inset-top, 0px)); background: var(--y); color: #fff; }
+.ld-fly { position: relative; height: 520svh; margin-top: calc(-68px - env(safe-area-inset-top, 0px)); background: #0a0d0d; color: #fff; --len: 420svh; }
 .ld-fly-in { position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: hidden; background: #0a0d0d; }
 .ld-fly canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s; }
 .ld-fly canvas.on { opacity: 1; }
@@ -559,15 +559,14 @@
 .ld-fly-paid { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .ld-fly-paid > div { position: absolute; left: 0; bottom: 0; padding: 0 0 clamp(90px, 16svh, 170px) 22px; border-left: 1px solid var(--y); white-space: nowrap; text-shadow: 0 1px 24px rgba(4,7,6,.9); }
 .ld-fly-paid b { display: block; font-size: clamp(38px, 5.2vw, 84px); font-weight: 600; line-height: .95; letter-spacing: -.035em; }
-.ld-fly-paid b i { font-style: normal; font-weight: 500; font-size: .42em; letter-spacing: 0; color: var(--y); }
+.ld-fly-paid b i { font-style: normal; font-weight: 500; font-size: .42em; letter-spacing: 0; }
 .ld-fly-paid small { display: block; margin-top: 10px; font-size: 20px; color: #fff; }
 .ld-fly-light { position: absolute; inset: 0; background: var(--y); }
-.ld-fly-city { position: absolute; left: 0; top: calc(420svh * .47); width: 1px; height: 60svh; pointer-events: none; }
+.ld-fly-at { position: absolute; left: 0; top: calc(var(--len) * var(--at)); width: 1px; height: 60svh; pointer-events: none; }
 .ld-fly :focus-visible { outline-color: #fff; }
 @media (max-width: 767px) {
-  .ld-fly { height: 440svh; margin-top: calc(-58px - env(safe-area-inset-top, 0px)); }
+  .ld-fly { height: 470svh; --len: 370svh; margin-top: calc(-58px - env(safe-area-inset-top, 0px)); }
   .ld-fly .ld-hero-box { grid-template-rows: auto minmax(0,1fr); padding-top: calc(58px + env(safe-area-inset-top, 0px)); }
-  .ld-fly-city { top: calc(340svh * .47); }
   .ld-fly-roma { grid-template-columns: minmax(0,1fr); justify-items: start; left: 16px; right: 16px; }
   .ld-fly-roma p { font-size: 17px; }
   .ld-fly-paid small { font-size: 15px; }
@@ -695,13 +694,74 @@
   .ld-screens .ios { position: relative; right: auto; bottom: auto; width: min(74%, 300px); }
 }
 
-/* the cards come up while the light is still filling the screen, so there is no empty lime to scroll through */
-.ld-fly ~ .ld-cards, .ld-fly ~ * .ld-cards { position: relative; z-index: 2; margin-top: -45svh; background: linear-gradient(180deg, transparent 45svh, var(--y) 45svh); }
-.ld-fly ~ .ld-cards .ld-cards-top { padding-top: 72px; }
-@media (max-width: 767px) { .ld-screens { height: auto; } .ld-fly ~ .ld-cards .ld-cards-top { padding-top: 44px; } }
-/* without the flight the first screen is a photograph: the same ink as the city, the lamps stay warm */
-.ld-hero > .ld-photo img { filter: grayscale(.82) contrast(1.12) brightness(.78); }
-.ld-hero > .ld-photo::after { background: linear-gradient(90deg, rgba(10,13,13,.86) 0, rgba(10,13,13,.58) 40%, rgba(10,13,13,.10) 74%), linear-gradient(0deg, rgba(10,13,13,.8) 0, rgba(10,13,13,0) 40%); }
+@media (max-width: 767px) { .ld-screens { height: auto; } }
+/* without the flight the first screen is a still of the same city */
+.ld-hero { background: #0a0d0d; }
+.ld-hero > .ld-photo img { object-position: 50% 50%; }
+.ld-hero > .ld-photo::after { background: linear-gradient(180deg, rgba(5,8,8,.55) 0, rgba(5,8,8,0) 22%, rgba(10,13,13,0) 74%, rgba(10,13,13,.9) 100%); }
 .ld:not(:has(.ld-fly)) .ld-top { background: #0a0d0d; }
 /* the card turns into place as you scroll, it does not fade in on top of that */
 .ld-anim .ld-cards-top [data-rv], .ld-anim .ld-cards-top[data-rv], .ld-anim .ld-screens[data-rv] { opacity: 1; transform: none; transition: none; }
+
+/* ── The light of the payment opens on the cards: they stand in it at full size, the light is their background ── */
+.ld-fly .off, .ld-fly .off * { pointer-events: none !important; }
+.ld-fly-light { --c: 0; color: #12160c; }
+.ld-fly-light :focus-visible { outline-color: #12160c; }
+.ld-cards-top { grid-template-areas: "head card" "go card"; grid-template-rows: 1fr 1fr; gap: 40px 56px; }
+.ld-cards-top > h2 { grid-area: head; align-self: end; margin: 0; }
+.ld-cards-top > .ld-tilt { grid-area: card; }
+.ld-cards-top > .ld-btn { grid-area: go; align-self: start; justify-self: start; }
+.ld-cards.stage { display: grid; grid-template-rows: minmax(0,1fr) auto; height: 100%; padding-top: calc(68px + env(safe-area-inset-top, 0px)); overflow: hidden; background: none; }
+.ld-cards.stage .ld-cards-top { min-height: 0; padding-block: 24px; }
+.ld-cards.stage .ld-tilt { width: min(100%, calc((100svh - 330px) * 1.586)); justify-self: end; animation: none; }
+.ld-cards.stage .ld-picks { padding-bottom: clamp(24px, 6svh, 64px); }
+.ld-cards.stage h2 { translate: 0 calc((1 - var(--c)) * 90px); }
+.ld-cards.stage .ld-cards-top > .ld-btn { translate: 0 calc((1 - var(--c)) * 130px); }
+.ld-cards.stage .ld-picks { translate: 0 calc((1 - var(--c)) * 120px); }
+.ld-cards.stage .ld-tilt { rotate: y calc((1 - var(--c)) * -74deg); scale: calc(.5 + var(--c) * .5); }
+.ld-fly-roma p b { font-weight: 600; color: var(--y); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ld-city p b { font-weight: 600; color: var(--y); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* keyboard */
+.ld:focus { outline: none; }
+.ld-skip { position: fixed; z-index: 40; left: 16px; top: 12px; padding: 12px 18px; border-radius: 12px; background: var(--y); color: #12160c !important; font-weight: 500; transform: translateY(-200%); }
+.ld-skip:focus { transform: none; }
+
+@media (max-width: 767px) {
+  .ld-btn.sm { min-height: 44px; }
+  .ld-cards-top { grid-template-areas: "head" "card" "go"; grid-template-rows: auto; gap: 22px; }
+  .ld-cards-top > .ld-btn { width: 100%; }
+}
+/* an upright screen, a phone or a tablet: the title, the card, its looks and the button under each other */
+@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
+  .ld-cards.stage { --side: max(16px, 7vw - 12px); grid-template: none / minmax(0,1fr); grid-auto-rows: auto; align-content: center; gap: clamp(20px, 3svh, 40px); padding: calc(66px + env(safe-area-inset-top, 0px)) 0 calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .ld-cards.stage .ld-cards-top { display: contents; }
+  .ld-cards.stage .ld-cards-top > *, .ld-cards.stage .ld-picks { grid-area: auto; min-width: 0; }
+  .ld-cards.stage h2, .ld-cards.stage .ld-cards-top > .ld-btn { margin-inline: var(--side); width: auto; max-width: none; justify-self: stretch; }
+  .ld-cards.stage .ld-tilt { width: min(100% - 2 * var(--side), (100svh - 370px) * 1.586); justify-self: center; }
+  .ld-cards.stage .ld-picks { order: 1; padding: 6px var(--side) 0; }
+  .ld-cards.stage .ld-cards-top > .ld-btn { order: 2; }
+}
+/* a phone on its side: everything a size smaller, so the stage still holds it */
+@media (max-height: 560px) and (orientation: landscape) {
+  .ld .ld-fly h1 { font-size: clamp(34px, 5.4vw, 48px); }
+  .ld .ld-cards.stage h2 { font-size: clamp(30px, 4.6vw, 42px); }
+  .ld-fly .ld-hero-text { gap: 20px; padding: 0 0 12px; }
+  .ld-fly .ld-lupo { min-width: 0; width: min(100%, calc(100svh - 70px)); margin-bottom: 0; }
+  .ld-fly-in { min-height: 100svh; }
+  .ld-cards.stage .ld-cards-top { gap: 14px 40px; padding-block: 10px; }
+  .ld-cards.stage .ld-tilt { width: min(100%, calc((100svh - 190px) * 1.586)); }
+  .ld-cards.stage .ld-picks { gap: 10px; padding-bottom: 14px; }
+  .ld-cards.stage .ld-picks span { aspect-ratio: 2.4; }
+  .ld-cards.stage .ld-picks small { display: none; }
+  .ld-fly-roma h2 { font-size: 56px; }
+}
+/* the menu opens over the page, it does not push it down */
+.ld-sheet { position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100svh - 68px); overflow-y: auto; box-shadow: 0 40px 60px -20px rgba(0,0,0,.7); }
+.ld-sheet a { padding-inline: var(--gut); }
+.ld-top:has(.ld-sheet) { background: #0a0d0d !important; }
+/* the map of Roma Live in the page's own ink where there is no flight */
+.ld-city img { filter: grayscale(1) contrast(1.2) brightness(.8); }
+/* The sum of the payment reads over the lit windows. */
+.ld-fly-paid > div { isolation: isolate; }
+.ld-fly-paid > div::before { content: ""; position: absolute; z-index: -1; inset: -70px -90px -60px -70px; background: radial-gradient(closest-side, rgba(5,8,8,.86), rgba(5,8,8,.62) 45%, rgba(5,8,8,0)); }

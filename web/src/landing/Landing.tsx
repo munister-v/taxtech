@@ -4,16 +4,18 @@ import { FAQ } from '../landingFaq';
 import { LandingLangContext, LANDING_LANGS, initialLandingLang, landingText, saveLandingLang, type LandingLang } from '../landingLang';
 import QrRome from '../QrRome';
 import Lupo from './Lupo';
-import Flight, { canFly } from './flight/Flight';
+import Flight, { RomaNow, canFly } from './flight/Flight';
+import still from './flight/first.webp';
+import stillM from './flight/first-m.webp';
 import grip from './lupo/dusk/grip.webp';
-import colosseum from './photo/colosseum.webp';
-import colosseumM from './photo/colosseum-m.webp';
 import pantheon from './photo/pantheon.webp';
 import './landing.css';
 
 // The signed-out page of the bank: Rome edge to edge, large type, one idea per screen; lime is the accent. Rates, terms and formulas are the ones of server/backend/services (deposit, credit, fx).
 
 type T = (uk: string, en: string) => string;
+/** A short word never hangs at the end of a line, and «QR-код» never breaks at its hyphen. */
+const tie = (s: string) => { const w = s.replace(/QR-/g, 'QR\u2011').split(' '); return w.reduce((o, x, i) => o + x + (i === w.length - 1 ? '' : /^[«(]?[^\s\d]{1,2}$/.test(x) && !/[A-ZА-Я]{2}/.test(x) ? '\u00a0' : ' '), ''); };
 const APP_STORE = 'https://apps.apple.com/ua/app/tax-tech-digital-finance-lab/id6830268604';
 const DEPOSIT: Record<number, number> = { 1: 8, 3: 10, 6: 12, 12: 14 };
 const CREDIT: Record<number, number> = { 3: 18, 6: 20, 12: 22, 24: 24, 36: 26 };
@@ -50,11 +52,14 @@ const FACES: { id: string; uk: string; en: string; photo?: string; bg?: string; 
   { id: 'marble', uk: 'Мармур', en: 'Marble', photo: 'roma-marble' },
   { id: 'silver', uk: 'Срібло', en: 'Silver', bg: '#d4d6d8', dark: true },
 ];
-const paint = (f: (typeof FACES)[number]) => ({ background: f.photo ? `url(/cards/${f.photo}.webp) center/cover` : f.bg });
+const SMALL = import.meta.glob<string>('./face/*.webp', { eager: true, query: '?url', import: 'default' });
+const small = (f: (typeof FACES)[number]) => `url(${SMALL[`./face/${f.photo?.replace('roma-', '')}.webp`]}) center/cover`;
+/** The big card: the photograph over its own small copy, so there is never an empty card while it loads. */
+const paint = (f: (typeof FACES)[number], full = true) => ({ background: f.photo ? (full ? `url(/cards/${f.photo}.webp) center/cover, ` : '') + small(f) : f.bg });
 
-function Face({ f, num = '8632', name = 'GIULIA BIANCHI', exp = '10/29', className = '' }: { f: (typeof FACES)[number]; num?: string; name?: string; exp?: string; className?: string }) {
+function Face({ f, num = '8632', name = 'GIULIA BIANCHI', exp = '10/29', full = true, className = '' }: { f: (typeof FACES)[number]; num?: string; name?: string; exp?: string; full?: boolean; className?: string }) {
   return (
-    <div className={`ld-face ${f.photo ? 'photo' : 'plain'} ${className}`} style={{ ...paint(f), color: f.dark ? '#111' : '#fff' }}>
+    <div className={`ld-face ${f.photo ? 'photo' : 'plain'} ${className}`} style={{ ...paint(f, full), color: f.dark ? '#111' : '#fff' }}>
       <span className="ld-face-logo"><Mark />TaxTech</span>
       <svg className="ld-chip" viewBox="0 0 44 34" aria-hidden="true"><rect x=".5" y=".5" width="43" height="33" rx="6" fill="#d9b765" stroke="#8a6a24" /><path d="M0 12h14M0 22h14M30 12h14M30 22h14M14 5v24M30 5v24M14 17h16" stroke="#8a6a24" strokeWidth="1" fill="none" /></svg>
       <span className="ld-face-num">0000 •••• •••• {num}</span>
@@ -113,23 +118,23 @@ function Stage() {
   );
 }
 
-function Cards({ t, onOpen }: { t: T; onOpen: () => void }) {
+/** The card and its eight looks. In the flight it stands inside the light of the payment (`stage`), without it it is a section. */
+function Cards({ t, onOpen, stage = false, near = true }: { t: T; onOpen: () => void; stage?: boolean; near?: boolean }) {
   const [at, setAt] = useState(1);
   const f = FACES[at];
   const tilt = useTilt<HTMLDivElement>(9);
+  const Box = stage ? 'div' : 'section';
   return (
-    <section id="cards" className="ld-cards">
+    <Box id={stage ? undefined : 'cards'} className={`ld-cards${stage ? ' stage' : ''}`}>
       <div className="ld-cards-top">
-        <div data-rv="">
-          <h2>{t('Картка з Римом', 'Rome on your card')}</h2>
-          <button type="button" className="ld-btn ink" onClick={onOpen}>{t('Випустити картку', 'Get a card')}</button>
-        </div>
-        <div className="ld-tilt" ref={tilt} data-rv=""><Face key={f.id} f={f} className="ld-swap" /></div>
+        <h2>{t('Картка з Римом', 'Rome on your card')}</h2>
+        <div className="ld-tilt" ref={tilt}><Face key={f.id} f={f} full={near} className="ld-swap" /></div>
+        <button type="button" className="ld-btn ink" onClick={onOpen}>{t('Випустити картку', 'Get a card')}</button>
       </div>
       <div className="ld-picks" role="group" aria-label={t('Дизайн картки', 'Card design')}>
-        {FACES.map((x, i) => <button key={x.id} type="button" aria-pressed={i === at} onClick={() => setAt(i)}><span style={paint(x)} /><small>{t(x.uk, x.en)}</small></button>)}
+        {FACES.map((x, i) => <button key={x.id} type="button" aria-pressed={i === at} onClick={e => { setAt(i); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }}><span style={paint(x, false)} /><small>{t(x.uk, x.en)}</small></button>)}
       </div>
-    </section>
+    </Box>
   );
 }
 
@@ -145,7 +150,7 @@ function Calc({ t, lang, id, title, rates, min, max, step, start, go, onOpen, ro
   const size = .4 + .6 * Math.sqrt((n - min) / (max - min));
   return (
     <div id={id} className={`ld-calc ${id}`}>
-      <div className="ld-calc-top"><h3>{title}</h3><b>{rates[term]}%</b></div>
+      <div className="ld-calc-top"><h2>{title}</h2><b>{rates[term]}%</b></div>
       <div className="ld-calc-main">
         <div><span>{main[0]}</span><output>{money(main[1])}<small>TAX</small></output></div>
         <div className="ld-calc-bars" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ height: `${8 + 92 * size * left((i + 1) / 12, term, rates[term])}%` }} />)}</div>
@@ -187,7 +192,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
   const [menu, setMenu] = useState(false);
   const [fly, setFly] = useState(canFly);
   const root = useRef<HTMLDivElement | null>(null);
-  const t: T = (uk, en) => landingText(lang, uk, en);
+  const t: T = (uk, en) => tie(landingText(lang, uk, en));
   const join = () => onAuth(authed ? 'app' : 'register');
 
   // light deterrent only: no right-click menu or dragging on pictures
@@ -198,8 +203,8 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
   }, []);
   useEffect(() => {
     const meta = document.querySelector('meta[name=theme-color]'), was = meta?.getAttribute('content') ?? '', bg = document.body.style.background;
-    meta?.setAttribute('content', '#0a0d0d'); document.body.style.background = '#0a0d0d';
-    return () => { meta?.setAttribute('content', was); document.body.style.background = bg; };
+    meta?.setAttribute('content', '#0a0d0d'); document.body.style.background = '#0a0d0d'; document.documentElement.classList.add('land');
+    return () => { meta?.setAttribute('content', was === '#0a0d0d' ? '#20252a' : was); document.body.style.background = bg; document.documentElement.classList.remove('land'); };
   }, []);
   useEffect(() => {
     const id = window.setTimeout(() => { document.documentElement.lang = lang; }, 0);
@@ -235,22 +240,28 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
       seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen?.unobserve(e.target); } }), { root: box, rootMargin: '0px 0px -8% 0px', threshold: .08 });
       box.querySelectorAll('[data-rv]').forEach(el => seen!.observe(el));
     }
-    const hero = box.querySelector('#top'), foot = box.querySelector('.ld-foot');
-    const state = { hero: true, foot: false };
+    const hero = box.querySelector('#top'), own = new Set<Element>();
+    let top = true;
     const watch = new IntersectionObserver(es => {
-      es.forEach(e => { if (e.target === hero) state.hero = e.isIntersecting; else state.foot = e.isIntersecting; });
-      setBar(!state.hero && !state.foot);
-      setPast(!state.hero);
+      es.forEach(e => { if (e.target === hero) top = e.isIntersecting; else if (e.isIntersecting) own.add(e.target); else own.delete(e.target); });
+      setBar(!top && !own.size);
+      setPast(!top);
     }, { root: box, threshold: 0 });
-    if (hero) watch.observe(hero);
-    if (foot) watch.observe(foot);
+    box.querySelectorAll('#top, .qr-side, .ld-cards:not(.stage) .ld-btn, .ld-end .ld-go, .ld-foot').forEach(el => watch.observe(el));
     return () => { seen?.disconnect(); watch.disconnect(); box.classList.remove('ld-anim'); };
   }, [fly]);
+  // The page scrolls inside its own box: with the focus on it Space, the arrows and Page Down work from the start.
+  useEffect(() => { if (document.activeElement === document.body) root.current?.focus({ preventScroll: true }); }, []);
+  // A link with a chapter in it (/#cards): the page is drawn after the browser has looked for the anchor.
+  useEffect(() => { const id = location.hash.slice(1); if (/^[\w-]+$/.test(id)) root.current?.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView({ behavior: 'instant' }); }, []);
+  // The menu closes on Escape, on a tap beside it, on a scroll and on the phone's Back.
   useEffect(() => {
     if (!menu) return;
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
+    const box = root.current, shut = () => setMenu(false);
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setMenu(false); box?.querySelector<HTMLElement>('.ld-burger')?.focus(); } };
+    const down = (e: PointerEvent) => { if (!(e.target as Element).closest?.('.ld-top')) setMenu(false); };
+    window.addEventListener('keydown', key); window.addEventListener('pointerdown', down); window.addEventListener('popstate', shut); box?.addEventListener('scroll', shut, { passive: true });
+    return () => { window.removeEventListener('keydown', key); window.removeEventListener('pointerdown', down); window.removeEventListener('popstate', shut); box?.removeEventListener('scroll', shut); };
   }, [menu]);
 
   const nav: [string, string][] = [['#cards', t('Картки', 'Cards')], ['#deposit', t('Депозити', 'Deposits')], ['#loan', t('Кредити', 'Loans')], ['#city', 'Roma Live'], ['#faq', t('Питання', 'Questions')], ['/blog', t('Блог', 'Blog')]];
@@ -281,31 +292,32 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
 
   return (
     <LandingLangContext.Provider value={lang}>
-      <div className="ld" ref={root}>
+      <div className="ld" ref={root} tabIndex={-1}>
+        <a className="ld-skip" href="#deposit">{t('До змісту', 'Skip to content')}</a>
         <header className={`ld-top${past ? ' solid' : ''}`}>
           <div className="ld-wrap">
             <a href="#top" className="ld-logo" aria-label="TaxTech"><Mark /><span>TaxTech</span></a>
             <nav className="ld-nav" aria-label={t('Розділи', 'Sections')}>{nav.map(([h, x]) => <a key={h} href={h} aria-current={h === `#${at}` ? 'location' : undefined}>{x}</a>)}</nav>
             <div className="ld-tools">
               {langs}{enter}
-              <button type="button" className="ld-burger" aria-label={t('Меню', 'Menu')} aria-expanded={menu} onClick={() => setMenu(v => !v)}><Icon n={menu ? 'close' : 'menu'} /></button>
+              <button type="button" className="ld-burger" aria-label={t('Меню', 'Menu')} aria-expanded={menu} aria-controls="ld-menu" onClick={() => setMenu(v => !v)}><Icon n={menu ? 'close' : 'menu'} /></button>
             </div>
           </div>
-          {menu && <nav className="ld-sheet" aria-label={t('Меню', 'Menu')}>{nav.map(([h, x]) => <a key={h} href={h} onClick={() => setMenu(false)}>{x}</a>)}</nav>}
+          {menu && <nav id="ld-menu" className="ld-sheet" aria-label={t('Меню', 'Menu')}>{nav.map(([h, x]) => <a key={h} href={h} onClick={() => setMenu(false)}>{x}</a>)}</nav>}
         </header>
 
         <main>
-          {fly ? <Flight t={t} box={root} onFail={() => setFly(false)} lupo={<Stage />}>{hello}</Flight> : (
+          {fly ? <Flight t={t} box={root} onFail={() => setFly(false)} lupo={<Stage />} cards={near => <Cards t={t} onOpen={join} stage near={near} />}>{hello}</Flight> : (
             <section id="top" className="ld-hero">
               <picture className="ld-photo" aria-hidden="true">
-                <source media="(max-width: 767px)" srcSet={colosseumM} />
-                <img src={colosseum} alt="" width="2000" height="1334" decoding="async" fetchPriority="high" />
+                <source media="(max-width: 767px)" srcSet={stillM} />
+                <img src={still} alt="" decoding="async" fetchPriority="high" />
               </picture>
               <div className="ld-hero-box"><div className="ld-hero-text">{hello}</div><Stage /></div>
             </section>
           )}
 
-          <Cards t={t} onOpen={join} />
+          {!fly && <Cards t={t} onOpen={join} />}
 
           <section className="ld-two">
               <Calc t={t} lang={lang} id="deposit" title={t('Депозит', 'Deposit')} rates={DEPOSIT} min={500} max={100000} step={500} start={20000} go={t('Відкрити депозит', 'Open a deposit')} onOpen={join}
@@ -318,8 +330,8 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
             <div className="ld-wrap">
               <div className="ld-head"><h2>{t('У браузері й на iPhone', 'In the browser and on iPhone')}</h2><a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="132" height="44" loading="lazy" /></a></div>
               <div className="ld-screens" data-rv="">
-                <img className="web" src={`/landing/bank-${lang}.webp`} alt="" width="1920" height="1200" loading="lazy" decoding="async" />
-                <img className="ios" src="/landing/iphone-home.webp" alt="" width="780" height="1639" loading="lazy" decoding="async" />
+                <img className="web" src={`/landing/bank-${lang}.webp`} alt={t('Головна сторінка банку в браузері', 'The bank’s home page in a browser')} width="1920" height="1200" loading="lazy" decoding="async" />
+                <img className="ios" src="/landing/iphone-home.webp" alt={t('Застосунок TaxTech на iPhone', 'The TaxTech app on an iPhone')} width="780" height="1639" loading="lazy" decoding="async" />
               </div>
             </div>
           </section>
@@ -345,7 +357,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
                 </picture>
                 <div>
                   <h2>Roma Live</h2>
-                  <p>{t('Центр Рима, де кожне кафе приймає TAX, а погода справжня.', 'Central Rome, where every café takes TAX and the weather is real.')}</p>
+                  <RomaNow t={t} />
                   <a className="ld-btn main" href="/roma">{t('Відкрити карту', 'Open the map')}</a>
                 </div>
               </div>
