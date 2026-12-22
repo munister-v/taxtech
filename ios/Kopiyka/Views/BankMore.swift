@@ -326,21 +326,49 @@ struct NoticesView: View {
                 Section { BrandEmpty(title: L("Сповіщень немає").s).listRowBackground(Color.clear) }
             }
             ForEach(items) { n in
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(Translator.server(n.title)).fontWeight(n.isRead ? .regular : .semibold)
-                    if let b = n.body, !b.isEmpty { Text(Translator.server(b)).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary) }
-                    Text(BankText.date(n.createdAt)).font(Theme.ui(style: .caption1)).foregroundStyle(.tertiary)
+                if let page = n.type.flatMap(PushPage.init(kind:)) {
+                    // рядок веде туди ж, куди й пуш
+                    Button { model.pushPage = page } label: {
+                        HStack(spacing: 12) {
+                            row(n)
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(Theme.ui(style: .footnote, .bold)).foregroundStyle(.tertiary)
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    row(n)
                 }
             }
         }
         .labForm()
         .navigationTitle(L("Сповіщення").s)
         .navigationBarTitleDisplayMode(.inline)
-        .task {
-            items = (try? await model.api.notices()) ?? []
-            loaded = true
-            try? await model.api.readAll()
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                NavigationLink { PushSettingsView() } label: { Image(systemName: "gearshape").foregroundStyle(Theme.ink) }
+                    .accessibilityLabel(L("Налаштування сповіщень").s)
+            }
         }
+        .task { await load() }
+        .refreshable { await load() }
+        .onChange(of: model.syncTick) { _, _ in Task { await load() } }
+    }
+
+    private func row(_ n: API.Notice) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(Translator.server(n.title)).font(Theme.ui(style: .body, n.isRead ? .regular : .bold))
+            if let b = n.body, !b.isEmpty { Text(Translator.server(b)).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary) }
+            Text(BankText.date(n.createdAt)).font(Theme.ui(style: .caption1)).foregroundStyle(.tertiary)
+        }
+    }
+
+    private func load() async {
+        // без зв'язку лишаємо те, що вже на екрані
+        if let fresh = try? await model.api.notices() { items = fresh }
+        loaded = true
+        if (try? await model.api.readAll()) != nil { PushCenter.shared.unread(0) }
     }
 }
 
@@ -533,7 +561,7 @@ struct SecurityView: View {
                         Rule()
                         Button {
                             Task {
-                                if await screen.run({ try await model.api.clearPin() }) { model.biometricsEnabled = false }
+                                if await screen.run({ try await model.api.clearPin() }) { model.biometricsEnabled = false; model.pinRequired = false }
                                 await load()
                             }
                         } label: {
@@ -681,6 +709,7 @@ struct NewPinView: View {
             do {
                 try await model.api.setPin(pin)
                 model.bankUnlocked = true
+                model.pinRequired = true
                 await done()
                 dismiss()
             } catch {

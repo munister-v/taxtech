@@ -116,6 +116,7 @@ extension API {
     func notices() async throws -> [Notice] { try await get("notifications") }
     func unreadCount() async throws -> Int { (try await get("notifications/unread-count") as Count).count }
     func readAll() async throws { try await write("POST", "notifications/read-all", [:]) }
+    func readNotice(_ id: Int) async throws { try await write("POST", "notifications/\(id)/read", [:]) }
 
     // MARK: Аналітика
 

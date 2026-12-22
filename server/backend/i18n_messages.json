@@ -341,6 +341,12 @@
 "Von %@: %@",
 "Da %@: %@"
 ],
+"Відкрийте TaxTech, щоб побачити суму": [
+"Open TaxTech to see the amount",
+"Откройте TaxTech, чтобы увидеть сумму",
+"Öffne TaxTech, um den Betrag zu sehen",
+"Apri TaxTech per vedere l’importo"
+],
 "Відкритого спору немає.": [
 "There is no open dispute.",
 "Открытого спора нет.",
@@ -815,6 +821,12 @@
 "Eingang %@ TAX",
 "Accredito di %@ TAX"
 ],
+"Надходження на рахунок": [
+"Money received",
+"Поступление на счёт",
+"Geldeingang",
+"Accredito sul conto"
+],
 "Надходження: %@": [
 "Received: %@",
 "Поступление: %@",
@@ -1187,6 +1199,12 @@
 "Nicht unterstütztes Kartendesign.",
 "Design della carta non supportato."
 ],
+"Новий вхід": [
+"New sign-in",
+"Новый вход",
+"Neue Anmeldung",
+"Nuovo accesso"
+],
 "Норма заощадження: %@%, надходження %@ TAX, витрати %@ TAX": [
 "Savings rate: %@%, income %@ TAX, expenses %@ TAX",
 "Норма сбережений: %@%, поступления %@ TAX, расходы %@ TAX",
@@ -1324,6 +1342,12 @@
 "Перевод по карте",
 "Kartenüberweisung",
 "Bonifico su carta"
+],
+"Перекази": [
+"Transfers",
+"Переводы",
+"Überweisungen",
+"Bonifici"
 ],
 "Перша операція": [
 "First transaction",
@@ -1505,6 +1529,12 @@
 "Die Signatur ist ungültig.",
 "La firma non è valida."
 ],
+"Підтвердіть платіж": [
+"Confirm the payment",
+"Подтвердите платёж",
+"Zahlung bestätigen",
+"Conferma il pagamento"
+],
 "Разом": [
 "Total",
 "Итого",
@@ -1624,6 +1654,12 @@
 "Списание",
 "Abbuchung",
 "Addebito"
+],
+"Сповіщення працюють": [
+"Notifications are working",
+"Уведомления работают",
+"Benachrichtigungen funktionieren",
+"Le notifiche funzionano"
 ],
 "Спробуємо ще раз сьогодні": [
 "We will try again today",
@@ -1828,6 +1864,12 @@
 "Быстрый перевод",
 "Schnellüberweisung",
 "Bonifico rapido"
+],
+"Щойно увійшли з пристрою %@. Якщо це не ви, змініть пароль.": [
+"Someone just signed in from %@. If it was not you, change your password.",
+"Только что вошли с устройства %@. Если это не вы, смените пароль.",
+"Soeben Anmeldung über %@. Falls Sie das nicht waren, ändern Sie Ihr Passwort.",
+"Accesso appena effettuato da %@. Se non sei stato tu, cambia la password."
 ],
 "ваш контакт": [
 "your contact",

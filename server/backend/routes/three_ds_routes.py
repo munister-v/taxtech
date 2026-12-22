@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from flask import Blueprint, jsonify, request, g
 
+from ..services.payment_core import money_text
 from ..services.push_service import push_service
 from ..services.three_ds_service import ThreeDSService  # логіка OTP-генерації і верифікації
 from .helpers import api_error, auth_required           # декоратор авторизації і хелпер помилок
@@ -46,7 +47,7 @@ def create_challenge():
         user_id   = int(g.current_user['id'])
         result    = _svc.create_challenge(user_id, amount, recipient)
         # пуш на телефони власника: підтвердити можна з сповіщення, не вводячи код
-        amount_text = f'{amount:,.2f}'.replace(',', ' ') + ' TAX'
+        amount_text = money_text(amount) + ' TAX'
         result['pushed'] = push_service.send(
             user_id, 'PUSH_TDS', [amount_text, recipient[:60] or 'TaxTech'],
             'TDS_CONFIRM', {'challenge_id': result['challenge_id'], 'amount': amount, 'recipient': recipient[:120]},

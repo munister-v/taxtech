@@ -142,7 +142,7 @@ def test_missing_money_is_retried_until_it_arrives(client):
     row = _rows(client, a, 'en')[0]['last']
     assert row['status'] == 'pending' and row['hint'] == 'Not enough funds on the account.'
     notes = _notes(client, a, 'en')
-    assert [n['body'] for n in notes] == ['Rent · 100,00 TAX · We will try again today']      # одне, а не щогодини
+    assert [n['body'] for n in notes] == ['Rent · 100.00 TAX · We will try again today']      # одне, а не щогодини
     client.post('/api/transactions/topup', json={'amount': 500}, headers=a)
     assert recurring_service.run_due(at(TODAY, 12, 5))['done'] == 1
     assert _balance(client, a) == 400 and _balance(client, b) == 100

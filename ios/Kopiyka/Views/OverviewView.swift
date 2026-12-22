@@ -100,7 +100,7 @@ struct OverviewView: View {
         async let u = model.api.unreadCount()
         if let v = try? await m { me = v }
         if let v = try? await s { summary = v }
-        unread = (try? await u) ?? 0
+        if let v = try? await u { unread = v; PushCenter.shared.unread(v) }
         await b
         if !Task.isCancelled { model.serverTrouble = bank.error != nil }
         if Build.shop, hits.isEmpty {

@@ -1,10 +1,15 @@
 """Сервіс рахунків і транзакцій."""
 from __future__ import annotations
 
+import logging
+from datetime import date
+
 from ..repositories.account_repository import AccountRepository
 from ..repositories.feature_repository import FeatureRepository
 from ..repositories.user_repository import UserRepository
 from ..utils.validators import validate_positive_amount
+
+log = logging.getLogger(__name__)
 
 
 class AccountService:
@@ -44,7 +49,7 @@ class AccountService:
         try:
             self._check_budget_alert(user_id, result['account']['id'], 'transfer')
         except Exception:
-            pass
+            log.warning('budget limit was not checked', exc_info=True)
         return result['account']
 
     def _check_budget_alert(self, user_id: int, account_id: int, tx_type: str) -> None:
@@ -55,23 +60,24 @@ class AccountService:
             return
         monthly_limit = limit_map[tx_type]
         analytics = self.accounts.get_analytics(account_id)
-        by_type = {r['tx_type']: float(r.get('total_out', 0)) for r in analytics.get('by_type', [])}
-        spent = by_type.get(tx_type, 0)
+        spent = sum(float(r['total']) for r in analytics['by_type'] if r['tx_type'] == tx_type and r['direction'] == 'out')
         pct = int(spent / monthly_limit * 100) if monthly_limit > 0 else 0
+        label = {'transfer': 'Перекази'}.get(tx_type, tx_type)
+        limit_text = f'{monthly_limit:,.0f}'.replace(',', ' ')
         if pct >= 100:
-            self.features.create_notification(
-                user_id, 'budget_exceeded',
-                f'Бюджет перевищено ({tx_type})',
-                f'Витрачено {spent:,.0f} TAX з {monthly_limit:,.0f} TAX ліміту цього місяця'.replace(',', ' '),
-                '🚨',
-            )
+            kind, icon = 'budget_exceeded', '🚨'
+            title = f'Бюджет перевищено ({label})'
+            spent_text = f'{spent:,.0f}'.replace(',', ' ')
+            body = f'Витрачено {spent_text} TAX з {limit_text} TAX ліміту цього місяця'
         elif pct >= 80:
-            self.features.create_notification(
-                user_id, 'budget_warning',
-                f'Бюджет майже вичерпано ({tx_type})',
-                f'Витрачено {pct}% від {monthly_limit:,.0f} TAX ліміту'.replace(',', ' '),
-                '⚠️',
-            )
+            kind, icon = 'budget_warning', '⚠️'
+            title = f'Бюджет майже вичерпано ({label})'
+            body = f'Витрачено {pct}% від {limit_text} TAX ліміту'
+        else:
+            return
+        # раз на місяць для кожного ліміту, а не після кожного переказу; новий ліміт - нове попередження
+        if not self.features.noticed_since(user_id, kind, title, f' {limit_text} TAX ліміту', date.today().replace(day=1)):
+            self.features.create_notification(user_id, kind, title, body, icon)
 
     def list_transactions(self, user_id: int, from_date: str | None = None, to_date: str | None = None, tx_type: str | None = None, direction: str | None = None, search: str | None = None, min_amount: float | None = None, max_amount: float | None = None) -> list[dict]:
         account = self.get_main_account(user_id)

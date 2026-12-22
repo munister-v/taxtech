@@ -11026,5 +11026,113 @@
 "it": "Accedi al tuo conto TaxTech",
 "de": "Melde dich bei deinem TaxTech-Konto an",
 "ru": "Войдите в свой счёт TaxTech"
+},
+"Надходження на рахунок": {
+"en": "Money received",
+"it": "Accredito sul conto",
+"de": "Geldeingang",
+"ru": "Поступление на счёт"
+},
+"Сповіщення працюють": {
+"en": "Notifications are working",
+"it": "Le notifiche funzionano",
+"de": "Benachrichtigungen funktionieren",
+"ru": "Уведомления работают"
+},
+"Новий вхід": {
+"en": "New sign-in",
+"it": "Nuovo accesso",
+"de": "Neue Anmeldung",
+"ru": "Новый вход"
+},
+"Щойно увійшли з пристрою %@. Якщо це не ви, змініть пароль.": {
+"en": "Someone just signed in from %@. If it was not you, change your password.",
+"it": "Accesso appena effettuato da %@. Se non sei stato tu, cambia la password.",
+"de": "Soeben Anmeldung über %@. Falls Sie das nicht waren, ändern Sie Ihr Passwort.",
+"ru": "Только что вошли с устройства %@. Если это не вы, смените пароль."
+},
+"Відкрийте TaxTech, щоб побачити суму": {
+"en": "Open TaxTech to see the amount",
+"it": "Apri TaxTech per vedere l’importo",
+"de": "Öffne TaxTech, um den Betrag zu sehen",
+"ru": "Откройте TaxTech, чтобы увидеть сумму"
+},
+"Завжди": {
+"en": "Always",
+"it": "Sempre",
+"de": "Immer",
+"ru": "Всегда"
+},
+"Підтвердження платежів": {
+"en": "Payment confirmations",
+"it": "Conferme dei pagamenti",
+"de": "Zahlungsbestätigungen",
+"ru": "Подтверждение платежей"
+},
+"Нові входи в акаунт": {
+"en": "New sign-ins",
+"it": "Nuovi accessi",
+"de": "Neue Anmeldungen",
+"ru": "Новые входы в аккаунт"
+},
+"На вибір": {
+"en": "Your choice",
+"it": "A scelta",
+"de": "Nach Wahl",
+"ru": "На выбор"
+},
+"Ліміти витрат": {
+"en": "Spending limits",
+"it": "Limiti di spesa",
+"de": "Ausgabenlimits",
+"ru": "Лимиты расходов"
+},
+"Дії з картками": {
+"en": "Card changes",
+"it": "Operazioni sulle carte",
+"de": "Kartenänderungen",
+"ru": "Действия с картами"
+},
+"Суми в сповіщеннях": {
+"en": "Amounts in notifications",
+"it": "Importi nelle notifiche",
+"de": "Beträge in Benachrichtigungen",
+"ru": "Суммы в уведомлениях"
+},
+"Надіслати пробне": {
+"en": "Send a test",
+"it": "Invia una prova",
+"de": "Test senden",
+"ru": "Отправить пробное"
+},
+"Сповіщення вимкнено в iPhone": {
+"en": "Notifications are off on this iPhone",
+"it": "Le notifiche sono disattivate su questo iPhone",
+"de": "Benachrichtigungen sind auf diesem iPhone aus",
+"ru": "Уведомления выключены в iPhone"
+},
+"Увімкнути сповіщення": {
+"en": "Turn on notifications",
+"it": "Attiva le notifiche",
+"de": "Benachrichtigungen einschalten",
+"ru": "Включить уведомления"
+},
+"Відкрити налаштування iPhone": {
+"en": "Open iPhone Settings",
+"it": "Apri Impostazioni iPhone",
+"de": "iPhone-Einstellungen öffnen",
+"ru": "Открыть настройки iPhone"
+},
+"Налаштування сповіщень": {
+"en": "Notification settings",
+"it": "Impostazioni notifiche",
+"de": "Benachrichtigungen einstellen",
+"ru": "Настройки уведомлений"
+},
+"Телефон ще не отримує сповіщень. Спробуйте за хвилину.": {
+"en": "This phone is not receiving notifications yet. Try again in a minute.",
+"it": "Questo telefono non riceve ancora notifiche. Riprova tra un minuto.",
+"de": "Dieses Telefon empfängt noch keine Benachrichtigungen. Versuche es in einer Minute erneut.",
+"ru": "Телефон ещё не получает уведомлений. Попробуйте через минуту."
 }
 }

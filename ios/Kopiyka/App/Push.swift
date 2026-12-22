@@ -13,7 +13,31 @@ extension API {
     private struct TdsApproved: Decodable { let sessionToken: String }
 
     func registerPush(token: String, sandbox: Bool) async throws {
-        try await pushWrite("POST", "push/devices", ["token": token, "env": sandbox ? "sandbox" : "production"])
+        // мова застосунку, а не системи: нею сервер і напише пуш
+        try await pushWrite("POST", "push/devices", ["token": token, "env": sandbox ? "sandbox" : "production",
+                                                     "lang": Lang.current.rawValue])
+    }
+
+    /// Які події приходять пушем і чи видно в них суми. Спільне для всіх телефонів акаунта.
+    struct PushSettings: Decodable, Sendable, Equatable {
+        var groups: [String: Bool]
+        var details: Bool
+    }
+
+    private struct PushTest: Decodable { let sent: Int }
+
+    func pushSettings() async throws -> PushSettings {
+        let w: Wrapped<PushSettings> = try await send(request("push/settings", method: "GET"))
+        return w.data
+    }
+
+    func setPush(group: String, on: Bool) async throws { try await pushWrite("PATCH", "push/settings", ["groups": [group: on]]) }
+    func setPushDetails(_ on: Bool) async throws { try await pushWrite("PATCH", "push/settings", ["details": on]) }
+
+    /// Пробний пуш на цей телефон; false - сервер ще не знає його.
+    func testPush(token: String) async throws -> Bool {
+        let w: Wrapped<PushTest> = try await post("push/test", json: ["token": token])
+        return w.data.sent > 0
     }
 
     func unregisterPush(token: String) async throws {
@@ -53,6 +77,22 @@ struct PushApproval: Identifiable, Equatable {
     var id: String { challengeId }
 }
 
+/// Куди веде сповіщення.
+enum PushPage: String, Identifiable {
+    case operations, cards, limits, security, settings
+    var id: String { rawValue }
+
+    /// Вид події з сервера: той самий у пуші й у списку сповіщень.
+    init?(kind: String) {
+        switch kind {
+        case "transfer_received": self = .operations
+        case _ where kind.hasPrefix("card_"): self = .cards
+        case _ where kind.hasPrefix("recurring_") || kind.hasPrefix("budget_"): self = .limits
+        default: return nil
+        }
+    }
+}
+
 /// Пуші застосунку: дозвіл, токен пристрою на сервері, кнопки «Підтвердити» / «Відхилити» прямо в сповіщенні.
 @MainActor
 final class PushCenter: NSObject, UNUserNotificationCenterDelegate {
@@ -60,11 +100,17 @@ final class PushCenter: NSObject, UNUserNotificationCenterDelegate {
     weak var model: AppModel?
     /// Запит із пуша, який відкрив закритий застосунок: чекає, доки з'явиться модель.
     private var waiting: PushApproval?
+    private var waitingPage: PushPage?
+    /// Мова, з якою телефон записано на сервері.
+    private var sentLang: Lang?
 
     static let confirmCategory = "TDS_CONFIRM"
     static let approveAction = "TDS_APPROVE"
     static let declineAction = "TDS_DECLINE"
-    private static let tokenKey = "pushDeviceToken"
+    private static let signInCategory = "SIGN_IN"
+    private static let noticeCategory = "NOTICE"
+    private nonisolated static let tokenKey = "pushDeviceToken"
+    nonisolated static var savedToken: String? { UserDefaults.standard.string(forKey: tokenKey) }
 
     private var deviceToken: String? {
         get { UserDefaults.standard.string(forKey: Self.tokenKey) }
@@ -77,6 +123,9 @@ final class PushCenter: NSObject, UNUserNotificationCenterDelegate {
     func start(_ model: AppModel) {
         self.model = model
         if let waiting { model.pushApproval = waiting; self.waiting = nil }
+        if let waitingPage { model.pushPage = waitingPage; self.waitingPage = nil }
+        // мову змінили: далі пуші приходять нею
+        if let sentLang, sentLang != Lang.current, let deviceToken { Task { await upload(deviceToken) } }
         #if DEBUG && targetEnvironment(simulator)
         // SIMCTL_CHILD_KOPIYKA_PUSH_APPROVAL=<challenge_id>: як торкання пуша «Підтвердіть платіж»
         // "new" - спершу створити справжній виклик від імені того, хто увійшов
@@ -107,7 +156,10 @@ final class PushCenter: NSObject, UNUserNotificationCenterDelegate {
                                            options: [.destructive], icon: UNNotificationActionIcon(systemImageName: "xmark"))
         center.setNotificationCategories([
             UNNotificationCategory(identifier: Self.confirmCategory, actions: [approve, decline], intentIdentifiers: []),
-            UNNotificationCategory(identifier: "SIGN_IN", actions: [], intentIdentifiers: []),
+            // суму приховано налаштуванням: підтвердити можна лише в застосунку
+            UNNotificationCategory(identifier: "TDS_PRIVATE", actions: [], intentIdentifiers: []),
+            UNNotificationCategory(identifier: Self.signInCategory, actions: [], intentIdentifiers: []),
+            UNNotificationCategory(identifier: Self.noticeCategory, actions: [], intentIdentifiers: []),
         ])
     }
 
@@ -118,9 +170,22 @@ final class PushCenter: NSObject, UNUserNotificationCenterDelegate {
         if ProcessInfo.processInfo.environment["KOPIYKA_NO_PUSH_PROMPT"] == "1" { return }
         #endif
         let center = UNUserNotificationCenter.current()
-        let granted = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+        // providesAppNotificationSettings: у налаштуваннях iPhone з'являється перехід на наш екран сповіщень
+        let granted = (try? await center.requestAuthorization(options: [.alert, .sound, .badge, .providesAppNotificationSettings])) ?? false
         guard granted else { return }
         UIApplication.shared.registerForRemoteNotifications()
+    }
+
+    /// Число на іконці: скільки подій ще не прочитано. Прочитане зникає і з центру сповіщень.
+    func unread(_ count: Int) {
+        let center = UNUserNotificationCenter.current()
+        center.setBadgeCount(count)
+        guard count == 0 else { return }
+        Task {
+            let seen = await center.deliveredNotifications()
+                .filter { $0.request.content.categoryIdentifier == Self.noticeCategory }.map(\.request.identifier)
+            center.removeDeliveredNotifications(withIdentifiers: seen)
+        }
     }
 
     func didRegister(_ data: Data) {
@@ -136,11 +201,16 @@ final class PushCenter: NSObject, UNUserNotificationCenterDelegate {
         #else
         let sandbox = false
         #endif
-        try? await model.api.registerPush(token: token, sandbox: sandbox)
+        let lang = Lang.current
+        if (try? await model.api.registerPush(token: token, sandbox: sandbox)) != nil { sentLang = lang }
     }
 
     /// Перед виходом: цей телефон більше не отримує сповіщень цього акаунта.
     func forget(_ api: API) async {
+        sentLang = nil
+        let center = UNUserNotificationCenter.current()
+        center.removeAllDeliveredNotifications()
+        try? await center.setBadgeCount(0)
         guard let token = deviceToken else { return }
         try? await api.unregisterPush(token: token)
     }
@@ -150,7 +220,16 @@ final class PushCenter: NSObject, UNUserNotificationCenterDelegate {
     // Обидва методи - з completionHandler: async-форма завершується у фоновому потоці, і UIKit закриває застосунок.
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                             withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        // застосунок відкрито: баланс і дзвіночок оновлюються разом із банером
+        if notification.request.content.userInfo["kind"] is String {
+            Task { @MainActor in self.model?.syncTick += 1 }
+        }
         completionHandler([.banner, .sound, .list])
+    }
+
+    /// «Налаштування сповіщень TaxTech» у налаштуваннях iPhone.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, openSettingsFor notification: UNNotification?) {
+        Task { @MainActor in self.open(.settings) }
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
@@ -160,11 +239,29 @@ final class PushCenter: NSObject, UNUserNotificationCenterDelegate {
         let amount = (info["amount"] as? Double) ?? (info["amount"] as? NSNumber)?.doubleValue ?? 0
         let recipient = info["recipient"] as? String ?? ""
         let approval = (info["challenge_id"] as? String).map { PushApproval(challengeId: $0, amount: amount, recipient: recipient) }
+        let page = response.notification.request.content.categoryIdentifier == "SIGN_IN" ? PushPage.security
+            : (info["kind"] as? String).flatMap(PushPage.init(kind:))
+        let notice = (info["notice_id"] as? NSNumber)?.intValue
         nonisolated(unsafe) let done = completionHandler
         Task { @MainActor in
             if let approval { await self.handle(action: action, approval: approval) }
+            if action == UNNotificationDefaultActionIdentifier {
+                if let page { self.open(page) }
+                if let notice { await self.read(notice) }
+            }
             done()
         }
+    }
+
+    /// Подію відкрили з пуша: у списку вона прочитана, число на іконці менше.
+    private func read(_ notice: Int) async {
+        let api = model?.api ?? AppModel.savedAPI
+        try? await api.readNotice(notice)
+        if let left = try? await api.unreadCount() { unread(left) }
+    }
+
+    private func open(_ page: PushPage) {
+        if let model { model.pushPage = page } else { waitingPage = page }
     }
 
     private func handle(action: String, approval: PushApproval) async {

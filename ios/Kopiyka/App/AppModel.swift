@@ -30,6 +30,8 @@ final class AppModel {
     var api: API { API(baseURL: serverURL, token: token) }
     /// Банк відкрито кодом у цьому сеансі; скидається, коли застосунок іде у фон.
     var bankUnlocked = false
+    /// PIN заданий: банк під замком, доки його не введуть. Екран PIN змінює це одразу, а не з наступного запуску.
+    var pinRequired = false
     var signedIn: Bool { token != nil }
     /// Вкладка, на яку просять перейти з іншої (з досліду - до банку); RootView скидає її після переходу.
     var jumpTab: RootView.AppTab?
@@ -37,6 +39,8 @@ final class AppModel {
     var payCode: PayCode?
     /// Платіж, який просять підтвердити з пуша; RootView показує аркуш.
     var pushApproval: PushApproval?
+    /// Екран, на який веде пуш чи рядок зі списку сповіщень; RootView відкриває його, коли банк відімкнено.
+    var pushPage: PushPage?
     /// Bumped after a payment made outside the overview (QR), so the screens that show money reload.
     var syncTick = 0
     /// Коротка підказка над панеллю вкладок (див. `showToast`).
@@ -153,6 +157,8 @@ final class AppModel {
     func signOut() {
         let api = self.api
         Task { await PushCenter.shared.forget(api) }
+        pushApproval = nil
+        pushPage = nil
         token = nil
         bankUnlocked = false
         Keychain.write("sandboxToken", nil)

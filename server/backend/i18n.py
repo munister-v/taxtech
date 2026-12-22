@@ -35,9 +35,9 @@ def current_lang() -> str:
     return _lang_from_request()
 
 
-def tr(text: str) -> str:
+def tr(text: str, lang: str | None = None) -> str:
     """Переклад українського тексту на мову поточного запиту; чого немає в таблиці - без змін."""
-    lang = _lang_from_request()
+    lang = lang or _lang_from_request()
     if lang == 'uk':
         return text
     row = _T.get(text)
@@ -72,18 +72,29 @@ def _ops(n: int, lang: str) -> str:
     }[lang]
 
 
+_AMOUNT = re.compile(r'^(\d{1,3}(?: \d{3})*)(?:,(\d{2}))?( TAX)?$')
+
+
 def _piece(text: str, lang: str) -> str:
     """Переклад підставленого фрагмента шаблону: день тижня, «12 операцій», назва з таблиці документів."""
     m = _OPS.match(text)
     if m:
         return _ops(int(m.group(1)), lang)
-    row = _T.get(text)
+    m = _AMOUNT.match(text)
+    if m and lang in ('en', 'de', 'it'):
+        # «1 500,50» українською й російською, «1,500.50» англійською, «1.500,50» німецькою й італійською
+        thousands, point = (',', '.') if lang == 'en' else ('.', ',')
+        return m.group(1).replace(' ', thousands) + (point + m.group(2) if m.group(2) else '') + (m.group(3) or '')
+    row = _T.get(text) or _messages()[0].get(text)
     return row[LANGS.index(lang) - 1] if row else text
 
 
-def tr_text(text: str) -> str:
-    """Переклад збереженого українського тексту (опис операції, повідомлення), у т. ч. за шаблоном із %@."""
-    lang = _lang_from_request()
+def tr_text(text: str, lang: str | None = None) -> str:
+    """Переклад збереженого українського тексту (опис операції, повідомлення), у т. ч. за шаблоном із %@.
+
+    lang задають там, де запиту немає або мова не того, хто питає: пуш перекладаємо мовою телефона-отримувача.
+    """
+    lang = lang or _lang_from_request()
     if lang == 'uk' or not text:
         return text
     table, templates = _messages()
@@ -309,12 +320,15 @@ _CYR = re.compile('[А-Яа-яІіЇїЄєҐґ]')
 JSON_TEXT_KEYS = frozenset({'description', 'title', 'body', 'text', 'message', 'desc', 'tx_type', 'label', 'subtitle', 'hint', 'period'})
 
 
-def tr_any(text: str) -> str:
+def tr_any(text: str, lang: str | None = None) -> str:
     """Переклад за таблицею серверних текстів, а якщо там немає - за таблицею документів."""
+    lang = lang or _lang_from_request()
     if ' · ' in text:
-        return ' · '.join(tr_any(part) for part in text.split(' · '))
-    out = tr_text(text)
-    return tr(text) if out == text else out
+        return ' · '.join(tr_any(part, lang) for part in text.split(' · '))
+    if _AMOUNT.match(text):
+        return _piece(text, lang)
+    out = tr_text(text, lang)
+    return tr(text, lang) if out == text else out
 
 
 def with_local_error(data):

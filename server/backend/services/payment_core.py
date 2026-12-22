@@ -34,6 +34,11 @@ from ..services.integrity_service import IntegrityService
 from ..services.ledger_service import LedgerService
 
 
+def money_text(v: float) -> str:
+    text = f'{v:,.2f}'.replace(',', ' ').replace('.', ',')
+    return text.removesuffix(',00')
+
+
 class PaymentCore:
     """Централізована точка входу для всіх платіжних операцій."""
 
@@ -182,7 +187,8 @@ class PaymentCore:
         try:
             self._features.create_notification(
                 recipient['user_id'], 'transfer_received',
-                f'Надходження {amount:,.0f} TAX'.replace(',', ' '),
+                # копійки показуємо, лише коли вони є: «1 500», але «1 500,50»
+                f'Надходження {money_text(amount)} TAX',
                 f'Від {sender["account_number"]}: {description}',
                 '💸',
             )

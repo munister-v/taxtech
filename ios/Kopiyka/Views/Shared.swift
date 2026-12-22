@@ -6,9 +6,13 @@ struct RootView: View {
     @Environment(\.scenePhase) private var phase
     @State private var showConsent = false
     @State private var selection = AppTab.overview
-    @State private var pinRequired = false
+    private var pinRequired: Bool {
+        get { model.pinRequired }
+        nonmutating set { model.pinRequired = newValue }
+    }
     @State private var pinKnown = false          // the server has said whether this account has a PIN
     @State private var invoice: PayCode?         // the invoice on screen; model.payCode is the one still waiting
+    @State private var page: PushPage?           // екран із пуша поверх вкладок; model.pushPage - той, що ще чекає
     @State private var splash = true
     @State private var moreJump: MoreHub.Jump?
     @State private var visited: Set<AppTab> = []
@@ -37,6 +41,7 @@ struct RootView: View {
     /// Банк знову просить PIN. Відкритий рахунок на оплату повертається в чергу: він не має висіти поверх екрана PIN.
     private func lockBank() {
         if let invoice, pinRequired { model.payCode = invoice; self.invoice = nil }
+        if let page, pinRequired { model.pushPage = page; self.page = nil }
         model.bankUnlocked = false
         Task { pinRequired = model.signedIn ? ((try? await model.api.hasPin()) ?? pinRequired) : false }
     }
@@ -76,10 +81,10 @@ struct RootView: View {
             }
             .animation(.easeInOut(duration: 0.18), value: selection)
             // вниз по екрану - панель ховається, вгору - повертається
-            .simultaneousGesture(DragGesture(minimumDistance: 24).onChanged { v in
-                guard abs(v.translation.height) > abs(v.translation.width) * 1.4 else { return }
-                let hide = v.translation.height < -30
-                if hide != barHidden, abs(v.translation.height) > 30 { withAnimation(.smooth(duration: 0.3)) { barHidden = hide } }
+            .gesture(ScrollWatcher { move in
+                guard abs(move.y) > abs(move.x) * 1.4, abs(move.y) > 30 else { return }
+                let hide = move.y < 0
+                if hide != barHidden { withAnimation(.smooth(duration: 0.3)) { barHidden = hide } }
             })
             .onChange(of: selection) { _, _ in withAnimation(.smooth) { barHidden = false } }
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -121,7 +126,7 @@ struct RootView: View {
         .task(id: model.signedIn) {
             pinRequired = model.signedIn ? ((try? await model.api.hasPin()) ?? false) : false
             pinKnown = true
-            showInvoiceIfReady()
+            showWaiting()
         }
         .onChange(of: model.jumpTab) { _, tab in
             guard let tab else { return }
@@ -194,25 +199,52 @@ struct RootView: View {
         // The invoice waits in model.payCode until the screen can take it: the splash is gone, the consent sheet is closed,
         // the PIN question is answered and the bank is unlocked. It used to be bound straight to the sheet, and on a cold
         // start the sheet came up before the PIN was known, was taken down a moment later, and took the code with it.
-        .onChange(of: model.payCode) { _, _ in showInvoiceIfReady() }
-        .onChange(of: model.bankUnlocked) { _, _ in showInvoiceIfReady() }
-        .onChange(of: pinRequired) { _, _ in showInvoiceIfReady() }
-        .onChange(of: splash) { _, _ in showInvoiceIfReady() }
-        .onChange(of: showConsent) { _, _ in showInvoiceIfReady() }
-        // дозвіл на сповіщення питаємо, коли банк уже відкрито, а не поверх привітання чи PIN
-        .task(id: model.signedIn && model.bankUnlocked && !showConsent && !splash) {
-            if model.signedIn && model.bankUnlocked && !showConsent && !splash { await PushCenter.shared.enable() }
+        .onChange(of: model.payCode) { _, _ in showWaiting() }
+        .onChange(of: model.pushPage) { _, _ in showWaiting() }
+        .onChange(of: model.bankUnlocked) { _, open in
+            // «Заблокувати зараз» натиснули на самому аркуші: він не має лишитися поверх PIN
+            if !open, pinRequired { page = nil }
+            showWaiting()
         }
+        .onChange(of: pinRequired) { _, _ in showWaiting() }
+        .onChange(of: splash) { _, _ in showWaiting() }
+        .onChange(of: showConsent) { _, _ in showWaiting() }
+        // дозвіл на сповіщення питаємо, коли банк уже відкрито, а не поверх привітання чи PIN
+        .task(id: bankOpen) { if bankOpen { await PushCenter.shared.enable() } }
         // торкання пуша «Підтвердіть платіж»: аркуш із Face ID поверх будь-якого екрана
         .sheet(item: Binding(get: { approvalReady ? model.pushApproval : nil },
                              // банк зачинився під відкритим аркушем: запит не губиться, а чекає на PIN
                              set: { if approvalReady { model.pushApproval = $0 } })) { a in
             PaymentConfirmSheet(challengeId: a.challengeId, amount: a.amount, recipient: a.recipient) { model.pushApproval = nil }
         }
+        .sheet(item: $page) { PushPageSheet(page: $0) }
         .sheet(item: $invoice) { p in
             QRPayView(code: p.code) { model.syncTick += 1 }
                 .presentationDragIndicator(.visible)
         }
+    }
+}
+
+/// Рух пальця по екрану, який лише спостерігають. DragGesture на спільному предку забирав торкання
+/// в перемикачів на вкладках: вони не реагували ні на дотик, ні на протягування.
+struct ScrollWatcher: UIGestureRecognizerRepresentable {
+    let moved: (CGPoint) -> Void
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.cancelsTouchesInView = false
+        pan.delegate = context.coordinator
+        return pan
+    }
+
+    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
+        if pan.state == .changed { moved(pan.translation(in: pan.view)) }
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
     }
 }
 
@@ -231,11 +263,35 @@ extension RootView {
         model.signedIn && pinKnown && (!pinRequired || model.bankUnlocked || Biometrics.kind != .none)
     }
 
-    func showInvoiceIfReady() {
-        guard let code = model.payCode, invoice == nil, pinKnown, !splash, !showConsent else { return }
-        if pinRequired && !model.bankUnlocked { return }
-        model.payCode = nil
-        invoice = code
+    /// Банк на екрані: вхід є, PIN (якщо він заданий) введено, заставку й згоду закрито.
+    private var bankOpen: Bool {
+        model.signedIn && pinKnown && (!pinRequired || model.bankUnlocked) && !showConsent && !splash
+    }
+
+    /// Рахунок на оплату й екран із пуша чекають, доки банк відкриється.
+    func showWaiting() {
+        guard pinKnown, !splash, !showConsent, !pinRequired || model.bankUnlocked else { return }
+        if let code = model.payCode, invoice == nil {
+            model.payCode = nil
+            invoice = code
+        } else if let next = model.pushPage, model.signedIn {
+            model.pushPage = nil
+            Task {
+                await Self.closeSheets()
+                switch next {
+                case .operations: selection = .operations; model.syncTick += 1
+                case .cards: selection = .cards; model.syncTick += 1
+                case .limits, .security, .settings: page = next
+                }
+            }
+        }
+    }
+
+    /// Відкритий аркуш (профіль, переказ) закрив би собою екран, на який веде пуш.
+    private static func closeSheets() async {
+        let root = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow?.rootViewController }.first
+        guard let root, root.presentedViewController != nil else { return }
+        await withCheckedContinuation { c in root.dismiss(animated: true) { c.resume() } }
     }
 
     /// Банк відкривається кодом, якщо він задан; лабораторія кодом не закрита.

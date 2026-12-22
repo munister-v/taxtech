@@ -1,9 +1,13 @@
 """Репозиторій додаткових сутностей: накопичення, донати, контакти, виплати, аудит, шаблони платежів."""
 from __future__ import annotations
 
+import logging
+
 from ..database import get_returning_id_suffix, insert_last_id
 from ..utils.request_context import append_request_id
 from .base import BaseRepository
+
+log = logging.getLogger(__name__)
 
 
 class FeatureRepository(BaseRepository):
@@ -343,7 +347,24 @@ class FeatureRepository(BaseRepository):
                 'INSERT INTO notifications(user_id, type, title, body, icon) VALUES(%s, %s, %s, %s, %s)' + get_returning_id_suffix(),
                 (user_id, type, title, body, icon),
             )
-            return insert_last_id(cursor)
+            notice_id = insert_last_id(cursor)
+        # те саме - пушем на телефон; збій пуша запис у списку не ламає
+        try:
+            from ..services.push_service import push_service
+            push_service.notice(user_id, notice_id, type, title, body, self.count_unread(user_id))
+        except Exception:
+            log.warning('push: notice was not sent', exc_info=True)
+        return notice_id
+
+    def noticed_since(self, user_id: int, type: str, title: str, part: str, day) -> bool:
+        """Чи було вже таке сповіщення від дня day; part - шматок тексту, за яким відрізняємо (напр. розмір ліміту)."""
+        with self.connection() as conn:
+            rows = conn.execute(
+                'SELECT body FROM notifications WHERE user_id = %s AND type = %s AND title = %s AND created_at >= %s',
+                (user_id, type, title, day.isoformat()),
+            ).fetchall()
+        # «з 100 TAX ліміту» не має збігтися з «з 1 100 TAX ліміту»
+        return any(part in r['body'] and not r['body'].split(part)[0][-1:].isdigit() for r in rows)
 
     def list_notifications(self, user_id: int, limit: int = 50) -> list:
         with self.connection() as conn:
