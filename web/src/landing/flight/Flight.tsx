@@ -32,9 +32,9 @@ export default function Flight({ t, box, onFail, children, lupo }: { t: T; box: 
       put(wolf.current, 1 - ss(.15, .215, p), `translate3d(${(z * 16).toFixed(2)}%,${(-z * 58 + Math.sin(k * Math.PI) * 5).toFixed(2)}%,0) scale(${(1 + z * 2.1).toFixed(3)}) rotate(${(z * 9).toFixed(2)}deg)`);
       const r = ss(.36, .43, p), r2 = ss(.57, .63, p);
       put(roma.current, r * (1 - r2), `translate3d(0,${((1 - r) * 60 - r2 * 60).toFixed(1)}px,0)`);
-      const [x, y] = api ? api.place() : [.5, .5], note = w < 768 ? Math.min(w - 230, x * w) : Math.min(w - 460, x * w), q = ss(.70, .725, p) * (1 - ss(.85, .88, p));
+      const [x, y] = api ? api.place() : [.5, .5], note = w < 768 ? Math.min(w - 230, x * w) : Math.min(w - 460, x * w), q = ss(.70, .725, p) * (1 - ss(.84, .868, p));
       put(paid.current, q, `translate3d(${note.toFixed(1)}px,${(y * vh).toFixed(1)}px,0) scale(${(.8 + .2 * ss(.70, .735, p)).toFixed(3)})`);
-      const f = clamp((p - .88) / .11), el = light.current;
+      const f = clamp((p - .865) / .05), el = light.current;
       scroller.classList.toggle('ld-flood', f > .5);   // the glass header turns solid before the lime gets under it
       if (el) { el.style.visibility = f > 0 ? 'visible' : 'hidden'; el.style.clipPath = `circle(${(Math.pow(f, 2.2) * Math.hypot(w, vh) * 1.02).toFixed(1)}px at ${(x * 100).toFixed(2)}% ${(y * 100).toFixed(2)}%)`; }
     };

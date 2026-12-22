@@ -655,3 +655,51 @@
 @media (max-width: 767px) { .ld-calc.loan { border-left: 0; border-top: 1px solid var(--line); } }
 
 .ld-foot-word { color: rgba(236,240,226,.07) !important; }
+
+/* one lime button on a screen: the calculators' own buttons step back until you point at them */
+.ld .ld-calc .ld-btn { border-color: var(--line2); background: none; color: var(--ink); }
+.ld .ld-calc .ld-btn:hover { border-color: var(--y); background: var(--y); color: #12160c; }
+/* card designs wait in monochrome, the picked one is in colour */
+.ld-picks button span { transition: filter .35s; }
+.ld-picks button:not([aria-pressed=true]) span { filter: grayscale(1) contrast(1.08) brightness(.92); }
+.ld-picks button:hover span, .ld-picks button:focus-visible span { filter: none; }
+
+/* the bank on two screens: the phone in front, the browser going into the dark behind it */
+.ld-apps, .ld-cards { overflow: clip; }
+.ld-screens { perspective: 1700px; padding: 0 0 72px; }
+.ld-screens .web { width: 88%; transform-origin: 50% 100%; border-radius: 18px; filter: brightness(.78) contrast(1.04); -webkit-mask-image: linear-gradient(180deg, #000 38%, transparent 96%); mask-image: linear-gradient(180deg, #000 38%, transparent 96%); }
+.ld-screens .ios { right: 0; bottom: 0; width: 31%; filter: drop-shadow(0 40px 60px rgba(0,0,0,.75)); }
+.ld-apps { padding-bottom: 0; }
+
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .ld-cards-top { perspective: 1500px; }
+  .ld-cards-top > .ld-tilt { animation: ld-land linear both; animation-timeline: view(); animation-range: entry 0% contain 30%; }
+  .ld-screens .web { animation: ld-lie linear both; animation-timeline: view(); animation-range: entry 0% contain 20%; }
+  .ld-screens .ios { animation: ld-climb linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+  .ld-calc-bars i { transform-origin: 50% 100%; animation: ld-grow linear both; animation-timeline: view(); animation-range: entry 20% cover 38%; }
+  .ld-safe > .ld-photo img { height: 124%; animation: ld-drift linear both; animation-timeline: view(); }
+  .ld-end-lupo { animation: ld-sit linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  .ld-foot-word { animation: ld-word linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+} }
+@keyframes ld-land { from { rotate: y -58deg; scale: .72; } }
+@keyframes ld-lie { from { rotate: x 46deg; scale: .84; } }
+@keyframes ld-climb { from { translate: 0 34%; } }
+@keyframes ld-grow { from { scale: 1 0; } }
+@keyframes ld-drift { from { translate: 0 -19%; } to { translate: 0 0; } }
+@keyframes ld-sit { from { translate: 0 22%; } }
+@keyframes ld-word { from { translate: 0 46%; } }
+
+@media (max-width: 767px) {
+  .ld-screens { display: grid; justify-items: center; margin-top: 34px; padding: 0 0 44px; }
+  .ld-screens .web { position: absolute; left: 0; top: 40px; width: 178%; max-width: none; opacity: .55; }
+  .ld-screens .ios { position: relative; right: auto; bottom: auto; width: min(74%, 300px); }
+}
+
+/* the cards come up while the light is still filling the screen, so there is no empty lime to scroll through */
+.ld-fly ~ .ld-cards, .ld-fly ~ * .ld-cards { position: relative; z-index: 2; margin-top: -45svh; background: linear-gradient(180deg, transparent 45svh, var(--y) 45svh); }
+.ld-fly ~ .ld-cards .ld-cards-top { padding-top: 72px; }
+@media (max-width: 767px) { .ld-screens { height: auto; } .ld-fly ~ .ld-cards .ld-cards-top { padding-top: 44px; } }
+/* without the flight the first screen is a photograph: the same ink as the city, the lamps stay warm */
+.ld-hero > .ld-photo img { filter: grayscale(.82) contrast(1.12) brightness(.78); }
+.ld-hero > .ld-photo::after { background: linear-gradient(90deg, rgba(10,13,13,.86) 0, rgba(10,13,13,.58) 40%, rgba(10,13,13,.10) 74%), linear-gradient(0deg, rgba(10,13,13,.8) 0, rgba(10,13,13,0) 40%); }
+.ld:not(:has(.ld-fly)) .ld-top { background: #0a0d0d; }

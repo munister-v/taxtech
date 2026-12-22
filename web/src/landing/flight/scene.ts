@@ -452,7 +452,8 @@ export async function createFlight(canvas: HTMLCanvasElement, opts: { bloom: boo
     U.uOn.value = ss(.70, .715, p); U.uR.value = 1500 * Math.pow(clamp((p - .70) / .3), 1.7) + 4;
     beamU.uB.value = ss(.655, .70, p) * (1 - ss(.80, .9, p));
     drive(Math.min(dt, .05)); pose();
-    if (composer) composer.render(dt); else renderer.render(scene, camera);
+    // from here on the lime covers the whole screen: nothing of the city is seen
+    if (first || p < .93) { if (composer) composer.render(dt); else renderer.render(scene, camera); }
     first = false;
     opts.onFrame?.(p);
   };
@@ -460,7 +461,7 @@ export async function createFlight(canvas: HTMLCanvasElement, opts: { bloom: boo
     raf = 0; if (dead || !on) return;
     const dt = last ? Math.min(.1, (now - last) / 1000) : .016; last = now;
     // frames run long: draw fewer pixels
-    if (dt > .026 && !document.hidden) { if (++slow > 40 && dpr > 1) { dpr = Math.max(1, dpr - .25); slow = 0; resize(); } } else slow = Math.max(0, slow - 1);
+    if (dt > .0205 && !document.hidden) { if (++slow > 40 && dpr > 1) { dpr = Math.max(1, dpr - .25); slow = 0; resize(); } } else slow = Math.max(0, slow - 1);
     draw(dt); raf = requestAnimationFrame(loop);
   };
   resize(); draw(.016);
