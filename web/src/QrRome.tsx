@@ -132,10 +132,10 @@ export default function QrRome({ t }: { t: (uk: string, en: string) => string })
       ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * (W / 2 - sc * cx), dpr * (H * FY - sc * cy));
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       const stroke = (p: Path2D, c: string, w: number) => { ctx.strokeStyle = c; ctx.lineWidth = px(w); ctx.stroke(p); };
-      stroke(layers.river, '#b9d2e6', 14);
-      stroke(layers.minor, '#ffffff', 1.5);
-      stroke(layers.mid, '#ffffff', 2.6);
-      stroke(layers.major, '#dde88f', 3.2);
+      stroke(layers.river, '#18262b', 14);
+      stroke(layers.minor, '#252c2a', 1.5);
+      stroke(layers.mid, '#3a4340', 2.6);
+      stroke(layers.major, '#7d8a35', 2.6);
       // the landmarks, for orientation
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.font = '500 12px "Fira Sans", system-ui, sans-serif';
@@ -143,9 +143,9 @@ export default function QrRome({ t }: { t: (uk: string, en: string) => string })
         const x = W / 2 + sc * (q.x - cx), y = H * FY + sc * (q.y - cy);
         if (x < -40 || x > W + 40 || y < -20 || y > H + 20) continue;
         if (Math.hypot(x - W / 2, y - H * FY) < 70) continue; // the place's own label is there
-        ctx.fillStyle = '#6b7062';
+        ctx.fillStyle = '#c9da4f';
         ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 6.283); ctx.fill();
-        ctx.fillStyle = '#4a5243';
+        ctx.fillStyle = '#aeb4a8';
         ctx.fillText(q.name, x + 8, y + 3.5);
       }
       if (k < 1) raf = requestAnimationFrame(draw);

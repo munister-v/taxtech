@@ -7,7 +7,7 @@ here = os.path.join(os.path.dirname(__file__), '..', 'src', 'landing')
 box = {k: [float(x) for x in v.split(',')] for k, v in re.findall(r"(\w+):\s*\[([^\]]+)\]", open(os.path.join(here, 'lupoBoxes.ts')).read())}
 os.makedirs(os.path.join(here, 'lupo', 'dusk'), exist_ok=True)
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
-RIM = {'head': 1.0, 'tail': 1.15, 'arm': .9, 'body': .5, 'eyes': 0, 'grip': .35}
+RIM = {'head': 1.0, 'tail': 1.15, 'arm': .9, 'body': .5, 'eyes': 0, 'grip': .35, 'coin': .5, 'cover': .6}
 for name, rim in RIM.items():
     im = Image.open(os.path.join(here, 'lupo', name + '.webp')).convert('RGBA'); w, h = im.size
     a = np.asarray(im).astype(np.float32) / 255; al = a[..., 3]; lin = a[..., :3] ** 2.2
@@ -19,12 +19,14 @@ for name, rim in RIM.items():
     face = np.exp(-(((gx - .47) / .26) ** 2 + ((gy - .42) / .26) ** 2))
     low = ss(.42, .95, gy)
     lum0 = lin @ np.array([.25, .67, .08], np.float32)
-    lime = np.clip((np.minimum(lin[..., 0], lin[..., 1]) - lin[..., 2]) / (lin[..., 1] + 1e-3) - .45, 0, .4) / .4 * (name == 'eyes') * ss(.10, .25, lin[..., 1])   # the irises keep their own light
+    lime = np.clip((np.minimum(lin[..., 0], lin[..., 1]) - lin[..., 2]) / (lin[..., 1] + 1e-3) - .45, 0, .4) / .4 * (name in ('eyes', 'coin')) * ss(.10, .25, lin[..., 1])   # the irises keep their own light
     grey = lum0[..., None] * np.array([.97, 1.0, .93], np.float32)
     base = lin * .34 + grey * .66                                     # nearly monochrome fur
     side_ = ss(.72, .30, gx) * .75 + .25                             # one soft light from the left
     k = (.045 + .20 * face * side_ + .055 * low)
-    out = base * k[..., None] + lin * lime[..., None] * 1.0
+    out = base * k[..., None] + lin * lime[..., None] * (.8 if name == 'coin' else 1.0)
+    if name == 'coin':                                                # the coin lights the fur around it
+        d = np.hypot(gx - .47, gy - .82); out += base * (np.exp(-(d / .20) ** 2) * (1 - lime) * .55)[..., None] * np.array([.62, .80, .12], np.float32)
     if rim:
         px = w / bw            # layer pixels in one percent of the frame
         pad = 40; big = Image.new('L', (w + pad * 2, h + pad * 2)); big.paste(im.getchannel('A'), (pad, pad))

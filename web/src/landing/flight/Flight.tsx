@@ -35,6 +35,7 @@ export default function Flight({ t, box, onFail, children, lupo }: { t: T; box: 
       const [x, y] = api ? api.place() : [.5, .5], note = w < 768 ? Math.min(w - 230, x * w) : Math.min(w - 460, x * w), q = ss(.70, .725, p) * (1 - ss(.85, .88, p));
       put(paid.current, q, `translate3d(${note.toFixed(1)}px,${(y * vh).toFixed(1)}px,0) scale(${(.8 + .2 * ss(.70, .735, p)).toFixed(3)})`);
       const f = clamp((p - .88) / .11), el = light.current;
+      scroller.classList.toggle('ld-flood', f > .5);   // the glass header turns solid before the lime gets under it
       if (el) { el.style.visibility = f > 0 ? 'visible' : 'hidden'; el.style.clipPath = `circle(${(Math.pow(f, 2.2) * Math.hypot(w, vh) * 1.02).toFixed(1)}px at ${(x * 100).toFixed(2)}% ${(y * 100).toFixed(2)}%)`; }
     };
     const progress = () => clamp(scroller.scrollTop / len);

@@ -41,13 +41,13 @@ function Icon({ n, size = 24 }: { n: keyof typeof ICONS; size?: number }) {
 const Mark = () => <i className="ld-mark" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markSvg }} />;
 
 const FACES: { id: string; uk: string; en: string; photo?: string; bg?: string; dark?: boolean }[] = [
+  { id: 'black', uk: 'Чорний', en: 'Black', bg: 'linear-gradient(155deg,#23272a,#121517 46%,#08090a)' },
   { id: 'night', uk: 'Колізей уночі', en: 'Colosseum by night', photo: 'roma-colosseum-night' },
   { id: 'pantheon', uk: 'Пантеон', en: 'Pantheon', photo: 'roma-pantheon' },
   { id: 'forum', uk: 'Форум', en: 'Forum', photo: 'roma-forum' },
   { id: 'aqueduct', uk: 'Акведук', en: 'Aqueduct', photo: 'roma-aqueduct' },
   { id: 'colosseum', uk: 'Колізей', en: 'Colosseum', photo: 'roma-colosseum' },
   { id: 'marble', uk: 'Мармур', en: 'Marble', photo: 'roma-marble' },
-  { id: 'black', uk: 'Чорний', en: 'Black', bg: 'linear-gradient(135deg,#2a2a2c,#111112 55%,#050505)' },
   { id: 'silver', uk: 'Срібло', en: 'Silver', bg: '#d4d6d8', dark: true },
 ];
 const paint = (f: (typeof FACES)[number]) => ({ background: f.photo ? `url(/cards/${f.photo}.webp) center/cover` : f.bg });
@@ -86,7 +86,7 @@ function useTilt<E extends HTMLElement>(max = 8) {
 function Secure({ t }: { t: T }) {
   return (
     <div className="ld-3ds" data-rv="" aria-hidden="true">
-      <Lupo pose="bust" className="ld-3ds-lupo" />
+      <Lupo pose="bust" dusk className="ld-3ds-lupo" />
       <div className="ld-3ds-card">
         <div className="ld-3ds-head"><Mark /><span>TaxTech</span><small>{t('зараз', 'now')}</small></div>
         <b>{t('Підтвердіть переказ', 'Confirm the transfer')}</b>
@@ -107,14 +107,14 @@ function Stage() {
     <div className="ld-stage" ref={tilt} aria-hidden="true">
       <div className="ld-lupo">
         <Lupo pose="card" dusk />
-        <div className="ld-deck"><Face f={FACES[6]} className="d1" /><img className="ld-grip" src={grip} alt="" draggable={false} /></div>
+        <div className="ld-deck"><Face f={FACES[0]} className="d1" /><img className="ld-grip" src={grip} alt="" draggable={false} /></div>
       </div>
     </div>
   );
 }
 
 function Cards({ t, onOpen }: { t: T; onOpen: () => void }) {
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(1);
   const f = FACES[at];
   const tilt = useTilt<HTMLDivElement>(9);
   return (
@@ -198,7 +198,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
   }, []);
   useEffect(() => {
     const meta = document.querySelector('meta[name=theme-color]'), was = meta?.getAttribute('content') ?? '', bg = document.body.style.background;
-    meta?.setAttribute('content', '#141a24'); document.body.style.background = '#f4f3ec';
+    meta?.setAttribute('content', '#0a0d0d'); document.body.style.background = '#0a0d0d';
     return () => { meta?.setAttribute('content', was); document.body.style.background = bg; };
   }, []);
   useEffect(() => {
@@ -361,7 +361,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
                 <a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="168" height="56" loading="lazy" /></a>
               </div>
             </div>
-            <Lupo pose="coin" className="ld-end-lupo" />
+            <Lupo pose="coin" dusk className="ld-end-lupo" />
           </section>
         </main>
 

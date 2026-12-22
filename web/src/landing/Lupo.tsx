@@ -14,9 +14,11 @@ import armD from './lupo/dusk/arm.webp';
 import bodyD from './lupo/dusk/body.webp';
 import headD from './lupo/dusk/head.webp';
 import eyesD from './lupo/dusk/eyes.webp';
+import coinD from './lupo/dusk/coin.webp';
+import coverD from './lupo/dusk/cover.webp';
 
 const ART = { tail, arm, body, coin, cover };
-const DUSK: Partial<typeof ART> = { tail: tailD, arm: armD, body: bodyD };
+const DUSK: Partial<typeof ART> = { tail: tailD, arm: armD, body: bodyD, coin: coinD, cover: coverD };
 
 // Lupo, the bank's wolf cub. He is a paper puppet of rendered layers (tail, body, head, eyes, paw), so he can sway,
 // wave and look around on plain CSS transforms. He smiles when you reach for the main button or touch him, and he puts
