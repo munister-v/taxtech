@@ -29,6 +29,7 @@ targets:
         product: EdgeRouter
       - package: EdgeRouter
         product: FraudLite
+      - target: TaxTechWidgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.eprisjournal.kopiyka
@@ -61,6 +62,30 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.eprisjournal.kopiyka.pay
             CFBundleURLSchemes: [taxtech]
+
+  # Віджети без спільної групи з застосунком: лише відкриті дані Roma Live і посилання на екрани.
+  TaxTechWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widgets
+      - path: Kopiyka/Resources/Fonts/Nunito.ttf
+        buildPhase: resources
+      - path: Kopiyka/Resources/Fonts/Cousine-Bold.ttf
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.eprisjournal.kopiyka.widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: TaxTech
+        SKIP_INSTALL: YES
+    info:
+      path: Widgets/Info.plist
+      properties:
+        UIAppFonts: [Nunito.ttf, Cousine-Bold.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
 
 schemes:
   Kopiyka:

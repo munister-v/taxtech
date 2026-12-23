@@ -24,19 +24,27 @@ struct MoreHub: View {
                     ScreenTitle(Tx("Ще", "More", "Ещё"))
                     profileCard
                     heroes
+                    section(nil, [
+                        action(L("Пошук").s, "magnifyingglass") { model.route = .search },
+                        action(Tx("Рим", "Rome", "Рим"), "map") { model.route = .roma },
+                        action(Tx("Мій місяць", "My month", "Мой месяц"), "calendar.badge.clock") { model.route = .month },
+                    ])
                     section(Tx("Гроші", "Money", "Деньги"), [
                         tile(Tx("Рахунки й обмін", "Accounts & FX", "Счета и обмен"), "globe.europe.africa") { AccountsView() },
                         tile(Tx("Довідки", "Certificates", "Справки"), "doc.badge.gearshape") { CertificatesLauncher() },
                         tile(L("Депозити").s, "banknote") { DepositsView() },
                         tile(L("Кредити").s, "percent") { CreditsView() },
                         tile(L("Цілі").s, "target") { GoalsView() },
+                        action(Tx("Решта", "Spare change", "Сдача"), "circle.hexagongrid") { model.route = .change },
                         tile(L("Донати").s, "heart") { DonationsView() },
                         tile(L("Виплати").s, "arrow.down") { PayoutsView() },
                         tile(L("Борги").s, "person.2") { DebtsView() },
                     ])
                     section(Tx("Платежі", "Payments", "Платежи"), [
+                        action(Tx("Отримати", "Get paid", "Получить"), "qrcode") { model.route = .receive },
+                        tile(Tx("Календар", "Calendar", "Календарь"), "calendar") { UpcomingView() },
                         tile(Tx("Контакти", "Contacts", "Контакты"), "person.crop.rectangle.stack") { ContactsView() },
-                        tile(Tx("Ліміти", "Limits", "Лимиты"), "calendar") { LimitsView() },
+                        tile(Tx("Ліміти", "Limits", "Лимиты"), "gauge.with.needle") { LimitsView() },
                         tile(L("Виписки").s, "doc.text") { StatementsView() },
                         tile(L("Аналітика").s, "chart.bar") { AnalyticsView() },
                     ])
@@ -174,9 +182,9 @@ struct MoreHub: View {
     // MARK: Сітка
 
     /// Розділ - один перелік рядків на спільній поверхні, а не сітка однакових плиток зі значками.
-    private func section(_ title: String, _ tiles: [AnyView]) -> some View {
+    private func section(_ title: String?, _ tiles: [AnyView]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(Theme.ui(style: .subheadline, .semibold)).foregroundStyle(.secondary).padding(.leading, 4)
+            if let title { Text(title).font(Theme.ui(style: .subheadline, .semibold)).foregroundStyle(.secondary).padding(.leading, 4) }
             VStack(spacing: 0) {
                 ForEach(Array(tiles.enumerated()), id: \.offset) { i, t in
                     if i > 0 { Rectangle().fill(Theme.line).frame(height: Theme.hairline).padding(.leading, 56) }

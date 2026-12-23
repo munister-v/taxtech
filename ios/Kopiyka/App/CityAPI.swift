@@ -52,6 +52,9 @@ extension API {
 /// What a scanned code or an opened link means. Accepts the web link (any host, path /pay/<code>), the app scheme
 /// (taxtech://pay/<code>) and a bare code typed or pasted by hand.
 enum PayLink {
+    /// Чи знає застосунок, що з цим робити.
+    static func known(_ raw: String) -> Bool { request(from: raw) != nil || code(from: raw) != nil }
+
     static func code(from raw: String) -> String? {
         let s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if let url = URL(string: s), url.scheme != nil {

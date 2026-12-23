@@ -11482,5 +11482,443 @@
  "it": "Rimborso",
  "de": "Erstattung",
  "ru": "Возврат"
+},
+"Отримати": {
+ "en": "Get paid",
+ "it": "Ricevi",
+ "de": "Empfangen",
+ "ru": "Получить"
+},
+"Рим": {
+ "en": "Rome",
+ "it": "Roma",
+ "de": "Rom",
+ "ru": "Рим"
+},
+"Автоблокування": {
+ "en": "Auto-lock",
+ "it": "Blocco automatico",
+ "de": "Automatische Sperre",
+ "ru": "Автоблокировка"
+},
+"Заблокувати зараз": {
+ "en": "Lock now",
+ "it": "Blocca ora",
+ "de": "Jetzt sperren",
+ "ru": "Заблокировать сейчас"
+},
+"Оливка": {
+ "en": "Olive",
+ "it": "Oliva",
+ "de": "Olive",
+ "ru": "Олива"
+},
+"Лайм": {
+ "en": "Lime",
+ "it": "Lime",
+ "de": "Limette",
+ "ru": "Лайм"
+},
+"Чорна": {
+ "en": "Black",
+ "it": "Nera",
+ "de": "Schwarz",
+ "ru": "Чёрная"
+},
+"Біла": {
+ "en": "White",
+ "it": "Bianca",
+ "de": "Weiß",
+ "ru": "Белая"
+},
+"Нічна": {
+ "en": "Midnight",
+ "it": "Notte",
+ "de": "Nacht",
+ "ru": "Ночная"
+},
+"Чорний метал": {
+ "en": "Black metal",
+ "it": "Metallo nero",
+ "de": "Schwarzes Metall",
+ "ru": "Чёрный металл"
+},
+"Строк дії": {
+ "en": "Expiry",
+ "it": "Scadenza",
+ "de": "Gültig bis",
+ "ru": "Срок действия"
+},
+"Номер рахунку": {
+ "en": "Account number",
+ "it": "Numero di conto",
+ "de": "Kontonummer",
+ "ru": "Номер счёта"
+},
+"Реквізити картки": {
+ "en": "Card details",
+ "it": "Dati della carta",
+ "de": "Kartendaten",
+ "ru": "Реквизиты карты"
+},
+"Скопіювати все": {
+ "en": "Copy all",
+ "it": "Copia tutto",
+ "de": "Alles kopieren",
+ "ru": "Скопировать всё"
+},
+"Переслати": {
+ "en": "Send",
+ "it": "Invia",
+ "de": "Senden",
+ "ru": "Переслать"
+},
+"CVV не входить до спільного тексту: його копіюють окремо.": {
+ "en": "CVV is not part of the shared text: copy it on its own.",
+ "it": "Il CVV non è incluso nel testo: si copia a parte.",
+ "de": "Der CVV ist nicht im Text enthalten: er wird einzeln kopiert.",
+ "ru": "CVV не входит в общий текст: его копируют отдельно."
+},
+"Округлювати до": {
+ "en": "Round up to",
+ "it": "Arrotonda a",
+ "de": "Aufrunden auf",
+ "ru": "Округлять до"
+},
+"Відкладати щодня": {
+ "en": "Put aside every day",
+ "it": "Metti da parte ogni giorno",
+ "de": "Täglich zurücklegen",
+ "ru": "Откладывать каждый день"
+},
+"Покупок": {
+ "en": "Purchases",
+ "it": "Acquisti",
+ "de": "Einkäufe",
+ "ru": "Покупок"
+},
+"Ціль": {
+ "en": "Goal",
+ "it": "Obiettivo",
+ "de": "Ziel",
+ "ru": "Цель"
+},
+"Улюблене місце": {
+ "en": "Favourite place",
+ "it": "Posto preferito",
+ "de": "Lieblingsort",
+ "ru": "Любимое место"
+},
+"Найбільша витрата": {
+ "en": "Biggest expense",
+ "it": "Spesa più grande",
+ "de": "Größte Ausgabe",
+ "ru": "Самая большая трата"
+},
+"Підсумок": {
+ "en": "Summary",
+ "it": "Riepilogo",
+ "de": "Übersicht",
+ "ru": "Итог"
+},
+"разів": {
+ "en": "times",
+ "it": "volte",
+ "de": "Mal",
+ "ru": "раз"
+},
+"Куди пішло": {
+ "en": "Where it went",
+ "it": "Dove sono andati",
+ "de": "Wohin es ging",
+ "ru": "Куда ушло"
+},
+"Торкніться, щоб скопіювати": {
+ "en": "Tap to copy",
+ "it": "Tocca per copiare",
+ "de": "Zum Kopieren tippen",
+ "ru": "Нажмите, чтобы скопировать"
+},
+"Скопіювати посилання": {
+ "en": "Copy the link",
+ "it": "Copia il link",
+ "de": "Link kopieren",
+ "ru": "Скопировать ссылку"
+},
+"Переказ %@ на %@": {
+ "en": "Send %@ to %@",
+ "it": "Invia %@ a %@",
+ "de": "%@ an %@ senden",
+ "ru": "Перевод %@ на %@"
+},
+"Мій рахунок TaxTech: %@": {
+ "en": "My TaxTech account: %@",
+ "it": "Il mio conto TaxTech: %@",
+ "de": "Mein TaxTech-Konto: %@",
+ "ru": "Мой счёт TaxTech: %@"
+},
+"Немає зв'язку. Показано збережене": {
+ "en": "No connection. Showing saved data",
+ "it": "Nessuna connessione. Dati salvati",
+ "de": "Keine Verbindung. Gespeicherte Daten",
+ "ru": "Нет связи. Показано сохранённое"
+},
+"Сервер не відповів": {
+ "en": "The server did not respond",
+ "it": "Il server non ha risposto",
+ "de": "Der Server hat nicht geantwortet",
+ "ru": "Сервер не ответил"
+},
+"Іде запис екрана": {
+ "en": "Screen recording is on",
+ "it": "Registrazione schermo attiva",
+ "de": "Bildschirmaufnahme läuft",
+ "ru": "Идёт запись экрана"
+},
+"Суми й картки приховано": {
+ "en": "Amounts and cards are hidden",
+ "it": "Importi e carte nascosti",
+ "de": "Beträge und Karten verborgen",
+ "ru": "Суммы и карты скрыты"
+},
+"Через 1 хв": {
+ "en": "After 1 min",
+ "it": "Dopo 1 min",
+ "de": "Nach 1 Min.",
+ "ru": "Через 1 мин"
+},
+"Через 5 хв": {
+ "en": "After 5 min",
+ "it": "Dopo 5 min",
+ "de": "Nach 5 Min.",
+ "ru": "Через 5 мин"
+},
+"плюс": {
+ "en": "plus",
+ "it": "più",
+ "de": "plus",
+ "ru": "плюс"
+},
+"мінус": {
+ "en": "minus",
+ "it": "meno",
+ "de": "minus",
+ "ru": "минус"
+},
+"Вільна будівля": {
+ "en": "Empty building",
+ "it": "Edificio libero",
+ "de": "Freies Gebäude",
+ "ru": "Свободное здание"
+},
+"TAX сьогодні · %@ оплат": {
+ "en": "TAX today · %@ payments",
+ "it": "TAX oggi · %@ pagamenti",
+ "de": "TAX heute · %@ Zahlungen",
+ "ru": "TAX сегодня · %@ оплат"
+},
+"Відкрити свій заклад": {
+ "en": "Open your own place",
+ "it": "Apri il tuo locale",
+ "de": "Eigenes Lokal eröffnen",
+ "ru": "Открыть своё заведение"
+},
+"Оберіть будівлю": {
+ "en": "Choose a building",
+ "it": "Scegli un edificio",
+ "de": "Gebäude wählen",
+ "ru": "Выберите здание"
+},
+"№ %@ з %@": {
+ "en": "No. %@ of %@",
+ "it": "N. %@ di %@",
+ "de": "Nr. %@ von %@",
+ "ru": "№ %@ из %@"
+},
+"TAX у касі": {
+ "en": "TAX in the till",
+ "it": "TAX in cassa",
+ "de": "TAX in der Kasse",
+ "ru": "TAX в кассе"
+},
+"Оплат": {
+ "en": "Payments",
+ "it": "Pagamenti",
+ "de": "Zahlungen",
+ "ru": "Оплат"
+},
+"Туристів": {
+ "en": "Tourists",
+ "it": "Turisti",
+ "de": "Touristen",
+ "ru": "Туристов"
+},
+"7 384 місця": {
+ "en": "7,384 places",
+ "it": "7.384 luoghi",
+ "de": "7.384 Orte",
+ "ru": "7 384 места"
+},
+"Оплатити": {
+ "en": "Pay",
+ "it": "Paga",
+ "de": "Bezahlen",
+ "ru": "Оплатить"
+},
+"Дешево": {
+ "en": "Cheap",
+ "it": "Economico",
+ "de": "Günstig",
+ "ru": "Дёшево"
+},
+"Дорого": {
+ "en": "Pricey",
+ "it": "Caro",
+ "de": "Teuer",
+ "ru": "Дорого"
+},
+"Звичайно": {
+ "en": "Regular",
+ "it": "Normale",
+ "de": "Normal",
+ "ru": "Обычно"
+},
+"Ціни": {
+ "en": "Prices",
+ "it": "Prezzi",
+ "de": "Preise",
+ "ru": "Цены"
+},
+"Відкрити": {
+ "en": "Open",
+ "it": "Apri",
+ "de": "Eröffnen",
+ "ru": "Открыть"
+},
+"Ліцензія": {
+ "en": "Licence",
+ "it": "Licenza",
+ "de": "Lizenz",
+ "ru": "Лицензия"
+},
+"Закрити заклад": {
+ "en": "Close the place",
+ "it": "Chiudi il locale",
+ "de": "Lokal schließen",
+ "ru": "Закрыть заведение"
+},
+"Каса": {
+ "en": "Till",
+ "it": "Cassa",
+ "de": "Kasse",
+ "ru": "Касса"
+},
+"Можна забрати": {
+ "en": "Ready to pay out",
+ "it": "Da incassare",
+ "de": "Auszahlbar",
+ "ru": "Можно забрать"
+},
+"Уже виплачено": {
+ "en": "Paid out",
+ "it": "Già versati",
+ "de": "Ausgezahlt",
+ "ru": "Уже выплачено"
+},
+"Виторг": {
+ "en": "Takings",
+ "it": "Incasso",
+ "de": "Umsatz",
+ "ru": "Выручка"
+},
+"Середній чек": {
+ "en": "Average",
+ "it": "Scontrino medio",
+ "de": "Schnitt",
+ "ru": "Средний чек"
+},
+"Забрати на рахунок": {
+ "en": "Move to the account",
+ "it": "Versa sul conto",
+ "de": "Aufs Konto holen",
+ "ru": "Забрать на счёт"
+},
+"Закрити «%@»?": {
+ "en": "Close “%@”?",
+ "it": "Chiudere «%@»?",
+ "de": "„%@“ schließen?",
+ "ru": "Закрыть «%@»?"
+},
+"Мій місяць": {
+ "en": "My month",
+ "it": "Il mio mese",
+ "de": "Mein Monat",
+ "ru": "Мой месяц"
+},
+"Решта": {
+ "en": "Spare change",
+ "it": "Resto",
+ "de": "Wechselgeld",
+ "ru": "Сдача"
+},
+"Функція, операція, місце": {
+ "en": "Feature, payment, place",
+ "it": "Funzione, pagamento, luogo",
+ "de": "Funktion, Zahlung, Ort",
+ "ru": "Функция, операция, место"
+},
+"Поділити": {
+ "en": "Split",
+ "it": "Dividi",
+ "de": "Teilen",
+ "ru": "Разделить"
+},
+"Поділити чек": {
+ "en": "Split the bill",
+ "it": "Dividi il conto",
+ "de": "Rechnung teilen",
+ "ru": "Разделить чек"
+},
+"Я": {
+ "en": "Me",
+ "it": "Io",
+ "de": "Ich",
+ "ru": "Я"
+},
+"Депозит закінчується": {
+ "en": "Deposit matures",
+ "it": "Scadenza deposito",
+ "de": "Einlage läuft aus",
+ "ru": "Депозит заканчивается"
+},
+"Строк цілі": {
+ "en": "Goal deadline",
+ "it": "Scadenza obiettivo",
+ "de": "Zieltermin",
+ "ru": "Срок цели"
+},
+"Спишеться": {
+ "en": "Going out",
+ "it": "In uscita",
+ "de": "Geht ab",
+ "ru": "Спишется"
+},
+"Надійде": {
+ "en": "Coming in",
+ "it": "In arrivo",
+ "de": "Kommt rein",
+ "ru": "Поступит"
+},
+"Нічого не заплановано": {
+ "en": "Nothing planned",
+ "it": "Niente in programma",
+ "de": "Nichts geplant",
+ "ru": "Ничего не запланировано"
+},
+"Залишиться на %@": {
+ "en": "Left on %@",
+ "it": "Restano il %@",
+ "de": "Übrig am %@",
+ "ru": "Останется на %@"
 }
 }

@@ -13,6 +13,9 @@ struct RootView: View {
     @State private var pinKnown = false          // the server has said whether this account has a PIN
     @State private var invoice: PayCode?         // the invoice on screen; model.payCode is the one still waiting
     @State private var page: PushPage?           // екран із пуша поверх вкладок; model.pushPage - той, що ще чекає
+    @State private var full: AppRoute?           // нічна сцена на весь екран
+    @State private var aside: AppRoute?          // аркуш
+    @State private var request: PayRequest?
     @State private var splash = true
     @State private var moreJump: MoreHub.Jump?
     @State private var visited: Set<AppTab> = []
@@ -43,6 +46,10 @@ struct RootView: View {
     private func lockBank() {
         if let invoice, pinRequired { model.payCode = invoice; self.invoice = nil }
         if let page, pinRequired { model.pushPage = page; self.page = nil }
+        if pinRequired {
+            if let r = full ?? aside { model.route = r; full = nil; aside = nil }
+            if let q = request { model.payRequest = q; request = nil }
+        }
         model.bankUnlocked = false
         Task { pinRequired = model.signedIn ? ((try? await model.api.hasPin()) ?? pinRequired) : false }
     }
@@ -120,7 +127,7 @@ struct RootView: View {
                     showScan = false
                     UINotificationFeedbackGenerator().notificationOccurred(.success)
                     // let the scanner close before the invoice sheet comes up
-                    Task { try? await Task.sleep(for: .milliseconds(350)); model.payCode = PayCode(code: code) }
+                    Task { try? await Task.sleep(for: .milliseconds(350)); model.accept(code) }
                 }
             }
             .overlay(alignment: .top) { if selection == .shop { TopFade() } }
@@ -203,13 +210,15 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showConsent) { ConsentView() }
         // https://bank.munister.com.ua/pay/<code> (universal link) or taxtech://pay/<code>: the invoice opens in the app
         .onOpenURL { url in
-            if let c = PayLink.code(from: url.absoluteString) { model.payCode = PayCode(code: c) }
+            if let r = AppRoute(url: url) { model.route = r } else { model.accept(url.absoluteString) }
         }
         // The invoice waits in model.payCode until the screen can take it: the splash is gone, the consent sheet is closed,
         // the PIN question is answered and the bank is unlocked. It used to be bound straight to the sheet, and on a cold
         // start the sheet came up before the PIN was known, was taken down a moment later, and took the code with it.
         .onChange(of: model.payCode) { _, _ in showWaiting() }
         .onChange(of: model.pushPage) { _, _ in showWaiting() }
+        .onChange(of: model.route) { _, _ in showWaiting() }
+        .onChange(of: model.payRequest) { _, _ in showWaiting() }
         .onChange(of: model.bankUnlocked) { _, open in
             // «Заблокувати зараз» натиснули на самому аркуші: він не має лишитися поверх PIN
             if !open, pinRequired { page = nil }
@@ -227,6 +236,9 @@ struct RootView: View {
             PaymentConfirmSheet(challengeId: a.challengeId, amount: a.amount, recipient: a.recipient) { model.pushApproval = nil }
         }
         .sheet(item: $page) { PushPageSheet(page: $0) }
+        .fullScreenCover(item: $full) { RouteScreen(route: $0) }
+        .sheet(item: $aside) { RouteScreen(route: $0) }
+        .sheet(item: $request) { RequestedTransfer(request: $0) }
         .sheet(item: $invoice) { p in
             QRPayView(code: p.code) { model.syncTick += 1 }
                 .presentationDragIndicator(.visible)
@@ -260,8 +272,8 @@ struct ScrollWatcher: UIGestureRecognizerRepresentable {
 extension RootView {
     /// Довге утримання кнопки QR: посилання на оплату з буфера обміну.
     func pastePayLink() {
-        if let text = UIPasteboard.general.string, let c = PayLink.code(from: text) {
-            model.payCode = PayCode(code: c)
+        if let text = UIPasteboard.general.string, PayLink.known(text) {
+            model.accept(text)
         } else {
             model.showToast(L("У буфері немає посилання на оплату").s, symbol: "doc.on.clipboard")
         }
@@ -292,6 +304,15 @@ extension RootView {
                 case .cards: selection = .cards; model.syncTick += 1
                 case .limits, .security, .settings: page = next
                 }
+            }
+        } else if let next = model.payRequest, model.signedIn {
+            model.payRequest = nil
+            Task { await Self.closeSheets(); request = next }
+        } else if let next = model.route, model.signedIn {
+            model.route = nil
+            Task {
+                await Self.closeSheets()
+                if next == .scan { showScan = true } else if next.full { full = next } else { aside = next }
             }
         }
     }

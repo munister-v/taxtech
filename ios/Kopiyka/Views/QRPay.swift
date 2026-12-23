@@ -322,31 +322,6 @@ struct QRPayView: View {
         }
     }
 
-    private func glyph(_ c: String) -> String {
-        switch c {
-        case "cafe": "cup.and.saucer.fill"
-        case "food": "fork.knife"
-        case "bar": "wineglass.fill"
-        case "shop": "bag.fill"
-        case "stay": "bed.double.fill"
-        case "culture": "building.columns.fill"
-        case "money": "banknote.fill"
-        case "health": "cross.fill"
-        default: "mappin"
-        }
-    }
-
-    private func category(_ c: String) -> String {
-        switch c {
-        case "cafe": Tx("Кава", "Coffee", "Кофе")
-        case "food": Tx("Ресторан", "Restaurant", "Ресторан")
-        case "bar": Tx("Бар", "Bar", "Бар")
-        case "shop": Tx("Крамниця", "Shop", "Магазин")
-        case "stay": Tx("Готель", "Hotel", "Отель")
-        case "culture": Tx("Культура", "Culture", "Культура")
-        case "money": Tx("Банк", "Bank", "Банк")
-        case "health": Tx("Аптека", "Pharmacy", "Аптека")
-        default: Tx("Місце", "Place", "Место")
-        }
-    }
+    private func glyph(_ c: String) -> String { Rome.symbol(c) }
+    private func category(_ c: String) -> String { Rome.title(c) }
 }

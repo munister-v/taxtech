@@ -1,0 +1,156 @@
+import SwiftUI
+
+// Пошук по всьому застосунку: функції, операції, люди, заклади Рима.
+
+struct Feature: Identifiable {
+    enum Go { case route(AppRoute), page(@MainActor () -> AnyView) }
+    let title: String, symbol: String
+    /// Слова, якими це шукають усіма мовами.
+    let words: String
+    let go: Go
+    var id: String { title }
+
+    @MainActor static var all: [Feature] {
+        func p<V: View>(_ t: String, _ s: String, _ w: String, @ViewBuilder _ v: @escaping @MainActor () -> V) -> Feature { .init(title: t, symbol: s, words: w, go: .page { AnyView(v()) }) }
+        func r(_ t: String, _ s: String, _ w: String, _ x: AppRoute) -> Feature { .init(title: t, symbol: s, words: w, go: .route(x)) }
+        return [
+            r(L("Переказ").s, "arrow.right", "send money transfer invia inviare bonifico überweisen geld відправити гроші отправить", .transfer),
+            r(L("Поповнити").s, "arrow.down.to.line", "top up add ricarica aufladen внести", .topup),
+            r(Tx("Отримати", "Get paid", "Получить"), "qrcode", "receive request qr link ricevi chiedi empfangen anfordern запросити реквізити рахунок ссылка", .receive),
+            r(Tx("Сканувати QR", "Scan QR", "Сканировать QR"), "qrcode.viewfinder", "camera pay invoice paga scansiona scannen оплатити камера", .scan),
+            r(Tx("Рим", "Rome", "Рим"), "map", "roma map city places karte mappa карта місто заклади город", .roma),
+            r(Tx("Мій місяць", "My month", "Мой месяц"), "calendar.badge.clock", "story stories summary recap mese monat історії підсумок итоги", .month),
+            r(Tx("Решта", "Spare change", "Сдача"), "circle.hexagongrid", "round up jar savings resto wechselgeld округлення банка копилка скарбничка", .change),
+            r(Tx("Календар", "Calendar", "Календарь"), "calendar", "upcoming planned payments scadenze termine платежі заплановані", .upcoming),
+            p(Tx("Рахунки й обмін", "Accounts & FX", "Счета и обмен"), "globe.europe.africa", "currency exchange euro dollar eur usd uah cambio währung валюта курс євро долар") { AccountsView() },
+            p(Tx("Довідки", "Certificates", "Справки"), "doc.badge.gearshape", "certificate document certificato bescheinigung документ") { CertificatesLauncher() },
+            p(L("Депозити").s, "banknote", "deposit interest savings deposito zinsen відсотки проценты вклад") { DepositsView() },
+            p(L("Кредити").s, "percent", "loan credit prestito kredit позика заём") { CreditsView() },
+            p(L("Цілі").s, "target", "goal save obiettivo ziel накопичення копить") { GoalsView() },
+            p(L("Донати").s, "heart", "donate charity dona spenden благодійність") { DonationsView() },
+            p(L("Виплати").s, "arrow.down", "salary payout stipendio gehalt зарплата") { PayoutsView() },
+            p(L("Борги").s, "person.2", "debt owe split debiti schulden винні долги") { DebtsView() },
+            p(Tx("Контакти", "Contacts", "Контакты"), "person.crop.rectangle.stack", "people contatti kontakte люди") { ContactsView() },
+            p(Tx("Ліміти", "Limits", "Лимиты"), "gauge.with.needle", "budget recurring subscription limiti регулярні бюджет подписки") { LimitsView() },
+            p(L("Виписки").s, "doc.text", "statement pdf csv estratto auszug") { StatementsView() },
+            p(L("Аналітика").s, "chart.bar", "analytics spending stats statistiche statistik статистика витрати") { AnalyticsView() },
+            p(L("Сповіщення").s, "bell", "notifications push notifiche benachrichtigungen уведомления") { NoticesView() },
+            p(Tx("Приватність", "Privacy", "Приватность"), "hand.raised", "privacy data delete dati datenschutz дані") { DataControlsView() },
+        ]
+    }
+}
+
+struct SearchView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = ""
+    @State private var history: [API.Transaction] = []
+    @State private var contacts: [API.Contact] = []
+    @State private var places: [Rome.Place] = []
+    @State private var selected: API.Transaction?
+
+    private var q: String { text.trimmingCharacters(in: .whitespaces) }
+    private func hit(_ s: String?) -> Bool { s?.localizedStandardContains(q) ?? false }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    if q.isEmpty { group(nil, Array(Feature.all.prefix(8))) { feature($0) } } else { results }
+                }
+                .padding(Theme.gutter).padding(.bottom, 30)
+            }
+            .scrollDismissesKeyboard(.immediately)
+            .foregroundStyle(Theme.ink)
+            .screenBackground()
+            .searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: Tx("Функція, операція, місце", "Feature, payment, place", "Функция, операция, место"))
+            .navigationTitle(L("Пошук").s)
+            .navigationBarTitleDisplayMode(.inline)
+            .closable()
+        }
+        .presentationDetents([.large]).presentationDragIndicator(.visible)
+        .sheet(item: $selected) { TransactionDetailView(tx: $0) }
+        .task {
+            history = model.api.cached("transactions/history") ?? []
+            async let h = model.api.history()
+            async let c = model.api.contacts()
+            places = await Rome.book.value.places
+            if let v = try? await h { history = v }
+            contacts = (try? await c) ?? []
+            #if DEBUG
+            if let t = ProcessInfo.processInfo.environment["KOPIYKA_FIND"] { text = t }
+            #endif
+        }
+    }
+
+    @ViewBuilder private var results: some View {
+        let f = Feature.all.filter { hit($0.title) || hit($0.words) }
+        let people = contacts.filter { hit($0.contactName) || hit($0.accountNumber) }
+        let sum = Double(q.replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: " ", with: ""))
+        let ops = Array(history.filter { hit(TransactionRow(tx: $0).title) || hit($0.note) || hit($0.relatedAccount) || (sum != nil && $0.amount.rounded(.down) == sum?.rounded(.down)) }.prefix(6))
+        let spots = q.count > 1 ? Array(places.filter { hit($0.name) }.prefix(8)) : []
+        if f.isEmpty && people.isEmpty && ops.isEmpty && spots.isEmpty {
+            VStack(spacing: 10) {
+                LupoView(pose: .bust, look: .init(x: 0, y: -2)).frame(width: 150, height: 150)
+                Text(L("Нічого не знайдено").s).font(Theme.ui(18, .bold))
+            }
+            .frame(maxWidth: .infinity).padding(.top, 50)
+        }
+        group(nil, f) { feature($0) }
+        group(Tx("Контакти", "Contacts", "Контакты"), people) { c in
+            Button { if let a = c.accountNumber { model.payRequest = PayRequest(account: a, amount: nil) } } label: {
+                line(badge: SlipBadge(initials: Slip.initials(c.contactName), symbol: "person.fill", size: 36), c.contactName, c.accountNumber ?? "")
+            }
+            .disabled(c.accountNumber?.isEmpty ?? true)
+        }
+        group(L("Операції").s, ops) { t in
+            Button { selected = t } label: { ActivityRow(tx: t).contentShape(.rect) }
+        }
+        group("Roma", spots) { p in
+            Button { model.romaPlace = p.id; model.route = .roma } label: { line(badge: SlipBadge(symbol: Rome.symbol(p.cat), size: 36), p.name, p.rione) }
+        }
+    }
+
+    @ViewBuilder private func group<T: Identifiable, V: View>(_ title: String?, _ items: [T], @ViewBuilder _ row: @escaping (T) -> V) -> some View {
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                if let title { Text(title).font(Theme.ui(style: .subheadline, .semibold)).foregroundStyle(Theme.muted).padding(.leading, 4) }
+                VStack(spacing: 0) {
+                    ForEach(Array(items.enumerated()), id: \.element.id) { i, x in
+                        if i > 0 { Rule() }
+                        row(x)
+                    }
+                }
+                .buttonStyle(RowPress())
+                .glass(12)
+            }
+        }
+    }
+
+    @ViewBuilder private func feature(_ f: Feature) -> some View {
+        switch f.go {
+        case .route(let r): Button { model.route = r } label: { name(f) }
+        case .page(let v): NavigationLink { v() } label: { name(f) }
+        }
+    }
+
+    private func name(_ f: Feature) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: f.symbol).font(Theme.ui(17, .semibold)).foregroundStyle(Theme.accentText).frame(width: 28)
+            Text(f.title).font(Theme.ui(style: .body, .semibold)).lineLimit(1)
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right").font(Theme.ui(12, .bold)).foregroundStyle(.tertiary)
+        }
+        .padding(.horizontal, 16).frame(minHeight: 52).contentShape(.rect)
+    }
+
+    private func line(badge: SlipBadge, _ title: String, _ sub: String) -> some View {
+        HStack(spacing: 12) {
+            badge
+            Text(title).font(Theme.ui(style: .body, .semibold)).lineLimit(1)
+            Spacer(minLength: 8)
+            Text(sub).font(Theme.ui(style: .footnote)).foregroundStyle(Theme.muted).lineLimit(1)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 9).contentShape(.rect)
+    }
+}

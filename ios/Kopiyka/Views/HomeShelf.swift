@@ -1,0 +1,96 @@
+import SwiftUI
+
+/// Полиця на головній: Рим, місяць, решта, календар, отримати. На кожній картці один малюнок і назва.
+struct HomeShelf: View {
+    @Environment(AppModel.self) private var model
+    /// Витрати по днях місяця - малюнок картки «Мій місяць».
+    let days: [Double]
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                tile(.roma, Tx("Рим", "Rome", "Рим"), Theme.sky, .white) { RomaArt() }
+                tile(.month, Tx("Мій місяць", "My month", "Мой месяц"), Theme.accent, Theme.onAccent) { MonthArt(days: days) }
+                tile(.change, Tx("Решта", "Spare change", "Сдача"), Theme.bar, .white) { CoinsArt() }
+                tile(.upcoming, Tx("Календар", "Calendar", "Календарь"), Theme.surface, Theme.ink) { DayArt() }
+                tile(.receive, Tx("Отримати", "Get paid", "Получить"), Theme.surface, Theme.ink) { QRArt() }
+            }
+            .padding(.horizontal, Theme.gutter)
+        }
+        .scrollClipDisabled()
+    }
+
+    private func tile<A: View>(_ r: AppRoute, _ title: String, _ fill: Color, _ ink: Color, @ViewBuilder _ art: () -> A) -> some View {
+        Button { model.route = r } label: {
+            ZStack(alignment: .topLeading) {
+                fill
+                art().frame(maxWidth: .infinity, maxHeight: .infinity)
+                Text(title).font(Theme.ui(16, .bold)).tracking(-0.2).foregroundStyle(ink).lineLimit(2).multilineTextAlignment(.leading)
+                    .padding(.horizontal, 13).padding(.top, 12)
+            }
+            .frame(width: 122, height: 152)
+            .clipShape(.rect(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(fill == Theme.surface ? Theme.line2 : .clear, lineWidth: 0.9))
+            .contentShape(.rect)
+        }
+        .buttonStyle(PressScale())
+        .accessibilityLabel(title)
+    }
+}
+
+private struct RomaArt: View {
+    var body: some View {
+        GeometryReader { g in
+            RomeNight(still: true).frame(width: 260, height: 260).position(x: g.size.width / 2, y: g.size.height * 0.62)
+            LinearGradient(stops: [.init(color: Theme.sky, location: 0.05), .init(color: Theme.sky.opacity(0), location: 0.45)], startPoint: .top, endPoint: .bottom)
+            ForEach(Array([(0.24, 0.72), (0.62, 0.62), (0.80, 0.84)].enumerated()), id: \.offset) { i, p in
+                Circle().fill(Theme.accent).frame(width: i == 1 ? 11 : 7, height: i == 1 ? 11 : 7)
+                    .overlay(Circle().stroke(Theme.accent.opacity(0.5), lineWidth: 1.5).scaleEffect(2.2))
+                    .position(x: g.size.width * p.0, y: g.size.height * p.1)
+            }
+        }
+    }
+}
+
+private struct MonthArt: View {
+    let days: [Double]
+    var body: some View {
+        // останні дванадцять днів; порожній місяць малює рівну сходинку
+        let d = Array(days.suffix(12)), top = max(d.max() ?? 1, 1)
+        HStack(alignment: .bottom, spacing: 4) {
+            ForEach(d.indices, id: \.self) { i in
+                RoundedRectangle(cornerRadius: 2).fill(Theme.onAccent.opacity(d[i] == top ? 1 : 0.5)).frame(height: 5 + 74 * d[i] / top)
+            }
+        }
+        .padding(.horizontal, 13).padding(.bottom, 14).frame(maxHeight: .infinity, alignment: .bottom)
+    }
+}
+
+private struct CoinsArt: View {
+    var body: some View {
+        GeometryReader { g in
+            ForEach(Array([(0.20, 0.86), (0.56, 0.90), (0.88, 0.84), (0.38, 0.66), (0.74, 0.64)].enumerated()), id: \.offset) { i, p in
+                Circle().fill(Theme.accent)
+                    .overlay(MarkView(height: 17, color: Theme.onAccent.opacity(0.8)))
+                    .overlay(Circle().strokeBorder(Theme.onAccent.opacity(0.35), lineWidth: 1))
+                    .frame(width: 44, height: 44).rotationEffect(.degrees(Double(i * 37 % 60) - 30))
+                    .position(x: g.size.width * p.0, y: g.size.height * p.1)
+            }
+        }
+    }
+}
+
+private struct DayArt: View {
+    var body: some View {
+        Text(Date.now.formatted(.dateTime.day())).font(Theme.ui(74, .bold)).tracking(-4).foregroundStyle(Theme.ink)
+            .padding(.horizontal, 11).padding(.bottom, 0).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            .monospacedDigit()
+    }
+}
+
+private struct QRArt: View {
+    var body: some View {
+        Image(systemName: "qrcode").resizable().scaledToFit().foregroundStyle(Theme.ink).frame(width: 78, height: 78)
+            .padding(13).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+    }
+}

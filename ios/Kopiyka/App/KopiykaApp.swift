@@ -18,6 +18,8 @@ struct KopiykaApp: App {
                 .id(langRaw)
                 .task {
                     PushCenter.shared.start(model)
+                    Door.model = model
+                    Door.shortcuts()
                     #if DEBUG && targetEnvironment(simulator)
                     await model.debugSignIn()
                     #endif

@@ -37,6 +37,12 @@ final class AppModel {
     var jumpTab: RootView.AppTab?
     /// A QR invoice to pay (scanned, or opened from a /pay/<code> link); RootView presents it once the bank is unlocked.
     var payCode: PayCode?
+    /// Екран, який просять відкрити ззовні чи з іншої вкладки; RootView відкриває його, коли банк відімкнено.
+    var route: AppRoute?
+    /// Заклад, який показати на карті Рима одразу після відкриття (з пошуку).
+    var romaPlace: Int?
+    /// Переказ за посиланням «Отримати»: рахунок і сума вже заповнені.
+    var payRequest: PayRequest?
     /// Головну не прокручено: під годинником нічне небо.
     var nightTop = false
     /// Платіж, який просять підтвердити з пуша; RootView показує аркуш.
@@ -86,6 +92,11 @@ final class AppModel {
     /// Сервер для мовної моделі - лише зі згодою і після входу (ендпоінт захищений сесією банку).
     var cloudAI: API? { cloudAIAllowed && signedIn ? api : nil }
 
+    /// Відскановане або вставлене: рахунок на оплату чи чиєсь «Отримати».
+    func accept(_ raw: String) {
+        if let r = PayLink.request(from: raw) { payRequest = r } else if let c = PayLink.code(from: raw) { payCode = PayCode(code: c) }
+    }
+
     init() {
         let dir = URL.applicationSupportDirectory.appending(path: "EdgeRouter")
         let provider = contextProvider
@@ -129,6 +140,7 @@ final class AppModel {
         guard let email = d.string(forKey: "debugLoginEmail"), let password = d.string(forKey: "debugLoginPassword") else { return }
         try? await signIn(email: email, password: password)
         bankUnlocked = true
+        if let r = ProcessInfo.processInfo.environment["KOPIYKA_ROUTE"].flatMap(AppRoute.init(rawValue:)) { route = r }
     }
     #endif
 
@@ -161,6 +173,8 @@ final class AppModel {
         Task { await PushCenter.shared.forget(api) }
         pushApproval = nil
         pushPage = nil
+        route = nil
+        payRequest = nil
         token = nil
         bankUnlocked = false
         Keychain.write("sandboxToken", nil)

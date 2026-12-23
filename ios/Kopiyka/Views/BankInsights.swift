@@ -13,6 +13,7 @@ struct TransactionDetailView: View {
     @State private var document: API.DocumentRecord?
     @State private var checking = true
     @State private var again: Double?
+    @State private var splitting = false
 
     private var slip: Slip { Slip(tx: tx, doc: document, checking: checking) }
 
@@ -24,6 +25,9 @@ struct TransactionDetailView: View {
                     .disabled(screen.busy)
                 if let url = document?.openUrl {
                     Link(destination: url) { NightAction(title: Tx("Перевірити", "Verify", "Проверить"), symbol: "checkmark.shield") }
+                }
+                if !tx.isIncome, tx.txType == "payment", tx.amount >= 2 {
+                    Button { splitting = true } label: { NightAction(title: Tx("Поділити", "Split", "Разделить"), symbol: "person.2") }
                 }
                 if !tx.isIncome, tx.txType == "transfer", tx.relatedAccount != nil {
                     Button { Task { again = (try? await model.api.account().balance) ?? 0 } } label: {
@@ -51,6 +55,7 @@ struct TransactionDetailView: View {
             checking = false
         }
         .quickLookPreview($preview)
+        .sheet(isPresented: $splitting) { SplitBillView(tx: tx) }
         .sheet(isPresented: Binding(get: { again != nil }, set: { if !$0 { again = nil } })) {
             TransferView(balance: again ?? 0, startRecipient: tx.relatedAccount ?? "", startAmount: tx.amount) {}
         }

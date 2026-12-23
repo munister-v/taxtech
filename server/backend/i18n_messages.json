@@ -1649,6 +1649,12 @@
 "Durchschnittlicher Vorgang diesen Monat: %@ TAX, insgesamt %@",
 "Operazione media di questo mese: %@ TAX, %@ in totale"
 ],
+"Середній чек": [
+"Average",
+"Средний чек",
+"Schnitt",
+"Scontrino medio"
+],
 "Сесію завершено.": [
 "The session has ended.",
 "Сессия завершена.",

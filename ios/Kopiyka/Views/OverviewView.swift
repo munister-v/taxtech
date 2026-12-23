@@ -32,6 +32,7 @@ struct OverviewView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     hero
+                    HomeShelf(days: dailySpend).padding(.top, 22).rise(4)
                     VStack(spacing: 12) {
                         activity.rise(4)
                         spending.rise(6)
@@ -87,7 +88,7 @@ struct OverviewView: View {
                     showScan = false
                     UINotificationFeedbackGenerator().notificationOccurred(.success)
                     // let the scanner close before the invoice sheet comes up
-                    Task { try? await Task.sleep(for: .milliseconds(350)); model.payCode = PayCode(code: code) }
+                    Task { try? await Task.sleep(for: .milliseconds(350)); model.accept(code) }
                 }
             }
             .onChange(of: model.syncTick) { _, _ in Task { await load() } }
@@ -138,6 +139,11 @@ struct OverviewView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(L("Профіль").s)
                 Spacer()
+                Button { model.route = .search } label: {
+                    Image(systemName: "magnifyingglass").font(Theme.ui(17, .semibold)).foregroundStyle(.white).nightGlyph()
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L("Пошук").s)
                 GearButton(night: true)
                 NavigationLink { NoticesView() } label: {
                     Image(systemName: "bell").font(Theme.ui(17, .semibold)).foregroundStyle(.white)

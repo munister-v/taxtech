@@ -4,7 +4,7 @@ import VisionKit
 
 /// The QR scanner: the camera under a night veil, a window with four lime corners that jump onto the code,
 /// Lupo watching from behind the panel. Without a camera (or a permission) the code is typed or pasted.
-/// Calls `found` with the invoice code.
+/// Calls `found` with what was scanned: an invoice or somebody's «Get paid» link.
 struct QRScanView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduce
@@ -84,7 +84,7 @@ struct QRScanView: View {
 
     private func read(_ raw: String, at box: CGRect) {
         guard hit == nil else { return }
-        guard let code = PayLink.code(from: raw) else {
+        guard PayLink.known(raw) else {
             wrong += 1
             withAnimation(.smooth(duration: 0.2)) { refused = true }
             Task { try? await Task.sleep(for: .seconds(1.8)); withAnimation(.smooth) { refused = false } }
@@ -92,7 +92,7 @@ struct QRScanView: View {
         }
         withAnimation(reduce ? .easeOut(duration: 0.15) : .spring(response: 0.34, dampingFraction: 0.68)) { hit = box.insetBy(dx: -14, dy: -14) }
         // the corners land on the code before the bill opens
-        Task { try? await Task.sleep(for: .milliseconds(520)); found(code) }
+        Task { try? await Task.sleep(for: .milliseconds(520)); found(raw) }
     }
 
     private func light(_ on: Bool) {
@@ -171,7 +171,7 @@ struct QRScanView: View {
 
     // MARK: By hand
 
-    private var good: Bool { PayLink.code(from: manual) != nil }
+    private var good: Bool { PayLink.known(manual) }
 
     /// No camera, or the client prefers to type: the code or the whole link, or the clipboard.
     private var byHand: some View {
@@ -224,7 +224,7 @@ struct QRScanView: View {
     }
 
     private func submit() {
-        if let c = PayLink.code(from: manual) { found(c) } else { wrong += 1; withAnimation(.smooth) { refused = true } }
+        if good { found(manual) } else { wrong += 1; withAnimation(.smooth) { refused = true } }
     }
 }
 
