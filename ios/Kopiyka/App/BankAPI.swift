@@ -227,6 +227,12 @@ extension API {
 
     // MARK: Цілі, контакти, шаблони
 
+    /// Номер основного рахунку: з кешу, а на новому телефоні з мережі.
+    func number() async -> String {
+        if let a = cached("accounts/main", as: Account.self)?.accountNumber { return a }
+        return (try? await account())?.accountNumber ?? ""
+    }
+
     func goals() async throws -> [Goal] { try await list("savings-goals") }
     func addGoal(title: String, target: Double, deadline: String?) async throws {
         var j: [String: Any] = ["title": title, "target_amount": target]

@@ -56,6 +56,9 @@ struct TransactionDetailView: View {
         }
         .quickLookPreview($preview)
         .sheet(isPresented: $splitting) { SplitBillView(tx: tx) }
+        #if DEBUG
+        .task { if ProcessInfo.processInfo.environment["KOPIYKA_SPLIT"] != nil { try? await Task.sleep(for: .seconds(1)); splitting = true } }
+        #endif
         .sheet(isPresented: Binding(get: { again != nil }, set: { if !$0 { again = nil } })) {
             TransferView(balance: again ?? 0, startRecipient: tx.relatedAccount ?? "", startAmount: tx.amount) {}
         }

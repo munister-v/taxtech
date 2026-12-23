@@ -42,7 +42,7 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_UIUserInterfaceStyle: Light
         INFOPLIST_KEY_NSFaceIDUsageDescription: Щоб підтвердити особу в навчальній перевірці. Біометрія лишається в iPhone.
-        INFOPLIST_KEY_NSCameraUsageDescription: Щоб сфотографувати чек або відсканувати QR-код оплати. Зображення розпізнається на телефоні й нікуди не надсилається.
+        INFOPLIST_KEY_NSCameraUsageDescription: Щоб сфотографувати чек, відсканувати QR-код оплати або ціну. Зображення розпізнається на телефоні й нікуди не надсилається.
         INFOPLIST_KEY_NSFaceIDUsageDescription: Щоб відмикати банк обличчям замість PIN-коду.
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: Щоб підключитися до навчального сервера в локальній мережі.
     entitlements:

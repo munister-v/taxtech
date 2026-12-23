@@ -5,6 +5,12 @@ import { LandingLangContext, LANDING_LANGS, initialLandingLang, landingText, sav
 import QrRome from '../QrRome';
 import Lupo from './Lupo';
 import Smile from './Smile';
+import Board from './Board';
+import Jar from './Jar';
+import Pay from './Pay';
+import Shop from './Shop';
+import Soon from './Soon';
+import Wear from './Wear';
 import Flight, { RomaNow, canFly } from './flight/Flight';
 import still from './flight/first.webp';
 import stillM from './flight/first-m.webp';
@@ -221,7 +227,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
   useEffect(() => {
     const box = root.current;
     if (!box) return;
-    const ids = ['cards', 'deposit', 'loan', 'city', 'faq'];
+    const ids = ['cards', 'deposit', 'loan', 'exchange', 'city', 'faq'];
     const els = ids.map(id => box.querySelector<HTMLElement>(`#${id}`)).filter((x): x is HTMLElement => !!x);
     const seen = new Map<string, boolean>();
     const io = new IntersectionObserver(es => {
@@ -248,7 +254,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
       setBar(!top && !own.size);
       setPast(!top);
     }, { root: box, threshold: 0 });
-    box.querySelectorAll('#top, .ld-smile .ld-btn, .qr-side, .ld-cards:not(.stage) .ld-btn, .ld-end .ld-go, .ld-foot').forEach(el => watch.observe(el));
+    box.querySelectorAll('#top, .ld-smile .ld-btn, .ld-shop .ld-btn, .qr-side, .ld-cards:not(.stage) .ld-btn, .ld-end .ld-go, .ld-foot').forEach(el => watch.observe(el));
     return () => { seen?.disconnect(); watch.disconnect(); box.classList.remove('ld-anim'); };
   }, [fly]);
   // The page scrolls inside its own box: with the focus on it Space, the arrows and Page Down work from the start.
@@ -265,7 +271,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
     return () => { window.removeEventListener('keydown', key); window.removeEventListener('pointerdown', down); window.removeEventListener('popstate', shut); box?.removeEventListener('scroll', shut); };
   }, [menu]);
 
-  const nav: [string, string][] = [['#cards', t('Картки', 'Cards')], ['#deposit', t('Депозити', 'Deposits')], ['#loan', t('Кредити', 'Loans')], ['#city', 'Roma Live'], ['#faq', t('Питання', 'Questions')], ['/blog', t('Блог', 'Blog')]];
+  const nav: [string, string][] = [['#cards', t('Картки', 'Cards')], ['#deposit', t('Депозити', 'Deposits')], ['#loan', t('Кредити', 'Loans')], ['#exchange', t('Обмін', 'Exchange rates')], ['#city', 'Roma Live'], ['#faq', t('Питання', 'Questions')], ['/blog', t('Блог', 'Blog')]];
   const langs = (
     <select className="ld-lang" value={lang} aria-label={t('Мова', 'Language')} onChange={e => setLang(e.target.value as LandingLang)}>
       {LANDING_LANGS.map(l => <option key={l.id} value={l.id}>{l.label}</option>)}
@@ -329,6 +335,12 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
                 rows={(n, m, r) => { const k = r / 1200, x = n * k * (1 + k) ** m / ((1 + k) ** m - 1); return [[t('Платіж на місяць', 'Monthly payment'), x], [t('Усього до сплати', 'Total to pay'), x * m]]; }} left={(k, m, r) => { const q = 1 + r / 1200, d = k - 1 / 12; return (q ** m - q ** (m * d)) / (q ** m - 1); }} />
           </section>
 
+          <Pay t={t} href={APP_STORE} />
+
+          <Board t={t} lang={lang} onOpen={join} />
+
+          <Jar t={t} />
+
           <section id="apps" className="ld-sec ld-white ld-apps">
             <div className="ld-wrap">
               <div className="ld-head"><h2>{t('У браузері й на iPhone', 'In the browser and on iPhone')}</h2><a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="132" height="44" loading="lazy" /></a></div>
@@ -338,6 +350,9 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
               </div>
             </div>
           </section>
+
+          <Soon t={t} lang={lang} />
+          <Wear t={t} />
 
           <section id="safety" className="ld-safe">
             <div className="ld-photo" aria-hidden="true"><img src={pantheon} alt="" width="1800" height="1193" loading="lazy" decoding="async" /></div>
@@ -349,6 +364,8 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
               <Secure t={t} />
             </div>
           </section>
+
+          <Shop t={t} />
 
           <QrRome t={t} />
 

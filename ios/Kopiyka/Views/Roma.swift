@@ -42,7 +42,7 @@ final class RomaModel {
         if let v = try? await r { revenue = v; settle() }
         shop = try? await s
         shops = (try? await all) ?? []
-        account = api.cached("accounts/main", as: API.Account.self)?.accountNumber ?? ""
+        account = await api.number()
         paidHere = Rioni.paid(places, (try? await api.history()) ?? api.cached("transactions/history") ?? [], account)
         settle()
     }

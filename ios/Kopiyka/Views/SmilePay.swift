@@ -48,7 +48,7 @@ struct SmilePayView: View {
                         .opacity(step == .dark ? 0 : refused ? 0.35 : 1)
                         .animation(.easeOut(duration: 0.5), value: step)
                     Color.clear.overlay(alignment: .topLeading) {
-                        LupoView(pose: .bust, hide: refused, dusk: true, asleep: step == .dark, look: .ahead)
+                        LupoView(pose: .bust, hide: refused, dusk: true, asleep: step == .dark, look: .ahead, bare: true)
                             .frame(width: side, height: side).offset(x: seat.x, y: seat.y)
                     }
                     head(ink: .white, call: Theme.accent).padding(.top, safe.top).padding(.bottom, safe.bottom)

@@ -62,6 +62,10 @@ struct SplitBillView: View {
         .task {
             contacts = ((try? await model.api.contacts()) ?? []).map(\.contactName)
             account = try? await model.api.account().accountNumber
+            #if DEBUG
+            // KOPIYKA_SPLIT=Marco,Sofia заповнює, хто був
+            ProcessInfo.processInfo.environment["KOPIYKA_SPLIT"]?.split(separator: ",").forEach { add(String($0)) }
+            #endif
         }
     }
 

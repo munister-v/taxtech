@@ -22,6 +22,8 @@ struct Feature: Identifiable {
             r(Tx("Мій місяць", "My month", "Мой месяц"), "calendar.badge.clock", "story stories summary recap mese monat історії підсумок итоги", .month),
             r(Tx("Решта", "Spare change", "Сдача"), "circle.hexagongrid", "round up jar savings resto wechselgeld округлення банка копилка скарбничка", .change),
             r(Tx("Календар", "Calendar", "Календарь"), "calendar", "upcoming planned payments scadenze termine платежі заплановані", .upcoming),
+            r(Tx("Конвертер", "Converter", "Конвертер"), "arrow.left.arrow.right", "rate currency camera price menu euro dollar convertitore cambio prezzo umrechner kurs preis курс валюта ціна меню цена", .converter),
+            r(Tx("Гардероб", "Wardrobe", "Гардероб"), "tshirt", "lupo wolf лупо вовк волк outfit clothes hat glasses guardaroba lupo kleiderschrank garderobe одяг одежда шарф очки окуляри", .wardrobe),
             p(Tx("Рахунки й обмін", "Accounts & FX", "Счета и обмен"), "globe.europe.africa", "currency exchange euro dollar eur usd uah cambio währung валюта курс євро долар") { AccountsView() },
             p(Tx("Довідки", "Certificates", "Справки"), "doc.badge.gearshape", "certificate document certificato bescheinigung документ") { CertificatesLauncher() },
             p(L("Депозити").s, "banknote", "deposit interest savings deposito zinsen відсотки проценты вклад") { DepositsView() },

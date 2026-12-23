@@ -16,6 +16,10 @@ struct LupoView: View {
     var asleep = false
     /// Погляд, який диктує екран (поле вводу); nil - дивиться сам.
     var look: Gaze?
+    /// Рука гладить його: голова тягнеться за нею, від -1 до 1.
+    var lean: Double?
+    /// Без окулярів: екрану потрібні його очі.
+    var bare = false
 
     /// Напрям погляду: рядок і стовпчик у сітці 5×3.
     struct Gaze: Equatable {
@@ -25,6 +29,7 @@ struct LupoView: View {
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduce
+    @AppStorage(Gear.key) private var wear = ""
     @State private var gaze = Gaze.ahead
     @State private var lid: Int?
     @State private var sway = false
@@ -38,12 +43,18 @@ struct LupoView: View {
     private var happy: Bool { joy || smiling || grin }
     private var tile: Int { hide ? 16 : happy ? 17 : asleep ? 16 : lid ?? (look ?? gaze).tile }
 
+    private var gear: [Gear] { Gear.parse(wear).filter { !(bare && $0.slot == .eyes) } }
+
     var body: some View {
+        // шарф, метелик і медаль висять там, де в нього монета: з ними він її не тримає
+        let neck = gear.first { $0.slot == .neck }, head = gear.filter { $0.slot != .neck }
+        let pose = pose == .coin && neck != nil ? .card : pose
         GeometryReader { g in
             let s = min(g.size.width, g.size.height)
             ZStack(alignment: .topLeading) {
                 layer("tail", LupoBox.tail, s, turn: sway ? 6 : -3, about: LupoBox.tailPivot)
                 pose == .coin ? layer("coin", LupoBox.coin, s) : layer("body", LupoBox.body, s)
+                if let neck { worn(neck, s) }
                 ZStack(alignment: .topLeading) {
                     layer("head", LupoBox.head, s)
                     eyes(s)
@@ -53,9 +64,10 @@ struct LupoView: View {
                             .offset(x: LupoBox.grin.minX * s, y: LupoBox.grin.minY * s)
                             .transaction { $0.animation = nil }
                     }
+                    ForEach(head) { worn($0, s) }
                 }
                 .frame(width: s, height: s, alignment: .topLeading)
-                .rotationEffect(.degrees(happy ? (bob ? 2.4 : -3) : Double((look ?? gaze).x) * 1.2), anchor: LupoBox.headPivot)
+                .rotationEffect(.degrees(lean.map { $0 * 9 } ?? (happy ? (bob ? 2.4 : -3) : Double((look ?? gaze).x) * 1.2)), anchor: LupoBox.headPivot)
                 .offset(y: happy ? (bob ? s * 0.006 : -s * 0.018) : hide || asleep ? s * 0.012 : 0)
                 .animation(reduce ? nil : .spring(response: 0.45, dampingFraction: 0.7), value: happy)
                 .animation(reduce ? nil : .smooth(duration: 0.5), value: gaze)
@@ -103,6 +115,12 @@ struct LupoView: View {
             .frame(width: box.width * s, height: box.height * s)
             .rotationEffect(.degrees(turn), anchor: about)
             .offset(x: box.minX * s, y: box.minY * s)
+    }
+
+    /// Річ із гардероба: сідає зверху з пружиною.
+    private func worn(_ g: Gear, _ s: CGFloat) -> some View {
+        layer("gear-\(g.rawValue)", LupoBox.gear[g.rawValue] ?? .zero, s)
+            .transition(reduce ? .opacity : .offset(y: g.slot == .neck ? s * 0.05 : -s * 0.16).combined(with: .opacity))
     }
 
     @ViewBuilder private func eyes(_ s: CGFloat) -> some View {

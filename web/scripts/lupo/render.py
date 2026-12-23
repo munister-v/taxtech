@@ -408,6 +408,128 @@ def objbox(k,pad):
             w=o.matrix_world@Vector(c); P+= [w+Vector((a,0,b)) for a in(-pad,pad) for b in(-pad,pad)]
     return pxbox(P)
 want=A.get('layers',list(GRP))
+# ── гардероб: речі, які Лупо носить. Голова й тіло стоять як «дірка» (holdout), тож вухо чи хутро перед річчю її перекриває ──
+def cloth(name,col,scale=60,bump=.35,rough=.85,sheen=.5):
+    m=mat_plain(name,col,rough); n=m.node_tree; b=n.nodes['Principled BSDF']; b.inputs['Sheen Weight'].default_value=sheen
+    tx=n.nodes.new('ShaderNodeTexNoise'); tx.inputs['Scale'].default_value=scale; bu=n.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=bump; bu.inputs['Distance'].default_value=.02
+    n.links.new(tx.outputs[0],bu.inputs['Height']); n.links.new(bu.outputs[0],b.inputs['Normal']); return m
+def rope(P,r,mat,closed=False,taper=None):
+    cu=bpy.data.curves.new('g','CURVE'); cu.dimensions='3D'; cu.bevel_depth=r; cu.bevel_resolution=8; cu.use_fill_caps=True; cu.resolution_u=16; sp=cu.splines.new('BEZIER'); sp.bezier_points.add(len(P)-1); sp.use_cyclic_u=closed
+    for i,(bp,q) in enumerate(zip(sp.bezier_points,P)): bp.co=q; bp.handle_left_type=bp.handle_right_type='AUTO'; bp.radius=taper(i/(len(P)-1)) if taper else 1
+    o=link(bpy.data.objects.new('g',cu)); cu.materials.append(mat); return o
+def ball(c,r,mat,rot=(0,0,0)):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=32,radius=1,location=c,rotation=rot); o=bpy.context.object; o.scale=r; bpy.ops.object.shade_smooth(); o.data.materials.append(mat); return o
+def disc(c,r,d,mat,rot,bev=.03):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=96,radius=r,depth=d,location=c,rotation=rot); o=bpy.context.object; m=o.modifiers.new('b','BEVEL'); m.width=bev; m.segments=5; bpy.ops.object.shade_auto_smooth(); o.data.materials.append(mat); return o
+INK=lin('#15191a'); MILK=lin('#f1eee0')
+def g_glasses():
+    fr=mat_plain('acetate',INK,.16,.8); le=bpy.data.materials.new('lens'); le.use_nodes=True; n=le.node_tree; b=n.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value=(*lin('#1c2410'),1); b.inputs['Roughness'].default_value=.04; b.inputs['Coat Weight'].default_value=1; b.inputs['Alpha'].default_value=.90
+    tc=n.nodes.new('ShaderNodeTexCoord'); sp=n.nodes.new('ShaderNodeSeparateXYZ'); n.links.new(tc.outputs['Object'],sp.inputs[0]); mr=n.nodes.new('ShaderNodeMapRange'); n.links.new(sp.outputs['Z'],mr.inputs['Value'])
+    for q,v in (('From Min',-.30),('From Max',.24),('To Min',0),('To Max',1)): mr.inputs[q].default_value=v
+    rp=n.nodes.new('ShaderNodeValToRGB'); rp.color_ramp.elements[0].color=(*lin('#74871b'),1); rp.color_ramp.elements[1].color=(*lin('#10150c'),1); n.links.new(mr.outputs[0],rp.inputs[0]); n.links.new(rp.outputs[0],b.inputs['Base Color'])
+    out=[]; Y=-1.17
+    for s in (-1,1):
+        P=[]
+        for i in range(28):
+            t=i/28*math.tau; f=lambda v:math.copysign(abs(v)**(2/2.7),v); x,z=.37*f(math.cos(t)),.315*f(math.sin(t)); z+=.03*(x*s)/.37 if z>0 else 0
+            P.append(Vector((s*.435+x,Y+.16*max(0,(x*s)/.37)**2,.115+z)))
+        out.append(rope(P,.046,fr,True))
+        me=bpy.data.meshes.new('ln'); me.from_pydata([tuple(p+Vector((0,.012,0))) for p in P],[],[tuple(range(28))]); o=link(bpy.data.objects.new('ln',me)); activate(o); bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY'); me.materials.append(le); so=o.modifiers.new('s','SOLIDIFY'); so.thickness=.02; out.append(o)
+        out.append(rope([(s*.79,Y+.16,.22),(s*.95,Y+.44,.24),(s*1.02,-.45,.25),(s*1.02,-.05,.25)],.040,fr))
+    out.append(rope([(-.085,Y,.17),(0,Y-.03,.215),(.085,Y,.17)],.044,fr)); return out
+def leafmesh():
+    V=[];F=[];N,M=16,8
+    for i in range(N+1):
+        t=i/N; w=.108*math.sin(math.pi*t**.80)**.85+.002
+        for j in range(M+1):
+            u=j/M*2-1; V.append((u*w,.030*math.sin(t*math.pi)-.040*abs(u)**1.3*w/.108-.016*max(0,1-abs(u)*4),t*.40))
+    for i in range(N):
+        for j in range(M): q=i*(M+1)+j; F.append((q,q+1,q+M+2,q+M+1))
+    me=bpy.data.meshes.new('leaf'); me.from_pydata(V,[],F); [setattr(p,'use_smooth',True) for p in me.polygons]; return me
+def g_wreath():
+    import random; R=random.Random(4); mats=[mat_plain('lf%d'%i,lin(c),.36,.3,0,.05) for i,c in enumerate(('#c9da4f','#b3c63c','#8da52c','#d6e566'))]; me=leafmesh()
+    ring=lambda a:Vector((.99*math.sin(a),-1.00*math.cos(a)+.02,.58+.26*(1-math.cos(a))))   # чоло спереду нижче, до вух вище
+    st=mat_plain('stem',lin('#6d7a34'),.6); berry=mat_plain('berry',lin('#39421d'),.25,.6)
+    for s in (-1,1):
+        rope([ring(s*(.10+i*.13)) for i in range(11)],.020,st)
+        for i in range(7):
+            a=.10+i*.205; p=ring(s*a); tg=(ring(s*(a-.05))-p).normalized(); nrm=Vector((p.x,p.y*1.1,.55)).normalized(); up=nrm.cross(tg).normalized(); up*=1 if up.z>0 else -1
+            for side in (1,-1):
+                d=(tg*.80+up*side*(.95 if side>0 else .72)+nrm*(.25 if side>0 else .85)+Vector([R.uniform(-.05,.05) for _ in range(3)])).normalized(); x=d.cross(nrm).normalized(); y=x.cross(d).normalized()
+                o=link(bpy.data.objects.new('lf',me.copy())); sc=(1.02-.035*i)*R.uniform(.95,1.05); o.matrix_world=Matrix.Translation(p+nrm*.05-tg*.02)@Matrix((x,y,d)).transposed().to_4x4()@Matrix.Scale(sc,4); o.data.materials.append(mats[(i*2+(side>0)+(s>0))%4]); so=o.modifiers.new('s','SOLIDIFY'); so.thickness=.012
+            if i in (0,2,4): ball(p+nrm*.15-tg*.09+up*.01,(.046,)*3,berry)
+def g_chef():
+    m=cloth('toque',MILK,38,.22,.9); c=Vector((0,-.20,.90)); n0=set(S.objects)
+    disc(c+Vector((0,0,.10)),.47,.42,m,(0,0,0),.03)
+    import random; R=random.Random(2); pr=[(c+Vector((0,0,.52)),(.54,.50,.28),(0,0,0))]
+    for k in range(9): a=k/9*math.tau; pr.append((c+Vector((.42*math.cos(a),.38*math.sin(a),.52+.03*R.uniform(-1,1))),(.255,.255,.27),(0,0,0)))
+    pr.append((c+Vector((.06,-.04,.73)),(.40,.38,.19),(0,0,0))); t=blob('puff',pr,vox=.026,smooth=9); t.data.materials.append(m)
+    rope([c+Vector((.482*math.cos(a/40*math.tau),.482*math.sin(a/40*math.tau),-.04)) for a in range(40)],.042,cloth('band',lin('#c9da4f'),50,.2),True); lean(n0,c,-7)
+def lean(n0,c,deg):   # капелюх трохи набакир
+    bpy.context.view_layer.update(); M=Matrix.Translation(c)@Matrix.Rotation(math.radians(deg),4,'Y')@Matrix.Rotation(math.radians(-6),4,'X')@Matrix.Translation(-c)
+    for o in [o for o in S.objects if o not in n0]: o.matrix_world=M@o.matrix_world
+def g_boater():
+    m=mat_plain('straw',lin('#e9d9a0'),.7); n=m.node_tree; b_=n.nodes['Principled BSDF']; tc=n.nodes.new('ShaderNodeTexCoord'); wv=n.nodes.new('ShaderNodeTexWave'); wv.wave_type='RINGS'; wv.rings_direction='Z'; wv.inputs['Scale'].default_value=9; wv.inputs['Distortion'].default_value=.5; wv.inputs['Detail Scale'].default_value=6
+    n.links.new(tc.outputs['Object'],wv.inputs[0]); bu=n.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.55; bu.inputs['Distance'].default_value=.02; n.links.new(wv.outputs[1],bu.inputs['Height']); n.links.new(bu.outputs[0],b_.inputs['Normal'])
+    c=Vector((0,-.26,.84)); n0=set(S.objects); disc(c,.86,.055,m,(0,0,0),.025); disc(c+Vector((0,0,.20)),.53,.40,m,(0,0,0),.05)
+    disc(c+Vector((0,0,.125)),.545,.17,mat_plain('rib',INK,.55,.1),(0,0,0),.01); disc(c+Vector((0,0,.125)),.549,.055,mat_plain('rib2',lin('#c9da4f'),.5,.1),(0,0,0),.006); lean(n0,c,8)
+def g_medal():
+    m=mat_plain('ribbon',INK,.6); l=mat_plain('ribbon2',lin('#c9da4f'),.55); g=mat_plain('goldm',lin('#e8c04a'),.22,.3,1)
+    for k,(mm,dx,r) in enumerate(((m,0,.058),(l,.085,.040))):
+        for s in (-1,1): rope([(s*(.50-dx),-.52,-1.02),(s*(.36-dx*.8),-.70,-1.24),(s*(.17-dx*.5),-.80,-1.50),(s*(.05),-.84,-1.68)],r,mm)
+    r=(math.radians(82),0,0); disc((0,-.90,-1.93),.255,.07,g,r,.02); bpy.ops.mesh.primitive_torus_add(major_radius=.215,minor_radius=.018,major_segments=96,location=(0,-.945,-1.937),rotation=r); bpy.ops.object.shade_smooth(); bpy.context.object.data.materials.append(g)
+    n0=set(S.objects); bpy.ops.import_curve.svg(filepath=A['mark']); cs=[o for o in S.objects if o not in n0]; activate(cs[0]); [o.select_set(True) for o in cs]
+    for o in cs: o.data.extrude=0
+    bpy.ops.object.origin_set(type='ORIGIN_GEOMETRY',center='BOUNDS'); c=cs[0]; k=.25/max(c.dimensions); c.data.extrude=.012/k; c.data.materials.clear(); c.data.materials.append(mat_plain('mk2',INK,.35,.5)); c.matrix_world=Matrix.Translation((0,-.945,-1.937))@Matrix.Rotation(math.radians(82),4,'X')@Matrix.Diagonal((k,k,k,1))
+def g_phones():
+    sh=mat_plain('shell',INK,.24,.7); cu_=cloth('cush',lin('#c9da4f'),30,.12,.7); out=[]
+    P=[(1.28*math.cos(a),-.30-.0*a,.06+1.02*math.sin(a)) for a in [math.radians(6+i*14) for i in range(13)]]; out.append(rope(P,.062,sh)); P2=[(1.19*math.cos(a),-.30,.06+.945*math.sin(a)) for a in [math.radians(38+i*13) for i in range(9)]]; out.append(rope(P2,.07,cu_))
+    for s in (-1,1):
+        r=(math.radians(0),math.radians(90-s*4),math.radians(s*-22)); c=Vector((s*1.24,-.24,.0)); out+=[disc(c,.335,.17,cu_,r,.07),disc(c+Vector((s*.13,-.03,0)),.315,.15,sh,r,.05),disc(c+Vector((s*.215,-.05,0)),.15,.03,mat_plain('cap',lin('#c9da4f'),.3,.5),r,.01)]
+    return out
+def g_scarf():
+    m=mat_plain('knit',lin('#c9da4f'),.9); n=m.node_tree; b=n.nodes['Principled BSDF']; b.inputs['Sheen Weight'].default_value=.6
+    tc=n.nodes.new('ShaderNodeTexCoord'); wv=n.nodes.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value=7; wv.inputs['Distortion'].default_value=.6; wv.bands_direction='DIAGONAL'; n.links.new(tc.outputs['Object'],wv.inputs[0]); bu=n.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.7; bu.inputs['Distance'].default_value=.03; n.links.new(wv.outputs[1],bu.inputs['Height']); n.links.new(bu.outputs[0],b.inputs['Normal'])
+    ink=cloth('knit2',lin('#2c3224'),45,.5); out=[]
+    P=[(.70*math.cos(a),.10+.68*math.sin(a),-1.08+.055*math.sin(a*2+.4)) for a in [i/18*math.tau for i in range(18)]]; o=rope(P,.165,m,True); out.append(o)
+    P=[(.67*math.cos(a),.05+.70*math.sin(a),-1.28+.05*math.cos(a+1)) for a in [i/18*math.tau for i in range(18)]]; out.append(rope(P,.155,m,True))
+    k=ball((.26,-.74,-1.27),(.20,.15,.19),m); out.append(k)
+    for (x0,x1,z1,w) in ((.24,.12,-2.02,.17),(.36,.50,-1.86,.15)):
+        pr=[(Vector((x0+(x1-x0)*t,-.80-.05*math.sin(t*3),-1.36+(z1+1.36)*t)),(w*(.72+.28*ss(0,.4,t)),.055,.09),(0,0,0)) for t in [i/16 for i in range(17)]]
+        e=blob('end',pr,vox=.02,smooth=4); e.data.materials.append(m); out.append(e)
+        for q in (.70,.84):
+            t=q; out.append(ball((x0+(x1-x0)*t,-.805-.05*math.sin(t*3),-1.36+(z1+1.36)*t),(w*1.03,.068,.028),ink))
+        for i in range(7):
+            x=x1+(i-3)*w*.29; out.append(rope([(x,-.80,z1-.03),(x+.012*(i-3),-.80,z1-.17)],.017,m))
+    return out
+def g_bow():
+    k_=1.32
+    m=mat_plain('satin',lin('#c9da4f'),.38,.15); b=m.node_tree.nodes['Principled BSDF']; b.inputs['Sheen Weight'].default_value=.3; d=mat_plain('dot',INK,.5); out=[]; c=Vector((0,-.80,-1.24))
+    n0=set(S.objects)
+    for s in (-1,1):
+        pr=[(c+Vector((s*(.07+.33*t),-.02+.02*math.sin(t*3),0)),(.055,.075+.02*t,.075+.165*t**.8),(0,0,0)) for t in [i/12 for i in range(13)]]
+        w=blob('wing',pr,vox=.018,smooth=5); w.data.materials.append(m); out.append(w)
+        for t,z in ((.45,.05),(.72,-.07),(.78,.11),(1.0,.01),(.98,-.15),(.99,.17)): out.append(ball(c+Vector((s*(.07+.33*t),-.115-.02*t,z)),(.024,.014,.024),d))
+    out.append(ball(c+Vector((0,-.05,0)),(.085,.085,.10),m)); bpy.context.view_layer.update()
+    for o in [o for o in S.objects if o not in n0]: o.matrix_world=Matrix.Translation(c)@Matrix.Scale(k_,4)@Matrix.Translation(-c)@o.matrix_world
+    out.append(rope([(.60*math.cos(a),.10+.78*math.sin(a),-1.20) for a in [i/18*math.tau for i in range(18)]],.045,m,True)); return out
+if A.get('gear'):
+    for k in A['gear']:
+        n0=set(S.objects); G=globals()['g_'+k](); neck=k in('scarf','bow','medal'); G=[o for o in S.objects if o not in n0]
+        if not neck:
+            for o in G: o.parent=root
+        bpy.context.view_layer.update()
+        for o in allo:
+            hold=o in (GRP['body'] if neck else GRP['head']); cast=neck and o in GRP['head']; o.hide_render=not(hold or cast); o.is_holdout=hold; o.visible_camera=hold
+            for m in o.modifiers:
+                if m.type=='PARTICLE_SYSTEM': m.show_render=hold or cast
+        for o in SHUT+ARCS['blink']+ARCS['happy']: o.hide_render=True
+        for o in S.objects:
+            if o.type in('MESH','CURVE') and o not in allo: o.hide_render=o not in G
+        P=[]; [P.append(o.matrix_world@Vector(c)+Vector((a,0,b))) for o in G for c in o.bound_box for a in(-.08,.08) for b in(-.08,.08)]
+        b=pxbox(P); info[k]=b; shot(f'{OUT}/gear-{k}.png',b); json.dump({k:b},open(f'{OUT}/gear-{k}.json','w'))
+    sys.exit()
 if 'grin' in want:   # тот же кадр, вырезан вокруг рта
     only('head'); P=[root.matrix_world@Vector((x,y,z)) for x in(-.80,.84) for y in(-.9,-.5) for z in(-.17,-1.22)]
     for o in SHUT+ARCS['happy']: o.hide_render=False   # сміється з примруженими очима: край кадру збігається з ними

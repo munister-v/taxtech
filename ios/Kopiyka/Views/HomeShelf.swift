@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Полиця на головній: Рим, місяць, решта, календар, отримати. На кожній картці один малюнок і назва.
+/// Полиця на головній: Рим, місяць, конвертер, решта, гардероб, календар, отримати. На кожній картці один малюнок і назва.
 struct HomeShelf: View {
     @Environment(AppModel.self) private var model
     /// Витрати по днях місяця - малюнок картки «Мій місяць».
@@ -11,7 +11,9 @@ struct HomeShelf: View {
             HStack(spacing: 10) {
                 tile(.roma, Tx("Рим", "Rome", "Рим"), Theme.sky, .white) { RomaArt() }
                 tile(.month, Tx("Мій місяць", "My month", "Мой месяц"), Theme.accent, Theme.onAccent) { MonthArt(days: days) }
+                tile(.converter, Tx("Конвертер", "Converter", "Конвертер"), Theme.surface, Theme.ink) { LensArt() }
                 tile(.change, Tx("Решта", "Spare change", "Сдача"), Theme.bar, .white) { CoinsArt() }
+                tile(.wardrobe, Tx("Гардероб", "Wardrobe", "Гардероб"), WardrobeView.ground, Theme.ink) { LupoArtTile() }
                 tile(.upcoming, Tx("Календар", "Calendar", "Календарь"), Theme.surface, Theme.ink) { DayArt() }
                 tile(.receive, Tx("Отримати", "Get paid", "Получить"), Theme.surface, Theme.ink) { QRArt() }
             }
@@ -77,6 +79,38 @@ private struct CoinsArt: View {
                     .position(x: g.size.width * p.0, y: g.size.height * p.1)
             }
         }
+    }
+}
+
+/// Ціна в кутиках видошукача, поверх неї лаймова мітка.
+private struct LensArt: View {
+    var body: some View {
+        ZStack {
+            Corners().stroke(Theme.ink, style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round)).frame(width: 84, height: 66)
+            Text(verbatim: "€12").font(Theme.mono(21, .bold)).tracking(-0.8).foregroundStyle(Theme.ink.opacity(0.28)).offset(y: -13)
+            Text(verbatim: "543").font(Theme.mono(23, .bold)).tracking(-0.8).foregroundStyle(Theme.onAccent)
+                .padding(.horizontal, 9).padding(.vertical, 3).background(Theme.accent, in: .rect(cornerRadius: 7, style: .continuous)).offset(y: 12)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).padding(.bottom, 20)
+    }
+
+    private struct Corners: Shape {
+        func path(in r: CGRect) -> Path {
+            var p = Path()
+            for (x, y, dx, dy) in [(r.minX, r.minY, 1.0, 1.0), (r.maxX, r.minY, -1.0, 1.0), (r.maxX, r.maxY, -1.0, -1.0), (r.minX, r.maxY, 1.0, -1.0)] {
+                p.move(to: CGPoint(x: x, y: y + dy * 16))
+                p.addQuadCurve(to: CGPoint(x: x + dx * 16, y: y), control: CGPoint(x: x, y: y))
+            }
+            return p
+        }
+    }
+}
+
+/// Лупо у своєму сьогоднішньому.
+private struct LupoArtTile: View {
+    var body: some View {
+        // ширший за картку: лежить поверх, розміру їй не додає
+        Color.clear.overlay { LupoView(pose: .bust).frame(width: 150, height: 150).offset(x: 6, y: 40) }.allowsHitTesting(false)
     }
 }
 

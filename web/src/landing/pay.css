@@ -1,0 +1,46 @@
+/* Take-home pay: cream paper out of a dark slot, the only light thing on the screen. */
+.ld-pay { --bg: #0a0d0d; --ink: #f4f5ee; --ink2: #ccd0c4; --line2: rgba(236,240,226,.24); position: relative; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(32px, 6vw, 110px); align-items: center; min-height: min(100svh, 940px); padding: 88px var(--gut) 0; border-top: 1px solid rgba(236,240,226,.13); overflow: hidden; background: var(--bg); color: var(--ink); color-scheme: dark; }
+.ld-pay :focus-visible { outline-color: var(--y); }
+.ld-pay-text { padding-bottom: 88px; }
+.ld .ld-pay h2 { margin-bottom: 52px; }
+.ld-pay label { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: baseline; margin-bottom: 40px; }
+.ld-pay label span { color: var(--ink2); font-size: 18px; }
+.ld-pay output { font-size: 30px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ld .ld-pay input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--y) var(--p), var(--line2) var(--p)); }
+.ld .ld-pay input[type=range]::-moz-range-track { background: linear-gradient(90deg, var(--y) var(--p), var(--line2) var(--p)); }
+.ld .ld-pay input[type=range]::-webkit-slider-thumb { border-color: #0a0d0d; background: var(--y); box-shadow: 0 0 0 1px var(--y); }
+.ld .ld-pay input[type=range]::-moz-range-thumb { border-color: #0a0d0d; background: var(--y); box-shadow: 0 0 0 1px var(--y); }
+.ld-pay .ld-btn { min-height: 56px; padding: 0 32px; border-color: var(--line2); background: none; font-size: 18px; color: var(--ink); }
+.ld-pay .ld-btn:hover { border-color: var(--y); background: var(--y); color: #12160c; }
+
+.ld-pay-slot { position: relative; align-self: stretch; justify-self: end; width: min(100%, 560px); padding-top: 26px; }
+.ld-pay-slot .mouth { position: absolute; z-index: 1; left: -26px; right: -26px; top: 0; height: 52px; border-radius: 16px; background: linear-gradient(180deg, #2a302e, #161b1a); box-shadow: inset 0 1px 0 rgba(236,240,226,.3), 0 30px 40px -18px #000; }
+.ld-pay-slot .mouth::after { content: ""; position: absolute; left: 16px; right: 16px; top: 23px; height: 7px; border-radius: 4px; background: #030505; }
+.ld-pay-clip { position: relative; z-index: 2; height: 100%; padding: 0 8px 64px; overflow: hidden; clip-path: inset(0 -20px 0 -20px); }
+.ld-pay-paper { --p: #f3f2e8; position: relative; padding: 56px clamp(22px, 2.6vw, 42px) 58px; color: #171b16; font-family: Cousine, ui-monospace, Menlo, monospace; background: linear-gradient(180deg, rgba(20,24,16,.55) 0, rgba(20,24,16,0) 42px), var(--p); translate: 0 calc(-100% - 10px);
+  --cut: conic-gradient(from 135deg at 50% calc(100% - 9px), #0000 90deg, #000 0) 50% 100% / 18px 100% repeat-x; -webkit-mask: var(--cut); mask: var(--cut); }
+.ld-pay.out .ld-pay-paper { translate: 0 0; transition: translate 2.1s steps(26); }
+.ld-pay-paper .top { display: flex; align-items: center; gap: 10px; padding-bottom: 20px; border-bottom: 1.5px dashed rgba(23,27,22,.3); font-weight: 700; }
+.ld-pay-paper .top i { display: inline-flex; } .ld-pay-paper .top svg { width: 19px; height: 22px; }
+.ld-pay-paper .top small { margin-left: auto; font-size: 15px; font-weight: 400; color: #555c4e; }
+.ld .ld-pay-paper dl { padding: 18px 0 20px; }
+.ld-pay-paper dl > div { display: flex; justify-content: space-between; gap: 18px; padding: 6px 0; font-size: clamp(15px, 1.25vw, 18px); }
+.ld-pay-paper dd { white-space: nowrap; word-spacing: -.25em; font-weight: 700; }
+.ld-pay-paper .bar { display: flex; gap: 2px; height: 46px; }
+.ld-pay-paper .bar i { flex: 1; background: #171b16; }
+.ld-pay-paper .bar .tax { background: #9ba38b; } .ld-pay-paper .bar .mil { background: #cfd2c0; }
+.ld-pay-paper p { display: grid; gap: 2px; padding: 22px 0 20px !important; border-bottom: 1.5px dashed rgba(23,27,22,.3); font-size: 18px; }
+.ld-pay-paper p b { font-size: clamp(50px, 5.6vw, 82px); font-weight: 700; line-height: 1; letter-spacing: -.07em; word-spacing: -.32em; }
+.ld-pay-paper p small { margin-left: .35em; font-size: .5em; font-weight: 400; letter-spacing: 0; word-spacing: 0; }
+.ld-pay-paper .firm { color: #4a5144; }
+@media (prefers-reduced-motion: reduce) { .ld-pay-paper { translate: none; } }
+@media (max-width: 900px) {
+  .ld-pay { grid-template-columns: minmax(0,1fr); gap: 34px; min-height: 0; padding: 64px var(--gut) 0; }
+  .ld .ld-pay h2 { margin-bottom: 26px; }
+  .ld-pay-text { padding: 0; }
+  .ld-pay label { margin-bottom: 24px; }
+  .ld-pay .ld-btn { width: min(100%, 420px); min-height: 54px; }
+  .ld-pay-slot { justify-self: center; width: min(100% - 16px, 480px); }
+  .ld-pay-slot .mouth { left: -12px; right: -12px; }
+  .ld-pay-clip { padding: 0 4px 52px; }
+}

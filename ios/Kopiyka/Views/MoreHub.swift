@@ -28,9 +28,11 @@ struct MoreHub: View {
                         action(L("Пошук").s, "magnifyingglass") { model.route = .search },
                         action(Tx("Рим", "Rome", "Рим"), "map") { model.route = .roma },
                         action(Tx("Мій місяць", "My month", "Мой месяц"), "calendar.badge.clock") { model.route = .month },
+                        action(Tx("Гардероб", "Wardrobe", "Гардероб"), "tshirt") { model.route = .wardrobe },
                     ])
                     section(Tx("Гроші", "Money", "Деньги"), [
                         tile(Tx("Рахунки й обмін", "Accounts & FX", "Счета и обмен"), "globe.europe.africa") { AccountsView() },
+                        action(Tx("Конвертер", "Converter", "Конвертер"), "camera.viewfinder") { model.route = .converter },
                         tile(Tx("Довідки", "Certificates", "Справки"), "doc.badge.gearshape") { CertificatesLauncher() },
                         tile(L("Депозити").s, "banknote") { DepositsView() },
                         tile(L("Кредити").s, "percent") { CreditsView() },

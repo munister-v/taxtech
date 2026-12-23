@@ -454,7 +454,7 @@ struct LupoReceipt: View {
             ZStack(alignment: .topLeading) {
                 // Лупо ширший за екран: у шарі overlay він не розтягує решту
                 Color.clear.overlay(alignment: .topLeading) {
-                    LupoView(pose: .bust, grin: grin && (seat != nil || shown))
+                    LupoView(pose: .bust, grin: grin && (seat != nil || shown), bare: true)
                         .frame(width: base, height: base)
                         .scaleEffect(now.side / base, anchor: .topLeading)
                         .offset(x: now.x, y: now.y)

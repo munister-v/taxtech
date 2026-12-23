@@ -17,6 +17,8 @@ struct RouteScreen: View {
         case .search: SearchView()
         case .transfer: BalanceGate { TransferView(balance: $0, done: refresh) }
         case .topup: TopUpView(done: refresh)
+        case .wardrobe: WardrobeView()
+        case .converter: ConverterView()
         case .scan: EmptyView()
         }
     }

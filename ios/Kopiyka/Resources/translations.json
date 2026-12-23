@@ -11920,5 +11920,143 @@
  "it": "Restano il %@",
  "de": "Übrig am %@",
  "ru": "Останется на %@"
+},
+"Гардероб": {
+ "en": "Wardrobe",
+ "it": "Guardaroba",
+ "de": "Kleiderschrank",
+ "ru": "Гардероб"
+},
+"Шарф": {
+ "en": "Scarf",
+ "it": "Sciarpa",
+ "de": "Schal",
+ "ru": "Шарф"
+},
+"Канотьє": {
+ "en": "Boater",
+ "it": "Paglietta",
+ "de": "Strohhut",
+ "ru": "Канотье"
+},
+"Навушники": {
+ "en": "Headphones",
+ "it": "Cuffie",
+ "de": "Kopfhörer",
+ "ru": "Наушники"
+},
+"Окуляри": {
+ "en": "Sunglasses",
+ "it": "Occhiali",
+ "de": "Sonnenbrille",
+ "ru": "Очки"
+},
+"Метелик": {
+ "en": "Bow tie",
+ "it": "Papillon",
+ "de": "Fliege",
+ "ru": "Бабочка"
+},
+"Медаль": {
+ "en": "Medal",
+ "it": "Medaglia",
+ "de": "Medaille",
+ "ru": "Медаль"
+},
+"Ковпак": {
+ "en": "Chef's hat",
+ "it": "Cappello da cuoco",
+ "de": "Kochmütze",
+ "ru": "Колпак"
+},
+"Лавр": {
+ "en": "Laurel",
+ "it": "Alloro",
+ "de": "Lorbeer",
+ "ru": "Лавр"
+},
+"Перша оплата": {
+ "en": "First payment",
+ "it": "Primo pagamento",
+ "de": "Erste Zahlung",
+ "ru": "Первая оплата"
+},
+"Оплата в Римі": {
+ "en": "A payment in Rome",
+ "it": "Un pagamento a Roma",
+ "de": "Eine Zahlung in Rom",
+ "ru": "Оплата в Риме"
+},
+"5 районів Рима": {
+ "en": "5 districts of Rome",
+ "it": "5 rioni di Roma",
+ "de": "5 Viertel Roms",
+ "ru": "5 районов Рима"
+},
+"12 районів Рима": {
+ "en": "12 districts of Rome",
+ "it": "12 rioni di Roma",
+ "de": "12 Viertel Roms",
+ "ru": "12 районов Рима"
+},
+"Відкритий депозит": {
+ "en": "An open deposit",
+ "it": "Un deposito aperto",
+ "de": "Ein offenes Festgeld",
+ "ru": "Открытый депозит"
+},
+"Досягнута ціль": {
+ "en": "A goal reached",
+ "it": "Un obiettivo raggiunto",
+ "de": "Ein erreichtes Ziel",
+ "ru": "Достигнутая цель"
+},
+"Свій заклад у Римі": {
+ "en": "Your own place in Rome",
+ "it": "Un locale tuo a Roma",
+ "de": "Eigenes Lokal in Rom",
+ "ru": "Своё заведение в Риме"
+},
+"Навести на ціну": {
+ "en": "Point at a price",
+ "it": "Inquadra un prezzo",
+ "de": "Preis scannen",
+ "ru": "Навести на цену"
+},
+"Наведіть на ціну": {
+ "en": "Point at a price",
+ "it": "Inquadra un prezzo",
+ "de": "Auf einen Preis richten",
+ "ru": "Наведите на цену"
+},
+"Кома": {
+ "en": "Decimal point",
+ "it": "Virgola",
+ "de": "Komma",
+ "ru": "Запятая"
+},
+"Камеру вимкнено": {
+ "en": "Camera is off",
+ "it": "Fotocamera disattivata",
+ "de": "Kamera ist aus",
+ "ru": "Камера выключена"
+},
+"Зупинити кадр": {
+ "en": "Freeze the picture",
+ "it": "Ferma l'immagine",
+ "de": "Bild anhalten",
+ "ru": "Остановить кадр"
+},
+"Конвертер": {
+ "en": "Converter",
+ "it": "Convertitore",
+ "de": "Umrechner",
+ "ru": "Конвертер"
+},
+"Виберіть ціни": {
+ "en": "Pick the prices",
+ "it": "Scegli i prezzi",
+ "de": "Preise wählen",
+ "ru": "Выберите цены"
 }
 }

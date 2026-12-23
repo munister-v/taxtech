@@ -70,6 +70,12 @@ struct MonthIntent: AppIntent {
     @MainActor func perform() async throws -> some IntentResult { Door.open(.month); return .result() }
 }
 
+struct PriceIntent: AppIntent {
+    static let title: LocalizedStringResource = "Convert a price"
+    static let openAppWhenRun = true
+    @MainActor func perform() async throws -> some IntentResult { Door.open(.converter); return .result() }
+}
+
 struct TaxTechShortcuts: AppShortcutsProvider {
     static let shortcutTileColor: ShortcutTileColor = .lime
     static var appShortcuts: [AppShortcut] {
@@ -78,5 +84,6 @@ struct TaxTechShortcuts: AppShortcutsProvider {
         AppShortcut(intent: TransferIntent(), phrases: ["Send money with \(.applicationName)"], shortTitle: "Send money", systemImageName: "arrow.right")
         AppShortcut(intent: RomaIntent(), phrases: ["Open Rome in \(.applicationName)"], shortTitle: "Rome", systemImageName: "map")
         AppShortcut(intent: MonthIntent(), phrases: ["My month in \(.applicationName)"], shortTitle: "My month", systemImageName: "calendar")
+        AppShortcut(intent: PriceIntent(), phrases: ["Convert a price with \(.applicationName)"], shortTitle: "Convert a price", systemImageName: "camera.viewfinder")
     }
 }
