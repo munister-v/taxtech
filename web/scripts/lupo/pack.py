@@ -5,7 +5,7 @@ import json,sys,os,glob
 from PIL import Image,ImageChops,ImageDraw,ImageFilter,ImageOps
 SRC={'day':sys.argv[1],'dusk':sys.argv[2]}; RES=int(sys.argv[3]); web=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..'))
 out=web+'/src/landing/lupo'; ios=os.path.join(web,'..','ios','Kopiyka','Resources','Lupo'); WEB,EYES,IOS=1400,1344,1344
-APP=('tail','body','head','eyes','cover','grip')   # the evening layers the app uses
+APP=('tail','body','head','arm','coin','eyes','cover','grip')   # the evening layers the app uses: coin and arm too, or he stands in the night as a head without a body
 os.makedirs(out+'/dusk',exist_ok=True); os.makedirs(ios,exist_ok=True)
 load=lambda n: json.load(open(f"{SRC['day']}/{n}.json"))
 h=load('hero-head'); h['coin']=load('coin-body')['body']; h['cover']=load('hide-cover')['cover']; h['grin']=load('grin')['grin']

@@ -109,7 +109,7 @@ struct MonthStory: View {
 
     @ViewBuilder private func page(_ p: Page, _ d: MonthDigest) -> some View {
         switch p {
-        case .cover: StoryCover(title: d.name, sub: d.empty ? L("Операцій ще немає").s : L("\(d.count) операцій").s)
+        case .cover: StoryCover(title: d.name, sub: d.empty ? L("Операцій ще немає").s : operationsCount(d.count))
         case .total: StoryTotal(d: d)
         case .place: StoryPlace(shops: d.shops)
         case .kinds: StoryKinds(rows: d.kinds)
@@ -120,6 +120,10 @@ struct MonthStory: View {
                 .background { Theme.accent.ignoresSafeArea() }
         }
     }
+}
+
+@MainActor func operationsCount(_ n: Int) -> String {
+    [L("\(n) операція"), L("\(n) операції"), L("\(n) операцій")][pluralForm(n)].s
 }
 
 /// Сцена історій: смужки часу, торкання, пауза під пальцем. Сторінки малює той, хто розповідає.
@@ -327,7 +331,7 @@ struct StoryPlace: View {
             SlipBadge(initials: Slip.initials(s.name), symbol: "bag.fill", size: 168, tint: Theme.accent).step(1)
             Text(s.name).font(Theme.ui(46, .bold)).tracking(-1.4).lineLimit(3).minimumScaleFactor(0.5).padding(.top, 26).step(2)
             HStack(spacing: 24) {
-                figure("\(s.times)", Tx("разів", "times", "раз"))
+                figure("\(s.times)", [Tx("раз", "time", "раз"), Tx("рази", "times", "раза"), Tx("разів", "times", "раз")][pluralForm(s.times)])
                 figure(Format.amount(s.sum), "TAX")
             }
             .padding(.top, 14).step(3)

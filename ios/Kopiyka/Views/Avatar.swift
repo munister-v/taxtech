@@ -10,6 +10,16 @@ func Tx(_ uk: String, _ en: String, _ ru: String) -> String {
     }
 }
 
+/// Яку з трьох форм брати: 0 - «1 операція», 1 - «3 операції», 2 - «5 операцій». Мови з двома формами беруть 0 або 2.
+func pluralForm(_ n: Int) -> Int {
+    switch Lang.current {
+    case .uk, .ru:
+        if n % 10 == 1 && n % 100 != 11 { return 0 }
+        return (2...4).contains(n % 10) && !(12...14).contains(n % 100) ? 1 : 2
+    default: return n == 1 ? 0 : 2
+    }
+}
+
 /// Вигляд аватара без фото: пара кольорів, форма й нахил. Без вибору колір береться з ініціалів, тож у кожного свій.
 enum AvatarStyle {
     static let key = "avatarStyle"

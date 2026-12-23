@@ -36,17 +36,17 @@ struct IDCredential: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Text("TaxTech ID").font(Theme.mono(13, .bold)).foregroundStyle(Theme.accentText)
+                    Text("TaxTech ID").font(Theme.mono(13, .bold)).foregroundStyle(Theme.accent)
                     Spacer()
                     Image(systemName: verified ? "checkmark.seal.fill" : "seal")
                         .font(Theme.ui(22, .semibold))
-                        .foregroundStyle(verified ? AnyShapeStyle(Theme.accentText) : AnyShapeStyle(Theme.ink.opacity(0.35)))
+                        .foregroundStyle(verified ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(.white.opacity(0.35)))
                         .contentTransition(.symbolEffect(.replace))
                 }
                 Spacer(minLength: 8)
                 Text(state.fullName.isEmpty ? Tx("Імʼя Прізвище", "Full Name", "Имя Фамилия") : state.fullName)
                     .font(Theme.mono(20, .bold)).lineLimit(1).minimumScaleFactor(0.6)
-                    .foregroundStyle(state.fullName.isEmpty ? Theme.ink.opacity(0.3) : Theme.ink)
+                    .foregroundStyle(.white.opacity(state.fullName.isEmpty ? 0.35 : 1))
                     .contentTransition(.interpolate)
                 HStack(spacing: 16) {
                     field(Tx("Народж.", "Born", "Рожд."), born)
@@ -56,18 +56,19 @@ struct IDCredential: View {
                 .padding(.top, 10)
             }
             .padding(18)
+            // посвідчення темне в обох виглядах, тож «чорнила» застосунку тут не годяться: у світлому вигляді вони темні
+            .foregroundStyle(.white)
         }
         .aspectRatio(1.85, contentMode: .fit)
         .clipShape(.rect(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.gold.opacity(verified ? 0.7 : 0.3), lineWidth: 1))
-        
         .animation(.smooth, value: verified)
         .accessibilityElement(children: .combine)
     }
 
     private func field(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(Theme.ui(style: .caption2)).foregroundStyle(Theme.ink.opacity(0.5))
+            Text(title).font(Theme.ui(style: .caption2)).foregroundStyle(.white.opacity(0.6))
             Text(value).font(Theme.mono(12, .bold)).lineLimit(1).minimumScaleFactor(0.7)
         }
     }
@@ -85,7 +86,8 @@ struct AMLGauge: View {
             HStack {
                 Text(Tx("Ризик AML", "AML risk", "Риск AML")).font(Theme.ui(style: .subheadline, .semibold))
                 Spacer()
-                Text(AML.title(risk)).font(Theme.mono(style: .subheadline, .bold)).foregroundStyle(tint)
+                // лайм годиться для смужки, а словом на білому він не читається
+                Text(AML.title(risk)).font(Theme.mono(style: .subheadline, .bold)).foregroundStyle(index == 2 ? Theme.alert : Theme.accentText)
             }
             HStack(spacing: 6) {
                 ForEach(0..<3, id: \.self) { i in
@@ -95,9 +97,10 @@ struct AMLGauge: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(Format.money(KYCLimits.basic)).font(Theme.mono(14, .regular)).foregroundStyle(.secondary).strikethrough()
                 Image(systemName: "arrow.right").font(Theme.ui(style: .caption1, .bold)).foregroundStyle(.secondary)
-                Text(Format.money(KYCLimits.transfer)).font(Theme.mono(20, .bold)).foregroundStyle(Theme.accentText)
-                Spacer()
+                Text(Format.money(KYCLimits.transfer)).font(Theme.mono(20, .bold)).foregroundStyle(Theme.accentText).lineLimit(1).fixedSize()
+                Spacer(minLength: 4)
                 Text(Tx("ліміт на переказ", "transfer limit", "лимит на перевод")).font(Theme.ui(style: .caption1)).foregroundStyle(.secondary)
+                    .lineLimit(1).minimumScaleFactor(0.7)
             }
         }
         .padding(18)

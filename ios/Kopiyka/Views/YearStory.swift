@@ -102,7 +102,7 @@ struct YearStory: View {
 
     @ViewBuilder private func page(_ p: Page, _ d: YearDigest) -> some View {
         switch p {
-        case .cover: StoryCover(title: String(d.year), sub: d.count == 0 ? L("Операцій ще немає").s : L("\(d.count) операцій").s)
+        case .cover: StoryCover(title: String(d.year), sub: d.count == 0 ? L("Операцій ще немає").s : operationsCount(d.count))
         case .months: YearMonths(d: d)
         case .kinds: StoryKinds(rows: d.kinds)
         case .place: StoryPlace(shops: d.shops)

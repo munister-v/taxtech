@@ -39,9 +39,11 @@ struct LupoView: View {
     @State private var mouth = -1
     /// Сміх: голова підстрибує.
     @State private var bob = false
+    /// Жмуриться від радості: лише мить, далі знову дивиться на людину.
+    @State private var beaming = false
 
     private var happy: Bool { joy || smiling || grin }
-    private var tile: Int { hide ? 16 : happy ? 17 : asleep ? 16 : lid ?? (look ?? gaze).tile }
+    private var tile: Int { hide ? 16 : beaming || smiling ? 17 : asleep ? 16 : lid ?? (look ?? gaze).tile }
 
     private var gear: [Gear] { Gear.parse(wear).filter { !(bare && $0.slot == .eyes) } }
 
@@ -88,21 +90,26 @@ struct LupoView: View {
         .aspectRatio(1, contentMode: .fit)
         .accessibilityHidden(true)
         .task { await live() }
+        .task(id: joy || grin) {
+            beaming = joy || grin
+            guard beaming, await pause(1.2) else { return }
+            beaming = false
+        }
         .task(id: grin) {
             let to = grin ? LupoArt.mouth.count - 1 : -1
-            guard !reduce else { mouth = to; return }
+            guard !reduce else { mouth = min(to, 0); return }
             while mouth != to {
                 mouth += mouth < to ? 1 : -1
                 guard await pause(0.055) else { return }
             }
             guard grin else { bob = false; return }
-            // «ха-ха-ха»: голова й рот рухаються в одному ритмі, далі усмішка лишається
+            // «ха-ха-ха»: голова й рот рухаються в одному ритмі, далі лишається легка усмішка
             for i in 0..<LupoView.laughs {
                 withAnimation(.easeInOut(duration: LupoView.beat)) { bob.toggle() }
                 mouth = i.isMultiple(of: 2) ? 1 : 2
                 guard await pause(LupoView.beat) else { return }
             }
-            mouth = 2
+            mouth = 0
             withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) { bob = false }
         }
     }

@@ -270,12 +270,17 @@ struct KYCView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(Array(checks.enumerated()), id: \.offset) { i, t in
                         HStack(spacing: 12) {
-                            if progress > i { Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accentText) }
-                            else if progress == i { ProgressView() }
-                            else { Image(systemName: "circle").foregroundStyle(Theme.line) }
+                            // значок змінюється в сталому місці: інакше довгий рядок переноситься по-новому й накладається сам на себе
+                            ZStack {
+                                if progress > i { Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accentText) }
+                                else if progress == i { ProgressView() }
+                                else { Image(systemName: "circle").foregroundStyle(Theme.line) }
+                            }
+                            .frame(width: 24, height: 24)
+                            .animation(.snappy, value: progress)
                             Text(t).foregroundStyle(progress >= i ? Theme.ink : .secondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .animation(.snappy, value: progress)
                     }
                 }
                 .padding(20)
