@@ -9,7 +9,6 @@ import Board from './Board';
 import Jar from './Jar';
 import Pay from './Pay';
 import Shop from './Shop';
-import Soon from './Soon';
 import Present from './Present';
 import { termDays } from '../termDays';
 import Wear from './Wear';
@@ -360,13 +359,12 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
             <div className="ld-wrap">
               <div className="ld-head"><h2>{t('У браузері й на iPhone', 'In the browser and on iPhone')}</h2><a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="132" height="44" loading="lazy" /></a></div>
               <div className="ld-screens" data-rv="">
-                <img className="web" src={`/landing/bank-${lang}.webp?v=2`} alt={t('Головна сторінка банку в браузері', 'The bank’s home page in a browser')} width="1920" height="1200" loading="lazy" decoding="async" />
+                <img className="web" src={`/landing/bank-${lang}.webp?v=3`} alt={t('Головна сторінка банку в браузері', 'The bank’s home page in a browser')} width="1920" height="1200" loading="lazy" decoding="async" />
                 <img className="ios" src="/landing/iphone-home.webp" alt={t('Застосунок TaxTech на iPhone', 'The TaxTech app on an iPhone')} width="780" height="1639" loading="lazy" decoding="async" />
               </div>
             </div>
           </section>
 
-          <Soon t={t} lang={lang} />
           <Present t={t} wear={worn} />
           <Wear t={t} onWear={setWorn} />
           <Rain t={t} wear={worn} />

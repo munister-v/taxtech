@@ -8,7 +8,7 @@ import body from './lupo/body.webp';
 import coin from './lupo/coin.webp';
 import cover from './lupo/cover.webp';
 import headPic from './lupo/head.webp';
-// the same layers in evening light (scripts/lupo-dusk.py): the hero stands over Rome after sunset
+// the same layers rendered in evening light: the hero stands over Rome after sunset
 import tailD from './lupo/dusk/tail.webp';
 import armD from './lupo/dusk/arm.webp';
 import bodyD from './lupo/dusk/body.webp';

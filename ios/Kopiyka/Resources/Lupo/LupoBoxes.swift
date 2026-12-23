@@ -2,15 +2,15 @@ import SwiftUI
 
 /// Місце кожного шару Лупо в його квадратному кадрі, у частках. Файл пише web/scripts/lupo/pack.py.
 enum LupoBox {
-    static let tail = CGRect(x: 0.4814, y: 0.39435, width: 0.49851, height: 0.52679)
-    static let body = CGRect(x: 0.14807, y: 0.56994, width: 0.5625, height: 0.43006)
-    static let head = CGRect(x: 0.19717, y: 0.06696, width: 0.56399, height: 0.61979)
-    static let arm = CGRect(x: 0.09449, y: 0.45164, width: 0.19494, height: 0.36905)
-    static let coin = CGRect(x: 0.20387, y: 0.56994, width: 0.54092, height: 0.43006)
-    static let cover = CGRect(x: 0.17857, y: 0.30729, width: 0.58482, height: 0.6064)
-    static let eyes = CGRect(x: 0.26116, y: 0.3125, width: 0.38021, height: 0.19494)
-    static let grin = CGRect(x: 0.27753, y: 0.45759, width: 0.39062, height: 0.26786)
-    static let tailPivot = UnitPoint(x: 0.175, y: 0.889)
-    static let armPivot = UnitPoint(x: 0.648, y: 0.741)
+    static let tail = CGRect(x: 0.4869, y: 0.37262, width: 0.5131, height: 0.57976)
+    static let body = CGRect(x: 0.12857, y: 0.54583, width: 0.58631, height: 0.4244)
+    static let head = CGRect(x: 0.18869, y: 0.06131, width: 0.6006, height: 0.59702)
+    static let arm = CGRect(x: 0.0875, y: 0.45, width: 0.20833, height: 0.37024)
+    static let coin = CGRect(x: 0.1994, y: 0.54583, width: 0.54524, height: 0.45119)
+    static let cover = CGRect(x: 0.1506, y: 0.29762, width: 0.61429, height: 0.63036)
+    static let eyes = CGRect(x: 0.25714, y: 0.32679, width: 0.37857, height: 0.20119)
+    static let grin = CGRect(x: 0.27262, y: 0.48155, width: 0.39107, height: 0.25536)
+    static let tailPivot = UnitPoint(x: 0.16, y: 0.845)
+    static let armPivot = UnitPoint(x: 0.64, y: 0.743)
     static let headPivot = UnitPoint(x: 0.475, y: 0.61)
 }
