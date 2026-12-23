@@ -71,7 +71,7 @@ export default function Lupo({ pose, hide = false, dusk = false, grin, lit = fal
     };
     // A smile: over the main button, on a touch, and once when the payment lands in the hero.
     const smile = (ms: number) => { setJoy(true); later(() => setJoy(false), ms); };
-    const over = (e: PointerEvent) => { if (seen && e.pointerType !== 'touch') setJoy(!!(e.target as Element).closest?.('.ld-go .ld-btn, .ld-btn.main, .cb-btn.main')); };
+    const over = (e: PointerEvent) => { if (seen && e.pointerType !== 'touch') setJoy(!!(e.target as Element).closest?.('.ld-go .ld-btn, .ld-btn.main, .cb-btn.main, .tb-btn.main')); };
     const down = (e: PointerEvent) => {
       const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
       if (seen && x > .18 && x < .8 && y > .05 && y < .7) smile(1100);

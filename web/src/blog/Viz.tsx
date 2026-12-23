@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 // Figures for the engineering article: every number below was counted from the server code and tests.
 // Drawn in SVG/CSS on purpose: they stay sharp, follow the page and weigh nothing.
 
-const GOLD = '#7f9a2a', INK = '#1f241b', MUT = 'rgba(31,36,27,.5)', LINE = 'rgba(31,36,27,.16)', RED = '#b5532f', GRN = '#4f7a2c';
+// the page's own paint (blog.css): off-white on ink, lime for what matters, a warm red for what goes wrong
+const LIME = '#c9da4f', INK = '#f4f5ee', DARK = '#0c1010', MUT = '#9da398', LINE = 'rgba(236,240,226,.22)', PANEL = '#232a29', RED = '#e58a6a', GRN = '#8fbf5a', AMB = '#e0ab55';
 const mono = 'Cousine, monospace';
 
 function Fig({ children, cap }: { children: ReactNode; cap: string }) {
@@ -44,17 +45,17 @@ export function Doors() {
           return <g key={d}>
             <rect x="0" y={y - 17} width="170" height="34" rx="5" fill="none" stroke={LINE} />
             <text x="14" y={y + 5} fontFamily={mono} fontSize="13" fill={INK}>{d}</text>
-            <path d={`M170 ${y} C 260 ${y}, 270 165, 350 165`} fill="none" stroke={GOLD} strokeWidth="1.5" />
+            <path d={`M170 ${y} C 260 ${y}, 270 165, 350 165`} fill="none" stroke={LIME} strokeWidth="1.5" />
           </g>;
         })}
-        <rect x="350" y="105" width="190" height="120" rx="8" fill={INK} />
-        <text x="445" y="150" textAnchor="middle" fontFamily={mono} fontSize="14" fill="#f3ecdc">PaymentCore</text>
-        <text x="445" y="172" textAnchor="middle" fontFamily={mono} fontSize="11" fill="#8d917c">transfer()</text>
-        <text x="445" y="196" textAnchor="middle" fontFamily={mono} fontSize="11" fill="#c9da4f">moves all the money</text>
-        <path d="M540 165 H 600" stroke={GOLD} strokeWidth="1.5" markerEnd="url(#ar)" />
-        <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8z" fill={GOLD} /></marker></defs>
+        <rect x="350" y="105" width="190" height="120" rx="16" fill={LIME} />
+        <text x="445" y="150" textAnchor="middle" fontFamily={mono} fontSize="14" fontWeight="700" fill={DARK}>PaymentCore</text>
+        <text x="445" y="172" textAnchor="middle" fontFamily={mono} fontSize="11" fill="#3a4318">transfer()</text>
+        <text x="445" y="196" textAnchor="middle" fontFamily={mono} fontSize="11" fill={DARK}>moves all the money</text>
+        <path d="M540 165 H 600" stroke={LIME} strokeWidth="1.5" markerEnd="url(#ar)" />
+        <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8z" fill={LIME} /></marker></defs>
         {['1 balance move', '2 ledger lines', '1 chain link', '1 audit line'].map((o, i) => (
-          <g key={o}><rect x="600" y={95 + i * 36} width="160" height="28" rx="4" fill="#f6f5ea" stroke={LINE} /><text x="612" y={114 + i * 36} fontFamily={mono} fontSize="12" fill={INK}>{o}</text></g>
+          <g key={o}><rect x="600" y={95 + i * 36} width="160" height="28" rx="8" fill={PANEL} stroke={LINE} /><text x="612" y={114 + i * 36} fontFamily={mono} fontSize="12" fill={INK}>{o}</text></g>
         ))}
       </svg>
     </Fig>
@@ -62,20 +63,20 @@ export function Doors() {
 }
 
 export function States() {
-  const node = (x: number, y: number, t: string, fill: string, fg = '#fff') => <g><rect x={x} y={y} width="132" height="44" rx="22" fill={fill} /><text x={x + 66} y={y + 27} textAnchor="middle" fontFamily={mono} fontSize="13" fill={fg}>{t}</text></g>;
+  const node = (x: number, y: number, t: string, fill: string, fg = DARK) => <g><rect x={x} y={y} width="132" height="44" rx="22" fill={fill} /><text x={x + 66} y={y + 27} textAnchor="middle" fontFamily={mono} fontSize="13" fill={fg}>{t}</text></g>;
   return (
     <Fig cap="A payment order is a state machine. A blocked order never touched a balance.">
       <svg viewBox="0 0 760 250" role="img" aria-label="pending to processing to completed, failed or blocked">
-        {node(0, 103, 'pending', INK)}
-        {node(220, 103, 'processing', INK)}
+        {node(0, 103, 'pending', PANEL, INK)}
+        {node(220, 103, 'processing', PANEL, INK)}
         {node(520, 20, 'completed', GRN)}
-        {node(520, 103, 'failed', '#5d7020')}
+        {node(520, 103, 'failed', AMB)}
         {node(520, 186, 'blocked', RED)}
-        <g stroke={GOLD} strokeWidth="1.6" fill="none" markerEnd="url(#ar2)">
+        <g stroke={LIME} strokeWidth="1.6" fill="none" markerEnd="url(#ar2)">
           <path d="M132 125 H 218" /><path d="M352 118 C 430 118, 440 42, 518 42" /><path d="M352 125 H 518" />
           <path d="M66 147 C 66 215, 300 208, 518 208" />
         </g>
-        <defs><marker id="ar2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8z" fill={GOLD} /></marker></defs>
+        <defs><marker id="ar2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8z" fill={LIME} /></marker></defs>
         <text x="300" y="232" textAnchor="middle" fontFamily={mono} fontSize="11" fill={MUT}>fraud score critical: stop before the money moves</text>
         <text x="418" y="86" textAnchor="middle" fontFamily={mono} fontSize="11" fill={MUT}>funds moved</text>
         <text x="440" y="118" fontFamily={mono} fontSize="11" fill={MUT}>rolled back</text>
@@ -109,12 +110,12 @@ export function Race() {
         {[['Payment A', 90, GRN, 'rows updated: 1', 'balance 20'], ['Payment B', 170, RED, 'rows updated: 0', 'insufficient funds']].map(([n, y, c, r, o]) => (
           <g key={n as string}>
             <text x="150" y={(y as number) - 8} fontFamily={mono} fontSize="13" fill={INK}>{n}</text>
-            <rect x="150" y={y as number} width="300" height="44" rx="6" fill="none" stroke={c as string} strokeWidth="1.5" />
+            <rect x="150" y={y as number} width="300" height="44" rx="12" fill="none" stroke={c as string} strokeWidth="1.5" />
             <text x="164" y={(y as number) + 19} fontFamily={mono} fontSize="11.5" fill={INK}>WHERE id = :from AND balance &gt;= 80</text>
             <text x="164" y={(y as number) + 35} fontFamily={mono} fontSize="11.5" fill={c as string}>{r as string}</text>
             <path d={`M450 ${(y as number) + 22} H 520`} stroke={c as string} strokeWidth="1.5" />
-            <rect x="520" y={y as number} width="230" height="44" rx="6" fill={c as string} />
-            <text x="635" y={(y as number) + 27} textAnchor="middle" fontFamily={mono} fontSize="13" fill="#fff">{o as string}</text>
+            <rect x="520" y={y as number} width="230" height="44" rx="12" fill={c as string} />
+            <text x="635" y={(y as number) + 27} textAnchor="middle" fontFamily={mono} fontSize="13" fill={DARK}>{o as string}</text>
           </g>
         ))}
         <text x="150" y="246" fontFamily={mono} fontSize="11.5" fill={MUT}>no read-then-write gap: the check and the debit are one statement</text>
@@ -134,7 +135,7 @@ export function Rules() {
     <Fig cap="All 28 rules, by what they cost: 5 need only the request, 12 read the sender’s history, 11 read the pair and the graph">
       <div className="tb-rules">
         {col('Layer 1 · 5', 'no database', L1, GRN)}
-        {col('Layer 2 · 12', '1–2 queries, sender', L2, GOLD)}
+        {col('Layer 2 · 12', '1–2 queries, sender', L2, LIME)}
         {col('Layer 3 · 11', 'heavy: pair, graph, entropy', L3, RED)}
       </div>
     </Fig>
@@ -144,7 +145,7 @@ export function Rules() {
 export function Noisy() {
   const ps = [0.35, 0.3, 0.25];
   const s = 1 - ps.reduce((a, p) => a * (1 - p), 1);
-  const bands: [string, number, string][] = [['low', 25, GRN], ['medium', 25, GOLD], ['high', 25, '#d9962b'], ['critical', 25, RED]];
+  const bands: [string, number, string][] = [['low', 25, GRN], ['medium', 25, LIME], ['high', 25, AMB], ['critical', 25, RED]];
   return (
     <Fig cap="Three weak signals of 35%, 30% and 25% combine to 1 − 0.65 × 0.70 × 0.75 = 66%: a high-risk transfer, though no rule alone was sure">
       <div className="tb-noisy">

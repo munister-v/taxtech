@@ -37,6 +37,12 @@
       // A visitor without a session gets the dark landing: paint it dark before the scripts arrive, so nothing flashes white.
       (function () {
         try {
+          // the blog is dark too
+          if (/^\/blog(\/|$)/.test(location.pathname)) {
+            document.documentElement.classList.add('journal');
+            document.querySelector('meta[name=theme-color]').setAttribute('content', '#0a0d0d');
+            return;
+          }
           if (location.pathname !== '/' || /^#(login|register|transfer)/.test(location.hash) || (localStorage.getItem('army_bank_token') && !/[?&]home\b/.test(location.search))) return;
           document.documentElement.classList.add('land');
           document.querySelector('meta[name=theme-color]').setAttribute('content', '#0a0d0d');
@@ -131,7 +137,7 @@
         -webkit-text-fill-color: #23291f !important;
         caret-color: #23291f;
       }
-      html.land, html.land body { background: #0a0d0d; }
+      html.land, html.land body, html.journal, html.journal body { background: #0a0d0d; }
       /* Selection */
       ::selection { background: #c9da4f; color: #1f241b; }
     </style>

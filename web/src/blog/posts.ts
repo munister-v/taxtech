@@ -1,4 +1,7 @@
-// The bank's journal (/blog). Posts are plain data: the page (Blog.tsx) lays them out like an EPRIS Daily article.
+// The bank's journal (/blog). Posts are plain data, the page (Blog.tsx) lays them out.
+// night Rome, the same still the landing opens on (imported: the file name carries a hash)
+import night from '../landing/flight/first.webp';
+import nightTall from '../landing/flight/first-m.webp';
 export type Block =
   | { p: string }
   | { h2: string }
@@ -19,8 +22,7 @@ export type Post = {
   section: string;
   tags: string[];
   cover: string;
-  thumb?: string;
-  coverCap: string;
+  coverTall?: string;   // the upright picture for a phone
   body: Block[];
 };
 
@@ -33,9 +35,8 @@ export const POSTS: Post[] = [{
   date: '2026-11-13',
   section: 'Engineering',
   tags: ['TaxTech', 'Architecture', 'Payments', 'Security', 'Fraud detection', 'Idempotency', 'WebAuthn', 'Ledger'],
-  cover: B + 'cover-art.webp',
-  thumb: B + 'cover-square.webp',
-  coverCap: 'TaxTech Bank: the first screen, with Leonardo’s Vitruvian Man, the drawing of proportion, behind the name',
+  cover: night,
+  coverTall: nightTall,
   body: [
     { p: 'I started working on the bank in March. The part people notice is the face of it, and I will get to the face at the end. This article is about everything under it: what a request goes through before a single unit of TAX moves, what the server refuses to believe, and why a bank with a toy currency still needs the same discipline as a bank with a licence.' },
     { p: 'TaxTech is a laboratory bank. Its token, TAX, is not money, and no real card or account exists. That changes what is at stake, and it changes nothing about how the system has to behave. A transfer endpoint that can double-charge, a session that can be replayed or a ledger that does not add up is a bug whether the unit is euro or a game token, and the only way to find those bugs is to build the system as if it mattered.' },
