@@ -17,3 +17,4 @@ done
 go day '"gear":["scarf","boater","phones","glasses","bow","medal","chef","wreath"]'
 python3 $D/pack.py $O/day $O/dusk $R
 python3 $D/gear.py $O/day $R
+python3 $D/icons.py
