@@ -551,7 +551,9 @@ struct TxGlyph: View {
     }
 
     /// Чи описує операцію ім'я людини або закладу.
-    static func named(_ tx: API.Transaction) -> Bool { ["payment", "transfer", "refund", "donation", "marketplace"].contains(tx.txType) && Gift(tx) == nil }
+    static func named(_ tx: API.Transaction) -> Bool {
+        tx.txType == "transfer" ? tx.person != nil && Gift(tx) == nil : ["payment", "refund", "donation", "marketplace"].contains(tx.txType)
+    }
 
     var body: some View {
         SlipBadge(initials: Self.named(tx) ? Slip.initials(TransactionRow(tx: tx).title) : nil, symbol: Self.symbol(tx), size: size,
@@ -569,8 +571,8 @@ struct ActivityRow: View {
             TxGlyph(tx: tx)
             VStack(alignment: .leading, spacing: 3) {
                 Text(row.title).font(Theme.ui(style: .body, .medium)).lineLimit(1).minimumScaleFactor(0.9)
-                Text(tx.date.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(Lang.current.locale)))
-                    .font(Theme.ui(style: .footnote)).foregroundStyle(Theme.muted)
+                Text([tx.date.formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(Lang.current.locale)), tx.person == nil ? nil : tx.words].compactMap { $0 }.joined(separator: " · "))
+                    .font(Theme.ui(style: .footnote)).foregroundStyle(Theme.muted).lineLimit(1)
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 1) {

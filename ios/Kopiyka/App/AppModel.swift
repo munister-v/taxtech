@@ -181,6 +181,9 @@ final class AppModel {
         bankUnlocked = false
         Keychain.write("sandboxToken", nil)
         ResponseCache.shared.clear()
+        // чужих нагадувань та імен на телефоні не лишається
+        Names.book = [:]
+        Task { await Reminders.clear() }
     }
 
     func run<Input: Sendable, Output: Sendable>(

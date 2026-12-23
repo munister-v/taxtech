@@ -8,13 +8,14 @@ extension Slip {
     }
 
     /// Операція з історії. Код перевірки приїжджає окремо.
-    init(tx: API.Transaction, doc: API.DocumentRecord?, checking: Bool) {
+    @MainActor init(tx: API.Transaction, doc: API.DocumentRecord?, checking: Bool) {
         let row = TransactionRow(tx: tx)
         var lines = [Slip.when(tx.date)]
         // POS-CAFE і MRC-FUEL-01 - коди терміналів, людині вони нічого не кажуть
         if let r = tx.relatedAccount, r != row.title, !r.hasPrefix("POS-"), !r.hasPrefix("MRC-") {
             lines.append(Line(title: tx.isIncome ? L("Від").s : L("Кому").s, value: r, personal: true))
         }
+        if tx.person != nil, let w = tx.words { lines.append(Line(title: L("Призначення").s, value: w)) }
         lines.append(Line(title: L("Номер операції").s, value: String(format: "%08d", tx.id)))
         self.init(title: row.title, sub: Self.kind(tx), symbol: TxGlyph.symbol(tx), sign: tx.isIncome ? "+" : "−",
                   amount: tx.amount, status: L("Виконано").s, lines: lines, code: String(format: "%08d", tx.id),

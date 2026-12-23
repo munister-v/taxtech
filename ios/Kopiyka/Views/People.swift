@@ -18,6 +18,7 @@ struct Person: Identifiable, Hashable {
         async let h = api.history()
         let mine = await api.number()
         let book = ((try? await c) ?? []).filter { !($0.accountNumber ?? "").isEmpty }
+        if !book.isEmpty { Names.fill(book) }
         let moves = Dictionary(grouping: ((try? await h) ?? []).filter { $0.txType == "transfer" && ($0.relatedAccount ?? "").hasPrefix("KP-") && $0.relatedAccount != mine }) { $0.relatedAccount ?? "" }
         var out = book.reduce(into: [String: Person]()) { d, x in
             let n = (x.accountNumber ?? "").uppercased()
@@ -35,14 +36,37 @@ struct Person: Identifiable, Hashable {
     }
 }
 
-extension Person {
-    /// Слова людини. Службовий підпис сервера без призначення - не слова.
-    @MainActor static func words(_ tx: API.Transaction, _ p: Person) -> String? {
-        let d = tx.said
-        // сервер підставляє свій підпис мовою запиту
-        guard !d.isEmpty, !["Швидкий переказ", "Переказ по картці", "Переказ"].contains(where: { d == $0 || d == Translator.server($0) }), d != p.name, d != p.account else { return nil }
+/// Імена з контактів для історії й чеків: «Sofia Greco» замість «Швидкий переказ».
+@MainActor @Observable final class Names {
+    private static let shared = Names()
+    private var people: [String: String] = [:]
+    /// Читає екран - і перемалюється, щойно імена приїдуть.
+    static var book: [String: String] {
+        get { shared.people }
+        set { if shared.people != newValue { shared.people = newValue } }
+    }
+    static func fill(_ list: [API.Contact]) {
+        book = list.reduce(into: [:]) { d, c in if let n = c.accountNumber, !n.isEmpty { d[n.uppercased()] = c.contactName } }
+    }
+}
+
+extension API.Transaction {
+    /// Підписи сервера без призначення всіма мовами: у кеші вони лежать мовою минулого запиту.
+    @MainActor private static let plain: Set<String> = ["Швидкий переказ", "Переказ по картці", "Переказ"].reduce(into: []) { s, k in s.insert(k); s.formUnion(Translator.table[k].map { Array($0.values) } ?? []) }
+    /// Кому чи від кого переказ, якщо людина є в контактах.
+    @MainActor var person: String? { txType == "transfer" ? Names.book[(relatedAccount ?? "").uppercased()] : nil }
+    /// Слова людини до переказу. Службовий підпис сервера без призначення - не слова.
+    @MainActor var words: String? {
+        guard txType == "transfer" else { return nil }
+        if let g = Gift(self) { return g.words.isEmpty ? nil : g.words }
+        let d = said
+        guard !d.isEmpty, !Self.plain.contains(d), d != person, d != relatedAccount else { return nil }
         return Translator.server(d)
     }
+}
+
+extension Person {
+    @MainActor static func words(_ tx: API.Transaction, _ p: Person) -> String? { tx.words.flatMap { $0 == p.name ? nil : $0 } }
 }
 
 struct PeopleView: View {

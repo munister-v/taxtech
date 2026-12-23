@@ -35,7 +35,7 @@ enum Lang: String, CaseIterable, Identifiable {
 
 /// Переклади: ключ - український текст, значення - слова за мовами. Лежать у translations.json.
 enum Translator {
-    nonisolated(unsafe) private static let table: [String: [String: String]] = {
+    nonisolated(unsafe) static let table: [String: [String: String]] = {
         guard let url = Bundle.main.url(forResource: "translations", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let t = try? JSONDecoder().decode([String: [String: String]].self, from: data) else { return [:] }

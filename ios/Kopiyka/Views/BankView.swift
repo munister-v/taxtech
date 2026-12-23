@@ -16,6 +16,7 @@ final class BankModel {
         if !loaded, let a: API.Account = api.cached("accounts/main") {
             account = a
             cards = (api.cached("cards", as: [API.Card].self) ?? []).filter { !$0.isClosed }
+            Names.fill(api.cached("family-contacts", as: [API.Contact].self) ?? [])
             history = api.cached("transactions/history", as: [API.Transaction].self) ?? []
             loaded = true
         }
@@ -26,7 +27,10 @@ final class BankModel {
         async let d = api.deposits()
         async let k = api.credits()
         async let g = api.goals()
+        async let p = api.contacts()
         do {
+            // імена мають бути до історії: рядки малюються з ними
+            if let p = try? await p { Names.fill(p) }
             (account, cards, history) = try await (a, c, h)
             cards = cards.filter { !$0.isClosed }
             error = nil
@@ -68,6 +72,7 @@ struct TransactionRow: View {
 
     /// «(віртуальна покупка)» сервер дописує до кожної покупки - тут це зайве, екран і так про віртуальні гроші.
     var title: String {
+        if let who = tx.person { return who }
         if let g = Gift(tx) { return g.words.isEmpty ? Tx("Подарунок", "Gift", "Подарок") : g.words }
         let d = Self.clean(tx.description == nil ? tx.relatedAccount ?? L("Операція").s : tx.said)
         return d.replacingOccurrences(of: L(" (віртуальна покупка)").s, with: "")

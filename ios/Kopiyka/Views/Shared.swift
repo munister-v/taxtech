@@ -229,7 +229,7 @@ struct RootView: View {
         .onChange(of: splash) { _, _ in showWaiting() }
         .onChange(of: showConsent) { _, _ in showWaiting() }
         // дозвіл на сповіщення питаємо, коли банк уже відкрито, а не поверх привітання чи PIN
-        .task(id: bankOpen) { if bankOpen { await PushCenter.shared.enable(); await Reminders.refresh(model.api) } }
+        .task(id: bankOpen) { if bankOpen { Names.fill((try? await model.api.contacts()) ?? model.api.cached("family-contacts", as: [API.Contact].self) ?? []); await PushCenter.shared.enable(); await Reminders.refresh(model.api) } }
         // торкання пуша «Підтвердіть платіж»: аркуш із Face ID поверх будь-якого екрана
         .sheet(item: Binding(get: { approvalReady ? model.pushApproval : nil },
                              // банк зачинився під відкритим аркушем: запит не губиться, а чекає на PIN
