@@ -18,6 +18,7 @@ from flask import Blueprint, g, jsonify, request
 
 from ..database import get_connection
 from ..services import city_service as cs
+from ..services import name_filter
 from .helpers import _client_ip, api_error, auth_required, rate_limit
 from .pos_routes import _authorize, _tx
 
@@ -343,6 +344,10 @@ def open_shop():
     x0, y0, x1, y1 = cs.city().bounds
     if len(name) < 2 or cat not in cs.SHOP_CATS or price not in cs.PRICE or b < 0 or not (x0 <= x <= x1 and y0 <= y <= y1):
         return api_error('A name of 2-40 characters, a kind (café, food, bar, shop), a price level and a building are required.')
+    if not name_filter.allowed(name):     # everyone's map shows it
+        return api_error('Choose another name: no insults, slurs, links or phone numbers.')
+    if rione not in cs.city().rioni:
+        rione = ''
     with get_connection() as conn:
         if _my_shop(conn, uid):
             return api_error('You already have a place in Rome.')

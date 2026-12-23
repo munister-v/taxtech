@@ -23,6 +23,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from ..database import get_connection
+from . import name_filter
 
 ROME = ZoneInfo('Europe/Rome')
 CATS = ('cafe', 'food', 'bar', 'shop', 'stay', 'culture', 'money', 'health')
@@ -164,6 +165,8 @@ class _City:
     def __init__(self) -> None:
         raw = json.loads((Path(__file__).resolve().parent.parent / 'assets' / 'rome_city.json').read_text('utf-8'))
         self.venues: list[list[Any]] = raw['venues']          # [x, y, cat, name, rione]
+        # the two outer districts have buildings to take but no places of their own
+        self.rioni = {v[4] for v in self.venues} | {'Della Vittoria', 'Trionfale'}
         self.homes: list[list[int]] = raw['homes']
         self.bounds = raw['bounds']
         self.by_cat: dict[str, list[int]] = {c: [] for c in CATS}
@@ -307,7 +310,8 @@ def shops(fresh: bool = False) -> dict[int, dict[str, Any]]:
         ensure_schema()
         with get_connection() as conn:
             rows = conn.execute("SELECT * FROM city_shops WHERE status = 'open' ORDER BY id").fetchall()
-        return {SHOP_BASE + int(r['id']): dict(r) for r in rows}
+        # a name that got through before the list learnt the word is not shown to others
+        return {SHOP_BASE + int(r['id']): dict(r, name=r['name'] if name_filter.allowed(r['name']) else 'Locale') for r in rows}
     if fresh:
         _cache.pop('shops', None)
     return _cached('shops', 5.0, load)

@@ -5,7 +5,11 @@ import math
 import random
 import time
 
+import pytest
+
+from backend.database import get_connection
 from backend.services import city_service as cs
+from backend.services import name_filter
 
 
 def _user(client, topup=5000):
@@ -349,3 +353,58 @@ def test_live_names_places_only_when_asked(client):
     assert mine and 'n' not in mine[-1]
     named = [p for p in client.get('/api/city/live?since=0&names=1').get_json()['data']['payments'] if p['v'] == vid]
     assert named[-1]['n'] == cs.place(vid)[3] and named[-1]['c'] == 'cafe'
+
+
+RUDE = [
+    'Хуй', 'Піздєц бар', 'Бар Бля', 'Ебаный кебаб', 'Заебись', 'Долбоёб', 'Сука Love', 'Пидорас', 'Х.у.й', 'х у й',
+    'хуууй', 'Хyй', 'сyка', 'г0вн0', 'Гітлер', 'Fuck Bar', 'F u c k', 'fuuuck', 'fuсk', 'Sh1t Pizza', 'BullShit',
+    'N1gger', 'Heil Hitler', 'Sieg  Heil', 'Cazzo', 'Vaffanculo', 'Porco Dio', 'Scheiße Bar', 'Nazi Cafe', 'KKK',
+    'Bar 1488', 'Бар 🖕', 'www.casino.example', 'casino-bonus.com', 't.me/spam', '@spamchannel', 'a@b.it',
+    'Call +39 06 1234567',
+]
+FINE = [
+    'Caffè Roma', 'Trattoria da Enzo al 29', 'Negroni Bar', 'Spaghetti alla Puttanesca', 'Cime di Rape',
+    'Via Nazionale', 'Scunthorpe Tea', 'Il Fagotto', 'Cazzola', 'Moby Dick', 'Shiitake House', 'Pizzeria 1950',
+    'Кафе Страхуй себе спокій', 'Лебедь', 'Обед у Себастьяно', 'Перемога та Победа', 'Бледный конь', 'Сукня',
+    'Педикюр і кава', 'Гондола', 'Гавань', 'Херсон', 'Жидкий шоколад', 'Художня кав\'ярня', 'Мудрий кіт',
+    'Учебник', 'Небо', 'Ребята', 'Сравнение', 'Рубль', 'Підорлик',
+]
+
+
+@pytest.mark.parametrize('name', RUDE)
+def test_rude_and_spam_names_are_refused(name):
+    assert not name_filter.allowed(name)
+
+
+@pytest.mark.parametrize('name', FINE)
+def test_ordinary_names_pass(name):
+    assert name_filter.allowed(name)
+
+
+def test_a_rude_name_opens_nothing_and_costs_nothing(client):
+    h = _user(client, topup=9000)
+    before = _balance(client, h)
+    r = _open(client, h, b=900101, name='Fuck Bar')
+    assert r.status_code == 400 and 'Choose another name' in r.get_json()['error']
+    assert _balance(client, h) == before
+    assert client.get('/api/city/shop', headers=h).get_json()['data'] is None
+
+
+def test_district_is_taken_from_the_list_only(client):
+    h = _user(client, topup=9000)
+    r = client.post('/api/city/shop', json={'b': 900102, 'x': 0, 'y': 0, 'name': 'Bar Sole', 'cat': 'bar',
+                                            'price': 'fair', 'rione': 'www.spam.example'}, headers=h)
+    assert r.status_code == 200 and r.get_json()['data']['rione'] == ''
+
+
+def test_a_name_already_stored_is_hidden_from_others(client):
+    h = _user(client, topup=9000)
+    d = _open(client, h, b=900103, name='Bar Luna').get_json()['data']
+    with get_connection() as conn:
+        conn.execute("UPDATE city_shops SET name = 'Fuck Bar' WHERE id = %s", (d['id'] - cs.SHOP_BASE,))
+    cs.shops(fresh=True)
+    cs._cache.clear()
+    shops = client.get('/api/city/shops').get_json()['data']
+    assert next(s['name'] for s in shops if s['id'] == d['id']) == 'Locale'
+    assert client.get(f"/api/city/venue/{d['id']}").get_json()['data']['name'] == 'Locale'
+
