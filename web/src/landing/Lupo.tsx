@@ -17,6 +17,7 @@ import eyesD from './lupo/dusk/eyes.webp';
 import coinD from './lupo/dusk/coin.webp';
 import coverD from './lupo/dusk/cover.webp';
 import grinD from './lupo/dusk/grin.webp';
+import grinPic from './lupo/grin.webp';
 import laugh from './lupo/laugh.webp';
 import { GEAR, type Gear } from './gearBoxes';
 
@@ -96,7 +97,7 @@ export default function Lupo({ pose, hide = false, dusk = false, grin, lit = fal
 
   const load = pose === 'card' ? 'eager' : 'lazy';
   const img = (k: keyof typeof ART) => <img src={(dusk && DUSK[k]) || ART[k]} alt="" loading={load} decoding="async" draggable={false} />;
-  const light = (src: string) => grin !== undefined && <img className="lupo-lit" src={src} alt="" loading="lazy" decoding="async" draggable={false} />;
+  const light = (src: string) => dusk && grin !== undefined && <img className="lupo-lit" src={src} alt="" loading="lazy" decoding="async" draggable={false} />;
   const gear = (neck: boolean) => wear.filter(w => NECK.includes(w.id) === neck).map(w => { const [l, tp, wd, h] = GEAR[w.id]; return <img key={w.id} data-gear={w.id} className="lupo-gear" style={{ left: `${l}%`, top: `${tp}%`, width: `${wd}%`, height: `${h}%` }} src={w.src} alt="" draggable={false} />; });
   return (
     <div ref={box} className={`lupo lupo-${pose}${joy || grin || glad ? ' joy' : ''}${grin ? ' grin' : ''}${lit ? ' lit' : ''}${hide ? ' hide' : ''} ${className}`} aria-hidden="true">
@@ -106,8 +107,8 @@ export default function Lupo({ pose, hide = false, dusk = false, grin, lit = fal
       <div className="lupo-head" style={{ transformOrigin: PIVOT.head }}>
         <div className="lupo-l" style={place('head')}><img src={dusk ? headD : headPic} alt="" loading={load} decoding="async" draggable={false} ref={n => { if (n?.complete && n.naturalWidth) setHead(true); }} onLoad={() => setHead(true)} /></div>
         {head && <div className="lupo-l lupo-eyes" style={{ ...place('eyes'), ...(dusk ? { backgroundImage: `url(${eyesD})` } : null), backgroundPosition: `0 ${((joy || grin || glad) && !hide ? JOY : eye) / (TILES - 1) * 100}%` }} />}
-        {head && grin !== undefined && <div className="lupo-l lupo-grin" style={{ ...place('grin'), backgroundImage: `url(${grinD})`, backgroundPosition: `0 ${Math.max(0, mouth) / (GRINS - 1) * 100}%`, opacity: mouth < 0 ? 0 : 1 }} />}
-        {grin !== undefined && <div className="lupo-l" style={place('laugh')}>{light(laugh)}</div>}
+        {head && grin !== undefined && <div className="lupo-l lupo-grin" style={{ ...place('grin'), backgroundImage: `url(${dusk ? grinD : grinPic})`, backgroundPosition: `0 ${Math.max(0, mouth) / (GRINS - 1) * 100}%`, opacity: mouth < 0 ? 0 : 1 }} />}
+        {dusk && grin !== undefined && <div className="lupo-l" style={place('laugh')}>{light(laugh)}</div>}
         {gear(false)}
       </div>
       {pose === 'card' && <div className="lupo-l lupo-arm" style={{ ...place('arm'), transformOrigin: PIVOT.arm }}>{img('arm')}</div>}

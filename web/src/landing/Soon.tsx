@@ -2,7 +2,7 @@ import React from 'react';
 import type { LandingLang } from '../landingLang';
 import './soon.css';
 
-// What is coming to the iPhone app: eight of its screens at full height, each under its own name. On a wide screen the row
+// What is coming to the iPhone app: ten of its screens at full height, each under its own name. On a wide screen the row
 // is pinned and passes by as you scroll, elsewhere it is a strip to swipe.
 // The pictures are the app itself (public/landing/soon/<screen>-<language>.webp).
 
@@ -11,9 +11,11 @@ const SCREENS: { id: string; uk: string; en: string }[] = [
   { id: 'roma', uk: 'Рим', en: 'Rome' },
   { id: 'balance', uk: 'Лінія балансу', en: 'Balance over time' },
   { id: 'month', uk: 'Мій місяць', en: 'My month' },
+  { id: 'dark', uk: 'Темний вигляд', en: 'Dark look' },
   { id: 'spend', uk: 'Витрати', en: 'Spending' },
   { id: 'goal', uk: 'Цілі', en: 'Goals' },
   { id: 'lens', uk: 'Ціна в камері', en: 'Prices on camera' },
+  { id: 'year', uk: 'Мій рік', en: 'My year' },
   { id: 'split', uk: 'Чек на всіх', en: 'Split a bill' },
   { id: 'pass', uk: 'Паспорт районів', en: 'District passport' },
 ];

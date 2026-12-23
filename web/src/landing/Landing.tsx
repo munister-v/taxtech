@@ -10,6 +10,7 @@ import Jar from './Jar';
 import Pay from './Pay';
 import Shop from './Shop';
 import Soon from './Soon';
+import Present from './Present';
 import Wear from './Wear';
 import Rain from './Rain';
 import Flight, { RomaNow, canFly } from './flight/Flight';
@@ -354,6 +355,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
           </section>
 
           <Soon t={t} lang={lang} />
+          <Present t={t} wear={worn} />
           <Wear t={t} onWear={setWorn} />
           <Rain t={t} wear={worn} />
 

@@ -26,8 +26,8 @@ enum GiftPaper: String, CaseIterable, Identifiable {
     /// Тло, на якому видно і папір, і бант.
     var ground: Color {
         switch self {
-        case .lime, .heart: Color(red: 0.875, green: 0.902, blue: 0.706)
-        case .pine: Theme.accent
+        case .lime, .pine: Color(red: 0.875, green: 0.902, blue: 0.706)
+        case .heart: Theme.accent
         case .cake: Theme.bar
         }
     }
