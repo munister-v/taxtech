@@ -230,6 +230,7 @@ struct PersonView: View {
                     .buttonStyle(LineButton()).frame(width: 56).accessibilityLabel(Tx("Подарунок", "Gift", "Подарок"))
                 Button(Tx("Надіслати", "Send", "Отправить")) { Task { balance = (try? await model.api.account().balance) ?? 0 } }.buttonStyle(InkButton())
             }
+            .lineLimit(1).minimumScaleFactor(0.6)
             .padding(.horizontal, Theme.gutter).padding(.vertical, 10).background(Theme.bg)
         }
         .navigationTitle(person.name)

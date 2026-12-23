@@ -551,7 +551,7 @@ struct VirtualCardView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     if !l.name.isEmpty {
-                        Text(Brand.name.uppercased()).font(Theme.ui(style: .caption2, .semibold)).tracking(1.4).opacity(0.6)
+                        Text(Brand.name.uppercased()).font(Theme.ui(11, .semibold)).tracking(1.4).opacity(0.6)
                     }
                 }
                 Spacer()
@@ -578,7 +578,7 @@ struct VirtualCardView: View {
                 // великий знак у візерунку вже є підписом банку: другий поруч був би зайвим
                 if l.pattern != .mark || !flat { NetworkMark(tint: l.color.isLight ? l.text : Theme.accent).padding(.leading, 4) }
             }
-            .font(Theme.ui(style: .caption1, .medium))
+            .font(Theme.ui(12, .medium))
             .opacity(0.85)
             .shadow(color: .black.opacity(flat ? 0 : (l.color.isLight ? 0.18 : 0.4)), radius: 0.4, x: 0.5, y: 0.7)
             .padding(.top, 10)

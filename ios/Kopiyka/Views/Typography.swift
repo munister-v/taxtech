@@ -33,10 +33,15 @@ extension Theme {
     }
 
     /// Текстовий стиль, що слухає Dynamic Type.
+    /// Розмір стилю за звичайного тексту. Розмір із налаштувань телефона додає UIFontMetrics, інакше він помножився б двічі.
+    private static func plainSize(_ style: UIFont.TextStyle) -> CGFloat {
+        UIFont.preferredFont(forTextStyle: style, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)).pointSize
+    }
+
     static func ui(style: UIFont.TextStyle, _ weight: Font.Weight = .regular) -> Font {
-        let base = UIFont.preferredFont(forTextStyle: style).pointSize
+        let base = plainSize(style)
         return FontCache.shared.font("U" + style.rawValue + "\(UIFontMetrics(forTextStyle: style).scaledValue(for: 100))", base, wght(weight)) {
-            Font(UIFontMetrics(forTextStyle: style).scaledFont(for: nunito(base, weight)))
+            Font(UIFontMetrics(forTextStyle: style).scaledFont(for: nunito(base, weight), maximumPointSize: base * 1.8))
         }
     }
 
@@ -46,9 +51,9 @@ extension Theme {
     }
 
     static func mono(style: UIFont.TextStyle, _ weight: Font.Weight = .regular) -> Font {
-        let base = UIFont.preferredFont(forTextStyle: style).pointSize
+        let base = plainSize(style)
         return FontCache.shared.font("M" + style.rawValue + "\(UIFontMetrics(forTextStyle: style).scaledValue(for: 100))", base, wght(weight)) {
-            Font(UIFontMetrics(forTextStyle: style).scaledFont(for: cousine(base, weight)))
+            Font(UIFontMetrics(forTextStyle: style).scaledFont(for: cousine(base, weight), maximumPointSize: base * 1.8))
         }
     }
 }
