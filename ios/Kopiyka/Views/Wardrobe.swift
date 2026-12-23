@@ -99,6 +99,34 @@ enum Gear: String, CaseIterable, Identifiable {
     }
 }
 
+/// Значок застосунку на початковому екрані.
+struct IconPicker: View {
+    static let all: [String?] = ["IconLupo", "IconGrin", "IconNight", nil, "IconLime", "IconOlive"]
+    @State private var now = UIApplication.shared.alternateIconName
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(Tx("Значок", "App icon", "Значок")).font(Theme.ui(19, .bold)).padding(.horizontal, Theme.gutter)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 14) {
+                    ForEach(Array(Self.all.enumerated()), id: \.offset) { i, n in
+                        let on = now == n
+                        Button { Task { if (try? await UIApplication.shared.setAlternateIconName(n)) != nil { now = n } } } label: {
+                            Image("Pick" + (n ?? "AppIcon")).resizable().frame(width: 68, height: 68)
+                                .clipShape(.rect(cornerRadius: 15.5, style: .continuous))
+                                .padding(5).overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(on ? Theme.ink : .clear, lineWidth: 2.5))
+                        }
+                        .buttonStyle(PressScale())
+                        .accessibilityLabel("\(Tx("Значок", "App icon", "Значок")) \(i + 1)").accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+                .padding(.horizontal, Theme.gutter - 5)
+            }
+        }
+        .sensoryFeedback(.selection, trigger: now)
+    }
+}
+
 struct WardrobeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -123,7 +151,8 @@ struct WardrobeView: View {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
                         ForEach(Gear.allCases) { tile($0) }
                     }
-                    .padding(Theme.gutter).padding(.bottom, 12)
+                    .padding(Theme.gutter)
+                    IconPicker().padding(.bottom, 24)
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
@@ -205,7 +234,7 @@ struct WardrobeView: View {
     // MARK: Речі
 
     private func tile(_ g: Gear) -> some View {
-        let has = open.contains(g), worn = on.contains(g), m = marks[g]
+        let worn = on.contains(g), has = worn || open.contains(g), m = marks[g]
         return Button {
             picked = g
             if has { withAnimation(reduce ? nil : .spring(response: 0.36, dampingFraction: 0.62)) { wear = Gear.toggled(g, in: wear); fresh.remove(g) } }

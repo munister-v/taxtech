@@ -32,6 +32,7 @@ struct MoreHub: View {
                         action(Tx("Витрати", "Spending", "Траты"), "square.grid.2x2") { model.route = .spend },
                         action(Tx("Люди", "People", "Люди"), "bubble.left.and.bubble.right") { model.route = .people },
                         action(Tx("Гардероб", "Wardrobe", "Гардероб"), "tshirt") { model.route = .wardrobe },
+                        action(Tx("Дощ із монет", "Coin rain", "Дождь из монет"), "gamecontroller") { model.route = .rain },
                     ])
                     section(Tx("Гроші", "Money", "Деньги"), [
                         tile(Tx("Рахунки й обмін", "Accounts & FX", "Счета и обмен"), "globe.europe.africa") { AccountsView() },

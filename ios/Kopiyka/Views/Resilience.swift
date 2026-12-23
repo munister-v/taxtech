@@ -1,4 +1,5 @@
 import Network
+import CoreMotion
 import SwiftUI
 import UIKit
 
@@ -144,5 +145,33 @@ enum StatementCSV {
         }
         let url = FileManager.default.temporaryDirectory.appending(path: "taxtech-statement.csv")
         do { try out.write(to: url, atomically: true, encoding: .utf8); return url } catch { return nil }
+    }
+}
+
+/// Телефон поклали екраном донизу - суми на головній ховаються. Датчик, а не поворот екрана: замок повороту йому не заважає.
+struct FlipToHide: ViewModifier {
+    static let key = "flipToHide"
+    @AppStorage(FlipToHide.key) private var on = false
+    @AppStorage("balanceHidden") private var hidden = false
+    @Environment(\.scenePhase) private var scene
+    @State private var done = 0
+
+    func body(content: Content) -> some View {
+        content
+            .task(id: on && !hidden && scene == .active) {
+                guard on, !hidden, scene == .active else { return }
+                let motion = CMMotionManager()
+                guard motion.isAccelerometerAvailable else { return }
+                motion.accelerometerUpdateInterval = 0.3
+                motion.startAccelerometerUpdates()
+                defer { motion.stopAccelerometerUpdates() }
+                var down = 0
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(300))
+                    down = (motion.accelerometerData?.acceleration.z ?? 0) > 0.85 ? down + 1 : 0
+                    if down == 2 { hidden = true; done += 1; return }
+                }
+            }
+            .sensoryFeedback(.success, trigger: done)
     }
 }

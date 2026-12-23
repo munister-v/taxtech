@@ -12278,7 +12278,7 @@
 "Щоб до %@": {
  "en": "To make it by %@",
  "it": "Per farcela entro il %@",
- "de": "Um es bis %@ zu schaffen",
+ "de": "Um es bis zum %@ zu schaffen",
  "ru": "Чтобы к %@"
 },
 "%@ міс.": {
@@ -12364,5 +12364,59 @@
  "it": "Rientro dal risparmio: %@",
  "de": "Rückzahlung aus Sparziel: %@",
  "ru": "Возврат из накоплений: %@"
+},
+"Дощ із монет": {
+ "en": "Coin rain",
+ "it": "Pioggia di monete",
+ "de": "Münzregen",
+ "ru": "Дождь из монет"
+},
+"очок": {
+ "en": "points",
+ "it": "punti",
+ "de": "Punkte",
+ "ru": "очков"
+},
+"Рекорд": {
+ "en": "Record",
+ "it": "Record",
+ "de": "Rekord",
+ "ru": "Рекорд"
+},
+"Спіймано": {
+ "en": "Caught",
+ "it": "Prese",
+ "de": "Gefangen",
+ "ru": "Поймано"
+},
+"Найдовша серія": {
+ "en": "Longest streak",
+ "it": "Serie più lunga",
+ "de": "Längste Serie",
+ "ru": "Лучшая серия"
+},
+"Податок": {
+ "en": "Tax",
+ "it": "Tassa",
+ "de": "Steuer",
+ "ru": "Налог"
+},
+"Грати": {
+ "en": "Play",
+ "it": "Gioca",
+ "de": "Spielen",
+ "ru": "Играть"
+},
+"Значок": {
+ "en": "App icon",
+ "it": "Icona",
+ "de": "App-Symbol",
+ "ru": "Значок"
+},
+"Екраном донизу – сховати суми": {
+ "en": "Face down hides amounts",
+ "it": "A faccia in giù nasconde gli importi",
+ "de": "Display nach unten verbirgt Beträge",
+ "ru": "Экраном вниз – скрыть суммы"
 }
 }

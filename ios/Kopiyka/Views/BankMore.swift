@@ -506,6 +506,7 @@ struct StatementsView: View {
 // MARK: Профіль і безпека
 
 struct SecurityView: View {
+    @AppStorage(FlipToHide.key) private var flip = false
     @Environment(AppModel.self) private var model
     @State private var me: API.Me?
     @State private var hasPin = false
@@ -534,6 +535,9 @@ struct SecurityView: View {
                         ? L("PIN питаємо щоразу, коли застосунок повертається з фону.").s
                         : L("Без PIN банк відкривається одразу після запуску.").s) {
                     actionRow(L("PIN-код").s, value: hasPin ? L("Увімкнено").s : L("Вимкнено").s, action: hasPin ? L("Змінити").s : L("Встановити").s) { settingPin = true }
+                    Rule()
+                    Toggle(isOn: $flip) { Text(Tx("Екраном донизу – сховати суми", "Face down hides amounts", "Экраном вниз – скрыть суммы")) }
+                        .tint(Theme.accentText).padding(.horizontal, 16).padding(.vertical, 12)
                     if bioAvailable {
                         Rule()
                         Toggle(isOn: Binding(get: { model.biometricsEnabled && hasPin }, set: { on in Task { await setBiometrics(on) } })) {

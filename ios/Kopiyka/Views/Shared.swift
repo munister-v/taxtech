@@ -219,6 +219,7 @@ struct RootView: View {
         .onChange(of: model.pushPage) { _, _ in showWaiting() }
         .onChange(of: model.route) { _, _ in showWaiting() }
         .onChange(of: model.payRequest) { _, _ in showWaiting() }
+        .modifier(FlipToHide())
         .onChange(of: model.bankUnlocked) { _, open in
             // «Заблокувати зараз» натиснули на самому аркуші: він не має лишитися поверх PIN
             if !open, pinRequired { page = nil }

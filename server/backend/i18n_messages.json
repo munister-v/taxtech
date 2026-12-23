@@ -1457,6 +1457,12 @@
 "Kreditrückzahlung #%@",
 "Rimborso del prestito #%@"
 ],
+"Податок": [
+"Tax",
+"Налог",
+"Steuer",
+"Tassa"
+],
 "Помилка верифікації: %@": [
 "Verification error: %@",
 "Ошибка верификации: %@",

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Полиця на головній: Рим, місяць, люди, конвертер, решта, гардероб, календар, отримати. На кожній картці один малюнок і назва.
+/// Полиця на головній: Рим, місяць, витрати, люди, конвертер, решта, гардероб, гра, календар, отримати. На кожній картці один малюнок і назва.
 struct HomeShelf: View {
     @Environment(AppModel.self) private var model
     /// Витрати по днях місяця - малюнок картки «Мій місяць».
@@ -11,10 +11,12 @@ struct HomeShelf: View {
             HStack(spacing: 10) {
                 tile(.roma, Tx("Рим", "Rome", "Рим"), Theme.sky, .white) { RomaArt() }
                 tile(.month, Tx("Мій місяць", "My month", "Мой месяц"), Theme.accent, Theme.onAccent) { MonthArt(days: days) }
+                tile(.spend, Tx("Витрати", "Spending", "Траты"), Theme.surface, Theme.ink) { BlocksArt() }
                 tile(.people, Tx("Люди", "People", "Люди"), Theme.bar, .white) { TalkArt() }
                 tile(.converter, Tx("Конвертер", "Converter", "Конвертер"), Theme.surface, Theme.ink) { LensArt() }
                 tile(.change, Tx("Решта", "Spare change", "Сдача"), Theme.bar, .white) { CoinsArt() }
                 tile(.wardrobe, Tx("Гардероб", "Wardrobe", "Гардероб"), WardrobeView.ground, Theme.ink) { LupoArtTile() }
+                tile(.rain, Tx("Дощ із монет", "Coin rain", "Дождь из монет"), Theme.sky, .white) { RainArt() }
                 tile(.upcoming, Tx("Календар", "Calendar", "Календарь"), Theme.surface, Theme.ink) { DayArt() }
                 tile(.receive, Tx("Отримати", "Get paid", "Получить"), Theme.surface, Theme.ink) { QRArt() }
             }
@@ -66,6 +68,36 @@ private struct MonthArt: View {
             }
         }
         .padding(.horizontal, 13).padding(.bottom, 14).frame(maxHeight: .infinity, alignment: .bottom)
+    }
+}
+
+/// Плитки витрат.
+private struct BlocksArt: View {
+    var body: some View {
+        HStack(spacing: 4) {
+            RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Theme.accent).frame(width: 52)
+            VStack(spacing: 4) {
+                RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Theme.bar).frame(height: 46)
+                HStack(spacing: 4) {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Theme.moss)
+                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Theme.pale)
+                }
+            }
+        }
+        .frame(height: 86).padding(.horizontal, 13).frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 14)
+    }
+}
+
+/// Монети падають на нічний Рим.
+private struct RainArt: View {
+    var body: some View {
+        GeometryReader { g in
+            RomeNight(still: true).frame(width: 230, height: 230).position(x: g.size.width / 2, y: g.size.height * 0.86)
+            ForEach(Array([(0.20, 0.50, 1.0, 26.0), (0.52, 0.66, 0.42, 32.0), (0.80, 0.47, 0.78, 24.0), (0.78, 0.80, 0.25, 30.0), (0.26, 0.85, 0.7, 30.0)].enumerated()), id: \.offset) { _, p in
+                Circle().fill(Theme.accent).overlay(MarkView(height: p.3 * 0.44, color: Theme.onAccent.opacity(0.8)))
+                    .frame(width: p.3, height: p.3).scaleEffect(x: p.2).position(x: g.size.width * p.0, y: g.size.height * p.1)
+            }
+        }
     }
 }
 
