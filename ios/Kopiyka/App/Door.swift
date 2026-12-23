@@ -58,6 +58,12 @@ struct TransferIntent: AppIntent {
     @MainActor func perform() async throws -> some IntentResult { Door.open(.transfer); return .result() }
 }
 
+struct GiftIntent: AppIntent {
+    static let title: LocalizedStringResource = "Send a gift"
+    static let openAppWhenRun = true
+    @MainActor func perform() async throws -> some IntentResult { Door.open(.gift); return .result() }
+}
+
 struct RomaIntent: AppIntent {
     static let title: LocalizedStringResource = "Open Rome"
     static let openAppWhenRun = true
@@ -82,6 +88,7 @@ struct TaxTechShortcuts: AppShortcutsProvider {
         AppShortcut(intent: ScanIntent(), phrases: ["Scan with \(.applicationName)", "Pay with \(.applicationName)"], shortTitle: "Scan QR", systemImageName: "qrcode.viewfinder")
         AppShortcut(intent: ReceiveIntent(), phrases: ["Get paid with \(.applicationName)", "Show my \(.applicationName) QR"], shortTitle: "Get paid", systemImageName: "qrcode")
         AppShortcut(intent: TransferIntent(), phrases: ["Send money with \(.applicationName)"], shortTitle: "Send money", systemImageName: "arrow.right")
+        AppShortcut(intent: GiftIntent(), phrases: ["Send a gift with \(.applicationName)"], shortTitle: "Send a gift", systemImageName: "gift")
         AppShortcut(intent: RomaIntent(), phrases: ["Open Rome in \(.applicationName)"], shortTitle: "Rome", systemImageName: "map")
         AppShortcut(intent: MonthIntent(), phrases: ["My month in \(.applicationName)"], shortTitle: "My month", systemImageName: "calendar")
         AppShortcut(intent: PriceIntent(), phrases: ["Convert a price with \(.applicationName)"], shortTitle: "Convert a price", systemImageName: "camera.viewfinder")

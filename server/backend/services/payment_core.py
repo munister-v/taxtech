@@ -39,6 +39,10 @@ def money_text(v: float) -> str:
     return text.removesuffix(',00')
 
 
+# Папір подарунка в застосунку: перший знак призначення переказу.
+GIFT_PAPERS = ('🎁', '🎄', '🎂', '❤')
+
+
 class PaymentCore:
     """Централізована точка входу для всіх платіжних операцій."""
 
@@ -183,14 +187,16 @@ class PaymentCore:
             f'(order={order_id}, risk={risk.level}).'
         )
 
-        # Notify recipient
+        # Notify recipient. Подарунок (папір - перший знак призначення) розгортають у застосунку:
+        # ні суми, ні слів у сповіщенні немає.
+        gift = description.startswith(GIFT_PAPERS)
         try:
             self._features.create_notification(
                 recipient['user_id'], 'transfer_received',
                 # копійки показуємо, лише коли вони є: «1 500», але «1 500,50»
-                f'Надходження {money_text(amount)} TAX',
-                f'Від {sender["account_number"]}: {description}',
-                '💸',
+                'Вам подарунок' if gift else f'Надходження {money_text(amount)} TAX',
+                f'Від {sender["account_number"]}: {"🎁" if gift else description}',
+                '🎁' if gift else '💸',
             )
         except Exception:
             pass

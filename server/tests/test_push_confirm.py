@@ -165,6 +165,21 @@ def test_received_money_is_pushed_in_the_phone_language(client, monkeypatch):
     assert sorted(phones) == sorted([en, de]) and old not in phones
 
 
+def test_a_gift_is_announced_without_the_amount(client, monkeypatch):
+    import json
+    sent = _catch(monkeypatch)
+    a, _ = _user(client)
+    b, _ = _user(client)
+    _phone(client, b, 'it')
+    _pay(client, a, b, 250, '🎂 Buon compleanno!')
+    p = _received(sent)[0]
+    assert p['aps']['alert']['title'] == 'Un regalo per te' and '250' not in json.dumps(p['aps']) and 'Buon' not in json.dumps(p)
+    # слова з папером доходять до обох без змін
+    mine = client.get('/api/transactions/history', headers=a).get_json()['data'][0]['description']
+    theirs = client.get('/api/transactions/history', headers=b).get_json()['data'][0]['description']
+    assert mine == '🎂 Buon compleanno!' and theirs.endswith(': 🎂 Buon compleanno!')
+
+
 def test_muted_group_stays_in_the_list_but_is_not_pushed(client, monkeypatch):
     sent = _catch(monkeypatch)
     a, _ = _user(client)
