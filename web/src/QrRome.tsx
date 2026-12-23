@@ -193,7 +193,7 @@ export default function QrRome({ t }: { t: (uk: string, en: string) => string })
                   <div><h3>{inv?.name || ' '}</h3><p>{inv ? `${inv.rione} · Roma` : ' '}</p></div>
                   <b className="qr-amt">{inv ? fmt(inv.amount) : '—'} <small>TAX</small></b>
                 </div>
-                <a className={`qr-code${live ? '' : ' off'}`} href={state === 'open' ? url : undefined} target="_blank" rel="noreferrer">
+                <a className={`qr-code${live ? '' : ' off'}`} href={state === 'open' ? url : undefined} aria-label={state === 'open' ? t('Сплатити в застосунку', 'Pay in the app') : undefined} target="_blank" rel="noreferrer">
                   {live && state === 'scanned' && (
                     <span className="qr-scan">
                       <b><svg viewBox="0 0 24 24" aria-hidden><rect x="7" y="2.5" width="10" height="19" rx="2.6" /><path d="M10.5 18.5h3" /></svg></b>

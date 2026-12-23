@@ -537,7 +537,13 @@
   .ld-calc .ld-terms { gap: 0; }
   .ld-calc .ld-terms button { min-width: 0; padding: 0 1px; font-size: 14px; }
 }
-@media (max-width: 350px) { .ld-calc .ld-terms button { font-size: 12.5px; } }
+@media (max-width: 350px) {
+  .ld-calc .ld-terms button { font-size: 12.5px; }
+  .ld-logo { gap: 7px; font-size: 18px; }
+  .ld-lang { padding: 0 24px 0 4px; background-position: right 4px center; }
+  .ld-tools { gap: 4px; }
+  .ld-tools .ld-btn.sm { padding: 0 10px; font-size: 14px; }
+}
 
 /* ── The flight over Rome (flight/Flight.tsx): a long section with a pinned stage ── */
 .ld-fly { position: relative; height: 520svh; margin-top: calc(-68px - env(safe-area-inset-top, 0px)); background: #0a0d0d; color: #fff; --len: 420svh; }
