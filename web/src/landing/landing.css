@@ -230,11 +230,11 @@
 .ld-3ds-head .ld-mark svg { width: 15px; height: 15px; }
 .ld-3ds-head small { margin-left: auto; font-weight: 400; color: var(--mut); }
 .ld-3ds-card > b { display: block; font-size: 17px; font-weight: 600; }
-.ld-3ds-sum { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 2px; font: 700 38px/1.1 Cousine, ui-monospace, monospace; letter-spacing: -.02em; }
+.ld-3ds-sum { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 2px; font-size: 40px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; }
 .ld-3ds-sum small { font-size: 15px; opacity: .6; }
 .ld-3ds-to { display: block; font-size: 14px; color: var(--mut); }
 .ld-3ds-code { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px 0 14px; }
-.ld-3ds-code i { display: grid; place-items: center; height: 52px; border-radius: 12px; background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line); font: 700 24px Cousine, monospace; font-style: normal; }
+.ld-3ds-code i { display: grid; place-items: center; height: 52px; border-radius: 12px; background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line); font-size: 24px; font-weight: 600; font-style: normal; }
 .ld-3ds-code span { opacity: 0; }
 .ld-3ds-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ld-3ds-btns span { display: grid; place-items: center; height: 44px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line2); font-size: 15px; font-weight: 500; }
@@ -298,9 +298,6 @@
 .ld-calc-main span { display: block; margin-bottom: 4px; }
 .ld-calc-main output { display: block; font-size: clamp(34px, 3.6vw, 50px); line-height: 1.05; letter-spacing: -.02em; white-space: nowrap; }
 .ld-calc-main small { margin-left: 8px; font-size: 16px; letter-spacing: 0; opacity: .7; }
-.ld-calc-bars { display: flex; align-items: flex-end; gap: 4px; height: 104px; }
-.ld-calc-bars i { flex: 1; min-height: 6px; border-radius: 4px; background: var(--dark); transition: height .35s cubic-bezier(.2,.8,.2,1); }
-.ld-calc.loan .ld-calc-bars i { background: var(--y); }
 .ld-calc.deposit .ld-calc-sum > span, .ld-calc.deposit dt { color: #414a2c; }
 .ld-calc.loan .ld-calc-sum > span, .ld-calc.loan dt, .ld-calc.loan .ld-calc-main span { color: #c7ccb9; }
 .ld-calc.deposit { --line2: rgba(44,52,36,.28); --line: rgba(44,52,36,.18); }
@@ -327,17 +324,14 @@
 
 @media (max-width: 767px) {
   .ld-calc-main { grid-template-columns: minmax(0,1fr) 92px; gap: 12px; min-height: 92px; }
-  .ld-calc-bars { gap: 3px; height: 84px; }
   .ld-calc-main output { font-size: 32px; }
   .ld-tile { border-radius: 22px; }
 }
-@media (prefers-reduced-motion: reduce) { .ld-calc-bars i { transition: none; } }
 .ld-3ds { padding-bottom: 32px; }
 @media (max-width: 767px) { .ld-3ds { padding-top: 158px; padding-bottom: 24px; } .ld-3ds-lupo { top: 10px; } }
 @media (min-width: 768px) and (max-width: 1080px) {
   .ld-calc { padding: 26px 24px; }
   .ld-calc-main { grid-template-columns: minmax(0,1fr) 76px; gap: 10px; }
-  .ld-calc-bars { gap: 2px; height: 80px; }
   .ld-calc-main output { font-size: 31px; }
   .ld-calc .ld-terms { gap: 0; }
   .ld-calc .ld-terms button { min-width: 0; padding: 0 1px; font-size: 13px; }
@@ -377,16 +371,31 @@
 .ld-services a:hover::after { transform: none; }
 .ld-hero :focus-visible, .ld-safe :focus-visible { outline-color: #fff; }
 
-/* cards: the design you pick, as large as it gets, on lime */
-.ld-cards { display: block; overflow: hidden; background: var(--y); }
+/* cards: the design you pick, as large as it gets */
+.ld-cards { display: block; overflow: hidden; }
 .ld-cards-top { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.12fr); gap: 56px; align-items: center; padding: 104px var(--gut) 56px; }
 .ld-cards h2 { max-width: 7em; margin-bottom: 40px; }
 .ld-cards .ld-btn { min-height: 56px; padding: 0 32px; font-size: 18px; }
 .ld-cards .ld-face { border-radius: 28px; }
 .ld-cards .ld-picks { display: grid; grid-template-columns: repeat(8, minmax(0,1fr)); gap: 16px; margin: 0; padding: 0 var(--gut) 88px; }
-.ld-picks small { color: #3c4528; }
-.ld-picks button[aria-pressed=true] span { box-shadow: 0 0 0 3px var(--y), 0 0 0 6px var(--dark); }
-.ld-picks button[aria-pressed=true] small { font-weight: 600; color: var(--ink); }
+.ld-picks small { color: #c9cdbd; }
+.ld-picks span { box-shadow: inset 0 0 0 1px rgba(255,255,255,.16); }
+.ld-picks button[aria-pressed=true] span { box-shadow: 0 0 0 3px #0e1212, 0 0 0 5px var(--y); }
+.ld-picks button[aria-pressed=true] small { font-weight: 600; color: #fff; }
+/* the place on the card, all around it: out of focus and without colour, so the card is the only colour there */
+.ld-cards { position: relative; isolation: isolate; background: #0a0d0d; color: #fff; --ink: #fff; }
+.ld-place { position: absolute; z-index: -1; inset: 0; overflow: hidden; background: #0a0d0d; }
+.ld-place i { position: absolute; inset: -4%; background: center 40% / cover; filter: grayscale(1) sepia(.35) hue-rotate(28deg) contrast(1.1) brightness(.62) blur(2px); opacity: 0; transition: opacity .9s ease; animation: ld-place 24s ease-in-out infinite alternate; }
+.ld-place i.on { opacity: 1; }
+.ld-place i.city { filter: brightness(1.45); background-position: center 60%; }
+.ld-place::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,13,13,.62) 0, rgba(10,13,13,.1) 30%, rgba(10,13,13,.35) 62%, #0a0d0d 100%), linear-gradient(90deg, rgba(10,13,13,.72) 0, rgba(10,13,13,0) 60%); }
+@keyframes ld-place { to { transform: scale(1.08) translateX(-1.5%); } }
+@media (prefers-reduced-motion: reduce) { .ld-place i { animation: none; transition: none; } }
+.ld-face.lit { text-shadow: none; }
+.ld-face.lit.photo::before { background: none; }
+.ld-face-big { right: -7%; top: 50%; width: 56%; aspect-ratio: 1; transform: translateY(-50%); opacity: .13; }
+.ld-face-big .ld-mark, .ld-face-big svg { display: block; width: 100%; height: 100%; }
+.ld-face:has(.ld-face-big) { overflow: hidden; }
 
 /* deposit and loan: the screen is cut in two */
 .ld-two { display: grid; grid-template-columns: 1fr 1fr; }
@@ -399,9 +408,6 @@
 .ld-calc-main { grid-template-columns: minmax(0,1fr); gap: 28px; }
 .ld-calc-main output { font-size: clamp(44px, 5.9vw, 92px); font-weight: 600; line-height: 1; letter-spacing: -.045em; }
 .ld-calc-main small { font-size: 20px; font-weight: 500; }
-.ld-calc-bars { gap: 8px; height: 150px; order: 2; }
-.ld-calc-bars i { border-radius: 6px; background: linear-gradient(180deg, #c9da4f, #b7c93c); }
-.ld-calc.loan .ld-calc-bars i { background: linear-gradient(180deg, #c9da4f, rgba(201,218,79,.55)); }
 .ld-calc.deposit .ld-calc-sum > span, .ld-calc.deposit dt, .ld-calc.deposit .ld-calc-main span { color: var(--mut); }
 .ld-calc .ld-btn { min-height: 56px; padding: 0 32px; }
 
@@ -508,7 +514,8 @@
   .ld-two { grid-template-columns: minmax(0,1fr); }
   .ld-calc, .ld-calc.loan { gap: 22px; padding: 52px 16px; }
   .ld-calc-main output { font-size: clamp(42px, 14vw, 58px); }
-  .ld-calc-bars { gap: 5px; height: 110px; }
+  .ld-coins { --t: 7.5px; gap: 3px; }
+  .ld-ray { left: -20%; width: 130%; }
   .ld-calc .ld-btn { width: 100%; }
   .ld-apps { padding-top: 60px; }
   .ld-apps .ld-head { display: grid; justify-items: start; }
@@ -596,8 +603,6 @@
 .ld-sheet { background: #0c1010; }
 
 .ld-cards .ld-face.plain { box-shadow: 0 50px 90px -34px rgba(20,26,4,.75), inset 0 1px 0 rgba(255,255,255,.28); }
-.ld-cards-top .ld-face.plain:not([style*="rgb(17"]) .ld-mark { color: var(--y); }
-.ld-cards { color: #12160c; --ink: #12160c; }
 
 /* deposit and loan: figures on ink, a hairline between them */
 .ld-two { background: var(--bg); }
@@ -605,8 +610,16 @@
 .ld-calc.loan { border-left: 1px solid var(--line); }
 .ld-calc.deposit .ld-calc-top b, .ld-calc.loan .ld-calc-top b { padding: 0; background: none; color: var(--y); font-size: clamp(28px, 2.6vw, 40px); letter-spacing: -.025em; }
 .ld-calc .ld-calc-main span, .ld-calc .ld-calc-sum > span, .ld-calc dt { color: var(--mut) !important; }
-.ld-calc-bars { gap: 3px; }
-.ld-calc-bars i, .ld-calc.loan .ld-calc-bars i { border-radius: 2px 2px 0 0; background: linear-gradient(180deg, #c9da4f 0, rgba(201,218,79,.14) 100%); }
+/* twelve stacks of coins: a deposit grows, a debt melts. One coin is one tile of the picture, its lower edge is curved. */
+.ld-coins { --t: 10px; display: flex; align-items: flex-end; gap: 5px; height: calc(14 * var(--t) + 26px); order: 2; }
+.ld-coins i { position: relative; flex: 1; height: calc(var(--n) * var(--t)); border-radius: 0 0 50% 50% / 0 0 6px 6px; background:
+  linear-gradient(90deg, rgba(10,13,13,.42), rgba(10,13,13,0) 28% 62%, rgba(10,13,13,.5)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0-6Q20 4 40-6M0 4Q20 14 40 4' fill='none' stroke='%23424d14' stroke-width='1.5'/%3E%3C/svg%3E") 0 100% / 100% var(--t) repeat-y,
+  repeating-linear-gradient(90deg, rgba(66,77,20,.5) 0 1px, transparent 1px 4px),
+  #b4c63f; transition: height .5s cubic-bezier(.2,.9,.3,1.06); }
+.ld-coins i::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 12px; border-radius: 50%; background: radial-gradient(closest-side, #dbe97a 62%, #b9ca46 66%, #d6e56c 72%); }
+.ld-calc.loan .ld-coins i { filter: grayscale(.82) brightness(1.12); }
+@media (prefers-reduced-motion: reduce) { .ld-coins i { transition: none; } }
 .ld-calc.deposit input[type=range]::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--y) var(--p), var(--line2) var(--p)); }
 .ld-calc.deposit input[type=range]::-moz-range-track { background: linear-gradient(90deg, var(--y) var(--p), var(--line2) var(--p)); }
 .ld .ld-calc input[type=range]::-webkit-slider-thumb { border-color: #0a0d0d; background: var(--y); box-shadow: 0 0 0 1px var(--y); }
@@ -624,8 +637,15 @@
 
 /* security */
 .ld-safe { background: #0a0d0d; }
-.ld-safe > .ld-photo img { filter: grayscale(1) contrast(1.12) brightness(.72); }
-.ld-safe > .ld-photo::after { background: linear-gradient(180deg, #0a0d0d 0, rgba(10,13,13,0) 22%, rgba(10,13,13,0) 78%, #0a0d0d 100%), linear-gradient(90deg, rgba(10,13,13,.94) 0, rgba(10,13,13,.74) 46%, rgba(10,13,13,.20) 100%); }
+.ld-safe > .ld-photo img { filter: grayscale(1) sepia(.3) hue-rotate(28deg) contrast(1.1) brightness(1.15); }
+.ld-safe > .ld-photo::after { background: linear-gradient(180deg, #0a0d0d 0, rgba(10,13,13,0) 22%, rgba(10,13,13,0) 78%, #0a0d0d 100%), linear-gradient(90deg, rgba(10,13,13,.86) 0, rgba(10,13,13,.7) 46%, rgba(10,13,13,0) 76%); }
+/* the sun through the oculus, on Lupo and the payment */
+.ld-safe > .ld-photo { isolation: isolate; }
+.ld-safe-in { z-index: 1; }
+.ld-ray { position: absolute; z-index: 1; left: 34%; top: -6%; width: 66%; height: 118%; filter: blur(16px); mix-blend-mode: screen; animation: ld-ray 9s ease-in-out infinite alternate; }
+.ld-ray::after { content: ""; position: absolute; inset: 0; clip-path: polygon(17% 0, 36% 0, 106% 100%, 42% 100%); background: linear-gradient(178deg, rgba(246,250,222,.5), rgba(232,240,190,.3) 45%, rgba(220,232,160,.1) 92%); }
+@keyframes ld-ray { from { opacity: .62; } to { opacity: 1; transform: translateX(1.5%); } }
+@media (prefers-reduced-motion: reduce) { .ld-ray { animation: none; } }
 .ld-3ds-card { background: linear-gradient(165deg, #1b201f, #0f1313); box-shadow: 0 50px 90px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(236,240,226,.24), inset 0 0 0 1px rgba(236,240,226,.08); }
 .ld-3ds-head .ld-mark { background: var(--y); color: #0c1010; }
 .ld-3ds-code i { background: rgba(236,240,226,.06); }
@@ -657,7 +677,7 @@
 .ld-bar { background: rgba(10,13,13,.92) !important; }
 .ld-bar .ld-btn.ink { border-color: var(--y); background: var(--y); color: #12160c; }
 .ld-bar a { background: #1d2322; color: #fff; box-shadow: none; }
-@media (max-width: 767px) { .ld-calc.loan { border-left: 0; border-top: 1px solid var(--line); } }
+@media (max-width: 767px) { .ld-safe > .ld-photo::after { background: linear-gradient(180deg, #0a0d0d 0, rgba(10,13,13,.8) 12%, rgba(10,13,13,.74) 50%, rgba(10,13,13,.2) 74%, #0a0d0d 100%); } .ld-calc.loan { border-left: 0; border-top: 1px solid var(--line); } }
 
 .ld-foot-word { color: rgba(236,240,226,.07) !important; }
 
@@ -665,15 +685,12 @@
 .ld .ld-calc .ld-btn { border-color: var(--line2); background: none; color: var(--ink); }
 .ld .ld-calc .ld-btn:hover { border-color: var(--y); background: var(--y); color: #12160c; }
 /* card designs wait in monochrome, the picked one is in colour */
-.ld-picks button span { transition: filter .35s; }
-.ld-picks button:not([aria-pressed=true]) span { filter: grayscale(1) contrast(1.08) brightness(.92); }
-.ld-picks button:hover span, .ld-picks button:focus-visible span { filter: none; }
 
 /* the bank on two screens: the phone in front, the browser going into the dark behind it */
 .ld-apps, .ld-cards { overflow: clip; }
 .ld-screens { perspective: 1700px; padding: 0 0 72px; }
-.ld-screens .web { width: 88%; transform-origin: 50% 100%; border-radius: 18px; filter: brightness(.78) contrast(1.04); -webkit-mask-image: linear-gradient(180deg, #000 38%, transparent 96%); mask-image: linear-gradient(180deg, #000 38%, transparent 96%); }
-.ld-screens .ios { right: 0; bottom: 0; width: 31%; filter: drop-shadow(0 40px 60px rgba(0,0,0,.75)); }
+.ld-screens .web { width: 88%; margin-left: 12%; transform-origin: 50% 100%; border-radius: 18px; filter: brightness(.94); -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 98%); mask-image: linear-gradient(180deg, #000 58%, transparent 98%); }
+.ld-screens .ios { right: auto; left: 0; bottom: 0; width: 27%; filter: drop-shadow(0 40px 60px rgba(0,0,0,.75)); }
 .ld-apps { padding-bottom: 0; }
 
 @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
@@ -681,7 +698,6 @@
   .ld-cards-top > .ld-tilt { animation: ld-land linear both; animation-timeline: view(); animation-range: entry 0% contain 30%; }
   .ld-screens .web { animation: ld-lie linear both; animation-timeline: view(); animation-range: entry 0% contain 20%; }
   .ld-screens .ios { animation: ld-climb linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
-  .ld-calc-bars i { transform-origin: 50% 100%; animation: ld-grow linear both; animation-timeline: view(); animation-range: entry 20% cover 38%; }
   .ld-safe > .ld-photo img { height: 124%; animation: ld-drift linear both; animation-timeline: view(); }
   .ld-end-lupo { animation: ld-sit linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
   .ld-foot-word { animation: ld-word linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
@@ -689,15 +705,14 @@
 @keyframes ld-land { from { rotate: y -58deg; scale: .72; } }
 @keyframes ld-lie { from { rotate: x 46deg; scale: .84; } }
 @keyframes ld-climb { from { translate: 0 34%; } }
-@keyframes ld-grow { from { scale: 1 0; } }
 @keyframes ld-drift { from { translate: 0 -19%; } to { translate: 0 0; } }
 @keyframes ld-sit { from { translate: 0 22%; } }
 @keyframes ld-word { from { translate: 0 46%; } }
 
 @media (max-width: 767px) {
   .ld-screens { display: grid; justify-items: center; margin-top: 34px; padding: 0 0 44px; }
-  .ld-screens .web { position: absolute; left: 0; top: 40px; width: 178%; max-width: none; opacity: .55; }
-  .ld-screens .ios { position: relative; right: auto; bottom: auto; width: min(74%, 300px); }
+  .ld-screens .web { position: absolute; left: 0; top: 40px; width: 178%; max-width: none; margin-left: 0; opacity: .55; }
+  .ld-screens .ios { position: relative; left: auto; right: auto; bottom: auto; width: min(74%, 300px); }
 }
 
 @media (max-width: 767px) { .ld-screens { height: auto; } }
@@ -718,6 +733,9 @@
 .ld-cards-top > .ld-tilt { grid-area: card; }
 .ld-cards-top > .ld-btn { grid-area: go; align-self: start; justify-self: start; }
 .ld-cards.stage { display: grid; grid-template-rows: minmax(0,1fr) auto; height: 100%; padding-top: calc(68px + env(safe-area-inset-top, 0px)); overflow: hidden; background: none; }
+/* first the light itself, then the place comes through it */
+.ld-cards.stage .ld-place, .ld-cards.stage h2, .ld-cards.stage .ld-picks { opacity: calc((var(--c) - .78) * 5); }
+.ld-cards.stage .ld-cards-top { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); }
 .ld-cards.stage .ld-cards-top { min-height: 0; padding-block: 24px; }
 .ld-cards.stage .ld-tilt { width: min(100%, calc((100svh - 330px) * 1.586)); justify-self: end; animation: none; }
 .ld-cards.stage .ld-picks { padding-bottom: clamp(24px, 6svh, 64px); }

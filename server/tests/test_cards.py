@@ -115,6 +115,15 @@ def test_card_style_rejects_bad_values(client, card_auth_headers, bad):
     assert r.get_json()['ok'] is False
 
 
+@pytest.mark.parametrize('color', ['olive', 'lime'])
+def test_card_style_takes_the_bank_own_colours(client, card_auth_headers, color):
+    card_id = _issue_card(client, card_auth_headers)['id']
+    style = {'material': 'solid', 'color': color, 'pattern': 'mark', 'emblem': 'none', 'name': ''}
+    r = client.patch(f'/api/cards/{card_id}/style', json={'style': style}, headers=card_auth_headers)
+    assert r.status_code == 200, r.get_json()
+    assert r.get_json()['data']['style']['color'] == color
+
+
 def test_card_style_other_user_card_not_found(client, card_auth_headers):
     card_id = _issue_card(client, card_auth_headers)['id']
     uid = ''.join(str(random.randint(0, 9)) for _ in range(7))

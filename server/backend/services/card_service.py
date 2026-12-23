@@ -96,7 +96,7 @@ class CardService:
     # Вигляд картки, який збирає користувач: усе - з переліку, назва - вільний короткий текст.
     _STYLE_CHOICES = {
         'material': {'solid', 'gradient', 'metal', 'glass'},
-        'color': {'graphite', 'black', 'white', 'gold', 'navy', 'emerald', 'burgundy', 'violet', 'sky', 'sand'},
+        'color': {'olive', 'lime', 'graphite', 'black', 'white', 'gold', 'navy', 'emerald', 'burgundy', 'violet', 'sky', 'sand'},
         'pattern': {'none', 'guilloche', 'microprint', 'lines', 'mark', 'waves'},
         'emblem': {'none', 'seal', 'mark'},
     }

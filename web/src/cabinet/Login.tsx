@@ -8,6 +8,8 @@ import { Field, Icon, Money } from './ui';
 import { readPayLink } from './Receive';
 import { useLight } from './Shell';
 import Lupo from '../landing/Lupo';
+import CardFace from './CardFace';
+import { NightCity } from './Night';
 
 async function post<X>(url: string, body: unknown): Promise<X> {
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -79,14 +81,14 @@ export default function Login({ onLogin, initialMode, onBack }: { onLogin: () =>
           {!reg && <button type="button" className="cb-link" style={{ justifySelf: 'center' }} onClick={() => setErr(t('forgot_password_contact_support'))}>{t('forgot_password')}</button>}
         </form>
       </div>
-      <div className="cb-enter-pic" aria-hidden="true"><Lupo pose="bust" hide={typing && !show} className="cb-enter-lupo" /></div>
+      <div className="cb-enter-pic" aria-hidden="true"><NightCity phone /><Lupo pose="bust" dusk hide={typing && !show} className="cb-enter-lupo" /></div>
       <EnterSide name={reg ? f.full_name : ''} hide={typing && !show} />
       </div>
     </div>
   );
 }
 
-const ROMA = ['roma-colosseum-night', 'roma-pantheon', 'roma-forum', 'roma-aqueduct'];
+const ROMA = ['roma_colosseum_night', 'roma_pantheon', 'roma_forum', 'roma_aqueduct'];
 
 /** The right side on a computer: a card that shows the name as it is typed, over a slowly changing Rome. */
 function EnterSide({ name, hide }: { name: string; hide: boolean }) {
@@ -101,14 +103,11 @@ function EnterSide({ name, hide }: { name: string; hide: boolean }) {
   const shown = name.trim().toUpperCase().slice(0, 26) || 'TAXTECH';
   return (
     <div className="cb-enter-side" aria-hidden="true">
+      <NightCity />
       <div className="cb-enter-duo">
-      <Lupo pose="bust" hide={hide} />
+      <Lupo pose="bust" dusk hide={hide} />
       <div className="cb-enter-card">
-        {ROMA.map((p, n) => <span key={p} className={`cb-enter-card-pic${n === i ? ' on' : ''}`} style={{ backgroundImage: `url(/cards/${p}.webp)` }} />)}
-        <span className="cb-enter-card-logo"><i dangerouslySetInnerHTML={{ __html: markSvg }} />TaxTech</span>
-        <svg className="cb-enter-card-chip" viewBox="0 0 44 34"><rect x=".5" y=".5" width="43" height="33" rx="6" fill="#d9b765" stroke="#8a6a24" /><path d="M0 12h14M0 22h14M30 12h14M30 22h14M14 5v24M30 5v24M14 17h16" stroke="#8a6a24" strokeWidth="1" fill="none" /></svg>
-        <span className="cb-enter-card-num cb-num">0000 •••• •••• ••••</span>
-        <span className="cb-enter-card-end"><span key={shown}>{shown}</span><span className="cb-num">{exp}</span></span>
+        {ROMA.map((design, n) => <span key={design} className={n === i ? 'on' : ''}><CardFace card={{ design, style: null, masked_number: '', expiry_display: exp, card_type: 'virtual', status: 'active' }} holder={shown} /></span>)}
       </div>
       </div>
       <ul className="cb-enter-facts">

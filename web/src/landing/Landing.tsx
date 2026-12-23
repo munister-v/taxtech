@@ -53,23 +53,31 @@ function Icon({ n, size = 24 }: { n: keyof typeof ICONS; size?: number }) {
 const Mark = () => <i className="ld-mark" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markSvg }} />;
 
 const FACES: { id: string; uk: string; en: string; photo?: string; bg?: string; dark?: boolean }[] = [
-  { id: 'black', uk: 'Чорний', en: 'Black', bg: 'linear-gradient(155deg,#23272a,#121517 46%,#08090a)' },
+  { id: 'olive', uk: 'Оливковий', en: 'Olive', bg: 'linear-gradient(150deg,#3a4530,#2c3424 55%,#1f261a)' },
   { id: 'night', uk: 'Колізей уночі', en: 'Colosseum by night', photo: 'roma-colosseum-night' },
   { id: 'pantheon', uk: 'Пантеон', en: 'Pantheon', photo: 'roma-pantheon' },
   { id: 'forum', uk: 'Форум', en: 'Forum', photo: 'roma-forum' },
   { id: 'aqueduct', uk: 'Акведук', en: 'Aqueduct', photo: 'roma-aqueduct' },
   { id: 'colosseum', uk: 'Колізей', en: 'Colosseum', photo: 'roma-colosseum' },
-  { id: 'marble', uk: 'Мармур', en: 'Marble', photo: 'roma-marble' },
-  { id: 'silver', uk: 'Срібло', en: 'Silver', bg: '#d4d6d8', dark: true },
+  { id: 'marble', uk: 'Мармур', en: 'Marble', photo: 'roma-marble', dark: true },
+  { id: 'lime', uk: 'Лаймовий', en: 'Lime', bg: 'linear-gradient(150deg,#d8e769,#c9da4f 55%,#b4c63c)', dark: true },
 ];
+/** Lupo's own card in the first screen. */
+const BLACK: (typeof FACES)[number] = { id: 'black', uk: '', en: '', bg: 'linear-gradient(155deg,#23272a,#121517 46%,#08090a)' };
 const SMALL = import.meta.glob<string>('./face/*.webp', { eager: true, query: '?url', import: 'default' });
 const small = (f: (typeof FACES)[number]) => `url(${SMALL[`./face/${f.photo?.replace('roma-', '')}.webp`]}) center/cover`;
 /** The big card: the photograph over its own small copy, so there is never an empty card while it loads. */
 const paint = (f: (typeof FACES)[number], full = true) => ({ background: f.photo ? (full ? `url(/cards/${f.photo}.webp) center/cover, ` : '') + small(f) : f.bg });
 
+/** Brings a thumbnail to the middle of its own row. scrollIntoView would move the whole stage along with it. */
+const centre = (el: HTMLElement) => { const row = el.parentElement!, a = el.getBoundingClientRect(), b = row.getBoundingClientRect(); row.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2, behavior: 'smooth' }); };
+/** Where the card stands: the place in its photograph, or night Rome for a plain one. */
+const placeOf = (f: (typeof FACES)[number]) => f.photo ? `/cards/${f.photo}.webp` : still;
+
 function Face({ f, num = '8632', name = 'GIULIA BIANCHI', exp = '10/29', full = true, className = '' }: { f: (typeof FACES)[number]; num?: string; name?: string; exp?: string; full?: boolean; className?: string }) {
   return (
-    <div className={`ld-face ${f.photo ? 'photo' : 'plain'} ${className}`} style={{ ...paint(f, full), color: f.dark ? '#111' : '#fff' }}>
+    <div className={`ld-face ${f.photo ? 'photo' : 'plain'}${f.dark ? ' lit' : ''} ${className}`} style={{ ...paint(f, full), color: f.dark ? '#12160c' : '#fff' }}>
+      {!f.photo && f !== BLACK && <span className="ld-face-big"><Mark /></span>}
       <span className="ld-face-logo"><Mark />TaxTech</span>
       <svg className="ld-chip" viewBox="0 0 44 34" aria-hidden="true"><rect x=".5" y=".5" width="43" height="33" rx="6" fill="#d9b765" stroke="#8a6a24" /><path d="M0 12h14M0 22h14M30 12h14M30 22h14M14 5v24M30 5v24M14 17h16" stroke="#8a6a24" strokeWidth="1" fill="none" /></svg>
       <span className="ld-face-num">0000 •••• •••• {num}</span>
@@ -122,27 +130,30 @@ function Stage() {
     <div className="ld-stage" ref={tilt} aria-hidden="true">
       <div className="ld-lupo">
         <Lupo pose="card" dusk />
-        <div className="ld-deck"><Face f={FACES[0]} className="d1" /><img className="ld-grip" src={grip} alt="" draggable={false} /></div>
+        <div className="ld-deck"><Face f={BLACK} className="d1" /><img className="ld-grip" src={grip} alt="" draggable={false} /></div>
       </div>
     </div>
   );
 }
 
-/** The card and its eight looks. In the flight it stands inside the light of the payment (`stage`), without it it is a section. */
+/** The card and its eight looks, each in front of its own place. In the flight the light of the payment opens on it (`stage`), without it it is a section. */
 function Cards({ t, onOpen, stage = false, near = true }: { t: T; onOpen: () => void; stage?: boolean; near?: boolean }) {
   const [at, setAt] = useState(1);
   const f = FACES[at];
+  const [seen, setSeen] = useState([placeOf(f)]);   // the places stay under each other, so one melts into the next
+  const pick = (i: number) => { setAt(i); setSeen(l => l.includes(placeOf(FACES[i])) ? l : [...l, placeOf(FACES[i])]); };
   const tilt = useTilt<HTMLDivElement>(9);
   const Box = stage ? 'div' : 'section';
   return (
     <Box id={stage ? undefined : 'cards'} className={`ld-cards${stage ? ' stage' : ''}`}>
+      <div className="ld-place" aria-hidden="true">{near && seen.map(x => <i key={x} className={`${x === placeOf(f) ? 'on' : ''}${x === still ? ' city' : ''}`} style={{ backgroundImage: `url(${x})` }} />)}</div>
       <div className="ld-cards-top">
         <h2>{t('Картка з Римом', 'Rome on your card')}</h2>
         <div className="ld-tilt" ref={tilt}><Face key={f.id} f={f} full={near} className="ld-swap" /></div>
-        <button type="button" className="ld-btn ink" onClick={onOpen}>{t('Випустити картку', 'Get a card')}</button>
+        <button type="button" className="ld-btn main" onClick={onOpen}>{t('Випустити картку', 'Get a card')}</button>
       </div>
       <div className="ld-picks" role="group" aria-label={t('Дизайн картки', 'Card design')}>
-        {FACES.map((x, i) => <button key={x.id} type="button" aria-pressed={i === at} onClick={e => { setAt(i); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }}><span style={paint(x, false)} /><small>{t(x.uk, x.en)}</small></button>)}
+        {FACES.map((x, i) => <button key={x.id} type="button" aria-pressed={i === at} onClick={e => { pick(i); centre(e.currentTarget); }}><span style={paint(x, false)} /><small>{t(x.uk, x.en)}</small></button>)}
       </div>
     </Box>
   );
@@ -151,19 +162,19 @@ function Cards({ t, onOpen, stage = false, near = true }: { t: T; onOpen: () => 
 function Calc({ t, lang, id, title, rates, min, max, step, start, go, onOpen, rows, left }: {
   t: T; lang: LandingLang; id: string; title: string; rates: Record<number, number>; min: number; max: number; step: number; start: number; go: string; onOpen: () => void;
   rows: (n: number, term: number, rate: number) => [string, number][];
-  /** How full the bar is at the part k of the term: a deposit grows, a debt melts. */
+  /** How tall the stack of coins is at the part k of the term: a deposit grows, a debt melts. */
   left: (k: number, term: number, rate: number) => number;
 }) {
   const [n, setN] = useState(start);
   const [term, setTerm] = useState(12);
   const [main, ...rest] = rows(n, term, rates[term]);
-  const size = .4 + .6 * Math.sqrt((n - min) / (max - min));
+  const size = .6 + .4 * Math.sqrt((n - min) / (max - min));
   return (
     <div id={id} className={`ld-calc ${id}`}>
       <div className="ld-calc-top"><h2>{title}</h2><b>{rates[term]}%</b></div>
       <div className="ld-calc-main">
         <div><span>{main[0]}</span><output>{money(main[1])}<small>TAX</small></output></div>
-        <div className="ld-calc-bars" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ height: `${8 + 92 * size * left((i + 1) / 12, term, rates[term])}%` }} />)}</div>
+        <div className="ld-coins" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ ['--n' as string]: Math.max(1, Math.round(14 * size * left((i + 1) / 12, term, rates[term]))) }} />)}</div>
       </div>
       <label className="ld-calc-sum"><span>{t('Сума', 'Amount')}</span><output>{group(n)} TAX</output>
         <input type="range" min={min} max={max} step={step} value={n} onChange={e => setN(Number(e.target.value))} style={{ ['--p' as string]: `${(n - min) / (max - min) * 100}%` }} />
@@ -361,7 +372,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
           <Rain t={t} wear={worn} />
 
           <section id="safety" className="ld-safe">
-            <div className="ld-photo" aria-hidden="true"><img src={pantheon} alt="" width="1800" height="1193" loading="lazy" decoding="async" /></div>
+            <div className="ld-photo" aria-hidden="true"><img src={pantheon} alt="" width="1800" height="1193" loading="lazy" decoding="async" /><i className="ld-ray" /></div>
             <div className="ld-safe-in">
               <div>
                 <h2>{t('Безпека', 'Security')}</h2>

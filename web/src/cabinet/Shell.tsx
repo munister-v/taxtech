@@ -37,7 +37,7 @@ const useMenu = (): { k: TabKey; s?: string; label: string; icon: IconName }[][]
 export function useLight() {
   useEffect(() => {
     const meta = document.querySelector('meta[name=theme-color]'), was = meta?.getAttribute('content') ?? '', bg = document.body.style.background;
-    meta?.setAttribute('content', '#2c3424'); document.body.style.background = '#f4f3ec';
+    meta?.setAttribute('content', '#121710'); document.body.style.background = '#f4f3ec';
     return () => { meta?.setAttribute('content', was); document.body.style.background = bg; };
   }, []);
 }
@@ -55,12 +55,12 @@ export default function Shell({ tab, children }: { tab: TabKey; children: React.
   const tabs = useTabs();
   const sections = useMenu();
   useLight();
-  // On a phone the browser bar takes the colour of the top: lime on the home screen, the page colour elsewhere.
+  // On a phone the browser bar takes the colour of the top: the night sky on the home screen, the page colour elsewhere.
   useEffect(() => {
     if (!phone) return;
     const meta = document.querySelector('meta[name=theme-color]');
-    meta?.setAttribute('content', tab === 'overview' ? '#c9da4f' : '#f4f3ec');
-    return () => meta?.setAttribute('content', '#2c3424');
+    meta?.setAttribute('content', tab === 'overview' ? '#121710' : '#f4f3ec');
+    return () => meta?.setAttribute('content', '#121710');
   }, [phone, tab]);
   const page = tab === 'operations' ? tab : `${tab}/${sub}`;
   useEffect(() => { scroll.current?.scrollTo(0, 0); }, [page]);

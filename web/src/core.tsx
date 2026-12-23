@@ -1,8 +1,7 @@
 // Shared by every signed-in screen: texts, types, contexts, the API client, formatters and the card picture.
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { initialLandingLang, saveLandingLang, type LandingLang } from './landingLang';
 import { tr } from './appI18n';
-import markSvg from './assets/mark.svg?raw';
 
 
 // ─── Design tokens ────────────────────────────────────────────
@@ -57,7 +56,7 @@ export type TransferMode = 'topup' | 'by_card' | 'by_account';
 export interface UserInfo { id: number; full_name: string; phone: string; email: string; bank_account_number?: string; }
 export interface AccountInfo { id: number; account_number: string; balance: number; currency?: string; }
 export interface TxItem { id: number; tx_type: string; direction: 'in' | 'out' | string; amount: number; description: string; created_at: string; related_account?: string | null; note?: string | null; }
-export interface CardInfo { id: number; masked_number?: string; expiry_display?: string; card_type?: string; design?: string; status?: string; holder_name?: string; display_balance?: number; is_primary?: boolean; }
+export interface CardInfo { id: number; masked_number?: string; expiry_display?: string; card_type?: string; design?: string; status?: string; holder_name?: string; display_balance?: number; is_primary?: boolean; style?: { material: 'solid' | 'gradient' | 'metal' | 'glass'; color: string; pattern: string; emblem: string; name: string } | null; }
 export interface AppCtxType {
   logout: () => void; goTo: (tab: TabKey, sub?: string) => void; sub: string; toast: (msg: string) => void;
   user: UserInfo | null; account: AccountInfo | null;
@@ -2174,27 +2173,6 @@ export function fmtTime(iso: string, lang: AppLang = getStoredLanguage()): strin
   if (isNaN(d.getTime())) return iso.slice(11, 16) || '—';
   return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 }
-export function apiCardToData(c: CardInfo, holderFallback = 'ARMY BANK'): CardData & { id: number; type: string; limit: string; used: string; statusRaw: string; cardTypeRaw: string; balance: number; isPrimary: boolean } {
-  const tt = translations[getStoredLanguage()];
-  const normalizedDesign = String(c.design || 'gold').toLowerCase();
-  return {
-    id: c.id,
-    design: normalizedDesign,
-    variant: DESIGN_TO_VARIANT[normalizedDesign] ?? 'gold',
-    number: String(c.masked_number || '').slice(-4) || '0000',
-    name: (holderFallback !== 'ARMY BANK' ? holderFallback : (c.holder_name || holderFallback)).toUpperCase().slice(0, 26),
-    expiry: c.expiry_display || '--/--',
-    type: c.card_type === 'virtual' ? tt.card_virtual : tt.card_physical,
-    status: c.status === 'active' ? tt.card_active_status : c.status === 'blocked' ? tt.card_frozen_status : tt.card_closed,
-    statusRaw: c.status,
-    cardTypeRaw: c.card_type,
-    limit: '—',
-    used: '—',
-    balance: c.display_balance ?? 0,
-    isPrimary: c.is_primary ?? false,
-  };
-}
-
 // Рубашка картки: стрічка, CVV і номер у скляних чипах, дійсна до та власник. Розкладка потоком, без відсотків
 export function CardBack({ bg, image, expiry, name, last4, revealed, toast }: {
   bg: string; image?: string; expiry: string; name: string; last4: string;
@@ -2238,104 +2216,6 @@ export function CardBack({ bg, image, expiry, name, last4, revealed, toast }: {
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16 }}>
           <div><div style={cap}>{tr('Дійсна до', 'Valid until')}</div><div style={{ fontFamily: mono, fontSize: 12, fontWeight: 700, color: '#fff', marginTop: 2 }}>{expiry}</div></div>
           <div style={{ flex: 1, minWidth: 0 }}><div style={cap}>{tr('Власник', 'Holder')}</div><div style={{ fontSize: 11, fontWeight: 700, color: '#fff', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{name}</div></div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export const CARD_GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.1 -.2"/></filter><rect width="180" height="180" filter="url(#n)"/></svg>')}")`;
-
-export function PremiumCard({ variant, number, name, expiry, type, style = {}, balance, isPrimary }: CardData & { style?: React.CSSProperties; balance?: number; isPrimary?: boolean }) {
-  const v = CARD_VARIANTS[variant] ?? CARD_VARIANTS.gold;
-  const tt = translations[getStoredLanguage()];
-  const patId = `g-${variant}`;
-  const hasPhoto = Boolean(v.image);
-  const hex = v.text.replace('#', '');
-  const lightText = hex.length === 6 && (parseInt(hex.slice(0, 2), 16) * 299 + parseInt(hex.slice(2, 4), 16) * 587 + parseInt(hex.slice(4, 6), 16) * 114) / 1000 > 150;
-  const titleShadow = hasPhoto ? '0 1px 3px rgba(0,0,0, 0.62)' : lightText ? '0 1px 1px rgba(0,0,0, 0.5)' : '0 1px 1px rgba(0,0,0, 0.2)';
-  return (
-    <div style={{
-      position: 'relative', aspectRatio: '1.586 / 1', borderRadius: 22, containerType: 'inline-size',
-      background: v.bg,
-      boxShadow: `0 20px 40px -12px rgba(0,0,0, 0.55), 0 6px 16px -8px rgba(0,0,0, 0.4), inset 0 0 0 1px ${lightText && !hasPhoto ? 'rgba(220,193,149, 0.3)' : 'rgba(255,255,255, 0.12)'}`,
-      color: v.text, overflow: 'hidden',
-      fontFamily: '"SF Pro Display", -apple-system, system-ui',
-      ...style,
-    }}>
-      <div style={{ position: 'absolute', inset: 0, background: v.bg }} />
-      {v.image && (
-        <div style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage: `url(${v.image})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          transform: 'scale(1.03)',
-          filter: 'saturate(1.02) contrast(1.01)',
-        }} />
-      )}
-      <div style={{ position: 'absolute', inset: 0, background: v.overlay }} />
-      {!hasPhoto && (
-        <svg aria-hidden viewBox="0 0 100 100" style={{ position: 'absolute', right: '-16%', top: '-46%', width: '92%', pointerEvents: 'none', opacity: lightText ? 0.34 : 0.14 }}>
-          <path d={CARD_ROSETTE} fill="none" stroke={lightText ? '#c7a46f' : '#000'} strokeWidth=".26" />
-          <circle cx="50" cy="50" r="47.5" fill="none" stroke={lightText ? '#c7a46f' : '#000'} strokeWidth=".3" />
-        </svg>
-      )}
-      <div aria-hidden style={{ position: 'absolute', inset: 0, backgroundImage: CARD_GRAIN, backgroundSize: '180px 180px', opacity: hasPhoto ? 0.16 : 0.22, mixBlendMode: 'overlay', pointerEvents: 'none' }} />
-      <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(118deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 26%, rgba(255,255,255,0) 44%, rgba(255,255,255,0) 66%, rgba(255,255,255,0.08) 100%)', mixBlendMode: lightText ? 'soft-light' : 'overlay', pointerEvents: 'none' }} />
-      <div aria-hidden style={{ position: 'absolute', inset: 0, borderRadius: 'inherit', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.4), inset 1px 0 0 rgba(255,255,255,0.14), inset 0 -1px 0 rgba(0,0,0,0.45), inset -1px 0 0 rgba(0,0,0,0.25)', pointerEvents: 'none', zIndex: 3 }} />
-      <svg aria-hidden viewBox="0 0 44 34" style={{ position: 'absolute', left: '8%', top: '30%', width: '13%', filter: 'drop-shadow(0 1px 1.5px rgba(0,0,0,0.45))' }}>
-        <defs>
-          <linearGradient id={`${patId}-chip`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#f7e7b4" /><stop offset=".35" stopColor="#d3ac55" /><stop offset=".62" stopColor="#f0d58e" /><stop offset="1" stopColor="#a47f33" />
-          </linearGradient>
-        </defs>
-        <rect x=".5" y=".5" width="43" height="33" rx="6" fill={`url(#${patId}-chip)`} stroke="rgba(70,45,5,0.55)" />
-        <g fill="none" stroke="rgba(70,45,5,0.55)" strokeWidth=".9">
-          <path d="M.5 12h12.5q4 0 4 5t-4 5H.5M43.5 12H31q-4 0-4 5t4 5h12.5M17 .5v8.5M27 .5v8.5M17 33.5V25M27 33.5V25M17 9h10v16H17z" />
-        </g>
-      </svg>
-      <div style={{ position: 'absolute', inset: 0, background: v.shimmer, pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', inset: 0, padding: 'clamp(14px, 6.4cqw, 26px)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span aria-hidden style={{ width: 'clamp(20px, 7cqw, 30px)', height: 'clamp(20px, 7cqw, 30px)', color: v.text, display: 'inline-grid' }} dangerouslySetInnerHTML={{ __html: markSvg.replace('<svg ', '<svg style="width:100%;height:100%" ') }} />
-            <span style={{ fontFamily: DISPLAY, fontSize: 'max(14px, 4.4cqw)', fontWeight: 500, letterSpacing: 0.5, textShadow: titleShadow }}>
-              Tax<span style={{ fontWeight: 300 }}>Tech</span>
-            </span>
-          </div>
-          <svg aria-hidden viewBox="0 0 24 24" style={{ width: 'clamp(16px, 5.4cqw, 24px)', height: 'clamp(16px, 5.4cqw, 24px)', fill: 'none', stroke: v.text, strokeWidth: 1.7, strokeLinecap: 'round', opacity: 0.8, filter: lightText ? 'drop-shadow(0 1px 2px rgba(0,0,0,0.4))' : undefined }}><path d="M8.5 7.5a6 6 0 0 1 0 9M12 5a9.5 9.5 0 0 1 0 14M15.5 2.5a13 13 0 0 1 0 19" /></svg>
-        </div>
-        <div style={{
-          fontFamily: '"SF Mono", monospace', fontSize: 'clamp(15px, 5.6cqw, 26px)', fontWeight: 600, letterSpacing: 1.5,
-          color: v.text, textShadow: lightText ? '0 -1px 0 rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.28), 0 2px 6px rgba(0,0,0,0.35)' : '0 1px 0 rgba(255,255,255,0.55), 0 -1px 0 rgba(0,0,0,0.22)',
-          display: 'flex', gap: 'clamp(8px, 3.6cqw, 18px)', alignItems: 'center', marginBottom: -8,
-          padding: 0,
-          background: 'transparent',
-        }}>
-          <span style={{ color: v.muted }}>••••</span>
-          <span style={{ color: v.muted }}>••••</span>
-          <span style={{ color: v.muted }}>••••</span>
-          <span>{number}</span>
-        </div>
-        <div style={{
-          display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between',
-          padding: 0,
-          background: 'transparent',
-        }}>
-          <div>
-            <div style={{ fontFamily: DISPLAY, fontSize: 'max(12px, 3.5cqw)', fontWeight: 500, letterSpacing: '0.14em', textShadow: titleShadow }}>{name}</div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: 'max(12px, 3.6cqw)', fontWeight: 600, fontFamily: '"SF Mono", monospace', textShadow: titleShadow }}>{expiry}</div>
-            </div>
-            <div style={{ position: 'relative', width: 34, height: 22 }}>
-              <div style={{ position: 'absolute', left: 0, top: 0, width: 22, height: 22, borderRadius: '50%', background: '#343434' }} />
-              <div style={{ position: 'absolute', right: 0, top: 0, width: 22, height: 22, borderRadius: '50%', background: '#a7a7a7', mixBlendMode: 'multiply' }} />
-            </div>
-          </div>
         </div>
       </div>
     </div>

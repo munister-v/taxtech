@@ -23,8 +23,8 @@ export const catName = (c: Cat) => tr(...CATS[c].name);
 const WORDS: [Cat, string[]][] = [
   ['food', ['pizza', 'pizzer', 'trattoria', 'osteria', 'ristorant', 'gelat', 'pasticc', 'forno', 'enoteca', 'bar ', 'caffe', 'bistro', 'їж', 'продукт', 'супермаркет', 'кафе', "кав'яр", 'ресторан', 'кофейн', 'food', 'supermarket', 'grocer', 'café', 'cafe', 'supermercato', 'alimentari', 'caffè', 'supermarkt', 'lebensmittel']],
   ['health', ['farmaci', 'аптек', 'лікар', 'клінік', 'health', 'pharmacy', 'farmacia', 'apotheke']],
-  ['entertainment', ['кіно', 'кино', 'netflix', 'gaming', 'cinema', 'kino']],
-  ['transport', ['таксі', 'такси', 'транспорт', 'азс', 'uber', 'bolt', 'metro', 'автобус', 'transport', 'trasport', 'verkehr', 'petrol', 'distributore', 'tankstelle']],
+  ['entertainment', ['кіно', 'кино', 'galleria', 'museo', 'музе', 'museum', 'teatro', 'театр', 'netflix', 'gaming', 'cinema', 'kino']],
+  ['transport', ['таксі', 'такси', 'taxi', 'транспорт', 'азс', 'uber', 'bolt', 'metro', 'автобус', 'transport', 'trasport', 'verkehr', 'petrol', 'distributore', 'tankstelle']],
   ['shopping', ['шопінг', 'магаз', 'amazon', 'rozetka', 'store', 'shop', 'negozio', 'saint agnes']],
   ['utilities', ['комунал', 'коммунал', 'електрик', 'utilit', 'utenze', 'nebenkosten', "зв'яз", 'связь', 'mobile plan', 'mobilfunk', 'telefonia']],
 ];

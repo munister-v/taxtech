@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { apiRequest, apiUrl, fmtDateLabel, getStoredLanguage, getToken, localeForLang, openPdfBlobInNewTab, useApp, usePreferences, type TxItem } from '../core';
+import { apiRequest, apiUrl, fmtDateLabel, getStoredLanguage, getToken, localeForLang, openPdfBlobInNewTab, useApp, useLayout, usePreferences, type TxItem } from '../core';
 import { tr, trLang } from '../appI18n';
 import { catName, catOf, monthStart, spendByCat, txDate, txTitle, type Cat } from './data';
-import { Bar, Drop, Field, Icon, Money, Row, Section, Seg, Sheet } from './ui';
+import { Drop, Field, Icon, Money, Row, Section, Seg, Sheet } from './ui';
 import { TxRow } from './Home';
+import Mosaic from './Mosaic';
 import { prefillTransfer } from './Transfer';
 
 interface DocRecord {
@@ -23,6 +24,7 @@ async function grab(url: string): Promise<Blob> {
 export default function Operations() {
   const { t, lang } = usePreferences();
   const { transactions, toast, sub, goTo } = useApp();
+  const phone = useLayout() !== 'desktop';
   const [q, setQ] = useState('');
   const [dir, setDir] = useState<'all' | 'in' | 'out'>('all');
   const [cat, setCat] = useState<Cat | null>(null);
@@ -121,15 +123,7 @@ export default function Operations() {
             <option value={7}>{tr('7 днів', '7 days')}</option><option value={30}>{tr('30 днів', '30 days')}</option><option value={365}>{tr('Рік', 'Year')}</option>
           </select>}>
           <div className="cb-panel">
-            <div className="cb-pad" style={{ borderBottom: '1px solid var(--line)' }}><div className="cb-sum"><Money v={total} /></div></div>
-            {spend.map(({ cat: c, sum }) => (
-              <button key={c} type="button" className="cb-row" aria-pressed={cat === c} onClick={() => pickCat(c)}>
-                <span className="cb-row-main">
-                  <span style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}><b>{catName(c)}</b><Money v={sum} /></span>
-                  <Bar pct={sum / (spend[0]?.sum || 1) * 100} />
-                </span>
-              </button>
-            ))}
+            {spend.length > 0 && <div className="cb-spent"><div className="cb-sum"><Money v={total} /></div><Mosaic spend={spend} max={phone ? 5 : 7} ratio={phone ? 1.12 : .86} on={cat} onPick={c => c && pickCat(c)} /></div>}
             {!spend.length && <div className="cb-empty">{t('no_transactions_yet')}</div>}
           </div>
         </Section>

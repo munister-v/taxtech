@@ -319,6 +319,14 @@ const ROWS: Record<string, Row> = {
   'Loan received': ['Prestito ricevuto', 'Kredit erhalten', 'Кредит получен'],
   'Account top-up': ['Ricarica del conto', 'Kontoaufladung', 'Пополнение счёта'],
   'Spending': ['Uscite', 'Ausgaben', 'Расходы'],
+  "The rest": ["Il resto", "Der Rest", "Остальное"],
+  "VIRTUAL": ["VIRTUALE", "VIRTUELL", "ВИРТУАЛЬНАЯ"],
+  "Frozen": ["Congelata", "Gesperrt", "Заморожена"],
+  "Rome": ["Roma", "Rom", "Рим"],
+  "Colours": ["Colori", "Farben", "Цвета"],
+  "Copy the number": ["Copia il numero", "Nummer kopieren", "Скопировать номер"],
+  "Copy the CVV": ["Copia il CVV", "CVV kopieren", "Скопировать CVV"],
+  "Swap the currencies": ["Inverti le valute", "Währungen tauschen", "Поменять местами"],
 };
 
 export const APP_I18N: Record<'it' | 'de' | 'ru', Record<string, string>> = { it: {}, de: {}, ru: {} };

@@ -30,9 +30,9 @@ const PATHS = {
   health: 'M12 20S4 15 4 9.5A4 4 0 0112 8a4 4 0 018 1.5C20 15 12 20 12 20z',
   shopping: 'M6 8h12l1 12H5zM9 8V6a3 3 0 016 0v2',
   utilities: 'M13 3L5 14h6l-1 7 8-11h-6z',
-  other: 'M12 4a8 8 0 100 16 8 8 0 000-16zM8 12h8',
+  other: 'M4 12V4h8l8 8-8 8zM8.500 8.500h.01',
   exchange: 'M4 9h14l-4-4M20 15H6l4 4',
-  deposit: 'M5 11h14v9H5zM8 11V8a4 4 0 018 0v3',
+  deposit: 'M4 7c0-1.700 3.600-3 8-3s8 1.300 8 3-3.600 3-8 3-8-1.300-8-3zM4 7v5c0 1.700 3.600 3 8 3s8-1.300 8-3V7M4 12v5c0 1.700 3.600 3 8 3s8-1.300 8-3v-5',
   goal: 'M6 21V4M6 5h12l-2.5 4L18 13H6',
   loan: 'M18 6L6 18M7.500 5a2.500 2.500 0 100 5 2.500 2.500 0 000-5zM16.500 14a2.500 2.500 0 100 5 2.500 2.500 0 000-5z',
   repeat: 'M4 12a8 8 0 0114-5l2 2M20 4v5h-5M20 12a8 8 0 01-14 5l-2-2M4 20v-5h5',
@@ -65,27 +65,28 @@ export function Icon({ n, size = 20 }: { n: IconName; size?: number }) {
 
 const group = (n: number) => Math.floor(Math.abs(n) + 1e-9).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
 /** 12 340,50 with the decimals dimmed. */
-export function Money({ v, sign, unit }: { v: number; sign?: 'in' | 'out'; unit?: string }) {
+export function Money({ v, sign, unit, whole }: { v: number; sign?: 'in' | 'out'; unit?: string; whole?: boolean }) {
   const cents = Math.round(Math.abs(v) * 100);
   return (
     <span className={`cb-num${sign === 'in' ? ' cb-plus' : ''}`}>
-      {!cents ? '' : sign === 'in' ? '+' : sign === 'out' || v < 0 ? '−' : ''}{group(cents / 100)},{String(cents % 100).padStart(2, '0')}{unit ? `\u00a0${unit}` : ''}
+      {!cents ? '' : sign === 'in' ? '+' : sign === 'out' || v < 0 ? '−' : ''}{group(cents / 100)}{whole ? '' : `,${String(cents % 100).padStart(2, '0')}`}{unit ? `\u00a0${unit}` : ''}
     </span>
   );
 }
 
-export function Section({ title, action, children }: { key?: React.Key; title?: string; action?: React.ReactNode; children: React.ReactNode }) {
+/** `open`: only the heading, the tiles below stand on the page by themselves. */
+export function Section({ title, action, open, children }: { key?: React.Key; title?: string; open?: boolean; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="cb-sec">
+    <section className={`cb-sec${open ? ' open' : ''}`}>
       {(title || action) && <header><h2>{title}</h2>{action}</header>}
       {children}
     </section>
   );
 }
 
-export function Row({ icon, lead, title, sub, end, onClick, href, external, go, bad, expanded }: {
+export function Row({ icon, lead, title, sub, end, onClick, href, external, go, bad, expanded, plus }: {
   icon?: IconName; lead?: React.ReactNode; title: React.ReactNode; sub?: React.ReactNode; end?: React.ReactNode;
-  onClick?: () => void; href?: string; external?: boolean; go?: boolean; bad?: boolean; expanded?: boolean;
+  onClick?: () => void; href?: string; external?: boolean; go?: boolean; bad?: boolean; expanded?: boolean; plus?: boolean;
 }) {
   const body = (
     <>
@@ -95,7 +96,7 @@ export function Row({ icon, lead, title, sub, end, onClick, href, external, go, 
       {go && <span className="cb-go"><Icon n="right" size={18} /></span>}
     </>
   );
-  const cls = `cb-row${icon || lead ? ' has-ico' : ''}${bad ? ' bad' : ''}`;
+  const cls = `cb-row${icon || lead ? ' has-ico' : ''}${bad ? ' bad' : ''}${plus ? ' in' : ''}`;
   if (href) return <a className={cls} href={href} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>{body}</a>;
   if (onClick) return <button type="button" className={cls} onClick={onClick} aria-expanded={expanded}>{body}</button>;
   return <div className={cls}>{body}</div>;

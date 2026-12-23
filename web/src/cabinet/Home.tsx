@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CARD_VARIANTS, DESIGN_TO_VARIANT, PremiumCard, apiCardToData, apiRequest, type CardInfo, fmtDateLabel, fmtTime, useApp, useBankData, useLayout, usePreferences, type TxItem } from '../core';
+import { apiRequest, fmtDateLabel, fmtTime, useApp, useBankData, useLayout, usePreferences, type TxItem } from '../core';
 import { tr } from '../appI18n';
 import { CATS, catName, catOf, longDay, monthStart, spendByCat, txDate, txTitle } from './data';
+import Mosaic from './Mosaic';
+import { BigSum, Deck, NightCity } from './Night';
 import Receive from './Receive';
 import { Icon, Money, Months, Row, Section } from './ui';
 
@@ -10,7 +12,7 @@ export function TxRow({ tx, onClick, day }: { key?: React.Key; tx: TxItem; onCli
   const time = fmtTime(tx.created_at, lang);
   return (
     <Row
-      icon={CATS[catOf(tx)].icon} title={txTitle(tx)} onClick={onClick}
+      icon={CATS[catOf(tx)].icon} title={txTitle(tx)} onClick={onClick} plus={tx.direction === 'in'}
       sub={[day ? fmtDateLabel(tx.created_at, lang) : time, tx.note || (catName(catOf(tx)) === txTitle(tx) ? '' : catName(catOf(tx)))].filter(Boolean).join(' · ')}
       end={<Money v={tx.amount} sign={tx.direction === 'in' ? 'in' : 'out'} />}
     />
@@ -50,7 +52,7 @@ export default function Home() {
   }, [balance]);
 
   const open = cards.filter(c => c.status !== 'closed').sort((a, b) => Number(!!b.is_primary) - Number(!!a.is_primary));
-  const recent = [...transactions].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, phone ? 5 : 7);
+  const recent = [...transactions].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, phone ? 5 : 8);
   const sum = (v: number, sign?: 'in' | 'out') => (hidden ? '••••' : <Money v={v} sign={sign} />);
   const saved = deposits.filter(d => d.status === 'active' || d.status === 'matured'), owed = loans.filter(c => c.status !== 'closed');
   const add = (xs: number[]) => xs.reduce((s, x) => s + Number(x || 0), 0);
@@ -60,32 +62,6 @@ export default function Home() {
     if (account?.account_number) navigator.clipboard?.writeText(account.account_number).then(() => toast(tr('Номер рахунку скопійовано', 'Account number copied'))).catch(() => {});
   };
 
-  const accountTile = (
-    <section className="cb-panel cb-acct">
-      <div className="cb-acct-top">
-        <div>
-          <small>{tr('Рахунок', 'Account')}</small>
-          {account?.account_number && <button type="button" className="cb-acc" onClick={copy} aria-label={`${t('dk_copy_account')} ${account.account_number}`}><span className="cb-num">{account.account_number}</span><Icon n="copy" size={16} /></button>}
-        </div>
-        <button type="button" className="cb-ico" style={{ margin: '-6px -8px 0 0' }} onClick={hide} aria-pressed={hidden} aria-label={hidden ? tr('Показати баланс', 'Show the balance') : tr('Сховати баланс', 'Hide the balance')}><Icon n={hidden ? 'eyeOff' : 'eye'} /></button>
-      </div>
-      <div className="cb-bal cb-num">{hidden ? '••••••' : <Money v={balance} />}<small>TAX</small></div>
-      <div className="cb-acts">
-        <button type="button" className="cb-btn main" onClick={() => openTransfer('by_account')}><Icon n="send" />{tr('Переказати', 'Transfer')}</button>
-        <button type="button" className="cb-btn" onClick={() => openTransfer('topup')}><Icon n="topup" />{t('quick_topup')}</button>
-        {!phone && <button type="button" className="cb-btn" onClick={() => setRecv(true)}><Icon n="qr" />{tr('Отримати', 'Get paid')}</button>}
-      </div>
-      {open.length > 0 && (
-        <div className="cb-acct-cards">
-          {open.slice(0, phone ? 1 : 3).map(c => (
-            <button key={c.id} type="button" onClick={() => goTo('cards')}>
-              <CardThumb design={c.design} /><span><b className="cb-num">•• {(c.masked_number || '').slice(-4)}</b><small>{c.status === 'blocked' ? t('card_frozen_status') : c.is_primary ? tr('Головна картка', 'Main card') : t('card_virtual')}</small></span>
-            </button>
-          ))}
-        </div>
-      )}
-    </section>
-  );
   const operations = recent.length ? (
     <Section title={tr('Останні операції', 'Recent operations')}>
       <div className="cb-panel">{recent.map(tx => <TxRow key={tx.id} tx={tx} day onClick={() => goTo('operations', String(tx.id))} />)}</div>
@@ -136,24 +112,10 @@ export default function Home() {
   const cats = spendByCat(transactions, monthStart());
   const net = transactions.filter(x => txDate(x) >= monthStart()).reduce((s, x) => s + (x.direction === 'in' ? x.amount : -x.amount), 0);
   const spentAll = cats.reduce((s, x) => s + x.sum, 0);
-  const top = cats.slice(0, 4), rest = spentAll - top.reduce((s, x) => s + x.sum, 0);
-  const tone = ['#2c3424', '#7f9a24', '#c9da4f', '#a9b48a', '#dfe3c8'];
   const spent = spentAll > 0 && (
-    <Section title={tr('Витрати цього місяця', 'Spent this month')}>
-      <div className="cb-panel cb-pad cb-spent">
-        <div className="cb-spent-top"><b className="cb-num">{sum(spentAll)}</b><small>TAX</small></div>
-        <div className="cb-spent-bar" aria-hidden="true">
-          {top.map((x, i) => <i key={x.cat} style={{ flexGrow: x.sum, background: tone[i] }} />)}
-          {rest > 0 && <i style={{ flexGrow: rest, background: tone[4] }} />}
-        </div>
-        <ul>
-          {top.map((x, i) => (
-            <li key={x.cat}><button type="button" onClick={() => goTo('operations')}>
-              <span className="cb-spent-dot" style={{ background: tone[i] }} /><Icon n={CATS[x.cat].icon} size={18} />
-              <span>{catName(x.cat)}</span><small>{Math.round(x.sum / spentAll * 100)}%</small><b className="cb-num">{sum(x.sum)}</b>
-            </button></li>
-          ))}
-        </ul>
+    <Section title={tr('Витрати цього місяця', 'Spent this month')} action={<b className="cb-num">{hidden ? '••••' : <Money v={spentAll} />}</b>}>
+      <div className="cb-panel cb-spent">
+        <Mosaic spend={cats} hidden={hidden} ratio={phone ? 1.12 : 1.02} onPick={() => goTo('operations')} />
       </div>
     </Section>
   );
@@ -164,77 +126,75 @@ export default function Home() {
       <button type="button" className="cb-foot" onClick={() => goTo('finance', 'budget')}>{tr('Бюджет', 'Budget')}</button>
     </Section>
   );
-  // Phone: the lime top runs on from the header, the main card sits across its edge, sections follow as soft tiles.
   const hour = new Date().getHours();
   const hello = t(hour < 5 ? 'greeting_night' : hour < 12 ? 'greeting_morning' : hour < 18 ? 'greeting_day' : 'greeting_evening');
   const first = (user?.full_name || '').trim().split(/\s+/)[0];
-  const main = open[0];
-  const quick: { icon: Parameters<typeof Icon>[0]['n']; label: string; run: () => void }[] = [
+  type Quick = { icon: Parameters<typeof Icon>[0]['n']; label: string; run: () => void };
+  const quick: Quick[] = [
+    { icon: 'topup', label: t('quick_topup'), run: () => openTransfer('topup') },
     { icon: 'qr', label: tr('Отримати', 'Get paid'), run: () => setRecv(true) },
     { icon: 'exchange', label: tr('Обміняти', 'Exchange'), run: () => goTo('finance', 'exchange') },
-    { icon: 'deposit', label: tr('Заощадження', 'Savings'), run: () => goTo('finance', 'savings') },
     { icon: 'pin', label: 'Roma Live', run: () => { location.href = '/roma'; } },
   ];
-  const phoneHome = (
-    <>
-      <section className="ph-hero">
-        <button type="button" className="ph-hi" onClick={() => goTo('profile')}><small>{hello}</small><b>{first || tr('Профіль', 'Profile')}<Icon n="right" size={18} /></b></button>
-        <div className="ph-acc">
-          {account?.account_number && <button type="button" onClick={copy} aria-label={`${t('dk_copy_account')} ${account.account_number}`}>{tr('Рахунок', 'Account')} <span className="cb-num">{account.account_number}</span><Icon n="copy" size={15} /></button>}
-          <button type="button" className="ph-eye" onClick={hide} aria-pressed={hidden} aria-label={hidden ? tr('Показати баланс', 'Show the balance') : tr('Сховати баланс', 'Hide the balance')}><Icon n={hidden ? 'eyeOff' : 'eye'} size={19} /></button>
+  const send = <button type="button" className="cb-btn main" onClick={() => openTransfer('by_account')}><Icon n="send" />{tr('Переказати', 'Transfer')}</button>;
+  const eye = <button type="button" className="nt-eye" onClick={hide} aria-pressed={hidden} aria-label={hidden ? tr('Показати баланс', 'Show the balance') : tr('Сховати баланс', 'Hide the balance')}><Icon n={hidden ? 'eyeOff' : 'eye'} /></button>;
+  const hero = (
+    <section className="nt">
+      <NightCity phone={phone} />
+      <div className="nt-in">
+        <div className="nt-say">
+          <h1 className="nt-hi">{hello}{first ? `, ${first}` : ''}</h1>
+          <div className="nt-bal"><span className="cb-num">{hidden ? '••••••' : <CountUp v={balance} />}</span><small>TAX</small>{eye}</div>
+          <div className="nt-facts">
+            {!hidden && net !== 0 && <button type="button" onClick={() => goTo('operations')}><span className="cb-num">{net > 0 ? '+' : '−'}<Money v={Math.abs(net)} /></span> {tr('за місяць', 'this month')}</button>}
+            {account?.account_number && <button type="button" onClick={copy} aria-label={`${t('dk_copy_account')} ${account.account_number}`}><span className="cb-num">{account.account_number}</span><Icon n="copy" size={15} /></button>}
+          </div>
+          {!phone && <div className="nt-acts">{send}{quick.map(q => <button key={q.label} type="button" className="nt-btn" onClick={q.run}><Icon n={q.icon} />{q.label}</button>)}</div>}
         </div>
-        <div className="ph-bal cb-num">{hidden ? '••••••' : <CountUp v={balance} />}<small>TAX</small></div>
-        {!hidden && net !== 0 && <button type="button" className={`ph-net${net < 0 ? ' down' : ''}`} onClick={() => goTo('operations')}>
-          <Icon n={net < 0 ? 'topup' : 'up'} size={14} /><span className="cb-num">{net > 0 ? '+' : '−'}<Money v={Math.abs(net)} /></span>{tr('за місяць', 'this month')}
-        </button>}
-        <div className="ph-acts">
-          <button type="button" className="ph-btn dark" onClick={() => openTransfer('by_account')}><Icon n="send" />{tr('Переказати', 'Transfer')}</button>
-          <button type="button" className="ph-btn" onClick={() => openTransfer('topup')}><Icon n="topup" />{t('quick_topup')}</button>
-        </div>
-      </section>
-      <div className="ph-cardbay">
-        {main
-          ? <BigCard card={main} name={user?.full_name} onClick={() => goTo('cards')} />
-          : <button type="button" className="ph-card ph-card-new" onClick={() => goTo('cards', 'new')}><Icon n="plus" size={26} /><b>{tr('Випустіть картку', 'Issue a card')}</b></button>}
+        <Deck cards={open} holder={(user?.full_name || 'TAXTECH').toUpperCase()} balance={balance} hidden={hidden} onOpen={() => goTo('cards')} onNew={() => goTo('cards', 'new')} />
       </div>
-      <nav className="ph-quick" aria-label={tr('Швидкі дії', 'Quick actions')}>
-        {quick.map(q => <button key={q.label} type="button" onClick={q.run}><span><Icon n={q.icon} size={22} /></span>{q.label}</button>)}
-      </nav>
-      <div className="cb-stack ph-flow">{operations}{spent}{chart}{upcoming}{products}{flow}</div>
-    </>
+    </section>
   );
   return (
-    <div className={`cb-page${phone ? ' ph-home' : ''}`}>
-      {phone
-        ? phoneHome
-        : <div className="cb-cols"><div className="cb-stack">{accountTile}{operations}</div><div className="cb-stack">{chart}{spent}{flow}{upcoming}{products}</div></div>}
+    <>
+      {hero}
+      <div className={`cb-page nt-page${phone ? ' ph-home' : ''}`}>
+        {phone
+          ? <><div className="nt-under">{send}<nav className="nt-quick" aria-label={tr('Швидкі дії', 'Quick actions')}>{quick.map(q => <button key={q.label} type="button" onClick={q.run}><i><Icon n={q.icon} size={22} /></i><span>{q.label}</span></button>)}</nav></div>
+            <div className="cb-stack ph-flow">{operations}{spent}{chart}{upcoming}{products}{flow}</div></>
+          : <div className="cb-cols"><div className="cb-stack">{operations}{chart}{flow}</div><div className="cb-stack">{spent}{upcoming}{products}</div></div>}
+      </div>
       {recv && <Receive onClose={() => setRecv(false)} />}
-    </div>
+    </>
   );
 }
 
+/** 30 days of the balance. Pointing at a day (or the arrow keys) shows its figure. */
 function Trend({ rows, hidden }: { rows: { day: string; balance: number }[]; hidden: boolean }) {
   const { lang } = usePreferences();
-  const W = 320, H = 96, P = 4;
-  const vals = rows.map(r => Number(r.balance) || 0);
+  const [at, setAt] = useState<number | null>(null);
+  const vals = rows.map(r => Number(r.balance) || 0), n = vals.length;
   const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
-  const pts = vals.map((v, i) => [P + (i * (W - 2 * P)) / (vals.length - 1), P + (H - 2 * P) * (1 - (v - lo) / span)] as const);
-  const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join('');
-  const first = vals[0], last = vals[vals.length - 1], diff = last - first;
-  const day = (d: string) => fmtDateLabel(d, lang);
+  const px = (i: number) => i / (n - 1) * 100, py = (v: number) => 6 + 88 * (1 - (v - lo) / span);
+  const line = vals.map((v, i) => `${i ? 'L' : 'M'}${px(i).toFixed(2)},${py(v).toFixed(2)}`).join('');
+  const cur = at ?? n - 1, diff = vals[n - 1] - vals[0];
+  const point = (e: React.PointerEvent<HTMLDivElement>) => { const r = e.currentTarget.getBoundingClientRect(); setAt(Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left) / r.width * (n - 1))))); };
   return (
     <figure className="cb-trend">
       <figcaption>
-        <span><small>{day(rows[0].day)}</small>{hidden ? '••••' : <Money v={first} />}</span>
-        <b className={diff >= 0 ? 'cb-plus' : ''}>{hidden ? '' : <Money v={diff} sign={diff >= 0 ? 'in' : 'out'} />}</b>
-        <span style={{ textAlign: 'right' }}><small>{day(rows[rows.length - 1].day)}</small>{hidden ? '••••' : <Money v={last} />}</span>
+        <span><small>{fmtDateLabel(rows[cur].day, lang)}</small><b className="cb-num">{hidden ? '••••' : <Money v={vals[cur]} />}</b></span>
+        {!hidden && <Money v={diff} sign={diff >= 0 ? 'in' : 'out'} />}
       </figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={tr('Баланс, 30 днів', 'Balance, 30 days')}>
-        <defs><linearGradient id="cb-trend-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c9da4f" stopOpacity=".55" /><stop offset="1" stopColor="#c9da4f" stopOpacity="0" /></linearGradient></defs>
-        <path d={`${line}L${W - P},${H}L${P},${H}Z`} fill="url(#cb-trend-fill)" />
-        <path d={line} fill="none" stroke="#4f6a1f" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-        <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r="3.5" fill="#2c3424" />
-      </svg>
+      <div className="cb-trend-plot" tabIndex={0} role="slider" aria-label={tr('Баланс, 30 днів', 'Balance, 30 days')} aria-valuemin={0} aria-valuemax={n - 1} aria-valuenow={cur} aria-valuetext={`${fmtDateLabel(rows[cur].day, lang)}${hidden ? '' : `: ${Math.round(vals[cur])}`}`}
+        onPointerMove={point} onPointerDown={point} onPointerLeave={() => setAt(null)} onBlur={() => setAt(null)}
+        onKeyDown={e => { const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (d) { e.preventDefault(); setAt(Math.max(0, Math.min(n - 1, cur + d))); } }}>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d={`${line}L100,100L0,100Z`} fill="#c9da4f" opacity=".32" />
+          <path d={line} fill="none" stroke="#4f6a1f" strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+        </svg>
+        <i style={{ left: `${px(cur)}%`, top: `${py(vals[cur])}%` }} />
+      </div>
+      <div className="cb-trend-ends"><small>{fmtDateLabel(rows[0].day, lang)}</small><small>{fmtDateLabel(rows[n - 1].day, lang)}</small></div>
     </figure>
   );
 }
@@ -257,20 +217,5 @@ function CountUp({ v }: { v: number }) {
     const done = window.setTimeout(() => { cancelAnimationFrame(raf.current); setX(v); counted = true; }, len + 150);
     return () => { cancelAnimationFrame(raf.current); window.clearTimeout(done); };
   }, [v]);
-  return <Money v={Math.round(x * 100) / 100} />;
+  return <BigSum v={Math.round(x * 100) / 100} />;
 }
-
-/** The main card, drawn exactly as on the Cards screen, lifted onto the lime top. */
-function BigCard({ card, name, onClick }: { card: CardInfo; name?: string; onClick: () => void }) {
-  return (
-    <button type="button" className="ph-card" onClick={onClick} aria-label={`${tr('Картка', 'Card')} •• ${(card.masked_number || '').slice(-4)}`} style={card.status === 'blocked' ? { opacity: .55 } : undefined}>
-      <PremiumCard {...apiCardToData(card, (name || 'TAXTECH').toUpperCase())} />
-    </button>
-  );
-}
-
-export function CardThumb({ design, number, small = true }: { design?: string; number?: string; small?: boolean }) {
-  const v = cardFace(design);
-  return <span className={`cb-mini${small ? ' s' : ''}`} style={{ background: v.image ? `url(${v.image}) center/cover` : v.bg }}>{!small && <i className="cb-mini-chip" />}{number && <em style={{ color: v.text, textShadow: v.image ? undefined : 'none' }}>{number}</em>}</span>;
-}
-export const cardFace = (design?: string) => CARD_VARIANTS[DESIGN_TO_VARIANT[String(design || 'gold').toLowerCase()] ?? 'gold'];

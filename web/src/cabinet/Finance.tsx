@@ -5,6 +5,7 @@ import { tr } from '../appI18n';
 import { CATS, catName, longDay, monthStart, spendByCat, type Cat } from './data';
 import { Bar, Field, Icon, Money, Months, Row, Section, Sheet, Switch, idem, toAmount, type IconName } from './ui';
 import { AmountSheet } from './Cards';
+import Coins from './Coins';
 
 const TABS: [string, string, string][] = [
   ['savings', 'Заощадження', 'Savings'], ['loans', 'Кредити', 'Loans'], ['budget', 'Бюджет', 'Budget'],
@@ -69,16 +70,12 @@ const Empty = ({ rows, label, icon, hint, go }: { rows: unknown[] | null; label:
     </>}
   </div>
 ));
-/** A deposit or a loan in a list: what it is, how far it has come, how much is there. */
-function Plan({ icon, title, sub, sum, pct, onClick }: { key?: React.Key; icon: IconName; title: string; sub: React.ReactNode; sum: number; pct: number; onClick: () => void }) {
+/** A deposit, a loan or a goal: how much is there, how far it has come, and the same as a stack of coins. */
+function Pot({ title, sub, sum, of, pct, dark, onClick }: { key?: React.Key; title: string; sub?: React.ReactNode; sum: number; of?: number; pct: number; dark?: boolean; onClick: () => void }) {
   return (
-    <button type="button" className="cb-row has-ico" onClick={onClick}>
-      <span className="cb-row-ico"><Icon n={icon} /></span>
-      <span className="cb-row-main">
-        <span className="cb-between"><b>{title}</b><Money v={sum} /></span>
-        <Bar pct={pct} />
-        <small style={{ marginTop: 6 }}>{sub}</small>
-      </span>
+    <button type="button" className={`cb-pot${dark ? ' dark' : ''}`} onClick={onClick}>
+      <span className="cb-pot-txt"><small>{title}</small><b><Money v={sum} /></b>{of !== undefined && <span className="cb-pot-of">{tr('з', 'of')} <Money v={of} /></span>}{sub && <span className="cb-pot-of">{sub}</span>}</span>
+      <Coins pct={pct} />
     </button>
   );
 }
@@ -116,23 +113,15 @@ function Savings() {
   const open1 = (b: Record<string, unknown>) => dep.act('/api/deposits', 'POST', b, tr('Депозит відкрито', 'Deposit opened'));
   return (
     <Split title={t('dep_open')} form={<DepositForm busy={dep.busy} onSave={open1} />}>
-      <Section title={t('dep_title')} action={phone && !!live?.length && <Add label={tr('Відкрити', 'Open')} onClick={() => setSheet('deposit')} />}>
+      <Section open title={t('dep_title')} action={phone && !!live?.length && <Add label={tr('Відкрити', 'Open')} onClick={() => setSheet('deposit')} />}>
         <Empty rows={live} label={t('dep_no_items')} icon="deposit" hint={tr('до 14% річних', 'up to 14% a year')} go={phone ? [tr('Відкрити депозит', 'Open a deposit'), () => setSheet('deposit')] : undefined} />
-        {!!live?.length && <div className="cb-panel">{live.map(d => (
-          <Plan key={d.id} icon="deposit" title={`${d.interest_rate}% · ${d.term_months} ${t('dep_monthly')}`} sub={d.status === 'matured' ? tr('Строк минув, можна забрати', 'Matured, ready to collect') : `${tr('до', 'until')} ${day(d.maturity_date)}`} sum={d.amount} pct={d.progress} onClick={() => setOpen(d)} />
+        {!!live?.length && <div className="cb-pots">{live.map(d => (
+          <Pot dark key={d.id} title={`${String(d.interest_rate).replace('.', ',')}% · ${d.term_months} ${t('dep_monthly')}`} sub={d.status === 'matured' ? tr('Строк минув, можна забрати', 'Matured, ready to collect') : `${tr('до', 'until')} ${day(d.maturity_date)}`} sum={d.amount} pct={100} onClick={() => setOpen(d)} />
         ))}</div>}
       </Section>
-      <Section title={tr('Цілі', 'Goals')} action={!!goals.rows?.length && <Add label={tr('Нова ціль', 'New goal')} onClick={() => setSheet('goal')} />}>
+      <Section open title={tr('Цілі', 'Goals')} action={!!goals.rows?.length && <Add label={tr('Нова ціль', 'New goal')} onClick={() => setSheet('goal')} />}>
         <Empty rows={goals.rows} label={tr('Цілей поки немає', 'No goals yet')} icon="goal" hint={tr('Відкладайте на подорож чи подарунок', 'Put money aside for a trip or a gift')} go={[tr('Нова ціль', 'New goal'), () => setSheet('goal')]} />
-        {!!goals.rows?.length && <div className="cb-panel">{goals.rows.map(g => (
-          <button key={g.id} type="button" className="cb-row has-ico" onClick={() => setGoal(g)}>
-            <span className="cb-row-ico"><Icon n="goal" /></span>
-            <span className="cb-row-main">
-              <span className="cb-between"><b>{g.title}</b><span><Money v={g.current_amount} /> <small style={{ display: 'inline' }}>/ <Money v={g.target_amount} /></small></span></span>
-              <Bar pct={g.current_amount / (g.target_amount || 1) * 100} />
-            </span>
-          </button>
-        ))}</div>}
+        {!!goals.rows?.length && <div className="cb-pots">{goals.rows.map(g => <Pot key={g.id} title={g.title} sum={g.current_amount} of={g.target_amount} pct={g.current_amount / (g.target_amount || 1) * 100} onClick={() => setGoal(g)} />)}</div>}
       </Section>
       {sheet === 'deposit' && <Sheet title={t('dep_open')} onClose={() => setSheet(null)}><DepositForm focus busy={dep.busy} onSave={async b => { const ok = await open1(b); if (ok) setSheet(null); return ok; }} /></Sheet>}
       {sheet === 'goal' && <NewGoal busy={goals.busy} onClose={() => setSheet(null)} onSave={async b => { if (await goals.act('/api/savings-goals', 'POST', b, tr('Ціль створено ✓', 'Goal created ✓'))) setSheet(null); }} />}
@@ -202,10 +191,10 @@ function Loans() {
   const take: Save = b => act('/api/credits', 'POST', b, tr('Кредит оформлено', 'Loan issued'));
   return (
     <Split title={tr('Взяти кредит', 'Get a loan')} form={<LoanForm busy={busy} onSave={take} />}>
-    <Section title={tr('Мої кредити', 'My loans')} action={phone && !!live?.length && <Add label={tr('Взяти кредит', 'Get a loan')} onClick={() => setMake(true)} />}>
+    <Section open title={tr('Мої кредити', 'My loans')} action={phone && !!live?.length && <Add label={tr('Взяти кредит', 'Get a loan')} onClick={() => setMake(true)} />}>
       <Empty rows={live} label={tr('Активних кредитів немає', 'No active loans')} icon="loan" hint={tr('від 18% річних', 'from 18% a year')} go={phone ? [tr('Взяти кредит', 'Get a loan'), () => setMake(true)] : undefined} />
-      {!!live?.length && <div className="cb-panel">{live.map(c => (
-        <Plan key={c.id} icon="loan" title={`${c.interest_rate}% · ${c.term_months} ${tr('міс.', 'mo.')}`} onClick={() => setOpenId(c.id)} pct={c.progress}
+      {!!live?.length && <div className="cb-pots">{live.map(c => (
+        <Pot dark key={c.id} title={`${String(c.interest_rate).replace('.', ',')}% · ${c.term_months} ${tr('міс.', 'mo.')}`} onClick={() => setOpenId(c.id)} of={c.principal} pct={c.balance_remaining / (c.principal || 1) * 100}
           sub={c.days_to_payment != null && c.days_to_payment < 0 ? <span style={{ color: 'var(--bad)' }}>{tr('Платіж прострочено', 'Payment overdue')}</span> : <><Money v={c.monthly_payment} /> · {day(c.next_payment_date)}</>}
           sum={c.balance_remaining} />
       ))}</div>}
@@ -263,6 +252,7 @@ function Budget() {
   const [edit, setEdit] = useState<Cat | null>(null);
   useEffect(() => { apiRequest<{ insights?: { text: string }[] }>('/api/analytics/insights').then(d => setTips((d.insights || []).map(i => i.text))).catch(() => {}); }, []);
   const spent = Object.fromEntries(spendByCat(transactions, monthStart()).map(x => [x.cat, x.sum])) as Partial<Record<Cat, number>>;
+  const most = Math.max(1, ...ROWS.map(c => spent[c] || 0));
   const limit = (c: Cat) => (c === 'transfer' ? server.rows?.find(l => l.tx_type === 'transfer')?.monthly_limit : local[c]) || 0;
   const save = async (c: Cat, n: number) => {
     if (c === 'transfer') {
@@ -286,7 +276,7 @@ function Budget() {
                 <span className="cb-row-ico"><Icon n={CATS[c].icon} /></span>
                 <span className="cb-row-main">
                   <span className="cb-between"><b>{catName(c)}</b><span><Money v={s} />{l > 0 && <small style={{ display: 'inline' }}> / <Money v={l} /></small>}</span></span>
-                  {l > 0 && <Bar pct={s / l * 100} over={s > l} />}
+                  {(l > 0 || s > 0) && <Bar pct={l > 0 ? s / l * 100 : s / most * 100} over={l > 0 && s > l} />}
                 </span>
                 {!l && <span className="cb-limit">{tr('Ліміт', 'Limit')}</span>}
               </button>
@@ -386,25 +376,25 @@ function Exchange() {
       toast(`+ ${r.to_amount.toFixed(2).replace('.', ',')} ${r.to}`); setV(''); await load(); refreshDashboard();
     } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
   };
+  const tax = quote?.from === 'TAX' && quote.to_amount > 0;   // a rate reads as TAX for one unit of the currency
   const copy = (w: Wallet) => navigator.clipboard?.writeText(w.iban).then(() => toast(tr('IBAN скопійовано', 'IBAN copied'))).catch(() => {});
-  const select = (value: string, on: (c: string) => void, label: string) => <select className="cb-in" style={{ width: 104, flex: 'none' }} value={value} onChange={e => on(e.target.value)} aria-label={label}>{codes.map(c => <option key={c}>{c}</option>)}</select>;
+  const select = (value: string, on: (c: string) => void, label: string) => <select className="cb-in auto" value={value} onChange={e => on(e.target.value)} aria-label={label}>{codes.map(c => <option key={c}>{c}</option>)}</select>;
   return (
     <div className="cb-cols">
       <div className="cb-stack">
-        <Section title={tr('Обмін', 'Exchange')}>
-          <form className="cb-panel cb-pad cb-form" onSubmit={swap}>
-            <div className="cb-f">
-              <label htmlFor="fx-sum">{tr('Віддаєте', 'You give')} · {tr('є', 'you have')} <Money v={have} /></label>
-              <div style={{ display: 'flex', gap: 10 }}><input id="fx-sum" className="cb-in cb-num" inputMode="decimal" value={v} placeholder="0" onChange={e => setV(e.target.value.replace(/[^\d.,\s]/g, ''))} />{select(from, pickFrom, tr('Віддаєте', 'You give'))}</div>
-            </div>
-            <div className="cb-f">
-              <span>{tr('Отримуєте', 'You get')}</span>
-              <div style={{ display: 'flex', gap: 10 }}><output className="cb-in cb-num" style={{ display: 'flex', alignItems: 'center' }}>{quote ? <Money v={quote.to_amount} /> : '0'}</output>{select(to, pickTo, tr('Отримуєте', 'You get'))}</div>
-            </div>
-            {err && <p className="cb-err" role="alert">{err}</p>}
-            <button className="cb-btn main full" disabled={busy || !quote || n > have}>{n > have ? tr('Недостатньо коштів', 'Not enough money') : tr('Обміняти', 'Exchange')}</button>
-          </form>
-        </Section>
+        <form className="cb-panel cb-fx" onSubmit={swap}>
+          <div className="cb-fx-side">
+            <div className="cb-between"><label htmlFor="fx-sum">{tr('Віддаєте', 'You give')}</label><button type="button" className="cb-link" onClick={() => setV(String(have).replace('.', ','))}>{tr('є', 'you have')} <Money v={have} /></button></div>
+            <div className="cb-fx-row"><input id="fx-sum" className="cb-num" inputMode="decimal" value={v} placeholder="0" onChange={e => setV(e.target.value.replace(/[^\d.,\s]/g, ''))} />{select(from, pickFrom, tr('Віддаєте', 'You give'))}</div>
+          </div>
+          <button type="button" className="cb-fx-swap" aria-label={tr('Поміняти місцями', 'Swap the currencies')} onClick={() => pickFrom(to)}><Icon n="transfer" /></button>
+          <div className="cb-fx-side">
+            <div className="cb-between"><span>{tr('Отримуєте', 'You get')}</span>{quote && quote.from_amount > 0 && <span className="cb-num">1 {tax ? quote.to : quote.from} = {(tax ? quote.from_amount / quote.to_amount : quote.to_amount / quote.from_amount).toFixed(2).replace('.', ',')} {tax ? quote.from : quote.to}</span>}</div>
+            <div className="cb-fx-row"><output htmlFor="fx-sum" className="cb-num">{quote ? <Money v={quote.to_amount} /> : '0'}</output>{select(to, pickTo, tr('Отримуєте', 'You get'))}</div>
+          </div>
+          {err && <p className="cb-err" role="alert">{err}</p>}
+          <button className="cb-btn main full" disabled={busy || !quote || n > have}>{n > have ? tr('Недостатньо коштів', 'Not enough money') : tr('Обміняти', 'Exchange')}</button>
+        </form>
         <Section title={tr('Рахунки', 'Accounts')}>
           <div className="cb-panel">{wallets.map(w => <Row key={w.currency} lead={<span className="cb-row-ico">{w.currency}</span>} title={<Money v={w.balance} />} sub={w.iban_pretty} end={<button type="button" className="cb-ico" onClick={() => copy(w)} aria-label={`${tr('Копіювати IBAN', 'Copy the IBAN')} ${w.currency}`}><Icon n="copy" size={18} /></button>} />)}</div>
         </Section>

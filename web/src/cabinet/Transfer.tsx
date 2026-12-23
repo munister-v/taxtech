@@ -113,14 +113,12 @@ function Pay({ mode, link }: { key?: React.Key; mode: Mode; link?: Draft | null 
     <Section title={tr('Підтвердження', 'Confirmation')}><Confirm ask={ask} amount={n} to={to} busy={busy} onDone={send} onBack={() => setAsk(null)} /></Section>
   ) : (
     <form className="cb-panel cb-pay" onSubmit={submit}>
+      <label className="cb-amount"><span>{tr('Сума', 'Amount')}</span><span><input className="cb-num" inputMode="decimal" autoFocus={topup} placeholder="0" value={v} size={Math.max(1, v.length)} onChange={e => setV(e.target.value.replace(/[^\d.,\s]/g, '').slice(0, 14))} /><small>TAX</small></span></label>
       {!topup && (
         <Field label={card ? t('transfer_card_number') : t('transfer_account_number')}>
-          <input className="cb-in" value={to} autoComplete="off" autoFocus inputMode={card ? 'numeric' : 'text'} onChange={e => setTo(card ? e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})(?=.)/g, '$1 ') : e.target.value)} />
+          <input className="cb-in" value={to} autoComplete="off" autoFocus placeholder={card ? undefined : 'KP-100001'} inputMode={card ? 'numeric' : 'text'} onChange={e => setTo(card ? e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(.{4})(?=.)/g, '$1 ') : e.target.value)} />
         </Field>
       )}
-      <Field label={tr('Сума, TAX', 'Amount, TAX')}>
-        <input className="cb-in cb-num" style={{ fontSize: 20, height: 52 }} inputMode="decimal" autoFocus={topup} placeholder="0" value={v} onChange={e => setV(e.target.value.replace(/[^\d.,\s]/g, ''))} />
-      </Field>
       {!topup && <Field label={t('transfer_comment')}><input className="cb-in" value={note} maxLength={140} onChange={e => setNote(e.target.value)} /></Field>}
       <div className="cb-pay-end">
         {topup && <div className="cb-chips">{[500, 1000, 5000, 10000].map(x => <button key={x} type="button" className="cb-btn sm" onClick={() => setV(String(x))}>{x.toLocaleString('uk-UA')}</button>)}</div>}
@@ -183,7 +181,7 @@ function Confirm({ ask, amount, to, busy, onDone, onBack }: { ask: Challenge; am
     catch (x) { setErr((x as Error).message); } finally { setChecking(false); }
   };
   return (
-    <form className="cb-pay" onSubmit={verify}>
+    <form className="cb-pay one" onSubmit={verify}>
       <div className="cb-f"><span>{tr('Отримувач', 'Recipient')}</span><span style={{ color: 'inherit' }}>{to}</span></div>
       <div className="cb-f"><span>{tr('Сума', 'Amount')}</span><div className="cb-sum"><Money v={amount} unit="TAX" /></div></div>
       <Field label={`${tr('Код', 'Code')}, ${tr('діє', 'valid for')} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`}>

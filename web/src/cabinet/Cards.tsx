@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { CARD_DESIGN_OPTIONS, CARD_VARIANTS, DESIGN_TITLE_EN, PremiumCard, apiCardToData, apiRequest, persistSelectedCardIndex, readSelectedCardIndex, useApp, useBankData, useLayout, usePreferences, type CardInfo } from '../core';
+import { CARD_DESIGN_OPTIONS, CARD_VARIANTS, DESIGN_TITLE_EN, apiRequest, persistSelectedCardIndex, readSelectedCardIndex, useApp, useBankData, useLayout, usePreferences, type CardInfo } from '../core';
 import { tr } from '../appI18n';
-import { CardThumb, cardFace } from './Home';
+import CardFace, { COLORS, backOf, lookOf, photoOf } from './CardFace';
+import { Deck, NightCity } from './Night';
 import { Field, Icon, Money, Row, Sheet, idem, toAmount } from './ui';
 
 type Modal = 'pin' | 'design' | 'new' | 'topup' | 'close' | null;
@@ -39,34 +40,37 @@ export default function Cards() {
 
   const holder = (user?.full_name || 'TAXTECH').toUpperCase();
   const frozen = card?.status === 'blocked';
-  const face = cardFace(card?.design);
+  const back = card ? backOf(card) : { bg: '#2c3424' };
   const last4 = (c: CardInfo) => (c.masked_number || '').slice(-4);
 
   return (
     <div className="cb-page">
       <div className="cb-head">
         <h1>{tr('Картки', 'Cards')}</h1>
-        <button type="button" className={`cb-btn sm${card ? '' : ' main'}`} onClick={() => setModal('new')}><Icon n="plus" size={18} />{tr('Нова картка', 'New card')}</button>
+        {card && <button type="button" className="cb-btn sm" onClick={() => setModal('new')}><Icon n="plus" size={18} />{tr('Нова картка', 'New card')}</button>}
       </div>
-      {!card ? <div className="cb-panel cb-empty">{tr('Карток ще немає', 'No cards yet')}</div> : (
+      {!card ? <div className="cb-bay none"><NightCity /><Deck cards={[]} holder="" balance={0} hidden={false} onOpen={() => setModal('new')} onNew={() => setModal('new')} /></div> : (
         <div className="cb-cards">
           <div style={{ minWidth: 0 }}>
-            <div className="cb-flip" style={frozen ? { opacity: 0.5 } : undefined}>
-              <div className={flipped ? 'on' : ''}>
-                <div style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}><PremiumCard {...apiCardToData(card, holder)} /></div>
-                <CardBack bg={face.bg} image={face.image} expiry={card.expiry_display || ''} name={holder} last4={last4(card)} revealed={secret} toast={toast} />
+            <div className="cb-bay">
+              <NightCity />
+              <div className="cb-flip">
+                <div className={flipped ? 'on' : ''}>
+                  <CardFace card={card} holder={holder} />
+                  <CardBack bg={back.bg} image={back.image} expiry={card.expiry_display || ''} name={holder} last4={last4(card)} revealed={secret} toast={toast} />
+                </div>
               </div>
+              {cards.length > 1 && (
+                <div className="cb-thumbs">
+                  {cards.map((c, i) => <button key={c.id} type="button" aria-pressed={i === idx} aria-label={`•• ${last4(c)}`} onClick={() => setAt(i)}><CardFace card={c} mini /></button>)}
+                </div>
+              )}
             </div>
             <dl className="cb-kv cb-cardkv">
               <div><dt>{tr('Номер картки', 'Card number')}</dt><dd className="cb-num">•••• {last4(card)}</dd></div>
               <div><dt>{tr('Діє до', 'Valid until')}</dt><dd className="cb-num">{card.expiry_display || '—'}</dd></div>
               {account?.account_number && <div><dt>{tr('Рахунок', 'Account')}</dt><dd className="cb-num">{account.account_number}</dd></div>}
             </dl>
-            {cards.length > 1 && (
-              <div className="cb-thumbs">
-                {cards.map((c, i) => <button key={c.id} type="button" aria-pressed={i === idx} aria-label={`•• ${last4(c)}`} onClick={() => setAt(i)}><CardThumb design={c.design} number={last4(c)} small={false} /></button>)}
-              </div>
-            )}
           </div>
           <div style={{ minWidth: 0 }}>
             <div className="cb-cardhead">
@@ -107,14 +111,21 @@ export default function Cards() {
         run('topup', { method: 'POST', headers: { 'Idempotency-Key': key }, body: JSON.stringify({ amount, idempotency_key: key }) }, tr('Картку поповнено', 'Card topped up'));
       }} />}
       {(modal === 'design' || modal === 'new') && (
-        <DesignSheet start={modal === 'design' ? card?.design : undefined} title={modal === 'new' ? tr('Нова картка', 'New card') : tr('Дизайн', 'Design')} action={modal === 'new' ? t('issue_card') : t('profile_save')} busy={busy} onClose={shut}
-          onSave={async design => {
+        <DesignSheet card={modal === 'design' ? card : undefined} title={modal === 'new' ? tr('Нова картка', 'New card') : tr('Дизайн', 'Design')} action={modal === 'new' ? t('issue_card') : t('profile_save')} busy={busy} onClose={shut}
+          onSave={async pick => {
             setBusy(true);
             try {
-              if (modal === 'design' && card) { await apiRequest(`/api/cards/${card.id}/design`, { method: 'PATCH', body: JSON.stringify({ design }) }); toast(t('card_design_updated')); }
-              else {
+              // a plain colour is saved as the card's own look, the way the iPhone app does it; a photograph of Rome is a design and clears that look
+              const dress = (id: number, style: object | null) => apiRequest(`/api/cards/${id}/style`, { method: 'PATCH', body: JSON.stringify({ style }) });
+              const plain = pick.color ? { material: 'solid', color: pick.color, pattern: 'mark', emblem: 'none', name: modal === 'design' ? card?.style?.name ?? '' : '' } : null;
+              if (modal === 'design' && card) {
+                if (!plain) await apiRequest(`/api/cards/${card.id}/design`, { method: 'PATCH', body: JSON.stringify({ design: pick.design }) });
+                if (plain || card.style) await dress(card.id, plain);
+                toast(t('card_design_updated'));
+              } else {
                 const key = idem('card-issue');
-                await apiRequest('/api/cards', { method: 'POST', headers: { 'Idempotency-Key': key }, body: JSON.stringify({ card_type: 'virtual', design, idempotency_key: key }) });
+                const made = await apiRequest<{ id: number }>('/api/cards', { method: 'POST', headers: { 'Idempotency-Key': key }, body: JSON.stringify({ card_type: 'virtual', design: pick.design ?? 'gold', idempotency_key: key }) });
+                if (plain) await dress(made.id, plain);
                 toast(t('new_card_issued')); setAt(0);
               }
               await refresh(); shut();
@@ -157,24 +168,36 @@ export function AmountSheet({ title, label, action, busy, onClose, onSave, extra
   );
 }
 
-function DesignSheet({ start, title, action, busy, onClose, onSave }: { start?: string; title: string; action: string; busy: boolean; onClose: () => void; onSave: (d: string) => void }) {
-  const [pick, setPick] = useState(start || 'roma_colosseum');
+type Pick = { design?: string; color?: string };
+/** The photographs of Rome first, then the plain colours: the same twelve as in the iPhone app. */
+function DesignSheet({ card, title, action, busy, onClose, onSave }: { card?: CardInfo; title: string; action: string; busy: boolean; onClose: () => void; onSave: (p: Pick) => void }) {
+  const now: Pick | undefined = card && (photoOf(card) ? { design: String(card.design) } : lookOf(card).material === 'solid' ? { color: lookOf(card).color } : {});
+  const [pick, setPick] = useState<Pick>(now ?? { design: 'roma_colosseum' });
+  const same = !!now && now.design === pick.design && now.color === pick.color;
   const name = (s: string) => tr(s, DESIGN_TITLE_EN[s] ?? s);
+  const base = { masked_number: card?.masked_number ?? '', status: 'active' };
   return (
     <Sheet title={title} onClose={onClose} wide>
-      <div className="cb-designs" role="group" aria-label={tr('Дизайн', 'Design')}>
-        {CARD_DESIGN_OPTIONS.map(o => {
+      <div className="cb-designs" role="group" aria-label={tr('Рим', 'Rome')}>
+        {CARD_DESIGN_OPTIONS.filter(o => CARD_VARIANTS[o.variant].image).map(o => {
           const credit = o.subtitle?.match(/[Фф]ото: (.+)$/)?.[1];
-          const v = CARD_VARIANTS[o.variant];
           return (
-            <button key={o.design} type="button" aria-pressed={pick === o.design} onClick={() => setPick(o.design)}>
-              <div className="cb-mini" style={{ background: v.image ? `url(${v.image}) center/cover` : v.bg }} />
+            <button key={o.design} type="button" aria-pressed={pick.design === o.design} onClick={() => setPick({ design: o.design })}>
+              <CardFace card={{ ...base, design: o.design, style: null }} mini digits={false} />
               <span>{name(o.title)}</span>{credit && <small>{credit}</small>}
             </button>
           );
         })}
       </div>
-      <div style={{ position: 'sticky', bottom: -24, margin: '0 -24px -24px', padding: '14px 24px', background: 'var(--panel)', borderTop: '1px solid var(--line)' }}><button type="button" className="cb-btn main full" disabled={busy || pick === start} onClick={() => onSave(pick)}>{action}</button></div>
+      <div className="cb-designs small" role="group" aria-label={tr('Кольори', 'Colours')}>
+        {Object.entries(COLORS).map(([k, c]) => (
+          <button key={k} type="button" aria-pressed={pick.color === k} onClick={() => setPick({ color: k })}>
+            <CardFace card={{ ...base, style: { material: 'solid', color: k, pattern: 'mark', emblem: 'none', name: '' } }} mini digits={false} />
+            <span>{tr(...c.title)}</span>
+          </button>
+        ))}
+      </div>
+      <div className="cb-sheet-end"><button type="button" className="cb-btn main full" disabled={busy || same || (!pick.design && !pick.color)} onClick={() => onSave(pick)}>{action}</button></div>
     </Sheet>
   );
 }
