@@ -313,7 +313,7 @@ struct OverviewView: View {
                     HStack(alignment: .bottom, spacing: 3) {
                         ForEach(Array(days.enumerated()), id: \.offset) { i, v in
                             Capsule()
-                                .fill(i == days.count - 1 ? Theme.accent : (v > 0 ? Theme.bar : Theme.ink.opacity(0.1)))
+                                .fill(i == days.count - 1 ? Theme.accent : (v > 0 ? Theme.column : Theme.ink.opacity(0.1)))
                                 .frame(height: max(4, barHeight * CGFloat(ringIn ? v / top : 0.05)))
                                 .frame(maxWidth: .infinity)
                         }

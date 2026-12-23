@@ -275,7 +275,7 @@ struct OperationsView: View {
                         BarMark(x: .value(L("Коли").s, b.day, unit: period.unit), y: .value(L("Сума").s, grown ? b.sum : 0))
                             .foregroundStyle(b.day == (hit?.day ?? byBucket.last?.day)
                                 ? AnyShapeStyle(Theme.accent)
-                                : AnyShapeStyle(Theme.bar))
+                                : AnyShapeStyle(Theme.column))
                             .opacity(hit == nil || hit?.day == b.day ? 1 : 0.35)
                             .cornerRadius(5)
                     }
@@ -313,7 +313,7 @@ struct OperationsView: View {
     }
 
     /// Палітра видів витрат: перший - фірмовий жовтий, далі спокійні, але розрізнені кольори.
-    static let palette: [Color] = [Theme.bar, Theme.accent, Theme.info, Theme.expense, Theme.violet,
+    static let palette: [Color] = [Theme.column, Theme.accent, Theme.info, Theme.expense, Theme.violet,
                                    Color(red: 0.49, green: 0.78, blue: 0.75), Color(red: 0.85, green: 0.66, blue: 0.77), Color(white: 0.58)]
 
     @ViewBuilder private func byType(_ s: API.Analytics) -> some View {

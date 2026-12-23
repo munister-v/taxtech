@@ -151,7 +151,7 @@ private struct OverviewPart: View {
                                 .opacity(hit == nil || hit?.month == m.month ? 1 : 0.35)
                                 .foregroundStyle(m.month == (hit?.month ?? byMonth.last?.month)
                                     ? AnyShapeStyle(Theme.accent)
-                                    : AnyShapeStyle(Theme.bar))
+                                    : AnyShapeStyle(Theme.column))
                                 .cornerRadius(5)
                         }
                         .chartXSelection(value: $picked)

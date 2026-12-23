@@ -153,7 +153,7 @@ struct RomaView: View {
                     city.paidHere[p.id, default: 0] += 1; city.settle()
                     await done()
                 }
-                .preferredColorScheme(.light)
+                .preferredColorScheme(Look.sheet)
             }
             .sheet(item: $site) { s in
                 RomaOpenShop(site: s) { shop in
@@ -162,19 +162,19 @@ struct RomaView: View {
                     claiming = false
                     await done()
                 }
-                .preferredColorScheme(.light)
+                .preferredColorScheme(Look.sheet)
             }
             .sheet(isPresented: $myShop) {
                 if let s = city.shop {
-                    RomaMyShop(shop: s) { city.shop = $0; await done() }.preferredColorScheme(.light)
+                    RomaMyShop(shop: s) { city.shop = $0; await done() }.preferredColorScheme(Look.sheet)
                 }
             }
             .sheet(isPresented: $passport) {
-                RomaPassport(places: city.places, paid: city.paidHere) { at in passport = false; fly(at, 1300) }.preferredColorScheme(.light)
+                RomaPassport(places: city.places, paid: city.paidHere) { at in passport = false; fly(at, 1300) }.preferredColorScheme(Look.sheet)
             }
             .sheet(isPresented: $search) {
                 RomaSearch(places: city.places) { p in search = false; fly(p.at, 520); open(p) } landmark: { l in search = false; fly(l, 900) }
-                    .preferredColorScheme(.light)
+                    .preferredColorScheme(Look.sheet)
             }
             .sensoryFeedback(.selection, trigger: city.cat)
             #if DEBUG
@@ -661,7 +661,7 @@ struct RomaHours: View {
         VStack(spacing: 6) {
             HStack(alignment: .bottom, spacing: 3) {
                 ForEach(hours.indices, id: \.self) { h in
-                    RoundedRectangle(cornerRadius: 2).fill(h == now ? Theme.accent : hours[h] > 0 ? Theme.bar : Theme.ink.opacity(0.1))
+                    RoundedRectangle(cornerRadius: 2).fill(h == now ? Theme.accent : hours[h] > 0 ? Theme.column : Theme.ink.opacity(0.1))
                         .frame(height: max(4, 64 * hours[h] / top)).frame(maxWidth: .infinity)
                 }
             }

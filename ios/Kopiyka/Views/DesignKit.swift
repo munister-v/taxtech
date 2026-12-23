@@ -283,17 +283,24 @@ struct IconRow: View {
     let title: String
     let symbol: String
     var detail: String?
+    /// Рядок вибору: галочка в обраного замість стрілки.
+    var mark: Bool?
 
     var body: some View {
         HStack(spacing: 14) {
             Text(title).font(Theme.ui(style: .body, .medium))
             Spacer()
             if let detail { Text(detail).foregroundStyle(.secondary).monospacedDigit() }
-            Image(systemName: "chevron.right").font(Theme.ui(style: .footnote, .bold)).foregroundStyle(.tertiary)
+            if let mark {
+                Image(systemName: "checkmark").font(Theme.ui(style: .subheadline, .bold)).foregroundStyle(Theme.accentText).opacity(mark ? 1 : 0)
+            } else {
+                Image(systemName: "chevron.right").font(Theme.ui(style: .footnote, .bold)).foregroundStyle(.tertiary)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 15)
         .contentShape(.rect)
+        .accessibilityAddTraits(mark == true ? .isSelected : [])
     }
 }
 

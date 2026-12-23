@@ -89,7 +89,7 @@ struct ProfileView: View {
                     RowGroup(title: L("Мова").s) {
                         ForEach(Lang.allCases) { l in
                             Button { Lang.set(l) } label: {
-                                IconRow(title: l.title, symbol: Lang.current == l ? "checkmark.circle.fill" : "circle")
+                                IconRow(title: l.title, symbol: "globe", mark: Lang.current == l)
                             }
                             .buttonStyle(.plain)
                         }

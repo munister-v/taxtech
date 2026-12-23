@@ -103,7 +103,7 @@ struct BalanceView: View {
         .background(alignment: .top) { Theme.sky.frame(height: 200).ignoresSafeArea() }
         .preferredColorScheme(.dark)
         .sensoryFeedback(.selection, trigger: day)
-        .sheet(item: $opened) { TransactionDetailView(tx: $0).preferredColorScheme(.light) }
+        .sheet(item: $opened) { TransactionDetailView(tx: $0).preferredColorScheme(Look.sheet) }
         .task {
             await track.load(model.api)
             #if DEBUG
@@ -207,7 +207,7 @@ struct BalanceView: View {
         .scrollIndicators(.hidden)
         .foregroundStyle(Theme.ink)
         .background(Theme.bg)
-        .environment(\.colorScheme, .light)
+        .environment(\.colorScheme, Look.sheet)
     }
 
     /// Зміна за день.

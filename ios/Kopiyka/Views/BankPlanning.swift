@@ -228,7 +228,7 @@ struct LimitsView: View {
                             }
                         }))
                         .labelsHidden()
-                        .tint(Theme.ink.opacity(0.6))
+                        .tint(Theme.accentText)
                     }
                     .swipeActions {
                         Button(L("Видалити").s, role: .destructive) {

@@ -155,6 +155,7 @@ struct StoryStage<Page: Hashable, Content: View, Title: View>: View {
             VStack { top(dark(p) ? .white : Theme.ink); Spacer() }.zIndex(100)
         }
         .statusBarHidden()
+        .daylight()
         .task(id: "\(at)-\(held)-\(key)-\(pages.count)") { await run() }
         .onChange(of: key) { fill = 0; at = 0 }
         .sensoryFeedback(.selection, trigger: at)

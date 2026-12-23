@@ -546,7 +546,7 @@ struct SecurityView: View {
                                 Text(hasPin ? L("Замість PIN на замку").s : L("Спершу встановіть PIN").s).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
                             }
                         }
-                        .tint(Theme.ink)
+                        .tint(Theme.accentText)
                         .disabled(!hasPin)
                         .padding(.horizontal, 16).padding(.vertical, 12)
                     }

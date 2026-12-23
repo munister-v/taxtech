@@ -13,40 +13,48 @@ enum Theme {
     static let gutter: CGFloat = 16
     static let hairline: CGFloat = 0.5
 
-    /// Тема одна - світла, як кабінет на сайті. Пари (світла, темна) лишилися з часів двох тем: береться світле значення.
-    private static func dynamic(light: UInt32, dark: UInt32) -> Color { Color(UIColor(hex: light)) }
+    /// Пара: світлий кабінет сайту і його ніч. Темну вмикає `Look`.
+    private static func dynamic(light: UInt32, dark: UInt32) -> Color { Pair.color(UIColor(hex: light), UIColor(hex: dark)) }
 
-    static let bg = dynamic(light: 0xF4F3EC, dark: 0x0B0E08)
-    static let surface = dynamic(light: 0xFFFEF9, dark: 0x161B11)
-    static let line = dynamic(light: 0xE3E1D3, dark: 0x2F3825)
+    static let bg = dynamic(light: 0xF4F3EC, dark: 0x10140D)
+    /// Тло темного вигляду; у світлому прозоре.
+    static let dusk = Pair.color(.clear, UIColor(hex: 0x10140D))
+    /// Контур темної плитки, видимий лише в темному вигляді.
+    static let duskLine = Pair.color(.clear, UIColor(hex: 0x3F4A33))
+    static let surface = dynamic(light: 0xFFFEF9, dark: 0x1A2015)
+    static let line = dynamic(light: 0xE3E1D3, dark: 0x2B3323)
     static let ink = dynamic(light: 0x23291F, dark: 0xF1F2EA)
     /// Текст на заливці кольору тексту.
     static let onInk = dynamic(light: 0xFFFFFF, dark: 0x141810)
     /// Лайм - єдиний акцент: головні кнопки, вибране, суми TAX.
     static let accent = Color(UIColor(hex: 0xC9DA4F))
     /// Лайм як колір тексту й значків на світлому: глибока зелень сайту (--plus), бо лайм на папері не читається.
-    static let accentText = Color(UIColor(hex: 0x4F7A2C))
+    static let accentText = dynamic(light: 0x4F7A2C, dark: 0xC9DA4F)
     /// Темна олива шапки й вибраного, як --dark на сайті.
     static let bar = Color(UIColor(hex: 0x2C3424))
+    /// Стовпчик графіка: на темній панелі олива шапки зникла б, тож тут світліший мох.
+    static let column = dynamic(light: 0x2C3424, dark: 0x6F7D55)
     /// Темрява сцени оплати.
     static let night = Color(UIColor(hex: 0x171C11))
     /// Небо над нічним Римом: у цей колір переходить верх картинки (web/scripts/rome-night.py).
     static let sky = Color(UIColor(hex: 0x121710))
     /// Друга лінія сайту (--line2): контури кнопок і полів.
-    static let line2 = Color(UIColor(hex: 0xC9C7B4))
+    static let line2 = dynamic(light: 0xC9C7B4, dark: 0x3F4A33)
     /// Другий папір сайту (--panel2): плитки значків, поля, вибраний рядок.
-    static let panel2 = Color(UIColor(hex: 0xF0EFE5))
+    static let panel2 = dynamic(light: 0xF0EFE5, dark: 0x242C1C)
     /// Другорядний текст сайту (--ink2).
-    static let ink2 = Color(UIColor(hex: 0x4A5243))
+    static let ink2 = dynamic(light: 0x4A5243, dark: 0xC6CBB9)
     /// Блідий лайм і мох: третя й четверта плитки у великих розкладках.
-    static let pale = Color(UIColor(hex: 0xE3EAB4))
+    static let pale = dynamic(light: 0xE3EAB4, dark: 0x3D4728)
     static let moss = Color(UIColor(hex: 0x56613F))
     /// Тінь на ребрі монети.
     static let edgeDark = Color(UIColor(hex: 0x7F8C2B))
     /// Збій у досліді: розбіжність, підробка, високий ризик.
-    static let alert = Color(UIColor(hex: 0xB5432F))
+    static let alert = dynamic(light: 0xB5432F, dark: 0xE8785F)
     /// Текст на лаймі - завжди темна олива.
     static let onAccent = Color(UIColor(hex: 0x1B2012))
+    /// Текст на блідому лаймі: темна олива вдень, світлий уночі.
+    static let onPale = dynamic(light: 0x1B2012, dark: 0xF1F2EA)
     /// Колір вибраного: лайм.
     static let tint = dynamic(light: 0x23291F, dark: 0xC9DA4F)
     /// Глибший лайм для рамок, капітелей і гільйошу (колись тут було золото; назви лишено, щоб не чіпати виклики).
@@ -60,16 +68,16 @@ enum Theme {
     static let auraBronze = Color(UIColor(hex: 0x8A5A3C))
     /// Смислові кольори: кожен означає одне й те саме на всіх екранах.
     /// Надходження й успіх: м'ята, тепла, не «світлофорна».
-    static let income = Color(UIColor(hex: 0x4F7A2C))
+    static let income = dynamic(light: 0x4F7A2C, dark: 0xB4CF5C)
     /// Витрата й попередження, що не є збоєм: приглушений корал.
-    static let expense = Color(UIColor(hex: 0xB5432F))
+    static let expense = dynamic(light: 0xB5432F, dark: 0xE8856C)
     /// Заморожено, лід.
     static let ice = Color(UIColor(hex: 0x8CC8E8))
     /// Перекази, нейтральна інформація.
     static let info = Color(UIColor(hex: 0x86A9E6))
     static let violet = Color(UIColor(hex: 0xB093E0))
     /// Другорядний текст: тепло-сірий замість системного холодного.
-    static let muted = Color(UIColor(hex: 0x6B7062))
+    static let muted = dynamic(light: 0x6B7062, dark: 0x9CA38F)
     /// Відтінки вкладок: тло й скло панелі беруть їх за вибраною вкладкою.
     static let teal = Color(UIColor(hex: 0x3F8F7B))
     static let tealDeep = Color(UIColor(hex: 0x1B3B45))
@@ -91,11 +99,11 @@ enum Theme {
     static let edge = LinearGradient(colors: [line, line], startPoint: .top, endPoint: .bottom)
     /// Плита: єдина поверхня всіх карток і панелей. Суцільна заливка замість розмиття тла - її не треба
     /// перераховувати на кожен кадр прокрутки.
-    static let plate = Color(UIColor(hex: 0xFFFEF9))
+    static let plate = dynamic(light: 0xFFFEF9, dark: 0x1A2015)
     /// Кромка плити: світліша зверху-ліворуч, майже зникає внизу.
-    static let rim = Color(UIColor(hex: 0xE3E1D3))
+    static let rim = dynamic(light: 0xE3E1D3, dark: 0x2B3323)
     /// Напівпрозора підкладка кнопок і плиток на місці колишнього матеріалу.
-    static let frost = Color(UIColor(hex: 0x23291F)).opacity(0.06)
+    static let frost = Pair.color(UIColor(hex: 0x23291F).withAlphaComponent(0.06), UIColor(hex: 0xF1F2EA).withAlphaComponent(0.09))
 
     /// Великі суми: звичайне накреслення Cousine - жирне моно на великому кеглі виглядає важким.
     static func balance(_ size: CGFloat = 46) -> Font {
@@ -155,7 +163,7 @@ struct LabForm<Content: View>: View {
             Group { content }.listRowBackground(Theme.surface)
         }
         .font(Theme.ui(style: .body))
-        .tint(Theme.ink)
+        .tint(Theme.tint)
         .keyboardDone()
     }
 }
@@ -324,17 +332,16 @@ struct InkButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Theme.ui(style: .body, .semibold))
-            .foregroundStyle(Theme.onAccent)
+            .foregroundStyle(enabled ? Theme.onAccent : Theme.onPale.opacity(0.5))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
             .background {
-                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.accent)
+                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.accent.opacity(enabled ? 1 : 0.35))
                     .brightness(configuration.isPressed ? -0.06 : 0)
             }
             .scaleEffect(configuration.isPressed ? 0.975 : 1)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
             .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, new in new }
-            .opacity(enabled ? 1 : 0.35)
     }
 }
 

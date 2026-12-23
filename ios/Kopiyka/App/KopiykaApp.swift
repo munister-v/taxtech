@@ -7,13 +7,13 @@ struct KopiykaApp: App {
     @State private var model = AppModel()
     @AppStorage(Lang.key) private var langRaw = Lang.current.rawValue
 
-    init() { Appearance.apply() }
+    init() { Look.sync(); Appearance.apply() }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(model)
-                .preferredColorScheme(.light)
+                .background { Look.Window().allowsHitTesting(false).accessibilityHidden(true) }
                 .environment(\.locale, Lang.current.locale)
                 .id(langRaw)
                 .task {

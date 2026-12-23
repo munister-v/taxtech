@@ -97,7 +97,7 @@ struct QRPayView: View {
             ZStack {
                 Circle().stroke(Theme.line, lineWidth: 3)
                 Circle().trim(from: 0, to: Double(left) / Double(max(q.expiresIn, 1)))
-                    .stroke(last ? Theme.alert : Theme.bar, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .stroke(last ? Theme.alert : Theme.column, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     .rotationEffect(.degrees(-90)).animation(.linear(duration: 1), value: left)
             }
             .frame(width: 20, height: 20)

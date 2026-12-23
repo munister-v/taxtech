@@ -36,7 +36,7 @@ struct HomeShelf: View {
             }
             .frame(width: 122, height: 152)
             .clipShape(.rect(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(fill == Theme.surface ? Theme.line2 : .clear, lineWidth: 0.9))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(fill == Theme.surface ? Theme.line2 : Theme.duskLine, lineWidth: 0.9))
             .contentShape(.rect)
         }
         .buttonStyle(PressScale())

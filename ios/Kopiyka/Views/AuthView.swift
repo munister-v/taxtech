@@ -6,6 +6,7 @@ import SwiftUI
 /// Форми не тут: вхід відкривається аркушем, реєстрація - кроками по одному питанню.
 struct AuthView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.colorScheme) private var scheme
     /// Є, коли вхід відкрито зсередини застосунку: тоді його можна закрити й повернутися до лабораторії.
     var onClose: (() -> Void)?
     @State private var status: String?
@@ -56,6 +57,7 @@ struct AuthView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background { Theme.accent.padding(.horizontal, -24).ignoresSafeArea(edges: .top) }
+            .daylight()
             .padding(.bottom, 26)
 
             VStack(alignment: .leading, spacing: 8) {
@@ -86,7 +88,7 @@ struct AuthView: View {
                 } onCompletion: { result in
                     Task { await finishApple(result) }
                 }
-                .signInWithAppleButtonStyle(.black)
+                .signInWithAppleButtonStyle(scheme == .dark ? .white : .black).id(scheme)
                 .frame(height: 54)
                 .clipShape(.rect(cornerRadius: 10, style: .continuous))
                 .disabled(working)

@@ -43,6 +43,7 @@ struct Feature: Identifiable {
             p(L("Аналітика").s, "chart.bar", "analytics spending stats statistiche statistik статистика витрати") { AnalyticsView() },
             p(L("Сповіщення").s, "bell", "notifications push notifiche benachrichtigungen уведомления") { NoticesView() },
             p(L("Безпека").s, "lock", "pin face id touch password device security lock hide sicurezza codice sicherheit gerät пін пароль замок пристрої пин устройства сховати скрыть") { SecurityView() },
+            p(Tx("Вигляд", "Appearance", "Оформление"), "circle.lefthalf.filled", "dark light theme mode icon тема темна світла значок тёмная светлая scuro chiaro aspetto dunkel hell") { LookView() },
             p(Tx("Приватність", "Privacy", "Приватность"), "hand.raised", "privacy data delete dati datenschutz дані") { DataControlsView() },
         ]
     }

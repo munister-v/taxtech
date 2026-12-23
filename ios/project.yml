@@ -41,7 +41,6 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: TaxTech
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.education
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        INFOPLIST_KEY_UIUserInterfaceStyle: Light
         INFOPLIST_KEY_NSFaceIDUsageDescription: Щоб підтвердити особу в навчальній перевірці. Біометрія лишається в iPhone.
         INFOPLIST_KEY_NSCameraUsageDescription: Щоб сфотографувати чек, відсканувати QR-код оплати або ціну. Зображення розпізнається на телефоні й нікуди не надсилається.
         INFOPLIST_KEY_NSFaceIDUsageDescription: Щоб відмикати банк обличчям замість PIN-коду.

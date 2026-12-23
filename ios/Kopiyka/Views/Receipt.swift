@@ -104,6 +104,7 @@ extension View {
         .compositingGroup()
         .shadow(color: Theme.night.opacity(0.22), radius: 0.6)
         .shadow(color: Theme.night.opacity(0.14), radius: 14, y: 8)
+        .daylight()
     }
 }
 
@@ -149,7 +150,7 @@ struct SlipBadge: View {
         ZStack {
             if let initials { Text(initials).font(Theme.ui(size * 0.37, .bold)) } else { Image(systemName: symbol).font(Theme.ui(size * 0.39, .semibold)) }
         }
-        .foregroundStyle(Theme.onAccent)
+        .foregroundStyle(tint == Theme.accent ? Theme.onAccent : Theme.onPale)
         .frame(width: size, height: size).background(tint, in: .circle)
         .accessibilityHidden(true)
     }

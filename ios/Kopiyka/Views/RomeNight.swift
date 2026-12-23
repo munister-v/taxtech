@@ -82,6 +82,10 @@ extension View {
                 .overlay(alignment: .bottom) {
                     RomeNight().visualEffect { c, g in c.offset(y: g.size.width * 0.54 - horizon) }
                 }
+                // темний вигляд: дахи тануть у тлі, а не обриваються лінією
+                .overlay(alignment: .bottom) {
+                    LinearGradient(colors: [Theme.dusk.opacity(0), Theme.dusk], startPoint: .top, endPoint: .bottom).frame(height: 130)
+                }
                 .clipped()
                 .padding(.top, -900).padding(.horizontal, -Theme.gutter)
         }

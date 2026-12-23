@@ -178,7 +178,7 @@ struct WardrobeView: View {
         .task(id: wear) { shoot() }
     }
 
-    static let ground = Color(red: 0.875, green: 0.902, blue: 0.706)
+    static let ground = Pair.color(UIColor(red: 0.875, green: 0.902, blue: 0.706, alpha: 1), UIColor(red: 0.173, green: 0.204, blue: 0.141, alpha: 1))
 
     // MARK: Лупо
 

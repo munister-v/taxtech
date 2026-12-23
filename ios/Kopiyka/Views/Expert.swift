@@ -64,6 +64,7 @@ struct SettingsSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     Text(L("Налаштування").s).font(.display(38, .medium)).tracking(-1).padding(.top, 8)
+                    LookPicker()
                     Button { withAnimation(.smooth) { model.expert.toggle() } } label: {
                         HStack(spacing: 14) {
                             Image(systemName: "flask").font(Theme.mono(style: .title3)).foregroundStyle(Theme.accentText).frame(width: 28)
@@ -79,7 +80,7 @@ struct SettingsSheet: View {
                     }
                     .buttonStyle(.plain)
                     .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
-                    .goldEdge(22)
+                    .goldEdge(12)
                     .sensoryFeedback(.selection, trigger: model.expert)
 
                     VStack(alignment: .leading, spacing: 10) {
@@ -100,7 +101,7 @@ struct SettingsSheet: View {
                             }
                         }
                         .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
-                        .goldEdge(22)
+                        .goldEdge(12)
                     }
                     Text(Brand.name + " " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
                          + " (" + (Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "") + ")")

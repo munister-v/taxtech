@@ -12460,5 +12460,23 @@
  "it": "su %@ rioni",
  "de": "von %@ Bezirken",
  "ru": "из %@ районов"
+},
+"Світлий": {
+ "en": "Light",
+ "it": "Chiaro",
+ "de": "Hell",
+ "ru": "Светлый"
+},
+"Темний": {
+ "en": "Dark",
+ "it": "Scuro",
+ "de": "Dunkel",
+ "ru": "Тёмный"
+},
+"Як у телефона": {
+ "en": "Match phone",
+ "it": "Come il telefono",
+ "de": "Wie das iPhone",
+ "ru": "Как в телефоне"
 }
 }

@@ -4,6 +4,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var phase
+    @Environment(\.colorScheme) private var scheme
     @State private var showConsent = false
     @State private var selection = AppTab.overview
     private var pinRequired: Bool {
@@ -134,7 +135,7 @@ struct RootView: View {
         }
         .onGeometryChange(for: Bool.self) { $0.safeAreaInsets.bottom < 1 } action: { grounded = $0 }
         .tint(Theme.accentText)
-        .onChange(of: nightTop, initial: true) { _, on in StatusBar.light = on }
+        .onChange(of: nightTop || (scheme == .dark && Look.current != .light && model.signedIn), initial: true) { _, on in StatusBar.light = on }
         .animation(.smooth(duration: 0.45), value: model.signedIn)
         .animation(.smooth(duration: 0.35), value: model.bankUnlocked)
         .overlay { if splash { LaunchSplash { splash = false } } }
