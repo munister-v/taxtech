@@ -4,7 +4,7 @@
 .ld-gift.on-cake { --bg: #222a1b; --ink: #f4f5ee; --ink2: #ccd0c4; color-scheme: dark; }
 .ld .ld-gift .ld-btn.main { color: #14180e; }
 .ld-gift :focus-visible { outline-color: var(--ink); outline-offset: 3px; }
-.ld-gift-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: clamp(24px, 5vw, 90px); max-width: 1440px; min-height: max(600px, min(94svh, 900px)); margin: 0 auto; padding: 48px var(--gut) 0; }
+.ld-gift-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: clamp(24px, 5vw, 90px); min-height: max(600px, min(94svh, 900px)); margin: 0 auto; padding: 48px var(--gut) 0; }
 .ld .ld-gift h2 { color: inherit; }
 .ld-papers { display: flex; gap: 12px; margin: clamp(28px, 5svh, 48px) 0 0 -5px; }
 .ld-papers button { padding: 5px; border: 3px solid transparent; border-radius: 20px; background: none; transition: border-color .2s, transform .25s cubic-bezier(.3,1.6,.5,1); }
