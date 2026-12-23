@@ -45,6 +45,8 @@ final class AppModel {
     var payRequest: PayRequest?
     /// Головну не прокручено: під годинником нічне небо.
     var nightTop = false
+    /// Екран поверх усього сам каже, чи світлий під ним годинник.
+    var coverNight: Bool?
     /// Платіж, який просять підтвердити з пуша; RootView показує аркуш.
     var pushApproval: PushApproval?
     /// Екран, на який веде пуш чи рядок зі списку сповіщень; RootView відкриває його, коли банк відімкнено.

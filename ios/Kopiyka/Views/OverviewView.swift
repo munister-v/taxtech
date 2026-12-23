@@ -33,7 +33,7 @@ struct OverviewView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     hero
-                    HomeShelf(days: dailySpend).padding(.top, 22).rise(4)
+                    HomeShelf(days: dailySpend, gift: bank.history.first(where: Gift.waits)).padding(.top, 22).rise(4)
                     VStack(spacing: 12) {
                         activity.rise(4)
                         spending.rise(6)
@@ -545,13 +545,13 @@ struct TxGlyph: View {
         case "payment": "bag.fill"
         case "topup": "plus"
         case "savings": "target"
-        case "transfer": tx.isIncome ? "arrow.down.left" : "arrow.up.right"
+        case "transfer": Gift(tx) != nil ? "gift.fill" : tx.isIncome ? "arrow.down.left" : "arrow.up.right"
         default: tx.isIncome ? "arrow.down" : "arrow.up"
         }
     }
 
     /// Чи описує операцію ім'я людини або закладу.
-    static func named(_ tx: API.Transaction) -> Bool { ["payment", "transfer", "refund", "donation", "marketplace"].contains(tx.txType) }
+    static func named(_ tx: API.Transaction) -> Bool { ["payment", "transfer", "refund", "donation", "marketplace"].contains(tx.txType) && Gift(tx) == nil }
 
     var body: some View {
         SlipBadge(initials: Self.named(tx) ? Slip.initials(TransactionRow(tx: tx).title) : nil, symbol: Self.symbol(tx), size: size,

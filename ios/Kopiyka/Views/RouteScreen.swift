@@ -24,6 +24,7 @@ struct RouteScreen: View {
         case .spend: SpendView()
         case .rain: CoinRainView()
         case .year: YearStory()
+        case .gift: BalanceGate { GiftView(balance: $0, done: refresh) }
         case .scan: EmptyView()
         }
     }

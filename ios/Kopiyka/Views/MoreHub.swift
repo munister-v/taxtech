@@ -32,6 +32,7 @@ struct MoreHub: View {
                         action(Tx("Баланс", "Balance", "Баланс"), "chart.xyaxis.line") { model.route = .balance },
                         action(Tx("Витрати", "Spending", "Траты"), "square.grid.2x2") { model.route = .spend },
                         action(Tx("Люди", "People", "Люди"), "bubble.left.and.bubble.right") { model.route = .people },
+                        action(Tx("Подарунок", "Gift", "Подарок"), "gift") { model.route = .gift },
                         action(Tx("Гардероб", "Wardrobe", "Гардероб"), "tshirt") { model.route = .wardrobe },
                         action(Tx("Дощ із монет", "Coin rain", "Дождь из монет"), "gamecontroller") { model.route = .rain },
                     ])
@@ -169,10 +170,10 @@ struct MoreHub: View {
         Button(action: action) {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(Theme.ui(compact ? 17 : 20, .semibold))
-                    Text(sub).font(Theme.ui(style: .footnote, .regular)).opacity(0.72)
+                    Text(title).font(Theme.ui(compact ? 17 : 20, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(sub).font(Theme.ui(style: .footnote, .regular)).opacity(0.72).lineLimit(1).minimumScaleFactor(0.7)
                 }
-                Spacer(minLength: 8)
+                Spacer(minLength: 4)
                 Image(systemName: symbol)
                     .font(Theme.ui(compact ? 20 : 24, .regular))
                     .foregroundStyle(dark ? Theme.onAccent : Theme.accent)

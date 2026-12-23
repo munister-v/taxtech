@@ -12478,5 +12478,71 @@
  "it": "Come il telefono",
  "de": "Wie das iPhone",
  "ru": "Как в телефоне"
+},
+"Свято": {
+ "en": "Holidays",
+ "it": "Festa",
+ "de": "Fest",
+ "ru": "Праздник"
+},
+"День народження": {
+ "en": "Birthday",
+ "it": "Compleanno",
+ "de": "Geburtstag",
+ "ru": "День рождения"
+},
+"З любов'ю": {
+ "en": "With love",
+ "it": "Con affetto",
+ "de": "In Liebe",
+ "ru": "С любовью"
+},
+"Дякую!": {
+ "en": "Thank you!",
+ "it": "Grazie!",
+ "de": "Danke!",
+ "ru": "Спасибо!"
+},
+"Зі святами!": {
+ "en": "Happy holidays!",
+ "it": "Buone feste!",
+ "de": "Frohe Festtage!",
+ "ru": "С праздниками!"
+},
+"З днем народження!": {
+ "en": "Happy birthday!",
+ "it": "Buon compleanno!",
+ "de": "Alles Gute zum Geburtstag!",
+ "ru": "С днём рождения!"
+},
+"Слова": {
+ "en": "Words",
+ "it": "Parole",
+ "de": "Worte",
+ "ru": "Слова"
+},
+"Подарувати": {
+ "en": "Give",
+ "it": "Regala",
+ "de": "Schenken",
+ "ru": "Подарить"
+},
+"Подарувати %@": {
+ "en": "Give %@",
+ "it": "Regala %@",
+ "de": "%@ schenken",
+ "ru": "Подарить %@"
+},
+"Подарувати %@?": {
+ "en": "Give %@?",
+ "it": "Regalare %@?",
+ "de": "%@ schenken?",
+ "ru": "Подарить %@?"
+},
+"Вам подарунок": {
+ "en": "A gift for you",
+ "it": "Un regalo per te",
+ "de": "Ein Geschenk für Sie",
+ "ru": "Вам подарок"
 }
 }

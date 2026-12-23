@@ -26,6 +26,7 @@ struct Feature: Identifiable {
             r(Tx("Баланс", "Balance", "Баланс"), "chart.xyaxis.line", "history forecast chart saldo andamento previsione verlauf prognose прогноз графік график история", .balance),
             r(Tx("Витрати", "Spending", "Траты"), "square.grid.2x2", "budget limit category categories expenses spese categorie ausgaben kategorien категорії ліміт расходы", .spend),
             r(Tx("Люди", "People", "Люди"), "bubble.left.and.bubble.right", "chat contacts friends persone amici personen freunde друзі контакти переписка листування", .people),
+            r(Tx("Подарунок", "Gift", "Подарок"), "gift", "present birthday regalo geschenk compleanno geburtstag свято день народження подарить праздник", .gift),
             r(Tx("Конвертер", "Converter", "Конвертер"), "arrow.left.arrow.right", "rate currency camera price menu euro dollar convertitore cambio prezzo umrechner kurs preis курс валюта ціна меню цена", .converter),
             r(Tx("Дощ із монет", "Coin rain", "Дождь из монет"), "gamecontroller", "game play gioco spiel гра игра lupo лупо", .rain),
             r(Tx("Гардероб", "Wardrobe", "Гардероб"), "tshirt", "lupo wolf лупо вовк волк outfit clothes hat glasses guardaroba lupo kleiderschrank garderobe одяг одежда шарф очки окуляри", .wardrobe),

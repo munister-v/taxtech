@@ -25,7 +25,7 @@ extension Slip {
     private static func kind(_ tx: API.Transaction) -> String {
         switch tx.txType {
         case "payment": L("Покупка").s
-        case "transfer": L("Переказ").s
+        case "transfer": Gift(tx) == nil ? L("Переказ").s : Tx("Подарунок", "Gift", "Подарок")
         case "topup": L("Поповнення рахунку").s
         case "donation": L("Донат").s
         case "refund": Tx("Повернення коштів", "Refund", "Возврат")

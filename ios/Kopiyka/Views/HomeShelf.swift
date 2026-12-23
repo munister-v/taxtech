@@ -5,13 +5,18 @@ struct HomeShelf: View {
     @Environment(AppModel.self) private var model
     /// Витрати по днях місяця - малюнок картки «Мій місяць».
     let days: [Double]
+    /// Нерозгорнутий подарунок: стоїть перед усіма.
+    var gift: API.Transaction?
+    @State private var unwrapping: API.Transaction?
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 10) {
+                if let gift { waiting(gift) }
                 tile(.roma, Tx("Рим", "Rome", "Рим"), Theme.sky, .white) { RomaArt() }
                 tile(.month, Tx("Мій місяць", "My month", "Мой месяц"), Theme.accent, Theme.onAccent) { MonthArt(days: days) }
                 if YearDigest.season { tile(.year, Tx("Мій рік", "My year", "Мой год"), Theme.bar, .white) { YearArt() } }
+                tile(.gift, Tx("Подарунок", "Gift", "Подарок"), GiftPaper.lime.ground, Theme.onAccent) { ParcelArt() }
                 tile(.spend, Tx("Витрати", "Spending", "Траты"), Theme.surface, Theme.ink) { BlocksArt() }
                 tile(.people, Tx("Люди", "People", "Люди"), Theme.bar, .white) { TalkArt() }
                 tile(.converter, Tx("Конвертер", "Converter", "Конвертер"), Theme.surface, Theme.ink) { LensArt() }
@@ -24,6 +29,26 @@ struct HomeShelf: View {
             .padding(.horizontal, Theme.gutter)
         }
         .scrollClipDisabled()
+        .fullScreenCover(item: $unwrapping) { GiftOpenView(tx: $0) }
+        #if DEBUG
+        .onChange(of: gift?.id, initial: true) { _, _ in if ProcessInfo.processInfo.environment["KOPIYKA_GIFT"] != nil, let gift { unwrapping = gift } }
+        #endif
+    }
+
+    private func waiting(_ tx: API.Transaction) -> some View {
+        let paper = Gift(tx)?.paper ?? .lime
+        return Button { unwrapping = tx } label: {
+            ZStack(alignment: .topLeading) {
+                paper.ground
+                GiftBox(paper: paper, alive: true).frame(width: 112, height: 112).padding(.bottom, 6).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                Text(Tx("Вам подарунок", "A gift for you", "Вам подарок")).font(Theme.ui(16, .bold)).tracking(-0.2).foregroundStyle(paper.night ? .white : Theme.onAccent)
+                    .padding(.horizontal, 13).padding(.top, 12)
+            }
+            .frame(width: 142, height: 152)
+            .clipShape(.rect(cornerRadius: 12, style: .continuous)).contentShape(.rect)
+        }
+        .buttonStyle(PressScale())
+        .accessibilityLabel(Tx("Вам подарунок", "A gift for you", "Вам подарок"))
     }
 
     private func tile<A: View>(_ r: AppRoute, _ title: String, _ fill: Color, _ ink: Color, @ViewBuilder _ art: () -> A) -> some View {
@@ -41,6 +66,13 @@ struct HomeShelf: View {
         }
         .buttonStyle(PressScale())
         .accessibilityLabel(title)
+    }
+}
+
+private struct ParcelArt: View {
+    var body: some View {
+        GiftBox(paper: Calendar.current.component(.month, from: .now) == 12 ? .pine : .lime).frame(width: 108, height: 108)
+            .padding(.bottom, 6).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
 }
 

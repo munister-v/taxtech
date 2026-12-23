@@ -38,7 +38,7 @@ struct Person: Identifiable, Hashable {
 extension Person {
     /// Слова людини. Службовий підпис сервера без призначення - не слова.
     @MainActor static func words(_ tx: API.Transaction, _ p: Person) -> String? {
-        let d = (tx.description ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let d = tx.said
         // сервер підставляє свій підпис мовою запиту
         guard !d.isEmpty, !["Швидкий переказ", "Переказ по картці", "Переказ"].contains(where: { d == $0 || d == Translator.server($0) }), d != p.name, d != p.account else { return nil }
         return Translator.server(d)
@@ -127,6 +127,39 @@ struct PersonBadge: View {
     }
 }
 
+/// Люди, з якими вже ходили гроші: одне торкання замість номера рахунку.
+struct PeopleStrip: View {
+    let people: [Person]
+    @Binding var account: String
+    /// Поле зайняте іншим (номером картки): нікого не вибрано.
+    var off = false
+    var pick: () -> Void = {}
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: 6) {
+                ForEach(people.prefix(12)) { p in
+                    let on = !off && account == p.account
+                    Button { withAnimation(.snappy(duration: 0.2)) { pick(); account = on ? "" : p.account } } label: {
+                        VStack(spacing: 7) {
+                            PersonBadge(person: p, size: 56)
+                                .padding(4).overlay(Circle().strokeBorder(on ? Theme.ink : .clear, lineWidth: 2.5))
+                            Text(p.known ? String(p.name.split(separator: " ").first ?? "") : "•• \(p.account.suffix(4))")
+                                .font(Theme.ui(style: .footnote, on ? .bold : .medium)).foregroundStyle(on ? Theme.ink : Theme.muted).lineLimit(1)
+                        }
+                        .frame(width: 74).contentShape(.rect)
+                    }
+                    .buttonStyle(PressScale())
+                    .accessibilityLabel(p.name).accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, Theme.gutter - 9)
+        }
+        .padding(.horizontal, -Theme.gutter)
+        .sensoryFeedback(.selection, trigger: account)
+    }
+}
+
 struct PersonView: View {
     @Environment(AppModel.self) private var model
     let person: Person
@@ -137,6 +170,8 @@ struct PersonView: View {
     @State private var balance: Double?
     @State private var asking = false
     @State private var opened: API.Transaction?
+    @State private var gifting: Double?
+    @State private var unwrapping: API.Transaction?
 
     private var sent: Double { (list ?? []).filter { !$0.isIncome }.reduce(0) { $0 + $1.amount } }
     private var got: Double { (list ?? []).filter(\.isIncome).reduce(0) { $0 + $1.amount } }
@@ -151,7 +186,7 @@ struct PersonView: View {
                         if i == 0 || !Calendar.current.isDate(items[i - 1].date, inSameDayAs: tx.date) {
                             Text(BankText.dayTitle(tx.date)).font(Theme.ui(style: .footnote, .semibold)).foregroundStyle(Theme.muted).padding(.top, 14).padding(.bottom, 2)
                         }
-                        bubble(tx)
+                        if let g = Gift(tx) { parcel(tx, g) } else { bubble(tx) }
                     }
                 } else {
                     ProgressView().padding(40)
@@ -167,6 +202,8 @@ struct PersonView: View {
         .safeAreaInset(edge: .bottom) {
             HStack(spacing: 10) {
                 Button(Tx("Попросити", "Ask", "Попросить")) { asking = true }.buttonStyle(LineButton())
+                Button { Task { gifting = (try? await model.api.account().balance) ?? 0 } } label: { Image(systemName: "gift").font(Theme.ui(19, .semibold)) }
+                    .buttonStyle(LineButton()).frame(width: 56).accessibilityLabel(Tx("Подарунок", "Gift", "Подарок"))
                 Button(Tx("Надіслати", "Send", "Отправить")) { Task { balance = (try? await model.api.account().balance) ?? 0 } }.buttonStyle(InkButton())
             }
             .padding(.horizontal, Theme.gutter).padding(.vertical, 10).background(Theme.bg)
@@ -177,6 +214,10 @@ struct PersonView: View {
         .sheet(isPresented: Binding(get: { balance != nil }, set: { if !$0 { balance = nil } })) {
             TransferView(balance: balance ?? 0, startRecipient: person.account) { await load(); await changed(); model.syncTick += 1 }
         }
+        .sheet(isPresented: Binding(get: { gifting != nil }, set: { if !$0 { gifting = nil } })) {
+            GiftView(balance: gifting ?? 0, to: person.account) { await load(); await changed(); model.syncTick += 1 }
+        }
+        .fullScreenCover(item: $unwrapping) { GiftOpenView(tx: $0, from: person.name) }
         .sheet(isPresented: $asking) { ReceiveView() }
         .sheet(item: $opened) { TransactionDetailView(tx: $0) }
         .task { await load() }
@@ -213,6 +254,36 @@ struct PersonView: View {
             Text(Format.amount(v)).font(Theme.mono(20, .bold)).tracking(-0.6).lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity).padding(.horizontal, 8).accessibilityElement(children: .combine)
+    }
+
+    /// Подарунок у розмові: коробка, а нерозгорнутий ще й без суми.
+    private func parcel(_ tx: API.Transaction, _ g: Gift) -> some View {
+        let mine = !tx.isIncome, waits = unwrapping == nil && Gift.waits(tx)
+        return Button { if waits { unwrapping = tx } else { opened = tx } } label: {
+            VStack(spacing: 0) {
+                GiftBox(paper: g.paper, alive: waits).frame(width: 148, height: 148).padding(.top, 2)
+                    .frame(maxWidth: .infinity).background(g.paper.ground)
+                VStack(alignment: .leading, spacing: 3) {
+                    if waits {
+                        Text(Tx("Відкрити", "Open", "Открыть")).font(Theme.ui(style: .body, .bold)).foregroundStyle(Theme.accentText).frame(maxWidth: .infinity)
+                    } else {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text((mine ? "" : "+") + Format.amount(tx.amount)).font(Theme.mono(25, .bold)).tracking(-0.9)
+                            Text("TAX").font(Theme.ui(12, .bold)).tracking(0.8).opacity(0.7)
+                        }
+                        if !g.words.isEmpty { Text(g.words).font(Theme.ui(style: .body)).multilineTextAlignment(.leading) }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 15).padding(.vertical, 11)
+            }
+            .frame(width: 214).foregroundStyle(Theme.ink).background(Theme.surface)
+            .clipShape(shape(mine)).overlay(shape(mine).strokeBorder(Theme.line2, lineWidth: 0.9)).contentShape(.rect)
+        }
+        .buttonStyle(PressScale())
+        .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([Tx("Подарунок", "Gift", "Подарок"), waits ? nil : tx.spokenAmount, waits ? nil : g.words, BankText.dayTitle(tx.date)].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityAddTraits(.isButton)
     }
 
     private func bubble(_ tx: API.Transaction) -> some View {

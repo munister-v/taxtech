@@ -135,7 +135,7 @@ struct RootView: View {
         }
         .onGeometryChange(for: Bool.self) { $0.safeAreaInsets.bottom < 1 } action: { grounded = $0 }
         .tint(Theme.accentText)
-        .onChange(of: nightTop || (scheme == .dark && Look.current != .light && model.signedIn), initial: true) { _, on in StatusBar.light = on }
+        .onChange(of: model.coverNight ?? (nightTop || (scheme == .dark && Look.current != .light && model.signedIn)), initial: true) { _, on in StatusBar.light = on }
         .animation(.smooth(duration: 0.45), value: model.signedIn)
         .animation(.smooth(duration: 0.35), value: model.bankUnlocked)
         .overlay { if splash { LaunchSplash { splash = false } } }

@@ -68,7 +68,8 @@ struct TransactionRow: View {
 
     /// «(віртуальна покупка)» сервер дописує до кожної покупки - тут це зайве, екран і так про віртуальні гроші.
     var title: String {
-        let d = Self.clean(tx.description ?? tx.relatedAccount ?? L("Операція").s)
+        if let g = Gift(tx) { return g.words.isEmpty ? Tx("Подарунок", "Gift", "Подарок") : g.words }
+        let d = Self.clean(tx.description == nil ? tx.relatedAccount ?? L("Операція").s : tx.said)
         return d.replacingOccurrences(of: L(" (віртуальна покупка)").s, with: "")
     }
 

@@ -48,7 +48,7 @@ struct TransferView: View {
                 if let outcome { stopped(outcome) } else {
                 VStack(alignment: .leading, spacing: 22) {
                     amountBlock
-                    if !people.isEmpty { strip }
+                    if !people.isEmpty { PeopleStrip(people: people, account: $recipient, off: byCard) { byCard = false } }
                     TextTabs(items: [(false, L("На рахунок").s), (true, L("На картку").s)], selection: $byCard)
                     fields
                     if overLimit {
@@ -170,31 +170,6 @@ struct TransferView: View {
                 }
             }
         }
-    }
-
-    /// Люди, з якими вже ходили гроші: одне торкання замість номера рахунку.
-    private var strip: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: 6) {
-                ForEach(people.prefix(12)) { p in
-                    let on = !byCard && recipient == p.account
-                    Button { withAnimation(.snappy(duration: 0.2)) { byCard = false; recipient = on ? "" : p.account } } label: {
-                        VStack(spacing: 7) {
-                            PersonBadge(person: p, size: 56)
-                                .padding(4).overlay(Circle().strokeBorder(on ? Theme.ink : .clear, lineWidth: 2.5))
-                            Text(p.known ? String(p.name.split(separator: " ").first ?? "") : "•• \(p.account.suffix(4))")
-                                .font(Theme.ui(style: .footnote, on ? .bold : .medium)).foregroundStyle(on ? Theme.ink : Theme.muted).lineLimit(1)
-                        }
-                        .frame(width: 74).contentShape(.rect)
-                    }
-                    .buttonStyle(PressScale())
-                    .accessibilityLabel(p.name).accessibilityAddTraits(on ? .isSelected : [])
-                }
-            }
-            .padding(.horizontal, Theme.gutter - 9)
-        }
-        .padding(.horizontal, -Theme.gutter)
-        .sensoryFeedback(.selection, trigger: recipient)
     }
 
     private func risk(_ verdict: FraudTask.Verdict, _ record: DecisionRecord) -> some View {
