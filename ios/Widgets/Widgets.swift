@@ -45,7 +45,7 @@ private func whole(_ v: Double) -> String {
 
 private func short(_ v: Double) -> String {
     switch v {
-    case 1_000_000...: String(format: "%.1fM", v / 1_000_000)
+    case 1_000_000...: String(format: "%.1fM", locale: Locale(identifier: Locale.preferredLanguages.first ?? "en"), v / 1_000_000)
     case 100_000...: "\(Int(v / 1000))K"
     default: whole(v)
     }
