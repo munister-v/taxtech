@@ -36,7 +36,26 @@ enum Spend: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 
     /// Рух власних грошей і повернення кредиту - не витрати на щось.
-    private static let own: Set<String> = ["savings", "deposit", "exchange", "card_topup"]
+    /// Гроші, що лишилися своїми: на цілях, депозиті, в іншій валюті чи на своїй картці.
+    nonisolated static let own: Set<String> = ["savings", "deposit", "exchange", "card_topup"]
+
+    /// Витрачено за місяць. `upTo` - до якого числа: неповний місяць порівнюємо з такою ж частиною минулого.
+    static func total(_ all: [API.Transaction], month: Date, upTo day: Int = 31) -> Double {
+        let cal = Calendar.current
+        guard let m = cal.dateInterval(of: .month, for: month) else { return 0 }
+        return all.reduce(0) { s, t in
+            guard t.isSpent, t.date >= m.start, t.date < m.end, day >= 31 || cal.component(.day, from: t.date) <= day else { return s }
+            return s + t.amount
+        }
+    }
+
+    /// Те саме за минулий місяць: для поточного - стільки ж днів, скільки вже минуло.
+    static func before(_ all: [API.Transaction], month: Date) -> Double {
+        let cal = Calendar.current
+        let now = cal.isDate(month, equalTo: .now, toGranularity: .month)
+        let first = cal.dateInterval(of: .month, for: month)?.start ?? month
+        return total(all, month: cal.date(byAdding: .month, value: -1, to: first) ?? month, upTo: now ? cal.component(.day, from: .now) : 31)
+    }
 
     /// Порядок важливий: «Caffè del Cinema» - це кава, «Farmacia» раніше за все.
     private static let words: [(Spend, [String])] = [
@@ -148,4 +167,9 @@ struct Habit: Identifiable {
         }
         .sorted { ($0.sum, $1.name) > ($1.sum, $0.name) }
     }
+}
+
+extension API.Transaction {
+    /// Гроші справді пішли з рахунку людини, а не переїхали на її ціль чи депозит.
+    var isSpent: Bool { !isIncome && !Spend.own.contains(txType) }
 }

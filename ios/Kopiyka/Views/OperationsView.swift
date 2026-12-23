@@ -58,7 +58,7 @@ struct OperationsView: View {
 
     private var showsSpending: Bool { filter.search.isEmpty && filter.direction != "in" && !spent.isEmpty }
     private var received: Double { items.filter { $0.isIncome && $0.date >= period.start }.reduce(0) { $0 + $1.amount } }
-    private var spent: [API.Transaction] { items.filter { !$0.isIncome && $0.date >= period.start } }
+    private var spent: [API.Transaction] { items.filter { $0.isSpent && $0.date >= period.start } }
 
     var body: some View {
         NavigationStack {
@@ -317,7 +317,7 @@ struct OperationsView: View {
                                    Color(red: 0.49, green: 0.78, blue: 0.75), Color(red: 0.85, green: 0.66, blue: 0.77), Color(white: 0.58)]
 
     @ViewBuilder private func byType(_ s: API.Analytics) -> some View {
-        let out = s.byType.filter { $0.direction == "out" && $0.total > 0 }.sorted { $0.total > $1.total }
+        let out = s.byType.filter { $0.direction == "out" && $0.total > 0 && !Spend.own.contains($0.txType) }.sorted { $0.total > $1.total }
         let total = max(out.reduce(0) { $0 + $1.total }, 1)
         let hit = slice.flatMap { v -> Int? in
             var sum = 0.0

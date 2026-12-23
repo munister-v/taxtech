@@ -15,22 +15,18 @@ import SwiftUI
 
     var empty: Bool { count == 0 }
 
-    /// Гроші, що лишилися своїми: відкладене на цілі й депозити.
-    private static let own: Set<String> = ["savings", "deposit", "exchange", "card_topup"]
-
     init(_ all: [API.Transaction], month: Date) {
         let cal = Calendar.current
         let from = cal.date(from: cal.dateComponents([.year, .month], from: month)) ?? month
         let to = cal.date(byAdding: .month, value: 1, to: from) ?? month
-        let past = cal.date(byAdding: .month, value: -1, to: from) ?? month
         let mine = all.filter { $0.date >= from && $0.date < to }
-        let spent = mine.filter { !$0.isIncome && !Self.own.contains($0.txType) }
+        let spent = mine.filter(\.isSpent)
         start = from
         count = mine.count
         out = spent.reduce(0) { $0 + $1.amount }
         income = mine.filter(\.isIncome).reduce(0) { $0 + $1.amount }
         saved = mine.filter { !$0.isIncome && ["savings", "deposit"].contains($0.txType) }.reduce(0) { $0 + $1.amount }
-        before = all.filter { $0.date >= past && $0.date < from && !$0.isIncome && !Self.own.contains($0.txType) }.reduce(0) { $0 + $1.amount }
+        before = Spend.before(all, month: from)
         var d = Array(repeating: 0.0, count: cal.range(of: .day, in: .month, for: from)?.count ?? 30)
         for t in spent { d[cal.component(.day, from: t.date) - 1] += t.amount }
         days = d

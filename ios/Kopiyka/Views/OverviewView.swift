@@ -6,7 +6,6 @@ struct OverviewView: View {
     @Environment(AppModel.self) private var model
     @State private var bank = BankModel()
     @State private var me: API.Me?
-    @State private var summary: API.Analytics?
     @State private var unread = 0
     @State private var spark: [Double] = []
     @State private var sheet: Sheet?
@@ -102,16 +101,13 @@ struct OverviewView: View {
     private func load() async {
         if me == nil {
             me = model.api.cached("auth/me")
-            summary = model.api.cached("analytics/summary")
             spark = (model.api.cached("analytics/balance-history?days=30", as: [API.BalancePoint].self) ?? []).map(\.balance)
         }
         async let b: Void = bank.load(model.api)
         async let m = model.api.me()
-        async let s = model.api.analytics()
         async let u = model.api.unreadCount()
         async let line = model.api.balanceHistory(days: 30)
         if let v = try? await m { me = v }
-        if let v = try? await s { summary = v }
         if let v = try? await line { spark = v.map(\.balance) }
         if let v = try? await u { unread = v; PushCenter.shared.unread(v) }
         await b
@@ -292,7 +288,7 @@ struct OverviewView: View {
 
     /// Витрати місяця: сума, порівняння з минулим і стовпчики днів.
     private var spending: some View {
-        let out = summary?.currentMonth.totalOut ?? 0, prev = summary?.prevMonth.totalOut ?? 0
+        let out = Spend.total(bank.history, month: .now), prev = Spend.before(bank.history, month: .now)
         let days = dailySpend
         let top = max(days.max() ?? 1, 1)
         // без витрат стовпчики лише позначають дні: нижчі, щоб порожня картка не займала пів екрана
@@ -334,7 +330,7 @@ struct OverviewView: View {
         let today = cal.component(.day, from: .now)
         var days = Array(repeating: 0.0, count: max(today, 1))
         let start = cal.date(from: cal.dateComponents([.year, .month], from: .now)) ?? .now
-        for tx in bank.history where !tx.isIncome && tx.date >= start {
+        for tx in bank.history where tx.isSpent && tx.date >= start {
             let d = cal.component(.day, from: tx.date) - 1
             if days.indices.contains(d) { days[d] += tx.amount }
         }

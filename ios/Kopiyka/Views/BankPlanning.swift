@@ -313,9 +313,27 @@ struct NewLimitView: View {
 }
 
 struct NewRecurringView: View {
+    /// Перший платіж з готового переказу: те саме число наступного місяця.
+    static func next(after day: Date) -> Date {
+        var n = 1, d = day
+        while d <= .now, n < 600 { d = Calendar.current.date(byAdding: .month, value: n, to: day) ?? .now; n += 1 }
+        return d
+    }
+
+    /// Регулярний платіж із чека: назва, кому, скільки й коли вже відомі.
+    init(from tx: API.Transaction? = nil, done: @escaping () async -> Void) {
+        self.done = done
+        guard let tx else { return }
+        _title = State(initialValue: tx.words ?? tx.person ?? "")
+        _recipient = State(initialValue: tx.relatedAccount ?? "")
+        _amount = State(initialValue: tx.amount)
+        _first = State(initialValue: Self.next(after: ServerDate.time(tx.createdAt)))
+    }
+
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let done: () async -> Void
+    @State private var people: [Person] = []
     @State private var title = ""
     @State private var recipient = ""
     @State private var amount: Double?
@@ -326,6 +344,13 @@ struct NewRecurringView: View {
     var body: some View {
         NavigationStack {
             LabForm {
+                if !people.isEmpty {
+                    Section {
+                        PeopleStrip(people: people, account: $recipient)
+                            .listRowInsets(.init(top: 0, leading: Theme.gutter, bottom: 0, trailing: Theme.gutter))
+                            .listRowBackground(Color.clear)
+                    }
+                }
                 Section {
                     TextField(L("Назва").s, text: $title)
                     TextField(L("Рахунок одержувача, KP-…").s, text: $recipient)
@@ -354,7 +379,11 @@ struct NewRecurringView: View {
             .navigationTitle(L("Регулярний платіж").s)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Скасувати").s) { dismiss() } } }
+            .task { people = await Person.load(model.api).filter(\.known) }
+            .onChange(of: recipient) { old, new in
+                // назву пише людина; поки її немає або вона від попереднього вибору, підставляємо ім'я
+                if title.isEmpty || title == Names.book[old] { title = Names.book[new] ?? "" }
+            }
         }
-        .presentationDetents([.medium, .large])
     }
 }

@@ -82,9 +82,7 @@ struct SpendView: View {
 
     /// Порівняння чесне: з тією самою кількістю днів минулого місяця.
     private func versus(_ m: SpendMonth) -> String? {
-        let cal = Calendar.current, prev = shift(-1)
-        let day = isNow ? cal.component(.day, from: .now) : 31
-        let was = all.filter { cal.isDate($0.date, equalTo: prev, toGranularity: .month) && cal.component(.day, from: $0.date) <= day && Spend.of($0) != nil }.reduce(0) { $0 + $1.amount }
+        let was = Spend.before(all, month: month)
         guard was > 0, m.total > 0 else { return nil }
         let d = Int(((m.total - was) / was * 100).rounded())
         return L("\(d >= 0 ? "+" : "−")\(abs(d))% до минулого місяця").s

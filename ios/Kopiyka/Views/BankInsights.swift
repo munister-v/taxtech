@@ -16,6 +16,8 @@ struct TransactionDetailView: View {
     @State private var splitting = false
     @State private var talk: Person?
     @State private var kind: Spend?
+    @State private var regular: API.Recurring?
+    @State private var planning = false
 
     private var slip: Slip { Slip(tx: tx, doc: document, checking: checking) }
 
@@ -54,6 +56,21 @@ struct TransactionDetailView: View {
             }
             .padding(16)
             .background(.white.opacity(0.09), in: .rect(cornerRadius: 12, style: .continuous))
+            if repeats {
+                Button { planning = true } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: regular == nil ? "calendar.badge.plus" : "calendar").font(Theme.ui(16, .semibold)).foregroundStyle(Theme.accent).frame(width: 24)
+                        Text(Tx("Щомісяця", "Every month", "Каждый месяц")).font(Theme.ui(style: .body, .semibold)).foregroundStyle(.white)
+                        Spacer()
+                        Text(BankText.dayTitle(regular?.nextRunDate.flatMap(BankText.day) ?? NewRecurringView.next(after: ServerDate.time(tx.createdAt))))
+                            .font(Theme.ui(style: .subheadline, .medium)).foregroundStyle(.white.opacity(0.6))
+                        if regular != nil { Image(systemName: "checkmark").font(Theme.ui(13, .bold)).foregroundStyle(Theme.accent) }
+                    }
+                    .padding(.horizontal, 16).frame(minHeight: 52)
+                    .background(.white.opacity(0.09), in: .rect(cornerRadius: 12, style: .continuous)).contentShape(.rect)
+                }
+                .buttonStyle(PressScale()).disabled(regular != nil)
+            }
             if let k = kind {
                 Menu {
                     ForEach(Spend.allCases) { s in
@@ -79,6 +96,8 @@ struct TransactionDetailView: View {
             document = try? await model.api.receiptDocument(tx.id)
             checking = false
         }
+        .task { await findRegular() }
+        .sheet(isPresented: $planning) { NewRecurringView(from: tx) { await findRegular() } }
         .quickLookPreview($preview)
         .sheet(item: $talk) { p in NavigationStack { PersonView(person: p, closable: true) {} } }
         .sheet(isPresented: $splitting) { SplitBillView(tx: tx) }
@@ -88,6 +107,14 @@ struct TransactionDetailView: View {
         .sheet(isPresented: Binding(get: { again != nil }, set: { if !$0 { again = nil } })) {
             TransferView(balance: again ?? 0, startRecipient: tx.relatedAccount ?? "", startAmount: tx.amount) {}
         }
+    }
+
+    private var repeats: Bool { !tx.isIncome && tx.txType == "transfer" && tx.relatedAccount?.hasPrefix("KP-") == true }
+
+    /// Такий самий платіж уже повторюється: рядок показує дату замість пропозиції.
+    private func findRegular() async {
+        guard repeats, let all = try? await model.api.recurring() else { return }
+        withAnimation(.smooth) { regular = all.first { $0.isActive == 1 && $0.frequency == "monthly" && $0.recipientAccount == tx.relatedAccount && abs($0.amount - tx.amount) < 0.005 } }
     }
 
     private func hash(_ h: String) -> some View {
@@ -122,6 +149,7 @@ struct TransactionDetailView: View {
 struct AnalyticsView: View {
     @Environment(AppModel.self) private var model
     @State private var summary: API.Analytics?
+    @State private var history: [API.Transaction] = []
     @State private var balance: [API.BalancePoint] = []
     @State private var insights: [API.Insight] = []
     @State private var velocity: API.Velocity?
@@ -170,6 +198,8 @@ struct AnalyticsView: View {
         async let i = model.api.insights()
         async let v = model.api.velocity()
         async let r = model.api.topRecipients()
+        async let h = model.api.history()
+        history = (try? await h) ?? history
         summary = try? await s
         balance = (try? await b) ?? []
         insights = (try? await i) ?? []
@@ -178,7 +208,8 @@ struct AnalyticsView: View {
     }
 
     private func hero(_ s: API.Analytics) -> some View {
-        let out = s.currentMonth.totalOut, prev = s.prevMonth.totalOut
+        let out = history.isEmpty ? s.currentMonth.totalOut : Spend.total(history, month: .now)
+        let prev = history.isEmpty ? 0 : Spend.before(history, month: .now)
         let delta = prev > 0 ? (out - prev) / prev * 100 : nil
         return VStack(spacing: 6) {
             Text(L("Витрати цього місяця").s).caption()
