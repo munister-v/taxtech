@@ -38,6 +38,11 @@ enum Theme {
     static let panel2 = Color(UIColor(hex: 0xF0EFE5))
     /// Другорядний текст сайту (--ink2).
     static let ink2 = Color(UIColor(hex: 0x4A5243))
+    /// Блідий лайм і мох: третя й четверта плитки у великих розкладках.
+    static let pale = Color(UIColor(hex: 0xE3EAB4))
+    static let moss = Color(UIColor(hex: 0x56613F))
+    /// Тінь на ребрі монети.
+    static let edgeDark = Color(UIColor(hex: 0x7F8C2B))
     /// Збій у досліді: розбіжність, підробка, високий ризик.
     static let alert = Color(UIColor(hex: 0xB5432F))
     /// Текст на лаймі - завжди темна олива.

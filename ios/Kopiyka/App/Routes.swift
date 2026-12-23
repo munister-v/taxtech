@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Екрани, які відкриваються з будь-якого місця: з полиці на головній, пошуку, віджета, Siri, швидких дій значка.
 enum AppRoute: String, Identifiable, CaseIterable, Sendable {
-    case scan, roma, month, receive, change, upcoming, search, transfer, topup, wardrobe, converter, balance, people
+    case scan, roma, month, receive, change, upcoming, search, transfer, topup, wardrobe, converter, balance, people, spend
     var id: String { rawValue }
 
     /// Нічні сцени на весь екран, решта - аркуші.

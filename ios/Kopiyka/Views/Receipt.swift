@@ -39,6 +39,8 @@ struct Slip: Equatable, Sendable {
 
     static func initials(_ name: String) -> String? {
         let words = name.split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "'" && $0 != "’" })
+            // «l'Antico Moro» - це AM: артикль до назви не входить
+            .map { w in w.count > 2 && w.first?.isLowercase == true && "'’".contains(w[w.index(after: w.startIndex)]) ? w.dropFirst(2) : w }
         let big = words.filter { $0.first?.isUppercase == true }
         let out = (big.isEmpty ? words : big).prefix(2).compactMap(\.first).map(String.init).joined()
         return out.isEmpty ? nil : out.uppercased()

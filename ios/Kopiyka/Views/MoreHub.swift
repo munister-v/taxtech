@@ -29,6 +29,7 @@ struct MoreHub: View {
                         action(Tx("Рим", "Rome", "Рим"), "map") { model.route = .roma },
                         action(Tx("Мій місяць", "My month", "Мой месяц"), "calendar.badge.clock") { model.route = .month },
                         action(Tx("Баланс", "Balance", "Баланс"), "chart.xyaxis.line") { model.route = .balance },
+                        action(Tx("Витрати", "Spending", "Траты"), "square.grid.2x2") { model.route = .spend },
                         action(Tx("Люди", "People", "Люди"), "bubble.left.and.bubble.right") { model.route = .people },
                         action(Tx("Гардероб", "Wardrobe", "Гардероб"), "tshirt") { model.route = .wardrobe },
                     ])

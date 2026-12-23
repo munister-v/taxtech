@@ -1,145 +1,5 @@
 import SwiftUI
 
-// MARK: Цілі накопичень
-
-struct GoalsView: View {
-    @Environment(AppModel.self) private var model
-    @State private var items: [API.Goal] = []
-    @State private var adding = false
-    @State private var funding: API.Goal?
-    @State private var screen = Screen()
-    @State private var loaded = false
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                if loaded && items.isEmpty {
-                    BrandEmpty(title: L("Цілей ще немає").s, action: L("Поставити ціль").s) { adding = true }
-                } else if !items.isEmpty {
-                    let saved = items.reduce(0) { $0 + $1.currentAmount }, target = items.reduce(0) { $0 + $1.targetAmount }
-                    HeroPanel {
-                        HeroCaption(L("Відкладено").s)
-                        BigAmount(value: saved, size: 40).padding(.top, 6)
-                        Text(L("з \(Format.money(target))").s).font(Theme.ui(style: .subheadline, .medium))
-                            .foregroundStyle(.secondary)
-                    }
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                        ForEach(items) { g in tile(g) }
-                    }
-                    Button(L("Нова ціль").s) { adding = true }.buttonStyle(LineButton())
-                }
-                if let e = screen.error { Text(e).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary) }
-            }
-            .padding(Theme.gutter)
-        }
-        .screenBackground()
-        .navigationTitle(L("Цілі").s)
-        .navigationBarTitleDisplayMode(.inline)
-        .task { await load() }
-        .refreshable { await load() }
-        .sheet(isPresented: $adding) { NewGoalView { await load() } }
-        .sheet(item: $funding) { g in
-            AmountSheet(title: g.title, action: L("Відкласти").s, amount: 500) { a in
-                try await model.api.contribute(g.id, a)
-                Task { await load() }
-                return Slip(title: g.title, sub: L("Накопичення").s, symbol: "target", sign: "+", amount: a, status: L("Відкладено").s,
-                            lines: [Slip.when(.now), .init(title: Tx("Накопичено", "Saved so far", "Накоплено"),
-                                                           value: "\(Format.amount(g.currentAmount + a)) / \(Format.amount(g.targetAmount))")])
-            }
-        }
-    }
-
-    /// Ціль: кільце прогресу з відсотком, назва, скільки відкладено, дії.
-    private func tile(_ g: API.Goal) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ZStack {
-                Circle().stroke(Theme.line, lineWidth: 7)
-                Circle().trim(from: 0, to: g.progress)
-                    .stroke(Theme.accent, style: StrokeStyle(lineWidth: 7, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                Text("\(Int(g.progress * 100))%").font(Theme.ui(style: .subheadline, .bold)).monospacedDigit()
-            }
-            .frame(width: 64, height: 64)
-            Text(g.title).font(Theme.ui(style: .headline)).lineLimit(2, reservesSpace: true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(Format.money(g.currentAmount)).font(Theme.ui(style: .subheadline, .bold)).monospacedDigit()
-                Text(L("з \(Format.money(g.targetAmount))").s).font(Theme.ui(style: .caption1)).foregroundStyle(.secondary).monospacedDigit()
-                if let d = g.deadline, !d.isEmpty { Text(L("до \(BankText.date(d))").s).font(Theme.ui(style: .caption1)).foregroundStyle(.secondary) }
-            }
-            HStack {
-                Button { funding = g } label: {
-                    Image(systemName: "plus").font(Theme.ui(style: .subheadline, .bold))
-                        .frame(width: 36, height: 36)
-                        .background(Theme.accent, in: .circle)
-                        .foregroundStyle(Theme.onAccent)
-                }
-                .buttonStyle(PressScale())
-                .accessibilityLabel(L("Відкласти").s)
-                Spacer()
-                Menu {
-                    Button(L("Видалити ціль").s, role: .destructive) {
-                        Task {
-                            await screen.run { try await model.api.deleteGoal(g.id) }
-                            await load()
-                        }
-                    }
-                } label: {
-                    Image(systemName: "ellipsis").font(Theme.ui(style: .subheadline, .bold)).frame(width: 36, height: 36)
-                        .foregroundStyle(.secondary)
-                }
-            }
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.surface, in: .rect(cornerRadius: 12, style: .continuous))
-    }
-
-    private func load() async {
-        items = (try? await model.api.goals()) ?? []
-        loaded = true
-    }
-}
-
-struct NewGoalView: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    let done: () async -> Void
-    @State private var title = ""
-    @State private var target: Double?
-    @State private var hasDeadline = false
-    @State private var deadline = Calendar.current.date(byAdding: .month, value: 6, to: .now) ?? .now
-    @State private var screen = Screen()
-
-    var body: some View {
-        NavigationStack {
-            LabForm {
-                Section {
-                    TextField(L("Назва").s, text: $title)
-                    TextField(L("Скільки потрібно, TAX").s, value: $target, format: .number).keyboardType(.decimalPad)
-                    Toggle(L("Є строк").s, isOn: $hasDeadline)
-                        .tint(Theme.ink.opacity(0.6))
-                    if hasDeadline { DatePicker(L("До").s, selection: $deadline, in: Date.now..., displayedComponents: .date) }
-                }
-                ErrorSection(error: screen.error)
-                FormAction(title: L("Створити ціль").s, disabled: title.isEmpty || (target ?? 0) <= 0 || screen.busy) {
-                    Task {
-                        let day = hasDeadline ? BankText.isoDay(deadline) : nil
-                        if await screen.run({ try await model.api.addGoal(title: title, target: target ?? 0, deadline: day) }) {
-                            await done()
-                            dismiss()
-                        }
-                    }
-                }
-            }
-            .labForm()
-            .navigationTitle(L("Нова ціль").s)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Скасувати").s) { dismiss() } } }
-        }
-        .presentationDetents([.medium, .large])
-    }
-}
-
 // MARK: Контакти й шаблони
 
 struct ContactsView: View {
@@ -305,12 +165,24 @@ struct LimitsView: View {
     @State private var limits: [API.BudgetLimit] = []
     @State private var recurring: [API.Recurring] = []
     @State private var addingLimit = false
+    @State private var budget = Budget.saved
+    @State private var history: [API.Transaction] = []
+    @State private var part: Spend?
     @State private var addingRecurring = false
     @State private var screen = Screen()
     @State private var loaded = false
 
     var body: some View {
         LabForm {
+            let month = SpendMonth(history, month: .now), set = Spend.allCases.filter { budget[$0] != nil }
+            Section(Tx("Категорії", "Categories", "Категории")) {
+                ForEach(set) { k in
+                    Button { part = k } label: { capRow(k, month.part(k).sum, budget[k] ?? 0) }
+                }
+                Menu {
+                    ForEach(Spend.allCases.filter { budget[$0] == nil }) { k in Button(k.title, systemImage: k.symbol) { part = k } }
+                } label: { Text(L("Поставити ліміт").s).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
+            }
             Section {
                 if loaded && limits.isEmpty { Text(L("Лімітів немає").s).foregroundStyle(.secondary) }
                 ForEach(limits) { l in
@@ -374,13 +246,30 @@ struct LimitsView: View {
         .labForm()
         .navigationTitle(L("Ліміти й платежі").s)
         .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $part) { k in SpendPartView(kind: k, month: .now, all: history, budget: $budget) }
+        .onChange(of: budget) { _, b in b.save() }
         .task { await load() }
         .refreshable { await load() }
         .sheet(isPresented: $addingLimit) { NewLimitView { await load() } }
         .sheet(isPresented: $addingRecurring) { NewRecurringView { await load() } }
     }
 
+    private func capRow(_ k: Spend, _ sum: Double, _ cap: Double) -> some View {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 10) {
+                Image(systemName: k.symbol).font(Theme.ui(15, .semibold)).foregroundStyle(Theme.accentText).frame(width: 22)
+                Text(k.title)
+                Spacer(minLength: 8)
+                Text("\(Format.amount(sum.rounded())) / \(Format.amount(cap))").font(Theme.ui(style: .subheadline, .semibold)).monospacedDigit().foregroundStyle(sum > cap ? Theme.alert : Theme.muted)
+            }
+            Meter(value: sum / max(cap, 1), tint: sum > cap ? Theme.alert : Theme.accent)
+        }
+        .contentShape(.rect).accessibilityElement(children: .combine)
+    }
+
     private func load() async {
+        await Spend.warm()
+        history = (try? await model.api.history()) ?? history
         limits = (try? await model.api.limits()) ?? []
         recurring = (try? await model.api.recurring()) ?? []
         loaded = true

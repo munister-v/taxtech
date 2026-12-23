@@ -23,6 +23,7 @@ struct Feature: Identifiable {
             r(Tx("Решта", "Spare change", "Сдача"), "circle.hexagongrid", "round up jar savings resto wechselgeld округлення банка копилка скарбничка", .change),
             r(Tx("Календар", "Calendar", "Календарь"), "calendar", "upcoming planned payments scadenze termine платежі заплановані", .upcoming),
             r(Tx("Баланс", "Balance", "Баланс"), "chart.xyaxis.line", "history forecast chart saldo andamento previsione verlauf prognose прогноз графік график история", .balance),
+            r(Tx("Витрати", "Spending", "Траты"), "square.grid.2x2", "budget limit category categories expenses spese categorie ausgaben kategorien категорії ліміт расходы", .spend),
             r(Tx("Люди", "People", "Люди"), "bubble.left.and.bubble.right", "chat contacts friends persone amici personen freunde друзі контакти переписка листування", .people),
             r(Tx("Конвертер", "Converter", "Конвертер"), "arrow.left.arrow.right", "rate currency camera price menu euro dollar convertitore cambio prezzo umrechner kurs preis курс валюта ціна меню цена", .converter),
             r(Tx("Гардероб", "Wardrobe", "Гардероб"), "tshirt", "lupo wolf лупо вовк волк outfit clothes hat glasses guardaroba lupo kleiderschrank garderobe одяг одежда шарф очки окуляри", .wardrobe),
@@ -52,6 +53,9 @@ struct SearchView: View {
     @State private var contacts: [API.Contact] = []
     @State private var places: [Rome.Place] = []
     @State private var selected: API.Transaction?
+    #if DEBUG
+    @State private var debugPage: Feature?
+    #endif
 
     private var q: String { text.trimmingCharacters(in: .whitespaces) }
     private func hit(_ s: String?) -> Bool { s?.localizedStandardContains(q) ?? false }
@@ -71,6 +75,11 @@ struct SearchView: View {
             .navigationTitle(L("Пошук").s)
             .navigationBarTitleDisplayMode(.inline)
             .closable()
+            #if DEBUG
+            .navigationDestination(isPresented: Binding(get: { debugPage != nil }, set: { if !$0 { debugPage = nil } })) {
+                if case .page(let v)? = debugPage?.go { v() }
+            }
+            #endif
         }
         .presentationDetents([.large]).presentationDragIndicator(.visible)
         .sheet(item: $selected) { TransactionDetailView(tx: $0) }
@@ -83,6 +92,7 @@ struct SearchView: View {
             contacts = (try? await c) ?? []
             #if DEBUG
             if let t = ProcessInfo.processInfo.environment["KOPIYKA_FIND"] { text = t }
+            if let t = ProcessInfo.processInfo.environment["KOPIYKA_PAGE"] { debugPage = Feature.all.first { $0.symbol == t } }
             #endif
         }
     }
@@ -102,7 +112,7 @@ struct SearchView: View {
         }
         group(nil, f) { feature($0) }
         group(Tx("Контакти", "Contacts", "Контакты"), people) { c in
-            Button { if let a = c.accountNumber { model.payRequest = PayRequest(account: a, amount: nil) } } label: {
+            NavigationLink { PersonView(person: Person(account: (c.accountNumber ?? "").uppercased(), name: c.contactName)) {} } label: {
                 line(badge: SlipBadge(initials: Slip.initials(c.contactName), symbol: "person.fill", size: 36), c.contactName, c.accountNumber ?? "")
             }
             .disabled(c.accountNumber?.isEmpty ?? true)

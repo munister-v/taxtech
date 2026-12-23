@@ -189,6 +189,28 @@ def test_contribute_goal_ok(client, user_headers):
     assert float(goal['current_amount']) == 1000.0
 
 
+def test_delete_goal_returns_saved_money(client, user_headers):
+    _, headers = user_headers
+    client.post('/api/transactions/topup', json={'amount': 3000}, headers=headers)
+    before = float(client.get('/api/accounts/main', headers=headers).get_json()['data']['balance'])
+    goals = client.post('/api/savings-goals', json={'title': 'Повернути', 'target_amount': 5000}, headers=headers).get_json()['data']
+    goal_id = next(g['id'] for g in goals if g['title'] == 'Повернути')
+    client.post(f'/api/savings-goals/{goal_id}/contribute', json={'amount': 1200}, headers=headers)
+    assert client.delete(f'/api/savings-goals/{goal_id}', headers=headers).status_code == 200
+    after = float(client.get('/api/accounts/main', headers=headers).get_json()['data']['balance'])
+    assert after == before
+    # повторне видалення нічого не додає
+    assert client.delete(f'/api/savings-goals/{goal_id}', headers=headers).status_code == 404
+    assert float(client.get('/api/accounts/main', headers=headers).get_json()['data']['balance']) == before
+
+
+def test_budget_limit_for_purchases(client, user_headers):
+    _, headers = user_headers
+    r = client.post('/api/budget-limits', json={'tx_type': 'payment', 'monthly_limit': 4000}, headers=headers)
+    assert r.status_code == 200
+    assert any(x['tx_type'] == 'payment' for x in r.get_json()['data'])
+
+
 def test_contribute_goal_insufficient_funds(client, user_headers):
     _, headers = user_headers
     r_goal = client.post('/api/savings-goals', json={

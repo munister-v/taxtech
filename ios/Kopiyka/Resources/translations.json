@@ -12184,5 +12184,185 @@
  "it": "Persone",
  "de": "Personen",
  "ru": "Люди"
+},
+"Продукти": {
+ "en": "Groceries",
+ "it": "Spesa",
+ "de": "Lebensmittel",
+ "ru": "Продукты"
+},
+"Кафе й ресторани": {
+ "en": "Cafés & restaurants",
+ "it": "Bar e ristoranti",
+ "de": "Cafés & Restaurants",
+ "ru": "Кафе и рестораны"
+},
+"Крамниці": {
+ "en": "Shopping",
+ "it": "Negozi",
+ "de": "Einkaufen",
+ "ru": "Магазины"
+},
+"Дорога": {
+ "en": "Getting around",
+ "it": "Trasporti",
+ "de": "Unterwegs",
+ "ru": "Дорога"
+},
+"Здоров'я": {
+ "en": "Health",
+ "it": "Salute",
+ "de": "Gesundheit",
+ "ru": "Здоровье"
+},
+"Дім": {
+ "en": "Home",
+ "it": "Casa",
+ "de": "Zuhause",
+ "ru": "Дом"
+},
+"Людям": {
+ "en": "To people",
+ "it": "A persone",
+ "de": "An Personen",
+ "ru": "Людям"
+},
+"Графік": {
+ "en": "Schedule",
+ "it": "Piano",
+ "de": "Plan",
+ "ru": "График"
+},
+"Решта з покупок": {
+ "en": "Spare change from purchases",
+ "it": "Resto degli acquisti",
+ "de": "Wechselgeld aus Einkäufen",
+ "ru": "Сдача с покупок"
+},
+"Збереться": {
+ "en": "Ready by",
+ "it": "Pronto a",
+ "de": "Fertig",
+ "ru": "Соберётся"
+},
+"Зібрано": {
+ "en": "Done",
+ "it": "Raggiunto",
+ "de": "Geschafft",
+ "ru": "Собрано"
+},
+"Море": {
+ "en": "The sea",
+ "it": "Il mare",
+ "de": "Das Meer",
+ "ru": "Море"
+},
+"Ноутбук": {
+ "en": "Laptop",
+ "it": "Portatile",
+ "de": "Laptop",
+ "ru": "Ноутбук"
+},
+"Ремонт": {
+ "en": "Renovation",
+ "it": "Lavori in casa",
+ "de": "Renovierung",
+ "ru": "Ремонт"
+},
+"Чорний день": {
+ "en": "Rainy day",
+ "it": "Imprevisti",
+ "de": "Notgroschen",
+ "ru": "Чёрный день"
+},
+"Щоб до %@": {
+ "en": "To make it by %@",
+ "it": "Per farcela entro il %@",
+ "de": "Um es bis %@ zu schaffen",
+ "ru": "Чтобы к %@"
+},
+"%@ міс.": {
+ "en": "%@ mo.",
+ "it": "%@ mesi",
+ "de": "%@ Mon.",
+ "ru": "%@ мес."
+},
+"Отримаєте": {
+ "en": "You get back",
+ "it": "Riceverai",
+ "de": "Sie erhalten",
+ "ru": "Получите"
+},
+"Відсотки": {
+ "en": "Interest",
+ "it": "Interessi",
+ "de": "Zinsen",
+ "ru": "Проценты"
+},
+"Графік платежів": {
+ "en": "Payment schedule",
+ "it": "Piano dei pagamenti",
+ "de": "Zahlungsplan",
+ "ru": "График платежей"
+},
+"Борг": {
+ "en": "Principal",
+ "it": "Capitale",
+ "de": "Tilgung",
+ "ru": "Долг"
+},
+"Лишиться": {
+ "en": "Left",
+ "it": "Residuo",
+ "de": "Rest",
+ "ru": "Останется"
+},
+"Без витрат": {
+ "en": "No spending",
+ "it": "Nessuna spesa",
+ "de": "Keine Ausgaben",
+ "ru": "Без трат"
+},
+"Попередній місяць": {
+ "en": "Previous month",
+ "it": "Mese precedente",
+ "de": "Voriger Monat",
+ "ru": "Предыдущий месяц"
+},
+"Наступний місяць": {
+ "en": "Next month",
+ "it": "Mese successivo",
+ "de": "Nächster Monat",
+ "ru": "Следующий месяц"
+},
+"понад ліміт": {
+ "en": "over the limit",
+ "it": "oltre il limite",
+ "de": "über dem Limit",
+ "ru": "сверх лимита"
+},
+"Ліміт на місяць": {
+ "en": "Monthly limit",
+ "it": "Limite mensile",
+ "de": "Monatslimit",
+ "ru": "Лимит на месяц"
+},
+"За цим темпом": {
+ "en": "At this pace",
+ "it": "A questo ritmo",
+ "de": "Bei diesem Tempo",
+ "ru": "С таким темпом"
+},
+"Понад на %@": {
+ "en": "%@ over",
+ "it": "Oltre di %@",
+ "de": "%@ darüber",
+ "ru": "Сверх на %@"
+},
+"Повернення з накопичення: %@": {
+ "en": "Returned from savings: %@",
+ "it": "Rientro dal risparmio: %@",
+ "de": "Rückzahlung aus Sparziel: %@",
+ "ru": "Возврат из накоплений: %@"
 }
 }

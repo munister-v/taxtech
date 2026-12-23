@@ -203,12 +203,6 @@
 "Kontakt #%@ gelöscht.",
 "Contatto #%@ eliminato."
 ],
-"Видалено ціль #%@.": [
-"Goal #%@ deleted.",
-"Цель #%@ удалена.",
-"Ziel #%@ gelöscht.",
-"Obiettivo #%@ eliminato."
-],
 "Видалено шаблон #%@.": [
 "Template #%@ deleted.",
 "Шаблон #%@ удалён.",
@@ -1432,6 +1426,12 @@
 "Платёж уже обрабатывается.",
 "Die Zahlung wird bereits verarbeitet.",
 "Il pagamento è già in elaborazione."
+],
+"Повернення з накопичення: %@": [
+"Returned from savings: %@",
+"Возврат из накоплений: %@",
+"Rückzahlung aus Sparziel: %@",
+"Rientro dal risparmio: %@"
 ],
 "Повернення коштів": [
 "Refund",

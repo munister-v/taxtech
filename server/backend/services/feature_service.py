@@ -65,10 +65,16 @@ class FeatureService:
         return self.repo.list_savings_goals(user_id)
 
     def delete_goal(self, user_id: int, goal_id: int):
-        deleted = self.repo.delete_savings_goal(goal_id, user_id)
-        if not deleted:
+        goal = self.repo.get_savings_goal(goal_id, user_id)
+        # DELETE віддає True лише раз: повторний запит грошей удруге не поверне
+        if not goal or not self.repo.delete_savings_goal(goal_id, user_id):
             raise ValueError('Ціль не знайдено або немає прав для видалення.')
-        self.repo.add_audit_log(user_id, 'delete_goal', f'Видалено ціль #{goal_id}.')
+        saved = round(float(goal['current_amount'] or 0), 2)
+        if saved > 0:
+            account = self.account_repo.get_account_by_user_id(user_id)
+            self.account_repo.update_balance(account['id'], round(account['balance'] + saved, 2))
+            self.account_repo.add_transaction(account['id'], 'savings', 'in', saved, f"Повернення з накопичення: {goal['title']}")
+        self.repo.add_audit_log(user_id, 'delete_goal', f'Видалено ціль #{goal_id}, повернено {saved:.2f} TAX.')
         return self.repo.list_savings_goals(user_id)
 
     def list_donations(self, user_id: int):
@@ -148,7 +154,7 @@ class FeatureService:
 
     def set_budget_limit(self, user_id, tx_type, monthly_limit):
         validate_positive_amount(monthly_limit)
-        valid_types = ['transfer', 'donation', 'savings', 'topup']
+        valid_types = ['transfer', 'payment', 'donation', 'savings', 'topup']
         if tx_type not in valid_types:
             raise ValueError('Невідомий тип транзакції.')
         self.repo.set_budget_limit(user_id, tx_type, monthly_limit)

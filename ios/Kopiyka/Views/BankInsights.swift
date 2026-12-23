@@ -15,6 +15,7 @@ struct TransactionDetailView: View {
     @State private var again: Double?
     @State private var splitting = false
     @State private var talk: Person?
+    @State private var kind: Spend?
 
     private var slip: Slip { Slip(tx: tx, doc: document, checking: checking) }
 
@@ -53,8 +54,26 @@ struct TransactionDetailView: View {
             }
             .padding(16)
             .background(.white.opacity(0.09), in: .rect(cornerRadius: 12, style: .continuous))
+            if let k = kind {
+                Menu {
+                    ForEach(Spend.allCases) { s in
+                        Button { Spend.move(TransactionRow(tx: tx).title, to: s); kind = s } label: { Label(s.title, systemImage: s == k ? "checkmark" : s.symbol) }
+                    }
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: k.symbol).font(Theme.ui(16, .semibold)).foregroundStyle(Theme.accent).frame(width: 24)
+                        Text(k.title).font(Theme.ui(style: .body, .semibold)).foregroundStyle(.white)
+                        Spacer()
+                        Image(systemName: "chevron.up.chevron.down").font(Theme.ui(12, .bold)).foregroundStyle(.white.opacity(0.55))
+                    }
+                    .padding(.horizontal, 16).frame(minHeight: 52)
+                    .background(.white.opacity(0.09), in: .rect(cornerRadius: 12, style: .continuous)).contentShape(.rect)
+                }
+                .accessibilityLabel(Tx("Категорія", "Category", "Категория")).accessibilityValue(k.title)
+            }
             if let h = tx.hash { hash(h) }
         }
+        .task { await Spend.warm(); kind = Spend.of(tx) }
         .onAppear { note = tx.note ?? ""; saved = note }
         .task {
             document = try? await model.api.receiptDocument(tx.id)

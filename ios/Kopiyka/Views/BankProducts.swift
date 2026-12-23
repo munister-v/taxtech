@@ -73,7 +73,7 @@ struct DepositsView: View {
                 if loaded && items.isEmpty {
                     BrandEmpty(title: L("Депозитів ще немає").s, action: L("Відкрити депозит").s) { opening = true }
                 } else if !items.isEmpty {
-                    HeroPanel {
+                    HeroPanel(olive: true) {
                         HeroCaption(L("На депозитах").s)
                         BigAmount(value: active.reduce(0) { $0 + $1.amount }, size: 40).padding(.top, 6)
                         HStack(alignment: .top, spacing: 16) {
@@ -92,7 +92,12 @@ struct DepositsView: View {
         .screenBackground()
         .navigationTitle(L("Депозити").s)
         .navigationBarTitleDisplayMode(.inline)
-        .task { await load() }
+        .task {
+            await load()
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["KOPIYKA_NEW"] != nil { opening = true }
+            #endif
+        }
         .refreshable { await load() }
         .sheet(isPresented: $opening) { OpenDepositView { await load() } }
         .confirmationDialog(L("Закрити депозит?").s, isPresented: .init(get: { closing != nil }, set: { if !$0 { closing = nil } }),
@@ -143,61 +148,6 @@ struct DepositsView: View {
     }
 }
 
-struct OpenDepositView: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    let done: () async -> Void
-    @State private var amount: Double? = 1000
-    @State private var months = 3
-    @State private var renew = false
-    @State private var note = ""
-    @State private var screen = Screen()
-    @State private var slip: Slip?
-
-    static let rates = [1: 8.0, 3: 10.0, 6: 12.0, 12: 14.0]
-
-    var body: some View {
-        NavigationStack {
-            LabForm {
-                Section {
-                    TextField(L("Сума, TAX (від 500)").s, value: $amount, format: .number).keyboardType(.decimalPad)
-                    Picker(L("Строк").s, selection: $months) {
-                        ForEach(Self.rates.keys.sorted(), id: \.self) { Text(L("\($0) міс. · \(Self.rates[$0]!.formatted())%").s).tag($0) }
-                    }
-                    Toggle(L("Продовжувати автоматично").s, isOn: $renew)
-                        .tint(Theme.ink.opacity(0.6))
-                    TextField(L("Назва (необов'язково)").s, text: $note)
-                } footer: {
-                    Text(L("Дохід приблизно \(Format.money(estimate)).").s)
-                }
-                ErrorSection(error: screen.error)
-                FormAction(title: L("Відкрити депозит").s, disabled: (amount ?? 0) < 500 || screen.busy) {
-                    Task {
-                        if await screen.run({ try await model.api.openDeposit(amount: amount ?? 0, months: months, autoRenew: renew, note: note) }) {
-                            withAnimation(.smooth(duration: 0.3)) { slip = opened }
-                            await done()
-                        }
-                    }
-                }
-            }
-            .labForm()
-            .navigationTitle(L("Новий депозит").s)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Скасувати").s) { dismiss() } } }
-        }
-        .lupoReceipt(slip) { dismiss() }
-    }
-
-    private var opened: Slip {
-        Slip(title: note.isEmpty ? Tx("Депозит", "Deposit", "Депозит") : note, sub: note.isEmpty ? "" : Tx("Депозит", "Deposit", "Депозит"), symbol: "lock.fill",
-             amount: amount ?? 0, status: Tx("Відкрито", "Opened", "Открыт"),
-             lines: [Slip.when(.now), .init(title: L("Строк").s, value: L("\(months) міс. · \((Self.rates[months] ?? 0).formatted())%").s),
-                     .init(title: Tx("Дохід", "Income", "Доход"), value: "≈ " + Format.short(estimate))])
-    }
-
-    private var estimate: Double { (amount ?? 0) * (Self.rates[months] ?? 0) / 100 * Double(months) * 30.4 / 365 }
-}
-
 // MARK: Кредити
 
 struct CreditsView: View {
@@ -216,7 +166,7 @@ struct CreditsView: View {
                 if loaded && items.isEmpty {
                     BrandEmpty(title: L("Кредитів немає").s, action: L("Оформити кредит").s) { applying = true }
                 } else if !items.isEmpty {
-                    HeroPanel {
+                    HeroPanel(olive: true) {
                         HeroCaption(L("Залишок боргу").s)
                         BigAmount(value: active.reduce(0) { $0 + $1.balanceRemaining }, size: 40).padding(.top, 6)
                         HStack(alignment: .top, spacing: 16) {
@@ -236,7 +186,12 @@ struct CreditsView: View {
         .screenBackground()
         .navigationTitle(L("Кредити").s)
         .navigationBarTitleDisplayMode(.inline)
-        .task { await load() }
+        .task {
+            await load()
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["KOPIYKA_NEW"] != nil { applying = true }
+            #endif
+        }
         .refreshable { await load() }
         .sheet(isPresented: $applying) { TakeCreditView { await load() } }
         .sheet(item: $repaying) { c in
@@ -269,8 +224,12 @@ struct CreditsView: View {
                         Spacer()
                         Text(BankText.date(c.nextPaymentDate)).font(Theme.ui(style: .subheadline)).foregroundStyle(.secondary)
                     }
-                    Button(L("Сплатити \(Format.money(min(c.monthlyPayment, c.balanceRemaining)))").s) { repaying = c }
-                        .buttonStyle(InkButton())
+                    HStack(spacing: 10) {
+                        NavigationLink { LoanSchedule(plan: LoanPlan(c.principal, rate: c.interestRate, months: c.termMonths, from: start(c))) } label: { Text(Tx("Графік", "Schedule", "График")).lineLimit(1).minimumScaleFactor(0.8) }
+                            .buttonStyle(LineButton()).frame(maxWidth: 124)
+                        Button(L("Сплатити \(Format.short(min(c.monthlyPayment, c.balanceRemaining)))").s) { repaying = c }.lineLimit(1).minimumScaleFactor(0.8)
+                            .buttonStyle(InkButton())
+                    }
                 } else {
                     Text(L("Погашено").s).font(Theme.ui(style: .subheadline, .semibold))
                 }
@@ -280,65 +239,15 @@ struct CreditsView: View {
         .opacity(c.isActive ? 1 : 0.6)
     }
 
+    /// День видачі: перший платіж рівно за місяць після нього.
+    private func start(_ c: API.Credit) -> Date {
+        let cal = Calendar.current, next = c.nextPaymentDate.flatMap(BankText.day) ?? .now
+        let paid = c.monthlyPayment > 0 ? Int((c.totalPaid / c.monthlyPayment).rounded()) : 0
+        return cal.date(byAdding: .month, value: -(paid + 1), to: next) ?? next
+    }
+
     private func load() async {
         items = (try? await model.api.credits()) ?? []
         loaded = true
-    }
-}
-
-struct TakeCreditView: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    let done: () async -> Void
-    @State private var amount: Double? = 5000
-    @State private var months = 6
-    @State private var note = ""
-    @State private var screen = Screen()
-    @State private var slip: Slip?
-
-    static let rates = [3: 18.0, 6: 20.0, 12: 22.0, 24: 24.0, 36: 26.0]
-
-    var body: some View {
-        NavigationStack {
-            LabForm {
-                Section {
-                    TextField(L("Сума, TAX (1 000 - 500 000)").s, value: $amount, format: .number).keyboardType(.decimalPad)
-                    Picker(L("Строк").s, selection: $months) {
-                        ForEach(Self.rates.keys.sorted(), id: \.self) { Text(L("\($0) міс. · \(Self.rates[$0]!.formatted())%").s).tag($0) }
-                    }
-                    TextField(L("Мета (необов'язково)").s, text: $note)
-                } footer: {
-                    Text(L("Приблизно \(Format.money(monthly)) на місяць.").s)
-                }
-                ErrorSection(error: screen.error)
-                FormAction(title: L("Оформити кредит").s, disabled: (amount ?? 0) < 1000 || screen.busy) {
-                    Task {
-                        if await screen.run({ try await model.api.takeCredit(amount: amount ?? 0, months: months, note: note) }) {
-                            withAnimation(.smooth(duration: 0.3)) { slip = issued }
-                            await done()
-                        }
-                    }
-                }
-            }
-            .labForm()
-            .navigationTitle(L("Новий кредит").s)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Скасувати").s) { dismiss() } } }
-        }
-        .lupoReceipt(slip) { dismiss() }
-    }
-
-    private var issued: Slip {
-        Slip(title: note.isEmpty ? Tx("Кредит", "Loan", "Кредит") : note, sub: note.isEmpty ? "" : Tx("Кредит", "Loan", "Кредит"), symbol: "building.columns.fill", sign: "+",
-             amount: amount ?? 0, status: L("Видано").s,
-             lines: [Slip.when(.now), .init(title: L("Строк").s, value: L("\(months) міс. · \((Self.rates[months] ?? 0).formatted())%").s),
-                     .init(title: L("Щомісяця").s, value: "≈ " + Format.short(monthly))])
-    }
-
-    /// Ануїтет: P·r / (1 − (1 + r)^−n), r - місячна ставка.
-    private var monthly: Double {
-        let p = amount ?? 0
-        let r = (Self.rates[months] ?? 0) / 100 / 12
-        return r == 0 ? p / Double(months) : p * r / (1 - pow(1 + r, -Double(months)))
     }
 }

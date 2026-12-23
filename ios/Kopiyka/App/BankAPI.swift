@@ -42,7 +42,7 @@ extension API {
         var isActive: Bool { status == "active" }
     }
 
-    struct Goal: Decodable, Sendable, Identifiable {
+    struct Goal: Decodable, Sendable, Identifiable, Hashable {
         let id: Int
         let title: String
         let currentAmount: Double
