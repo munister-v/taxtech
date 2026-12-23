@@ -131,30 +131,51 @@ struct CardsTab: View {
     // MARK: Тло, шапка, стрічка
 
     private var header: some View {
-        ScreenTitle(title: RootView.AppTab.cards.title) {
-            HStack(spacing: 10) {
-                if cards.count > 1 {
-                    Button { reordering = true } label: {
-                        Image(systemName: "arrow.up.arrow.down")
-                            .font(Theme.ui(style: .subheadline, .semibold))
-                            .frame(width: 44, height: 44)
-                            .glassCircle()
-                            .foregroundStyle(Theme.ink)
-                    }
-                    .buttonStyle(PressScale())
-                    .accessibilityLabel(L("Порядок карток").s)
-                }
-                Button { issuing = true } label: {
-                    Label(L("Випустити").s, systemImage: "plus")
+        HStack(spacing: 10) {
+            if let card { title(card) }
+            Spacer(minLength: 8)
+            if cards.count > 1 {
+                Button { reordering = true } label: {
+                    Image(systemName: "arrow.up.arrow.down")
                         .font(Theme.ui(style: .subheadline, .semibold))
-                        .padding(.horizontal, 16)
-                        .frame(height: 44)
-                        .glassCapsule()
+                        .frame(width: 44, height: 44)
+                        .glassCircle()
                         .foregroundStyle(Theme.ink)
                 }
                 .buttonStyle(PressScale())
+                .accessibilityLabel(L("Порядок карток").s)
             }
+            Button { issuing = true } label: {
+                Image(systemName: "plus")
+                    .font(Theme.ui(style: .body, .semibold))
+                    .frame(width: 44, height: 44)
+                    .glassCircle()
+                    .foregroundStyle(Theme.ink)
+            }
+            .buttonStyle(PressScale())
+            .accessibilityLabel(L("Випустити").s)
         }
+        .padding(.top, 6)
+    }
+
+    /// Чия картка зараз угорі: назва й стан. Під самою карткою лишаються тільки дії.
+    private func title(_ c: API.Card) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(c.look.name.isEmpty ? L("Картка •• \(c.maskedNumber.suffix(4))").s : c.look.name)
+                .font(Theme.ui(22, .bold)).tracking(-0.4)
+            Group {
+                if c.isBlocked {
+                    Label(L("Заморожена").s, systemImage: "snowflake").foregroundStyle(Theme.ink)
+                } else if let e = c.expiryDisplay {
+                    Text((c.isPrimary ? L("Головна").s + " · " : "") + L("до \(e)").s).foregroundStyle(Theme.muted)
+                }
+            }
+            .font(Theme.ui(style: .footnote, .medium))
+        }
+        .lineLimit(1).minimumScaleFactor(0.8)
+        .contentTransition(.opacity)
+        .animation(.smooth(duration: 0.25), value: index)
+        .accessibilityElement(children: .combine)
     }
 
     private var empty: some View {
@@ -180,7 +201,7 @@ struct CardsTab: View {
                                             look: c.look, frozen: c.isBlocked)
                         } back: {
                             CardBack(look: c.look, number: revealed?.cardNumber ?? c.maskedNumber,
-                                     cvv: revealed?.cvv ?? "•••", expiry: c.expiryDisplay)
+                                     cvv: revealed?.cvv ?? "•••", expiry: c.expiryDisplay, holder: c.holderName)
                         }
                         .animation(.spring(response: 0.6, dampingFraction: 0.78), value: revealed?.cardNumber)
                         .tilt()
@@ -221,25 +242,6 @@ struct CardsTab: View {
             .scrollClipDisabled()
             .animation(.smooth, value: card?.isBlocked)
             .sensoryFeedback(.selection, trigger: index)
-            if let card {
-                VStack(spacing: 8) {
-                    Text(card.look.name.isEmpty ? L("Картка •• \(card.maskedNumber.suffix(4))").s : card.look.name)
-                        .font(Theme.ui(style: .headline))
-                        .contentTransition(.opacity)
-                    if card.isBlocked {
-                        Label(L("Заморожена").s, systemImage: "snowflake")
-                            .font(Theme.ui(style: .caption1, .semibold))
-                            .padding(.horizontal, 12).frame(height: 28)
-                            .background(Theme.ice.opacity(0.2), in: .rect(cornerRadius: 10, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.ice.opacity(0.4), lineWidth: 0.6))
-                            .foregroundStyle(Theme.ink)
-                    } else if let e = card.expiryDisplay {
-                        Text((card.isPrimary ? L("Головна").s + " · " : "") + L("до \(e)").s)
-                            .font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
-                    }
-                }
-                .animation(.smooth, value: index)
-            }
             if cards.count > 1 {
                 HStack(spacing: 0) {
                     ForEach(cards.indices, id: \.self) { i in
@@ -388,10 +390,11 @@ struct RoundAction: View {
     let title: String
     let symbol: String
     var on = false
+    var solid = false
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { RoundActionLabel(title: title, symbol: symbol, on: on) }
+        Button(action: action) { RoundActionLabel(title: title, symbol: symbol, on: on, solid: solid) }
             .buttonStyle(PressScale())
             .sensoryFeedback(.impact(weight: .light), trigger: on)
     }
@@ -401,15 +404,18 @@ struct RoundActionLabel: View {
     let title: String
     let symbol: String
     var on = false
+    /// Головна дія ряду: темна плитка.
+    var solid = false
 
     var body: some View {
+        let fill = on ? Theme.accent : solid ? Theme.bar : Theme.surface
         VStack(spacing: 8) {
             Image(systemName: symbol)
                 .font(Theme.ui(21, .semibold))
                 .frame(width: 58, height: 58)
-                .foregroundStyle(on ? Theme.onAccent : Theme.ink)
-                .background(on ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.surface), in: .rect(cornerRadius: 10, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(on ? Theme.accent : Theme.line2, lineWidth: 0.9))
+                .foregroundStyle(on ? Theme.onAccent : solid ? .white : Theme.ink)
+                .background(fill, in: .rect(cornerRadius: 10, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(on || solid ? fill : Theme.line2, lineWidth: 0.9))
             Text(title).font(Theme.ui(style: .caption1, .semibold)).lineLimit(1).minimumScaleFactor(0.75)
                 .contentTransition(.opacity)
         }

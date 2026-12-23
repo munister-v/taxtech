@@ -37,6 +37,8 @@ final class AppModel {
     var jumpTab: RootView.AppTab?
     /// A QR invoice to pay (scanned, or opened from a /pay/<code> link); RootView presents it once the bank is unlocked.
     var payCode: PayCode?
+    /// Головну не прокручено: під годинником нічне небо.
+    var nightTop = false
     /// Платіж, який просять підтвердити з пуша; RootView показує аркуш.
     var pushApproval: PushApproval?
     /// Екран, на який веде пуш чи рядок зі списку сповіщень; RootView відкриває його, коли банк відімкнено.

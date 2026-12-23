@@ -30,16 +30,17 @@ struct ExpertNote: View {
 
 /// Шестерня: єдине місце, де вмикається експертний режим.
 struct GearButton: View {
-    /// На лаймовій площині - без білої плитки.
+    /// На лаймовій чи нічній площині - без білої плитки.
     var plane = false
+    var night = false
     @State private var open = false
 
     var body: some View {
         Button { open = true } label: {
             Image(systemName: "gearshape")
-                .font(Theme.ui(plane ? 17 : 16, .semibold))
-                .foregroundStyle(Theme.ink)
-                .modifier(HeaderGlyph(plane: plane))
+                .font(Theme.ui(plane || night ? 17 : 16, .semibold))
+                .foregroundStyle(night ? .white : Theme.ink)
+                .modifier(HeaderGlyph(plane: plane, night: night))
         }
         .buttonStyle(PressScale())
         .accessibilityLabel(L("Налаштування").s)
@@ -48,9 +49,9 @@ struct GearButton: View {
 }
 
 private struct HeaderGlyph: ViewModifier {
-    let plane: Bool
-    func body(content: Content) -> some View {
-        if plane { content.planeGlyph() } else { content.frame(width: 40, height: 40).glassCircle() }
+    let plane: Bool, night: Bool
+    @ViewBuilder func body(content: Content) -> some View {
+        if night { content.nightGlyph() } else if plane { content.planeGlyph() } else { content.frame(width: 40, height: 40).glassCircle() }
     }
 }
 

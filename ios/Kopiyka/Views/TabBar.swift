@@ -2,8 +2,8 @@ import SwiftUI
 
 // MARK: Нижня панель
 
-/// Нижня панель, як на сайті: плоска смуга з тонкою лінією зверху, п'ять рівних вкладок з підписом,
-/// вибрана темніша й має лаймову смужку над значком. Сканер QR - остання колонка.
+/// Плавуча нічна панель: чотири вкладки й лаймова кнопка сканера посередині. Вибрана світиться білим
+/// на м'якій плямі, яка переїжджає за пальцем.
 struct FloatingTabBar: View {
     struct Item: Identifiable {
         let tab: RootView.AppTab
@@ -16,63 +16,77 @@ struct FloatingTabBar: View {
     var onScan: (() -> Void)?
     var onPaste: (() -> Void)?
     var onRetap: ((RootView.AppTab) -> Void)?
+    /// Телефон із кнопкою «Додому»: низ екрана без відступу.
+    var grounded = false
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Namespace private var ns
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(items) { item in tabButton(item) }
-            if let onScan {
-                // торкання - сканер; довге утримання - вставити посилання на оплату з буфера
-                Menu {
-                    Button(Tx("Сканувати QR", "Scan QR", "Сканировать QR"), systemImage: "qrcode.viewfinder", action: onScan)
-                    if let onPaste {
-                        Button(L("Вставити посилання на оплату").s, systemImage: "doc.on.clipboard", action: onPaste)
-                    }
-                } label: {
-                    column(symbol: "qrcode.viewfinder", title: "QR", on: false, tint: Theme.accentText)
-                } primaryAction: { onScan() }
-                .menuStyle(.button)
-                .buttonStyle(.plain)
-                .accessibilityLabel(Tx("Сканувати QR", "Scan QR", "Сканировать QR"))
-            }
+        let half = onScan == nil ? items.count : (items.count + 1) / 2
+        HStack(spacing: 2) {
+            ForEach(items.prefix(half)) { tabButton($0) }
+            if let onScan { scan(onScan) }
+            ForEach(items.dropFirst(half)) { tabButton($0) }
         }
-        .padding(.horizontal, 4)
-        .background(Theme.plate.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Theme.line2).frame(height: 1) }
+        .padding(6)
+        .background(Theme.night, in: .rect(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.white.opacity(0.10), lineWidth: 0.8))
+        .shadow(color: Theme.night.opacity(0.28), radius: 18, y: 8)
+        .padding(.horizontal, 12)
+        // над смужкою «додому» панель сидить нижче, ніж просить система: під нею не лишається порожнечі
+        .padding(.bottom, grounded ? 10 : -10)
+        .padding(.top, 8)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .sensoryFeedback(.selection, trigger: selection)
     }
 
-    private func column(symbol: String, title: String, on: Bool, tint: Color? = nil) -> some View {
-        VStack(spacing: 3) {
-            Image(systemName: symbol)
-                .font(Theme.ui(20, on ? .semibold : .regular))
-                .symbolEffect(.bounce.up, options: .speed(1.4), value: on && !reduce)
-                .frame(height: 24)
-            Text(title)
-                .font(Theme.ui(11, on ? .semibold : .regular))
-                .lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .foregroundStyle(on ? Theme.ink : (tint ?? Theme.muted))
-        .frame(maxWidth: .infinity)
-        .frame(height: 56)
-        .overlay(alignment: .top) {
-            if on {
-                Capsule().fill(Theme.accent).frame(height: 3).padding(.horizontal, 12).offset(y: -1)
-                    .matchedGeometryEffect(id: "mark", in: ns)
+    /// Торкання - сканер; довге утримання - вставити посилання на оплату з буфера.
+    private func scan(_ go: @escaping () -> Void) -> some View {
+        Menu {
+            Button(Tx("Сканувати QR", "Scan QR", "Сканировать QR"), systemImage: "qrcode.viewfinder", action: go)
+            if let onPaste {
+                Button(L("Вставити посилання на оплату").s, systemImage: "doc.on.clipboard", action: onPaste)
             }
-        }
-        .contentShape(.rect)
+        } label: {
+            Image(systemName: "qrcode.viewfinder").font(Theme.ui(23, .semibold))
+                .foregroundStyle(Theme.onAccent)
+                .frame(width: 56, height: 52)
+                .background(Theme.accent, in: .rect(cornerRadius: 16, style: .continuous))
+                .padding(.horizontal, 6)
+                .contentShape(.rect)
+        } primaryAction: { go() }
+        .menuStyle(.button)
+        .buttonStyle(PressScale())
+        .accessibilityLabel(Tx("Сканувати QR", "Scan QR", "Сканировать QR"))
     }
 
     private func tabButton(_ item: Item) -> some View {
         let on = item.tab == selection
         return Button {
             guard !on else { onRetap?(item.tab); return }
-            withAnimation(reduce ? .easeOut(duration: 0.12) : .spring(response: 0.34, dampingFraction: 0.72)) { selection = item.tab }
+            withAnimation(reduce ? .easeOut(duration: 0.12) : .spring(response: 0.34, dampingFraction: 0.76)) { selection = item.tab }
         } label: {
-            column(symbol: item.symbol, title: item.tab.title, on: on)
+            VStack(spacing: 3) {
+                Image(systemName: item.symbol)
+                    .symbolVariant(on ? .fill : .none)
+                    .font(Theme.ui(19, on ? .semibold : .regular))
+                    .symbolEffect(.bounce.up, options: .speed(1.4), value: on && !reduce)
+                    .frame(height: 23)
+                Text(item.tab.title)
+                    .font(Theme.ui(11, on ? .bold : .medium))
+                    .lineLimit(1).minimumScaleFactor(0.75)
+            }
+            .foregroundStyle(.white.opacity(on ? 1 : 0.62))
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity)
+            .frame(height: 52)
+            .background {
+                if on {
+                    RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.white.opacity(0.12))
+                        .matchedGeometryEffect(id: "mark", in: ns)
+                }
+            }
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(item.tab.title)
@@ -80,9 +94,15 @@ struct FloatingTabBar: View {
     }
 }
 
-/// Раніше тут був градієнт під плаваючою панеллю; плоска смуга сама непрозора.
+/// Папір під плавучою панеллю густішає донизу: рядки списку не сперечаються з підписами вкладок.
 struct TabBarBackdrop: View {
-    var body: some View { Color.clear.frame(height: 0).allowsHitTesting(false) }
+    var body: some View {
+        LinearGradient(stops: [.init(color: Theme.bg.opacity(0), location: 0), .init(color: Theme.bg.opacity(0.92), location: 0.55), .init(color: Theme.bg, location: 1)],
+                       startPoint: .top, endPoint: .bottom)
+            .padding(.top, -22)
+            .ignoresSafeArea(edges: .bottom)
+            .allowsHitTesting(false)
+    }
 }
 
 /// Чи видно екранну клавіатуру: панель на цей час ховається.

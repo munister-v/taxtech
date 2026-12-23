@@ -10,7 +10,7 @@ os.makedirs(os.path.join(here, 'lupo', 'dusk'), exist_ok=True)
 ios = os.path.join(here, '..', '..', '..', 'ios', 'Kopiyka', 'Resources', 'Lupo')
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 RIM = {'grin0': 1.0, 'grin1': 1.0, 'grin2': 1.0, 'head': 1.0, 'tail': 1.15, 'arm': .9, 'body': .5, 'eyes': 0, 'grip': .35, 'coin': .5, 'cover': .6}
-APP = ('tail', 'body', 'head', 'eyes', 'cover')   # the layers of the payment scene in the app
+APP = ('tail', 'body', 'head', 'eyes', 'cover', 'grip')   # the layers of the night scenes in the app
 for app, name, rim in [(False, n, r) for n, r in RIM.items()] + [(True, n, RIM[n]) for n in APP]:
     part = None
     if name.startswith('grin'):

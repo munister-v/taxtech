@@ -30,6 +30,8 @@ enum Theme {
     static let bar = Color(UIColor(hex: 0x2C3424))
     /// Темрява сцени оплати.
     static let night = Color(UIColor(hex: 0x171C11))
+    /// Небо над нічним Римом: у цей колір переходить верх картинки (web/scripts/rome-night.py).
+    static let sky = Color(UIColor(hex: 0x121710))
     /// Друга лінія сайту (--line2): контури кнопок і полів.
     static let line2 = Color(UIColor(hex: 0xC9C7B4))
     /// Другий папір сайту (--panel2): плитки значків, поля, вибраний рядок.
@@ -121,9 +123,9 @@ extension View {
 
     /// Контент, що з'їжджає вгору, розчиняється під годинником, а не налазить на нього.
     /// `amount` 0...1: у спокої затемнення не видно, воно проявляється разом із прокруткою.
-    func statusScrim(_ amount: CGFloat = 1) -> some View {
+    func statusScrim(_ amount: CGFloat = 1, night: Bool = false) -> some View {
         overlay(alignment: .top) {
-            Rectangle().fill(.ultraThinMaterial)
+            Rectangle().fill(night ? AnyShapeStyle(Theme.sky) : AnyShapeStyle(.ultraThinMaterial))
                 .mask(LinearGradient(stops: [.init(color: .black, location: 0.55), .init(color: .clear, location: 1)],
                                      startPoint: .top, endPoint: .bottom))
                 .frame(height: 76)
@@ -347,20 +349,17 @@ struct LineButton: ButtonStyle {
     }
 }
 
-/// Дві дії на лаймовій площині: оливкова суцільна й прозора з контуром.
+/// Дія на лаймовій площині: суцільна оливкова.
 struct PlaneButton: ButtonStyle {
-    var solid = true
-
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         configuration.label
             .font(Theme.ui(style: .body, .semibold))
-            .foregroundStyle(solid ? Color.white : Theme.ink)
+            .foregroundStyle(.white)
             .lineLimit(1).minimumScaleFactor(0.8)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
-            .background(solid ? Theme.bar : Color.clear, in: shape)
-            .overlay { if !solid { shape.strokeBorder(Theme.ink.opacity(0.45), lineWidth: 1) } }
+            .background(Theme.bar, in: shape)
             .contentShape(shape)
             .scaleEffect(configuration.isPressed ? 0.975 : 1)
             .opacity(configuration.isPressed ? 0.85 : 1)
@@ -375,13 +374,6 @@ extension View {
         frame(width: 44, height: 44)
             .background(Theme.ink.opacity(0.09), in: .rect(cornerRadius: 10, style: .continuous))
             .contentShape(.rect)
-    }
-
-    /// Лаймова площина, що йде під рядок стану й далі вгору: при відтягуванні списку папір зверху не визирає.
-    func limePlane() -> some View {
-        background(alignment: .bottom) {
-            Theme.accent.padding(.top, -900).padding(.horizontal, -Theme.gutter)
-        }
     }
 }
 

@@ -553,51 +553,86 @@ struct HoloSheen: View {
     }
 }
 
-/// Зворот картки: магнітна смуга, підпис із CVV, повний номер.
+/// Зворот картки: магнітна смуга, смужка підпису з CVV, номер на всю ширину.
 struct CardBack: View {
     let look: CardLook
     let number: String
     let cvv: String
     let expiry: String?
+    var holder: String?
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            CardSurface(look: CardLook(material: look.material, color: look.color, pattern: .none))
-            VStack(alignment: .leading, spacing: 14) {
-                Rectangle().fill(.black.opacity(0.85)).frame(height: 40).padding(.top, 22)
-                HStack(spacing: 10) {
-                    // смуга підпису з дрібним візерунком
-                    ZStack(alignment: .leading) {
-                        Rectangle().fill(.white.opacity(0.9))
-                        CardPatternLayer(pattern: .lines, ink: .black).opacity(0.6)
-                    }
-                    .frame(height: 34)
-                    Text(cvv)
-                        .font(Theme.mono(style: .body, .bold))
-                        .padding(.horizontal, 10)
-                        .frame(height: 34)
-                        .background(.white, in: .rect(cornerRadius: 4))
-                        .foregroundStyle(.black)
+        GeometryReader { g in
+            let w = g.size.width, k = w / 345, edge = 20 * k
+            let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+            VStack(alignment: .leading, spacing: 0) {
+                LinearGradient(colors: [Color(white: 0.10), Color(white: 0.02), Color(white: 0.07)], startPoint: .leading, endPoint: .trailing)
+                    .frame(height: 40 * k)
+                    .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.10)).frame(height: 0.7) }
+                    .padding(.top, 18 * k)
+                strip(k).padding(.horizontal, edge).padding(.top, 14 * k)
+                Spacer(minLength: 0)
+                // 16 цифр по 0.6 кегля й три вузькі пробіли: номер стає рівно на ширину смужки
+                Text(grouped)
+                    .font(Theme.mono((w - edge * 2) / 10.4)).monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, edge)
+                Spacer(minLength: 0)
+                HStack(alignment: .bottom, spacing: 22 * k) {
+                    fact(Tx("Дійсна до", "Valid until", "Действует до"), expiry ?? "—", k)
+                    if let holder, !holder.isEmpty { fact(L("Власник").s, holder, k) }
+                    Spacer(minLength: 0)
+                    NetworkMark(tint: look.color.isLight ? look.text : Theme.accent)
                 }
-                .padding(.horizontal, 20)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(number)
-                        .font(Theme.mono(style: .title3, .medium))
-                        .minimumScaleFactor(0.6).lineLimit(1)
-                        .textSelection(.enabled)
-                    HStack {
-                        Text(L("CVV · дійсна до \(expiry ?? "—")").s)
-                        Spacer()
-                        Text(L("Тільки для навчання").s).opacity(0.7)
-                    }
-                    .font(Theme.ui(style: .caption2, .semibold))
-                }
-                .padding(.horizontal, 20)
-                .foregroundStyle(look.text)
+                .padding(.horizontal, edge).padding(.bottom, 16 * k)
             }
+            .foregroundStyle(look.text)
+            .background { CardSurface(look: CardLook(material: look.material, color: look.color, pattern: .none), corner: 14) }
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(look.text.opacity(0.16), lineWidth: 0.8))
         }
         .aspectRatio(1.586, contentMode: .fit)
-        .clipShape(.rect(cornerRadius: 18, style: .continuous))
+    }
+
+    /// Сервер віддає відкритий номер суцільним рядком: ділимо по чотири, як на пластику.
+    private var grouped: String {
+        let n = Array(number.filter { !$0.isWhitespace })
+        return stride(from: 0, to: n.count, by: 4).map { String(n[$0..<min($0 + 4, n.count)]) }.joined(separator: " ")
+    }
+
+    /// Паперова смужка: підпис власника, а в її правому кінці, як на пластику, три цифри.
+    private func strip(_ k: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            ZStack(alignment: .leading) {
+                Color(red: 0.95, green: 0.94, blue: 0.90)
+                CardPatternLayer(pattern: .lines, ink: Theme.bar).opacity(0.5)
+                Text((holder ?? "").capitalized)
+                    .font(.custom("SnellRoundhand-Bold", fixedSize: 21 * k))
+                    .foregroundStyle(Color(red: 0.12, green: 0.16, blue: 0.34))
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    .rotationEffect(.degrees(-2.5))
+                    .padding(.horizontal, 14 * k)
+            }
+            HStack(spacing: 7 * k) {
+                Text(verbatim: "CVV").font(Theme.ui(10 * k, .bold)).foregroundStyle(Theme.muted)
+                Text(cvv).font(Theme.mono(19 * k, .bold)).foregroundStyle(Theme.onAccent)
+            }
+            .fixedSize()
+            .padding(.horizontal, 12 * k)
+            .frame(maxHeight: .infinity)
+            .background(.white)
+        }
+        .frame(height: 36 * k)
+        .clipShape(.rect(cornerRadius: 4, style: .continuous))
+    }
+
+    private func fact(_ title: String, _ value: String, _ k: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title).font(Theme.ui(10 * k, .medium)).opacity(0.62)
+            Text(value).font(Theme.ui(13 * k, .semibold)).monospacedDigit()
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
     }
 }
 

@@ -18,6 +18,8 @@ struct OverviewView: View {
     @State private var hits: [API.Product] = []
     @State private var ringIn = false
     @State private var edge = ScrollEdge()
+    /// На низькому екрані місту лишається менше неба: дії під карткою мають бути видні одразу.
+    @State private var tall = true
     let open: (RootView.AppTab) -> Void
 
     enum Sheet: String, Identifiable {
@@ -47,6 +49,8 @@ struct OverviewView: View {
             }
             .scrollIndicators(.hidden)
             .scrollsToTopOnRetap(.overview)
+            .onGeometryChange(for: Bool.self) { $0.size.height > 700 } action: { tall = $0 }
+            .onChange(of: edge.paper, initial: true) { _, paper in model.nightTop = !paper }
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, y in
                 // потягнули вниз: колода розсувається, Лупо визирає вище
                 let pull = min(max(-y, 0), 160)
@@ -64,7 +68,7 @@ struct OverviewView: View {
                 let env = ProcessInfo.processInfo.environment
                 if env["KOPIYKA_POS"] == "1" { showTerminal = true }
                 if env["KOPIYKA_FX"] == "1" { showFX = true }
-                if env["KOPIYKA_SCAN"] == "1" { showScan = true }
+                if env["KOPIYKA_SCAN"] != nil { showScan = true }
                 if let c = env["KOPIYKA_PAY"] { model.payCode = PayCode(code: c) }
             }
             #endif
@@ -122,10 +126,10 @@ struct OverviewView: View {
                 // без кружка-аватарки: привітання й ім'я самі ведуть у профіль
                 Button { showProfile = true } label: {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(Self.greeting).font(Theme.ui(style: .footnote, .medium)).foregroundStyle(Theme.ink.opacity(0.72))
-                        HStack(spacing: 4) {
-                            Text(firstName).font(Theme.ui(20, .bold)).lineLimit(1)
-                            Image(systemName: "chevron.right").font(Theme.ui(12, .bold)).foregroundStyle(Theme.ink.opacity(0.5))
+                        Text(Self.greeting).font(Theme.ui(style: .footnote, .medium)).foregroundStyle(.white.opacity(0.66))
+                        HStack(spacing: 5) {
+                            Text(firstName).font(Theme.ui(22, .bold)).tracking(-0.3).lineLimit(1).foregroundStyle(.white)
+                            Image(systemName: "chevron.right").font(Theme.ui(12, .bold)).foregroundStyle(.white.opacity(0.5))
                         }
                     }
                     .contentShape(.rect)
@@ -133,15 +137,15 @@ struct OverviewView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(L("Профіль").s)
                 Spacer()
-                GearButton(plane: true)
+                GearButton(night: true)
                 NavigationLink { NoticesView() } label: {
-                    Image(systemName: "bell").font(Theme.ui(17, .semibold)).foregroundStyle(Theme.ink)
+                    Image(systemName: "bell").font(Theme.ui(17, .semibold)).foregroundStyle(.white)
                         .symbolEffect(.wiggle, value: unread)
-                        .planeGlyph()
+                        .nightGlyph()
                         .overlay(alignment: .topTrailing) {
                             if unread > 0 {
                                 Circle().fill(Theme.alert).frame(width: 11, height: 11)
-                                    .overlay(Circle().strokeBorder(Theme.accent, lineWidth: 2))
+                                    .overlay(Circle().strokeBorder(Theme.sky, lineWidth: 2))
                                     .offset(x: -1, y: 1)
                                     .transition(.scale.combined(with: .opacity))
                             }
@@ -155,53 +159,47 @@ struct OverviewView: View {
             .rise(0)
 
             accountPanel
-                .padding(.top, 20)
+                .padding(.top, tall ? 22 : 12)
                 .rise(1)
             }
-            .padding(.bottom, 14 + Self.cardOverlap)
-            .limePlane()
+            .padding(.bottom, (tall ? 62 : 8) + Self.cardOverlap)
+            .nightPlane(horizon: Self.cardOverlap - HeroDeck.head + (tall ? 46 : 22))
+            .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY < 56 } action: { edge.paper = $0 }
 
-            // картка лежить на стику лайму й паперу
+            // картка лежить на стику ночі й паперу
             heroCard.padding(.top, -Self.cardOverlap).rise(2)
 
-            VStack(spacing: 0) {
-                StartRow(title: L("На картку").s, symbol: "creditcard") { sheet = .byCard }
-                Rule().padding(.leading, 64)
-                StartRow(title: L("Термінал").s, symbol: "wave.3.right") { showTerminal = true }
+            HStack(spacing: 0) {
+                RoundAction(title: L("Переказ").s, symbol: "arrow.right", solid: true) { prefill = ""; sheet = .byAccount }
+                RoundAction(title: L("Поповнити").s, symbol: "arrow.down.to.line") { sheet = .topUp }
+                RoundAction(title: L("На картку").s, symbol: "creditcard") { sheet = .byCard }
+                RoundAction(title: L("Термінал").s, symbol: "wave.3.right") { showTerminal = true }
             }
-            .glass(12)
             .padding(.top, 20)
             .rise(3)
         }
         .padding(.horizontal, Theme.gutter)
     }
 
-    /// Скільки картки заходить на лаймову площину.
-    private static let cardOverlap: CGFloat = 116
+    /// Скільки колоди заходить на нічну площину: Лупо над карткою й дві третини самої картки.
+    private static let cardOverlap: CGFloat = 230
 
-    /// Рахунок просто на лаймі: номер, великий баланс і дві дії. Без окремої панелі - площина сама є панеллю.
+    /// Рахунок просто на небі: номер і великий баланс. Без окремої панелі - площина сама є панеллю.
     private var accountPanel: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
-                Text(L("Рахунок").s)
-                Text(bank.account?.accountNumber ?? "KP-000000")
-                    .monospacedDigit()
-                    .redacted(reason: bank.loaded ? [] : .placeholder)
+            Button { if let n = bank.account?.accountNumber { model.copy(n) } } label: {
+                HStack(spacing: 6) {
+                    Text(bank.account?.accountNumber ?? "KP-000000").monospacedDigit()
+                    Image(systemName: "doc.on.doc").font(Theme.ui(12, .medium)).opacity(0.7)
+                }
+                .font(Theme.ui(style: .subheadline, .medium)).foregroundStyle(.white.opacity(0.66))
+                .frame(minHeight: 30).contentShape(.rect)
             }
-            .font(Theme.ui(style: .subheadline, .medium)).foregroundStyle(Theme.ink.opacity(0.72))
+            .buttonStyle(.plain)
+            .redacted(reason: bank.loaded ? [] : .placeholder)
+            .accessibilityLabel(L("Скопіювати номер рахунку").s)
+            .accessibilityValue(bank.account?.accountNumber ?? "")
             HeroBalance(balance: bank.account?.balance, loaded: bank.loaded)
-                .padding(.top, 2)
-            HStack(spacing: 10) {
-                Button { prefill = ""; sheet = .byAccount } label: {
-                    HStack(spacing: 8) { Image(systemName: "arrow.right"); Text(L("Переказ").s) }
-                }
-                .buttonStyle(PlaneButton())
-                Button { sheet = .topUp } label: {
-                    HStack(spacing: 8) { Image(systemName: "arrow.down.to.line"); Text(L("Поповнити").s) }
-                }
-                .buttonStyle(PlaneButton(solid: false))
-            }
-            .padding(.top, 20)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -365,11 +363,13 @@ final class ScrollEdge {
     var value: CGFloat = 0
     /// Наскільки екран відтягнуто донизу понад край.
     var pull: CGFloat = 0
+    /// Нічна шапка пішла вгору: під годинником уже папір.
+    var paper = false
 }
 
 struct EdgeScrim: View {
     let edge: ScrollEdge
-    var body: some View { Color.clear.frame(height: 0).frame(maxWidth: .infinity).statusScrim(edge.value) }
+    var body: some View { Color.clear.frame(height: 0).frame(maxWidth: .infinity).statusScrim(edge.value, night: !edge.paper) }
 }
 
 /// Колода карток, за якою стоїть Лупо: тримає її лапами, затуляє очі, коли баланс сховано, і радіє, коли прийшли гроші.
@@ -387,10 +387,11 @@ private struct HeroDeck: View {
 
     /// Сторона кадру Лупо; над карткою видно його до щік.
     private static let lupo: CGFloat = 168, seen: CGFloat = 0.565, step: CGFloat = 13
+    static let head = lupo * seen - 12
 
     var body: some View {
         let pull = reduce ? 0 : edge.pull
-        let side = Self.lupo, head = side * Self.seen - 12
+        let side = Self.lupo, head = Self.head
         let top = max(head, CGFloat(max(cards.count - 1, 0)) * Self.step)
         ZStack(alignment: .top) {
             ForEach(Array(cards.enumerated().dropFirst().reversed()), id: \.element.id) { i, c in
@@ -400,7 +401,7 @@ private struct HeroDeck: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
-            LupoView(pose: .bust, hide: hidden, joy: joy)
+            LupoView(pose: .bust, hide: hidden, joy: joy, dusk: true)
                 .frame(width: side, height: side)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.trailing, 18)
@@ -437,7 +438,7 @@ private struct HeroDeck: View {
     }
 
     private func paw(_ side: CGFloat) -> some View {
-        Image(uiImage: LupoArt.image("grip")).resizable()
+        Image(uiImage: LupoArt.image("dusk-grip")).resizable()
             .frame(width: Self.lupo * 0.19, height: Self.lupo * 0.13)
             .scaleEffect(x: side, y: 1)
             .accessibilityHidden(true)
@@ -470,7 +471,9 @@ private struct HeroBalance: View {
 
     var body: some View {
         Button { withAnimation(.snappy) { hidden.toggle() } } label: {
-            HeroAmount(value: shown, hidden: hidden, size: 58, unit: Theme.ink.opacity(0.72))
+            HeroAmount(value: shown, hidden: hidden, size: 60, unit: Theme.accent, ink: .white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .contextMenu {
@@ -609,6 +612,7 @@ struct HeroAmount: View {
     var hidden = false
     var size: CGFloat = 56
     var unit = Theme.accentText
+    var ink = Theme.ink
 
     var body: some View {
         let s = value.formatted(.number.precision(.fractionLength(2)).locale(Lang.current.locale))
@@ -627,7 +631,7 @@ struct HeroAmount: View {
             Text(" TAX").font(Theme.ui(17, .bold)).tracking(1.5).foregroundStyle(unit)
         }
         .monospacedDigit()
-        .foregroundStyle(Theme.ink)
+        .foregroundStyle(ink)
         .lineLimit(1)
         .minimumScaleFactor(0.5)
         .contentTransition(.numericText(value: value))
@@ -752,29 +756,5 @@ struct TrailingIcon: LabelStyle {
             configuration.title
             configuration.icon.font(Theme.ui(style: .caption2))
         }
-    }
-}
-
-
-/// Рядок «з чого почати», як у кабінеті на сайті: квадратна плитка зі значком, назва, шеврон.
-struct StartRow: View {
-    let title: String
-    let symbol: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 14) {
-                Image(systemName: symbol).font(Theme.ui(16, .medium)).foregroundStyle(Theme.ink2)
-                    .frame(width: 36, height: 36)
-                    .background(Theme.panel2, in: .rect(cornerRadius: 6, style: .continuous))
-                Text(title).font(Theme.ui(style: .body)).foregroundStyle(Theme.ink)
-                Spacer()
-                Image(systemName: "chevron.right").font(Theme.ui(12, .semibold)).foregroundStyle(Theme.muted)
-            }
-            .padding(.horizontal, 14).padding(.vertical, 12)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
     }
 }

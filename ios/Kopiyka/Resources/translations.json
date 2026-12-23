@@ -11374,5 +11374,17 @@
 "it": "Estratto conto CSV",
 "de": "Kontoauszug CSV",
 "ru": "Выписка CSV"
-}
+},
+"Дійсна до": {
+  "en": "Valid until",
+  "it": "Valida fino al",
+  "de": "Gültig bis",
+  "ru": "Действует до"
+ },
+"Ліхтарик": {
+  "en": "Torch",
+  "it": "Torcia",
+  "de": "Taschenlampe",
+  "ru": "Фонарик"
+ }
 }

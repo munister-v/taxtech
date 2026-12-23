@@ -19,6 +19,7 @@ struct RootView: View {
     @State private var showScan = false
     @State private var keyboard = false
     @State private var barHidden = false
+    @State private var grounded = false
     @State private var retapCount = 0
     @State private var recording = false
 
@@ -44,6 +45,11 @@ struct RootView: View {
         if let page, pinRequired { model.pushPage = page; self.page = nil }
         model.bankUnlocked = false
         Task { pinRequired = model.signedIn ? ((try? await model.api.hasPin()) ?? pinRequired) : false }
+    }
+
+    /// The home header is a night sky: the clock above it turns white.
+    private var nightTop: Bool {
+        model.nightTop && model.signedIn && selection == .overview && !splash && (model.bankUnlocked || !pinRequired)
     }
 
     /// The bar stays away from the PIN screen and the keyboard.
@@ -92,8 +98,9 @@ struct RootView: View {
                     FloatingTabBar(items: tabs, selection: $selection,
                                    onScan: model.signedIn ? { showScan = true } : nil,
                                    onPaste: model.signedIn ? { pastePayLink() } : nil,
-                                   onRetap: { retapCount += 1; model.retap = TabRetap(tab: $0, n: retapCount); withAnimation(.smooth) { barHidden = false } })
-                        .background(alignment: .top) { TabBarBackdrop() }
+                                   onRetap: { retapCount += 1; model.retap = TabRetap(tab: $0, n: retapCount); withAnimation(.smooth) { barHidden = false } },
+                                   grounded: grounded)
+                        .background { TabBarBackdrop() }
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -102,7 +109,7 @@ struct RootView: View {
             .overlay(alignment: .bottom) {
                 if let t = model.toast {
                     ToastView(text: t, symbol: model.toastSymbol)
-                        .padding(.bottom, 92)
+                        .padding(.bottom, 96)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                         .sensoryFeedback(.success, trigger: t)
                         .allowsHitTesting(false)
@@ -119,7 +126,9 @@ struct RootView: View {
             .overlay(alignment: .top) { if selection == .shop { TopFade() } }
             }
         }
+        .onGeometryChange(for: Bool.self) { $0.safeAreaInsets.bottom < 1 } action: { grounded = $0 }
         .tint(Theme.accentText)
+        .onChange(of: nightTop, initial: true) { _, on in StatusBar.light = on }
         .animation(.smooth(duration: 0.45), value: model.signedIn)
         .animation(.smooth(duration: 0.35), value: model.bankUnlocked)
         .overlay { if splash { LaunchSplash { splash = false } } }
