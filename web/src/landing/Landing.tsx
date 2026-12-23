@@ -2,18 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import markSvg from '../assets/mark.svg?raw';
 import { FAQ } from '../landingFaq';
 import { LandingLangContext, LANDING_LANGS, initialLandingLang, landingText, saveLandingLang, type LandingLang } from '../landingLang';
-import QrRome from '../QrRome';
-import Lupo, { type Worn } from './Lupo';
+import Lupo from './Lupo';
 import Smile from './Smile';
 import Board from './Board';
-import Jar from './Jar';
 import Pay from './Pay';
-import Shop from './Shop';
-import Present from './Present';
 import { termDays } from '../termDays';
-import Wear from './Wear';
-import Rain from './Rain';
-import Flight, { RomaNow, canFly } from './flight/Flight';
+import Flight, { canFly } from './flight/Flight';
 import still from './flight/first.webp';
 import stillM from './flight/first-m.webp';
 import grip from './lupo/dusk/grip.webp';
@@ -234,14 +228,13 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
   }, [lang]);
   // Blocks rise in as they scroll into view; the phone gets a sticky «Open an account» once the hero is gone.
   const [bar, setBar] = useState(false);
-  const [worn, setWorn] = useState<Worn[]>([]);   // what Lupo was given in the wardrobe, he plays in it
   const [past, setPast] = useState(false);   // the header is glass over the photograph and solid below it
   const [at, setAt] = useState('');
   // The section in view is marked in the header menu.
   useEffect(() => {
     const box = root.current;
     if (!box) return;
-    const ids = ['cards', 'deposit', 'loan', 'exchange', 'city', 'faq'];
+    const ids = ['cards', 'deposit', 'loan', 'exchange', 'faq'];
     const els = ids.map(id => box.querySelector<HTMLElement>(`#${id}`)).filter((x): x is HTMLElement => !!x);
     const seen = new Map<string, boolean>();
     const io = new IntersectionObserver(es => {
@@ -268,7 +261,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
       setBar(!top && !own.size);
       setPast(!top);
     }, { root: box, threshold: 0 });
-    box.querySelectorAll('#top, .ld-smile .ld-btn, .ld-shop .ld-btn, .qr-side, .ld-cards:not(.stage) .ld-btn, .ld-end .ld-go, .ld-foot').forEach(el => watch.observe(el));
+    box.querySelectorAll('#top, .ld-smile .ld-btn, .ld-cards:not(.stage) .ld-btn, .ld-end .ld-go, .ld-foot').forEach(el => watch.observe(el));
     return () => { seen?.disconnect(); watch.disconnect(); box.classList.remove('ld-anim'); };
   }, [fly]);
   // The page scrolls inside its own box: with the focus on it Space, the arrows and Page Down work from the start.
@@ -285,7 +278,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
     return () => { window.removeEventListener('keydown', key); window.removeEventListener('pointerdown', down); window.removeEventListener('popstate', shut); box?.removeEventListener('scroll', shut); };
   }, [menu]);
 
-  const nav: [string, string][] = [['#cards', t('Картки', 'Cards')], ['#deposit', t('Депозити', 'Deposits')], ['#loan', t('Кредити', 'Loans')], ['#exchange', t('Обмін', 'Exchange rates')], ['#city', 'Roma Live'], ['#faq', t('Питання', 'Questions')], ['/blog', t('Блог', 'Blog')]];
+  const nav: [string, string][] = [['#cards', t('Картки', 'Cards')], ['#deposit', t('Депозити', 'Deposits')], ['#loan', t('Кредити', 'Loans')], ['#exchange', t('Обмін', 'Exchange rates')], ['#faq', t('Питання', 'Questions')], ['/blog', t('Блог', 'Blog')]];
   const langs = (
     <select className="ld-lang" value={lang} aria-label={t('Мова', 'Language')} onChange={e => setLang(e.target.value as LandingLang)}>
       {LANDING_LANGS.map(l => <option key={l.id} value={l.id}>{l.label}</option>)}
@@ -353,8 +346,6 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
 
           <Board t={t} lang={lang} onOpen={join} />
 
-          <Jar t={t} />
-
           <section id="apps" className="ld-sec ld-white ld-apps">
             <div className="ld-wrap">
               <div className="ld-head"><h2>{t('У браузері й на iPhone', 'In the browser and on iPhone')}</h2><a href={APP_STORE} target="_blank" rel="noreferrer"><img src="/app-store-black.svg" alt="App Store" width="132" height="44" loading="lazy" /></a></div>
@@ -364,10 +355,6 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
               </div>
             </div>
           </section>
-
-          <Present t={t} wear={worn} />
-          <Wear t={t} onWear={setWorn} />
-          <Rain t={t} wear={worn} />
 
           <section id="safety" className="ld-safe">
             <div className="ld-photo" aria-hidden="true"><img src={pantheon} alt="" width="1800" height="1193" loading="lazy" decoding="async" /><i className="ld-ray" /></div>
@@ -379,24 +366,6 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
               <Secure t={t} />
             </div>
           </section>
-
-          <Shop t={t} />
-
-          <QrRome t={t} />
-
-          {!fly && <section id="city" className="ld-bleed">
-              <div className="ld-city">
-                <picture>
-                  <source media="(max-width: 767px)" srcSet="/landing/roma-live-m.webp" />
-                  <img src="/landing/roma-live.webp" alt="" width="2400" height="1380" loading="lazy" decoding="async" />
-                </picture>
-                <div>
-                  <h2>Roma Live</h2>
-                  <RomaNow t={t} />
-                  <a className="ld-btn main" href="/roma">{t('Відкрити карту', 'Open the map')}</a>
-                </div>
-              </div>
-          </section>}
 
           <Questions t={t} lang={lang} />
 
