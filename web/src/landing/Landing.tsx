@@ -11,6 +11,7 @@ import Pay from './Pay';
 import Shop from './Shop';
 import Soon from './Soon';
 import Present from './Present';
+import { termDays } from '../termDays';
 import Wear from './Wear';
 import Rain from './Rain';
 import Flight, { RomaNow, canFly } from './flight/Flight';
@@ -333,7 +334,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
 
           <section className="ld-two">
               <Calc t={t} lang={lang} id="deposit" title={t('Депозит', 'Deposit')} rates={DEPOSIT} min={500} max={100000} step={500} start={20000} go={t('Відкрити депозит', 'Open a deposit')} onOpen={join}
-                rows={(n, m, r) => { const x = n * r / 100 * m * 30 / 365; return [[t('Дохід', 'Interest'), x], [t('Наприкінці строку', 'At the end of the term'), n + x]]; }} left={(k, m) => k * Math.sqrt(m / 12)} />
+                rows={(n, m, r) => { const x = n * r / 100 * termDays(m) / 365; return [[t('Дохід', 'Interest'), x], [t('Наприкінці строку', 'At the end of the term'), n + x]]; }} left={(k, m) => k * Math.sqrt(m / 12)} />
               <Calc t={t} lang={lang} id="loan" title={t('Кредит', 'Loan')} rates={CREDIT} min={1000} max={200000} step={1000} start={30000} go={t('Оформити кредит', 'Get a loan')} onOpen={join}
                 rows={(n, m, r) => { const k = r / 1200, x = n * k * (1 + k) ** m / ((1 + k) ** m - 1); return [[t('Платіж на місяць', 'Monthly payment'), x], [t('Усього до сплати', 'Total to pay'), x * m]]; }} left={(k, m, r) => { const q = 1 + r / 1200, d = k - 1 / 12; return (q ** m - q ** (m * d)) / (q ** m - 1); }} />
           </section>

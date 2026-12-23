@@ -1,3 +1,4 @@
+import { termDays } from '../termDays';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { apiRequest, useApp, useBankData, useLayout, usePreferences } from '../core';
 import { tr } from '../appI18n';
@@ -168,7 +169,7 @@ function DepositForm({ busy, onSave, focus }: { busy: boolean; onSave: Save; foc
       <Field label={tr('Сума, від 500 TAX', 'Amount, from 500 TAX')}><input className="cb-in cb-num" inputMode="decimal" autoFocus={focus} placeholder="500" value={v} onChange={e => setV(e.target.value)} /></Field>
       <Terms rates={DEPOSIT_RATES} value={term} onChange={setTerm} />
       <div className="cb-between" style={{ alignItems: 'center' }}><span>{t('dep_auto_renew')}</span><Switch on={renew} label={t('dep_auto_renew')} onChange={setRenew} /></div>
-      <dl className="cb-kv"><div><dt>{t('dep_interest')}</dt><dd><Money v={n * DEPOSIT_RATES[term] / 100 * term * 30 / 365} unit="TAX" /></dd></div></dl>
+      <dl className="cb-kv"><div><dt>{t('dep_interest')}</dt><dd><Money v={n * DEPOSIT_RATES[term] / 100 * termDays(term) / 365} unit="TAX" /></dd></div></dl>
       <button className="cb-btn main full" disabled={busy || n < 500}>{t('dep_open')}</button>
     </form>
   );

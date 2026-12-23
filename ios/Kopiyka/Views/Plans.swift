@@ -17,7 +17,12 @@ struct OpenDepositView: View {
     static let rates = [1: 8.0, 3: 10.0, 6: 12.0, 12: 14.0]
 
     private var sum: Double { amount ?? 0 }
-    private var income: Double { sum * (Self.rates[months] ?? 0) / 100 * Double(months) * 30.4 / 365 }
+    /// Банк рахує календарні дні до дня закриття, а не місяці по тридцять.
+    private var days: Double {
+        let cal = Calendar.current, now = cal.startOfDay(for: .now)
+        return Double(cal.date(byAdding: .month, value: months, to: now).flatMap { cal.dateComponents([.day], from: now, to: $0).day } ?? months * 30)
+    }
+    private var income: Double { sum * (Self.rates[months] ?? 0) / 100 * days / 365 }
     private var stops: [Double] { PlanSlider.round(500, max(500, min(((balance ?? 100_000) / 100).rounded(.down) * 100, 500_000))) }
 
     var body: some View {
