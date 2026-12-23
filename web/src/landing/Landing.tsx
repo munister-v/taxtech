@@ -3,7 +3,7 @@ import markSvg from '../assets/mark.svg?raw';
 import { FAQ } from '../landingFaq';
 import { LandingLangContext, LANDING_LANGS, initialLandingLang, landingText, saveLandingLang, type LandingLang } from '../landingLang';
 import QrRome from '../QrRome';
-import Lupo from './Lupo';
+import Lupo, { type Worn } from './Lupo';
 import Smile from './Smile';
 import Board from './Board';
 import Jar from './Jar';
@@ -11,6 +11,7 @@ import Pay from './Pay';
 import Shop from './Shop';
 import Soon from './Soon';
 import Wear from './Wear';
+import Rain from './Rain';
 import Flight, { RomaNow, canFly } from './flight/Flight';
 import still from './flight/first.webp';
 import stillM from './flight/first-m.webp';
@@ -221,6 +222,7 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
   }, [lang]);
   // Blocks rise in as they scroll into view; the phone gets a sticky «Open an account» once the hero is gone.
   const [bar, setBar] = useState(false);
+  const [worn, setWorn] = useState<Worn[]>([]);   // what Lupo was given in the wardrobe, he plays in it
   const [past, setPast] = useState(false);   // the header is glass over the photograph and solid below it
   const [at, setAt] = useState('');
   // The section in view is marked in the header menu.
@@ -352,7 +354,8 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
           </section>
 
           <Soon t={t} lang={lang} />
-          <Wear t={t} />
+          <Wear t={t} onWear={setWorn} />
+          <Rain t={t} wear={worn} />
 
           <section id="safety" className="ld-safe">
             <div className="ld-photo" aria-hidden="true"><img src={pantheon} alt="" width="1800" height="1193" loading="lazy" decoding="async" /></div>

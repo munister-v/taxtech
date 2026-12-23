@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Lupo, { type Worn } from './Lupo';
 import { type Gear } from './gearBoxes';
 import scarf from './lupo/gear/scarf.webp';
@@ -26,7 +26,7 @@ const THINGS: { id: Gear; src: string; slot: Slot; uk: string; en: string; forUk
   { id: 'wreath', src: wreath, slot: 'hat', uk: 'Лавр', en: 'Laurel', forUk: '12 районів Рима', forEn: '12 districts of Rome' },
 ];
 
-export default function Wear({ t }: { t: T }) {
+export default function Wear({ t, onWear }: { t: T; onWear?: (w: Worn[]) => void }) {
   const box = useRef<HTMLElement | null>(null);
   const [on, setOn] = useState<Gear[]>([]), [joy, setJoy] = useState(false);
   const joyId = useRef(0), from = useRef<{ id: Gear; r: DOMRect } | null>(null), touched = useRef(false);
@@ -70,7 +70,8 @@ export default function Wear({ t }: { t: T }) {
     return () => { io.disconnect(); ids.forEach(id => window.clearTimeout(id)); };
   }, [toggle]);
 
-  const worn: Worn[] = on.map(id => ({ id, src: THINGS.find(x => x.id === id)!.src }));
+  const worn = useMemo<Worn[]>(() => on.map(id => ({ id, src: THINGS.find(x => x.id === id)!.src })), [on]);
+  useEffect(() => onWear?.(worn), [worn, onWear]);
   return (
     <section className="ld-wear" id="wardrobe" ref={box}>
       <h2>{t('Гардероб Лупо', "Lupo's wardrobe")}</h2>
