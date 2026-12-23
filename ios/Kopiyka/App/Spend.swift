@@ -110,10 +110,11 @@ struct Budget: Codable, Equatable {
     /// Частка місяця, що вже минула: 1 для минулих місяців.
     let gone: Double
 
-    init(_ all: [API.Transaction], month: Date) {
-        let cal = Calendar.current
-        let from = cal.date(from: cal.dateComponents([.year, .month], from: month)) ?? month
-        let to = cal.date(byAdding: .month, value: 1, to: from) ?? month
+    init(_ all: [API.Transaction], month: Date) { self.init(all, .month, month) }
+
+    init(_ all: [API.Transaction], _ span: Calendar.Component, _ at: Date) {
+        let whole = Calendar.current.dateInterval(of: span, for: at) ?? DateInterval(start: at, duration: 1)
+        let from = whole.start, to = whole.end
         var by: [Spend: [API.Transaction]] = [:]
         for t in all where t.date >= from && t.date < to { if let k = Spend.of(t) { by[k, default: []].append(t) } }
         start = from
@@ -123,4 +124,28 @@ struct Budget: Codable, Equatable {
     }
 
     func part(_ k: Spend) -> Part { parts.first { $0.kind == k } ?? Part(kind: k, sum: 0, list: []) }
+}
+
+/// Те, що списується щомісяця: одна оплата на місяць, сума майже та сама. Телефон помічає сам.
+struct Habit: Identifiable {
+    let name: String
+    let sum: Double
+    let day: Int
+    let kind: Spend
+    var id: String { name }
+
+    @MainActor static func find(_ all: [API.Transaction]) -> [Habit] {
+        let cal = Calendar.current, now = cal.dateComponents([.year, .month], from: .now)
+        let index = { (d: Date) -> Int in let c = cal.dateComponents([.year, .month], from: d); return (now.year! - c.year!) * 12 + now.month! - c.month! }
+        let recent = all.filter { (0...4).contains(index($0.date)) && !["transfer", "donation"].contains($0.txType) && Spend.of($0) != nil }
+        return Dictionary(grouping: recent) { TransactionRow(tx: $0).title }.compactMap { name, list in
+            let months = Set(list.map { index($0.date) })
+            // був минулого місяця чи цього, щонайменше три місяці, і не частіше разу
+            guard months.count >= 3, months.contains(0) || months.contains(1), list.count == months.count else { return nil }
+            let sums = list.map(\.amount).sorted(), mid = sums[sums.count / 2]
+            guard mid > 0, sums.allSatisfy({ abs($0 - mid) <= mid * 0.2 }), let last = list.max(by: { $0.date < $1.date }) else { return nil }
+            return Habit(name: name, sum: last.amount, day: cal.component(.day, from: last.date), kind: Spend.of(last) ?? .other)
+        }
+        .sorted { ($0.sum, $1.name) > ($1.sum, $0.name) }
+    }
 }

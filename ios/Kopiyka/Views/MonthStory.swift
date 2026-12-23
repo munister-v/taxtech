@@ -4,14 +4,13 @@ import SwiftUI
 
 @MainActor struct MonthDigest {
     nonisolated struct Shop: Identifiable { let name: String; let sum: Double; let times: Int; var id: String { name } }
-    nonisolated struct Kind: Identifiable { let type: String; let sum: Double; var id: String { type } }
 
     let start: Date
     let days: [Double]
     let out: Double, income: Double, before: Double, saved: Double
     let count: Int
     let shops: [Shop]
-    let kinds: [Kind]
+    let kinds: [(name: String, sum: Double)]
     let biggest: API.Transaction?
 
     var empty: Bool { count == 0 }
@@ -38,7 +37,7 @@ import SwiftUI
         shops = Dictionary(grouping: spent.filter { $0.txType == "payment" }) { TransactionRow(tx: $0).title }
             .map { Shop(name: $0.key, sum: $0.value.reduce(0) { $0 + $1.amount }, times: $0.value.count) }
             .sorted { ($0.times, $0.sum) > ($1.times, $1.sum) }
-        kinds = Dictionary(grouping: spent, by: \.txType).map { Kind(type: $0.key, sum: $0.value.reduce(0) { $0 + $1.amount }) }.sorted { $0.sum > $1.sum }
+        kinds = SpendMonth(all, month: from).parts.prefix(5).map { ($0.kind.title, $0.sum) }
         biggest = spent.max { $0.amount < $1.amount }
     }
 
@@ -65,18 +64,12 @@ import SwiftUI
 struct MonthStory: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduce
-    @Environment(\.accessibilityVoiceOverEnabled) private var voice
 
     enum Page: Hashable { case cover, total, place, kinds, biggest, end }
     @State private var all: [API.Transaction]?
     @State private var month = Date.now
-    @State private var at = 0
-    @State private var fill = 0.0
-    @State private var held = false
-    @State private var pressed = Date.now
+    @State private var year = false
 
-    private var digest: MonthDigest? { all.map { MonthDigest($0, month: month) } }
     private var months: [Date] {
         (0..<4).compactMap { Calendar.current.date(byAdding: .month, value: -$0, to: .now) }
             .filter { m in !(all.map { MonthDigest($0, month: m).empty } ?? true) }
@@ -90,110 +83,41 @@ struct MonthStory: View {
     var body: some View {
         ZStack {
             Theme.sky.ignoresSafeArea()
-            if let d = digest {
-                let list = pages(d), p = list[min(at, list.count - 1)]
-                page(p, d).id("\(month.timeIntervalSince1970)\(p)")
-                    .transition(reduce ? .opacity : .asymmetric(insertion: .move(edge: .trailing), removal: .opacity))
-                    .zIndex(Double(at))
-                if p != .end { touch(list.count) }
-                VStack { top(list, on: p == .total || p == .end || p == .place ? Theme.ink : .white); Spacer() }.zIndex(100)
+            if year { YearStory { year = false } }
+            else if let all {
+                let d = MonthDigest(all, month: month), list = pages(d)
+                StoryStage(pages: list, key: "\(month.timeIntervalSince1970)", dark: { ![.total, .end, .place].contains($0) }, last: .end) { p in page(p, d) } title: {
+                    Menu {
+                        ForEach(months, id: \.self) { m in Button(MonthDigest.name(m)) { month = m } }
+                        Button(YearDigest.title) { year = true }
+                    } label: {
+                        HStack(spacing: 5) {
+                            Text(d.name).font(Theme.ui(17, .bold))
+                            Image(systemName: "chevron.down").font(Theme.ui(12, .bold))
+                        }
+                        .frame(minHeight: 44).contentShape(.rect)
+                    }
+                }
             } else { ProgressView().tint(.white) }
         }
-        .statusBarHidden()
         .task { await load() }
-        .task(id: "\(at)-\(held)-\(month.timeIntervalSince1970)-\(all == nil)") { await run() }
-        .sensoryFeedback(.selection, trigger: at)
     }
 
     private func load() async {
+        await Spend.warm()
         all = model.api.cached("transactions/history")
         if let v = try? await model.api.history() { all = v } else if all == nil { all = [] }
         // на початку місяця розповідати ще нема чого: показуємо минулий
         if let all, MonthDigest(all, month: .now).count < 3, let m = months.first(where: { MonthDigest(all, month: $0).count >= 3 }) { month = m }
-        #if DEBUG
-        if let n = ProcessInfo.processInfo.environment["KOPIYKA_STORY"].flatMap(Int.init) { at = n; held = true }
-        #endif
-    }
-
-    /// Смужка заповнюється, далі наступна сторінка. Палець на екрані зупиняє.
-    private func run() async {
-        guard let d = digest, !held, !voice, !reduce else { return }
-        let n = pages(d).count
-        guard at < n - 1 else { fill = 1; return }
-        let step = 0.05, whole = 5.5
-        while fill < 1 {
-            try? await Task.sleep(for: .seconds(step))
-            if Task.isCancelled { return }
-            fill += step / whole
-        }
-        go(1, n)
-    }
-
-    private func go(_ by: Int, _ n: Int) {
-        let next = at + by
-        guard next >= 0 else { fill = 0; return }
-        guard next < n else { return }
-        fill = 0
-        withAnimation(reduce ? .easeOut(duration: 0.15) : .smooth(duration: 0.4)) { at = next }
-    }
-
-    private func touch(_ n: Int) -> some View {
-        GeometryReader { g in
-            Color.clear.contentShape(.rect)
-                .gesture(DragGesture(minimumDistance: 0)
-                    .onChanged { _ in if !held { held = true; pressed = .now } }
-                    .onEnded { v in
-                        held = false
-                        if v.translation.height > 90 { dismiss(); return }
-                        if v.translation.width < -50 { go(1, n) } else if v.translation.width > 50 { go(-1, n) }
-                        else if Date.now.timeIntervalSince(pressed) < 0.3 { go(v.location.x < g.size.width * 0.32 ? -1 : 1, n) }
-                    })
-        }
-        .ignoresSafeArea()
-        .zIndex(90)
-        .accessibilityElement()
-        .accessibilityLabel(Tx("Далі", "Next", "Дальше"))
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { go(1, n) }
-    }
-
-    private func top(_ list: [Page], on ink: Color) -> some View {
-        VStack(spacing: 12) {
-            HStack(spacing: 4) {
-                ForEach(list.indices, id: \.self) { i in
-                    Capsule().fill(ink.opacity(0.25)).frame(height: 3)
-                        .overlay(alignment: .leading) {
-                            GeometryReader { g in Capsule().fill(ink).frame(width: g.size.width * (i < at ? 1 : i == at ? (reduce || voice ? 1 : fill) : 0)) }
-                        }
-                }
-            }
-            HStack {
-                Menu {
-                    ForEach(months, id: \.self) { m in Button(MonthDigest.name(m)) { fill = 0; at = 0; month = m } }
-                } label: {
-                    HStack(spacing: 5) {
-                        Text(digest?.name ?? "").font(Theme.ui(17, .bold))
-                        if months.count > 1 { Image(systemName: "chevron.down").font(Theme.ui(12, .bold)) }
-                    }
-                    .frame(minHeight: 44).contentShape(.rect)
-                }
-                .disabled(months.count < 2)
-                Spacer()
-                Button { dismiss() } label: { Image(systemName: "xmark").font(Theme.ui(18, .bold)).frame(width: 44, height: 44).contentShape(.rect) }
-                    .accessibilityLabel(L("Закрити").s)
-            }
-            .foregroundStyle(ink)
-        }
-        .padding(.horizontal, 16).padding(.top, 10)
     }
 
     @ViewBuilder private func page(_ p: Page, _ d: MonthDigest) -> some View {
         switch p {
-        case .cover: StoryCover(d: d)
+        case .cover: StoryCover(title: d.name, sub: d.empty ? L("Операцій ще немає").s : L("\(d.count) операцій").s)
         case .total: StoryTotal(d: d)
-        case .place: StoryPlace(d: d)
-        case .kinds: StoryKinds(d: d)
-        case .biggest: StoryBiggest(d: d)
+        case .place: StoryPlace(shops: d.shops)
+        case .kinds: StoryKinds(rows: d.kinds)
+        case .biggest: StoryBiggest(biggest: d.biggest)
         case .end:
             LupoReceipt(slip: d.slip) { dismiss() }
                 .padding(.top, 60)
@@ -202,8 +126,108 @@ struct MonthStory: View {
     }
 }
 
+/// Сцена історій: смужки часу, торкання, пауза під пальцем. Сторінки малює той, хто розповідає.
+struct StoryStage<Page: Hashable, Content: View, Title: View>: View {
+    let pages: [Page]
+    /// Інша розповідь - з початку.
+    let key: String
+    let dark: (Page) -> Bool
+    /// Остання сторінка має свої кнопки, торкання їй не заважає.
+    let last: Page
+    @ViewBuilder let content: (Page) -> Content
+    @ViewBuilder let title: () -> Title
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    @Environment(\.accessibilityVoiceOverEnabled) private var voice
+    @State private var at = 0
+    @State private var fill = 0.0
+    @State private var held = false
+    @State private var pressed = Date.now
+
+    var body: some View {
+        let p = pages[min(at, pages.count - 1)]
+        ZStack {
+            content(p).id("\(key)\(p)")
+                .transition(reduce ? .opacity : .asymmetric(insertion: .move(edge: .trailing), removal: .opacity))
+                .zIndex(Double(at))
+            if p != last { touch }
+            VStack { top(dark(p) ? .white : Theme.ink); Spacer() }.zIndex(100)
+        }
+        .statusBarHidden()
+        .task(id: "\(at)-\(held)-\(key)-\(pages.count)") { await run() }
+        .onChange(of: key) { fill = 0; at = 0 }
+        .sensoryFeedback(.selection, trigger: at)
+        #if DEBUG
+        .onAppear { if let n = ProcessInfo.processInfo.environment["KOPIYKA_STORY"].flatMap(Int.init) { at = n; held = true } }
+        #endif
+    }
+
+    /// Смужка заповнюється, далі наступна сторінка. Палець на екрані зупиняє.
+    private func run() async {
+        guard !held, !voice, !reduce else { return }
+        guard at < pages.count - 1 else { fill = 1; return }
+        let step = 0.05, whole = 5.5
+        while fill < 1 {
+            try? await Task.sleep(for: .seconds(step))
+            if Task.isCancelled { return }
+            fill += step / whole
+        }
+        go(1)
+    }
+
+    private func go(_ by: Int) {
+        let next = at + by
+        guard next >= 0 else { fill = 0; return }
+        guard next < pages.count else { return }
+        fill = 0
+        withAnimation(reduce ? .easeOut(duration: 0.15) : .smooth(duration: 0.4)) { at = next }
+    }
+
+    private var touch: some View {
+        GeometryReader { g in
+            Color.clear.contentShape(.rect)
+                .gesture(DragGesture(minimumDistance: 0)
+                    .onChanged { _ in if !held { held = true; pressed = .now } }
+                    .onEnded { v in
+                        held = false
+                        if v.translation.height > 90 { dismiss(); return }
+                        if v.translation.width < -50 { go(1) } else if v.translation.width > 50 { go(-1) }
+                        else if Date.now.timeIntervalSince(pressed) < 0.3 { go(v.location.x < g.size.width * 0.32 ? -1 : 1) }
+                    })
+        }
+        .ignoresSafeArea()
+        .zIndex(90)
+        .accessibilityElement()
+        .accessibilityLabel(Tx("Далі", "Next", "Дальше"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { go(1) }
+    }
+
+    private func top(_ ink: Color) -> some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 4) {
+                ForEach(pages.indices, id: \.self) { i in
+                    Capsule().fill(ink.opacity(0.25)).frame(height: 3)
+                        .overlay(alignment: .leading) {
+                            GeometryReader { g in Capsule().fill(ink).frame(width: g.size.width * (i < at ? 1 : i == at ? (reduce || voice ? 1 : min(fill, 1)) : 0)) }
+                        }
+                }
+            }
+            HStack {
+                title()
+                Spacer()
+                Button { dismiss() } label: { Image(systemName: "xmark").font(Theme.ui(18, .bold)).frame(width: 44, height: 44).contentShape(.rect) }
+                    .accessibilityLabel(L("Закрити").s)
+            }
+            .foregroundStyle(ink)
+        }
+        .padding(.horizontal, 16).padding(.top, 10)
+    }
+}
+
 /// Появи на сторінці: знизу вгору, одна за одною.
-private struct Step: ViewModifier {
+struct Step: ViewModifier {
     let i: Int
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var on = false
@@ -213,12 +237,12 @@ private struct Step: ViewModifier {
     }
 }
 
-private extension View {
+extension View {
     func step(_ i: Int) -> some View { modifier(Step(i: i)) }
 }
 
 /// Число, що набігає від нуля.
-private struct RollingAmount: View, @preconcurrency Animatable {
+struct RollingAmount: View, @preconcurrency Animatable {
     var value: Double
     var size: CGFloat
     var animatableData: Double { get { value } set { value = newValue } }
@@ -227,8 +251,9 @@ private struct RollingAmount: View, @preconcurrency Animatable {
     }
 }
 
-private struct StoryCover: View {
-    let d: MonthDigest
+struct StoryCover: View {
+    let title: String
+    let sub: String
     var body: some View {
         GeometryReader { g in
             ZStack(alignment: .bottom) {
@@ -238,8 +263,8 @@ private struct StoryCover: View {
                 LinearGradient(colors: [Theme.night.opacity(0), Theme.night], startPoint: .top, endPoint: .bottom).frame(height: 180)
                 LupoView(pose: .coin, dusk: true).frame(width: g.size.width * 0.98, height: g.size.width * 0.98).offset(y: g.size.width * 0.14).step(2)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(d.name).font(Theme.ui(72, .bold)).tracking(-3).lineLimit(1).minimumScaleFactor(0.4).step(0)
-                    Text(d.empty ? L("Операцій ще немає").s : L("\(d.count) операцій").s).font(Theme.ui(22, .semibold)).foregroundStyle(Theme.accent).step(1)
+                    Text(title).font(Theme.ui(72, .bold)).tracking(-3).lineLimit(1).minimumScaleFactor(0.4).step(0)
+                    Text(sub).font(Theme.ui(22, .semibold)).foregroundStyle(Theme.accent).step(1)
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 24).padding(.top, 150)
@@ -295,10 +320,10 @@ private struct StoryTotal: View {
     }
 }
 
-private struct StoryPlace: View {
-    let d: MonthDigest
+struct StoryPlace: View {
+    let shops: [MonthDigest.Shop]
     var body: some View {
-        let s = d.shops[0]
+        let s = shops[0]
         VStack(alignment: .leading, spacing: 0) {
             Text(Tx("Улюблене місце", "Favourite place", "Любимое место")).font(Theme.ui(28, .bold)).step(0)
             Spacer()
@@ -311,7 +336,7 @@ private struct StoryPlace: View {
             .padding(.top, 14).step(3)
             Spacer()
             VStack(spacing: 0) {
-                ForEach(d.shops.dropFirst().prefix(3)) { x in
+                ForEach(shops.dropFirst().prefix(3)) { x in
                     Rule()
                     HStack { Text(x.name).font(Theme.ui(18, .semibold)).lineLimit(1); Spacer(); Text("× \(x.times)").font(Theme.mono(17)).foregroundStyle(Theme.muted) }.padding(.vertical, 13)
                 }
@@ -329,21 +354,21 @@ private struct StoryPlace: View {
     }
 }
 
-private struct StoryKinds: View {
-    let d: MonthDigest
+struct StoryKinds: View {
+    let rows: [(name: String, sum: Double)]
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var on = false
 
     var body: some View {
-        let list = Array(d.kinds.prefix(5)), top = max(list.first?.sum ?? 1, 1)
+        let list = rows, top = max(list.first?.sum ?? 1, 1)
         VStack(alignment: .leading, spacing: 0) {
             Text(Tx("Куди пішло", "Where it went", "Куда ушло")).font(Theme.ui(28, .bold)).step(0)
             Spacer(minLength: 30)
             VStack(alignment: .leading, spacing: 24) {
-                ForEach(Array(list.enumerated()), id: \.element.id) { i, k in
+                ForEach(Array(list.enumerated()), id: \.offset) { i, k in
                     VStack(alignment: .leading, spacing: 9) {
                         HStack(alignment: .firstTextBaseline) {
-                            Text(BankText.type(k.type)).font(Theme.ui(i == 0 ? 30 : 21, .bold))
+                            Text(k.name).font(Theme.ui(i == 0 ? 30 : 21, .bold)).lineLimit(1).minimumScaleFactor(0.7)
                             Spacer()
                             Text(Format.amount(k.sum)).font(Theme.mono(i == 0 ? 26 : 19))
                         }
@@ -367,8 +392,8 @@ private struct StoryKinds: View {
     }
 }
 
-private struct StoryBiggest: View {
-    let d: MonthDigest
+struct StoryBiggest: View {
+    let biggest: API.Transaction?
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var on = false
 
@@ -378,7 +403,7 @@ private struct StoryBiggest: View {
                 Theme.sky
                 RomeNight().frame(width: g.size.height * 0.62, height: g.size.height * 0.62).frame(width: g.size.width, alignment: .leading).clipped()
                 LinearGradient(colors: [Theme.sky, Theme.sky.opacity(0)], startPoint: .top, endPoint: .center).frame(height: g.size.height * 0.62)
-                if let b = d.biggest {
+                if let b = biggest {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(Tx("Найбільша витрата", "Biggest expense", "Самая большая трата")).font(Theme.ui(28, .bold)).step(0)
                         RollingAmount(value: on ? b.amount : 0, size: 84).foregroundStyle(Theme.accent).padding(.top, 8).step(1)

@@ -107,14 +107,16 @@ struct ChangeJarView: View {
     private var scene: some View {
         ZStack(alignment: .bottom) {
             RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.bar)
+                // Лупо лежить під банкою і ширини панелі не додає: на вузькому телефоні вона його трохи прикриває
+                .overlay(alignment: .bottomLeading) {
+                    LupoView(pose: .bust, joy: slip != nil, dusk: true, look: .init(x: 2, y: 0)).frame(width: 190, height: 190).offset(x: 2, y: 52)
+                }
             HStack(alignment: .bottom, spacing: 0) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(Digits.tight(Format.amount(sum), size: 54, tracking: -2)).font(Theme.mono(54)).lineLimit(1).minimumScaleFactor(0.5)
                         .contentTransition(.numericText(value: sum)).animation(.smooth, value: sum)
                     Text("TAX").font(Theme.ui(17, .bold)).tracking(1.5).foregroundStyle(Theme.accent)
                     Spacer(minLength: 0)
-                    LupoView(pose: .bust, joy: slip != nil, dusk: true, look: .init(x: 2, y: 0)).frame(width: 190, height: 190)
-                        .padding(.bottom, -52).padding(.leading, -18)
                 }
                 .padding(.top, 20).padding(.leading, 20)
                 Spacer(minLength: 0)

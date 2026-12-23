@@ -39,12 +39,15 @@ struct ConverterView: View {
     /// Щойно вибраний рядок: перша цифра починає число спочатку.
     @State private var clean = true
     @State private var lens = false
+    /// Телефон із кнопкою «Додому»: рядки й клавіші нижчі, щоб усе стало без прокрутки.
+    @State private var short = false
 
     private var typed: Double { Double(digits) ?? 0 }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 14) {
+            GeometryReader { g in
+            VStack(spacing: short ? 9 : 14) {
                 VStack(spacing: 0) {
                     ForEach(Array(RateBook.all.enumerated()), id: \.element) { i, c in
                         if i > 0 { Rule() }
@@ -60,13 +63,16 @@ struct ConverterView: View {
                         Image(systemName: "camera.viewfinder").font(Theme.ui(20, .bold)).foregroundStyle(Theme.accent)
                         Text(Tx("Навести на ціну", "Point at a price", "Навести на цену")).font(Theme.ui(17, .bold))
                     }
-                    .foregroundStyle(.white).frame(maxWidth: .infinity).frame(height: 54)
+                    .foregroundStyle(.white).frame(maxWidth: .infinity).frame(height: short ? 46 : 54)
                     .background(Theme.bar, in: .rect(cornerRadius: 12, style: .continuous))
                 }
                 .buttonStyle(PressScale())
                 keypad
             }
-            .padding(Theme.gutter)
+            .padding(.horizontal, Theme.gutter).padding(.vertical, short ? 8 : Theme.gutter)
+            .frame(width: g.size.width, height: g.size.height)
+            .onChange(of: g.size.height < 640, initial: true) { _, s in short = s }
+            }
             .foregroundStyle(Theme.ink)
             .screenBackground()
             .navigationTitle(Tx("Конвертер", "Converter", "Конвертер"))
@@ -105,7 +111,7 @@ struct ConverterView: View {
                     .contentTransition(.numericText())
             }
             .foregroundStyle(on ? Theme.onAccent : Theme.ink)
-            .padding(.horizontal, 16).frame(minHeight: on ? 64 : 54)
+            .padding(.horizontal, 16).frame(minHeight: short ? (on ? 54 : 47) : on ? 64 : 54)
             .background(on ? Theme.accent : .clear)
             .contentShape(.rect)
         }
@@ -134,13 +140,13 @@ struct ConverterView: View {
 
     private var keypad: some View {
         let keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "⌫"]
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: short ? 6 : 8) {
             ForEach(keys, id: \.self) { k in
                 Button { tap(k) } label: {
                     Group {
                         if k == "⌫" { Image(systemName: "delete.left").font(Theme.ui(21, .semibold)) } else { Text(k == "." ? (Lang.current.locale.decimalSeparator ?? ",") : k) }
                     }
-                    .font(Theme.ui(26, .bold)).frame(maxWidth: .infinity).frame(height: 54)
+                    .font(Theme.ui(short ? 23 : 26, .bold)).frame(maxWidth: .infinity).frame(height: short ? 44 : 54)
                     .background(Theme.frost, in: .rect(cornerRadius: 10, style: .continuous))
                 }
                 .buttonStyle(PressScale())

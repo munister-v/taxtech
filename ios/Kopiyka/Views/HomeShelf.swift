@@ -11,6 +11,7 @@ struct HomeShelf: View {
             HStack(spacing: 10) {
                 tile(.roma, Tx("Рим", "Rome", "Рим"), Theme.sky, .white) { RomaArt() }
                 tile(.month, Tx("Мій місяць", "My month", "Мой месяц"), Theme.accent, Theme.onAccent) { MonthArt(days: days) }
+                if YearDigest.season { tile(.year, Tx("Мій рік", "My year", "Мой год"), Theme.bar, .white) { YearArt() } }
                 tile(.spend, Tx("Витрати", "Spending", "Траты"), Theme.surface, Theme.ink) { BlocksArt() }
                 tile(.people, Tx("Люди", "People", "Люди"), Theme.bar, .white) { TalkArt() }
                 tile(.converter, Tx("Конвертер", "Converter", "Конвертер"), Theme.surface, Theme.ink) { LensArt() }
@@ -68,6 +69,16 @@ private struct MonthArt: View {
             }
         }
         .padding(.horizontal, 13).padding(.bottom, 14).frame(maxHeight: .infinity, alignment: .bottom)
+    }
+}
+
+/// Рік двома рядками.
+private struct YearArt: View {
+    var body: some View {
+        let y = YearDigest.title
+        VStack(alignment: .leading, spacing: -14) { Text(y.prefix(2)); Text(y.suffix(2)) }
+            .font(Theme.ui(62, .bold)).tracking(-3).monospacedDigit().foregroundStyle(Theme.accent)
+            .padding(.horizontal, 11).padding(.bottom, 2).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
     }
 }
 

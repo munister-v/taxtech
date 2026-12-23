@@ -30,14 +30,13 @@ struct RootView: View {
 
     private var tabs: [FloatingTabBar.Item] {
         if model.signedIn {
-            var t: [FloatingTabBar.Item] = [
+            return [
                 .init(tab: .overview, symbol: "house"),
                 .init(tab: .operations, symbol: "arrow.left.arrow.right"),
                 .init(tab: .cards, symbol: "creditcard"),
                 .init(tab: .taxes, symbol: "building.columns"),
+                .init(tab: .more, symbol: "square.grid.2x2"),
             ]
-            if Build.shop || model.expert { t.append(.init(tab: .more, symbol: "square.grid.2x2")) }
-            return t
         }
         return [.init(tab: .overview, symbol: "square.stack.3d.up")] + (model.expert ? [.init(tab: .lab, symbol: "flask")] : [])
     }
@@ -229,7 +228,7 @@ struct RootView: View {
         .onChange(of: splash) { _, _ in showWaiting() }
         .onChange(of: showConsent) { _, _ in showWaiting() }
         // дозвіл на сповіщення питаємо, коли банк уже відкрито, а не поверх привітання чи PIN
-        .task(id: bankOpen) { if bankOpen { await PushCenter.shared.enable() } }
+        .task(id: bankOpen) { if bankOpen { await PushCenter.shared.enable(); await Reminders.refresh(model.api) } }
         // торкання пуша «Підтвердіть платіж»: аркуш із Face ID поверх будь-якого екрана
         .sheet(item: Binding(get: { approvalReady ? model.pushApproval : nil },
                              // банк зачинився під відкритим аркушем: запит не губиться, а чекає на PIN

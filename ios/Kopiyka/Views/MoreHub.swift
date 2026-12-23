@@ -28,6 +28,7 @@ struct MoreHub: View {
                         action(L("Пошук").s, "magnifyingglass") { model.route = .search },
                         action(Tx("Рим", "Rome", "Рим"), "map") { model.route = .roma },
                         action(Tx("Мій місяць", "My month", "Мой месяц"), "calendar.badge.clock") { model.route = .month },
+                        action(Tx("Мій рік", "My year", "Мой год"), "sparkles") { model.route = .year },
                         action(Tx("Баланс", "Balance", "Баланс"), "chart.xyaxis.line") { model.route = .balance },
                         action(Tx("Витрати", "Spending", "Траты"), "square.grid.2x2") { model.route = .spend },
                         action(Tx("Люди", "People", "Люди"), "bubble.left.and.bubble.right") { model.route = .people },
@@ -132,7 +133,7 @@ struct MoreHub: View {
         return HStack {
             Text(verified ? Tx("Ліміт на переказ", "Transfer limit", "Лимит на перевод")
                           : Tx("Ліміт на переказ", "Transfer limit", "Лимит на перевод"))
-                .font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
+                .font(Theme.ui(style: .footnote)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
             Spacer()
             Text(Format.short(KYCLimits.transfer)).font(Theme.mono(14, .bold)).foregroundStyle(Theme.accentText)
             if !verified {

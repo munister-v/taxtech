@@ -208,6 +208,7 @@ final class PushCenter: NSObject, UNUserNotificationCenterDelegate {
     /// Перед виходом: цей телефон більше не отримує сповіщень цього акаунта.
     func forget(_ api: API) async {
         sentLang = nil
+        await Reminders.clear()
         let center = UNUserNotificationCenter.current()
         center.removeAllDeliveredNotifications()
         try? await center.setBadgeCount(0)
@@ -242,11 +243,13 @@ final class PushCenter: NSObject, UNUserNotificationCenterDelegate {
         let page = response.notification.request.content.categoryIdentifier == "SIGN_IN" ? PushPage.security
             : (info["kind"] as? String).flatMap(PushPage.init(kind:))
         let notice = (info["notice_id"] as? NSNumber)?.intValue
+        let route = (info["route"] as? String).flatMap(AppRoute.init(rawValue:))
         nonisolated(unsafe) let done = completionHandler
         Task { @MainActor in
             if let approval { await self.handle(action: action, approval: approval) }
             if action == UNNotificationDefaultActionIdentifier {
                 if let page { self.open(page) }
+                if let route { Door.open(route) }
                 if let notice { await self.read(notice) }
             }
             done()

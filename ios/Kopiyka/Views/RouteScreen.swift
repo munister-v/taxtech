@@ -23,6 +23,7 @@ struct RouteScreen: View {
         case .people: PeopleView()
         case .spend: SpendView()
         case .rain: CoinRainView()
+        case .year: YearStory()
         case .scan: EmptyView()
         }
     }

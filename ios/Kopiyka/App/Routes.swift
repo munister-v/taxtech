@@ -2,11 +2,11 @@ import SwiftUI
 
 /// Екрани, які відкриваються з будь-якого місця: з полиці на головній, пошуку, віджета, Siri, швидких дій значка.
 enum AppRoute: String, Identifiable, CaseIterable, Sendable {
-    case scan, roma, month, receive, change, upcoming, search, transfer, topup, wardrobe, converter, balance, people, spend, rain
+    case scan, roma, month, receive, change, upcoming, search, transfer, topup, wardrobe, converter, balance, people, spend, rain, year
     var id: String { rawValue }
 
     /// Нічні сцени на весь екран, решта - аркуші.
-    var full: Bool { [.scan, .roma, .month, .balance, .rain].contains(self) }
+    var full: Bool { [.scan, .roma, .month, .balance, .rain, .year].contains(self) }
 
     /// taxtech://roma, taxtech://scan … (віджети й Siri).
     init?(url: URL) {

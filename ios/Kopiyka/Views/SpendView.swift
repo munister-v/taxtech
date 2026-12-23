@@ -29,6 +29,7 @@ struct SpendView: View {
                         Treemap(parts: m.parts, budget: budget) { path = [$0] }
                             .frame(height: 400).id(month)
                         places(m)
+                        habits
                     }
                 }
                 .padding(.horizontal, Theme.gutter).padding(.top, 4).padding(.bottom, 30)
@@ -87,6 +88,43 @@ struct SpendView: View {
         guard was > 0, m.total > 0 else { return nil }
         let d = Int(((m.total - was) / was * 100).rounded())
         return L("\(d >= 0 ? "+" : "−")\(abs(d))% до минулого місяця").s
+    }
+
+    @ViewBuilder private var habits: some View {
+        let list = { _ = tick; return Habit.find(all) }()
+        if !list.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(Tx("Щомісяця", "Every month", "Каждый месяц")).font(Theme.ui(20, .bold)).tracking(-0.3)
+                    Spacer()
+                    Text(Digits.tight(Format.amount(list.reduce(0) { $0 + $1.sum }.rounded()), size: 18, tracking: -0.7)).font(Theme.mono(18, .bold))
+                }
+                .padding(.top, 8)
+                VStack(spacing: 0) {
+                    ForEach(Array(list.prefix(8).enumerated()), id: \.element.id) { i, h in
+                        if i > 0 { Rule().padding(.leading, 64) }
+                        HStack(spacing: 14) {
+                            Image(systemName: h.kind.symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.onAccent).frame(width: 36, height: 36).background(Theme.accent.opacity(0.34), in: .circle)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(h.name).font(Theme.ui(style: .body, .medium)).lineLimit(1)
+                                Text(next(h)).font(Theme.ui(style: .footnote)).foregroundStyle(Theme.muted)
+                            }
+                            Spacer(minLength: 8)
+                            Text(Format.amount(h.sum)).font(Theme.ui(18, .semibold)).monospacedDigit()
+                        }
+                        .padding(.horizontal, 14).padding(.vertical, 10)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .glass(12)
+            }
+        }
+    }
+
+    /// Коли спишеться знову.
+    private func next(_ h: Habit) -> String {
+        let cal = Calendar.current, d = cal.nextDate(after: .now, matching: DateComponents(day: h.day), matchingPolicy: .previousTimePreservingSmallerComponents) ?? .now
+        return d.formatted(.dateTime.day().month(.wide).locale(Lang.current.locale))
     }
 
     private func places(_ m: SpendMonth) -> some View {

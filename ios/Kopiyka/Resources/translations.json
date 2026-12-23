@@ -12418,5 +12418,47 @@
  "it": "A faccia in giù nasconde gli importi",
  "de": "Display nach unten verbirgt Beträge",
  "ru": "Экраном вниз – скрыть суммы"
+},
+"Мій рік": {
+ "en": "My year",
+ "it": "Il mio anno",
+ "de": "Mein Jahr",
+ "ru": "Мой год"
+},
+"Районів Рима": {
+ "en": "Districts of Rome",
+ "it": "Rioni di Roma",
+ "de": "Bezirke Roms",
+ "ru": "Районов Рима"
+},
+"Найдорожчий день": {
+ "en": "Your priciest day",
+ "it": "Il giorno più caro",
+ "de": "Der teuerste Tag",
+ "ru": "Самый дорогой день"
+},
+"Найчастіше надсилали": {
+ "en": "You sent most often to",
+ "it": "Hai inviato più spesso a",
+ "de": "Am häufigsten gesendet an",
+ "ru": "Чаще всего отправляли"
+},
+"Нагадувати за день": {
+ "en": "Remind me a day before",
+ "it": "Ricordamelo il giorno prima",
+ "de": "Einen Tag vorher erinnern",
+ "ru": "Напоминать за день"
+},
+"Завтра: %@": {
+ "en": "Tomorrow: %@",
+ "it": "Domani: %@",
+ "de": "Morgen: %@",
+ "ru": "Завтра: %@"
+},
+"з %@ районів": {
+ "en": "of %@ districts",
+ "it": "su %@ rioni",
+ "de": "von %@ Bezirken",
+ "ru": "из %@ районов"
 }
 }

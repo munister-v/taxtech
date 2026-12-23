@@ -20,6 +20,7 @@ struct Feature: Identifiable {
             r(Tx("Сканувати QR", "Scan QR", "Сканировать QR"), "qrcode.viewfinder", "camera pay invoice paga scansiona scannen оплатити камера", .scan),
             r(Tx("Рим", "Rome", "Рим"), "map", "roma map city places karte mappa карта місто заклади город", .roma),
             r(Tx("Мій місяць", "My month", "Мой месяц"), "calendar.badge.clock", "story stories summary recap mese monat історії підсумок итоги", .month),
+            r(Tx("Мій рік", "My year", "Мой год"), "sparkles", "year recap wrapped 2026 anno jahr рік підсумок год итоги", .year),
             r(Tx("Решта", "Spare change", "Сдача"), "circle.hexagongrid", "round up jar savings resto wechselgeld округлення банка копилка скарбничка", .change),
             r(Tx("Календар", "Calendar", "Календарь"), "calendar", "upcoming planned payments scadenze termine платежі заплановані", .upcoming),
             r(Tx("Баланс", "Balance", "Баланс"), "chart.xyaxis.line", "history forecast chart saldo andamento previsione verlauf prognose прогноз графік график история", .balance),

@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 // Календар платежів: регулярні, кредити, депозити, цілі й податкові строки в одному місці, і скільки лишиться.
 
@@ -76,12 +77,57 @@ struct Due: Identifiable, Hashable {
     }
 }
 
+/// Нагадування за день до платежу. Планує сам телефон, сервер про них не знає.
+@MainActor enum Reminders {
+    private static let key = "due.remind", prefix = "due."
+    static var on: Bool { UserDefaults.standard.bool(forKey: key) }
+
+    /// Повертає, чи вийшло: iPhone міг не дозволити сповіщення.
+    static func turn(_ v: Bool, _ list: [Due]) async -> Bool {
+        if v, (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])) != true { return false }
+        UserDefaults.standard.set(v, forKey: key)
+        if v { await plan(list) } else { await clear() }
+        return true
+    }
+
+    static func refresh(_ api: API) async {
+        // без мережі старий план кращий за порожній
+        guard on, (try? await api.recurring()) != nil else { return }
+        await plan(await Due.load(api, days: 45))
+    }
+
+    static func clear() async {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) })
+    }
+
+    static func plan(_ list: [Due]) async {
+        guard on else { return }
+        await clear()
+        let cal = Calendar.current, quiet = UserDefaults.standard.bool(forKey: "balanceHidden")
+        let days = Dictionary(grouping: list) { cal.startOfDay(for: $0.date) }.sorted { $0.key < $1.key }.prefix(40)
+        for (day, items) in days {
+            guard let eve = cal.date(byAdding: .day, value: -1, to: day), let at = cal.date(bySettingHour: 10, minute: 0, second: 0, of: eve), at > .now else { continue }
+            let c = UNMutableNotificationContent()
+            c.title = L("Завтра: \(items.prefix(3).map { Translator.server($0.title) }.joined(separator: ", "))").s
+            let sum = items.reduce(0) { $0 + ($1.amount ?? 0) }
+            c.body = sum == 0 || quiet ? items[0].sub : (sum > 0 ? "+" : "−") + Format.amount(abs(sum)) + " TAX"
+            c.sound = .default
+            c.userInfo = ["route": AppRoute.upcoming.rawValue]
+            try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: prefix + BankText.isoDay(day), content: c,
+                trigger: UNCalendarNotificationTrigger(dateMatching: cal.dateComponents([.year, .month, .day, .hour, .minute], from: at), repeats: false)))
+        }
+    }
+}
+
 struct UpcomingView: View {
     @Environment(AppModel.self) private var model
     @State private var items: [Due]?
     @State private var balance = 0.0
     @State private var month = Date.now
     @State private var day: Date?
+    @State private var remind = Reminders.on
+    @State private var refused = false
 
     private let cal: Calendar = { var c = Calendar.current; c.firstWeekday = 2; return c }()
     private var start: Date { cal.date(from: cal.dateComponents([.year, .month], from: month)) ?? month }
@@ -117,6 +163,13 @@ struct UpcomingView: View {
                     }
                     .glass(12)
                 }
+                if items != nil {
+                    Toggle(isOn: Binding(get: { remind }, set: { v in
+                        remind = v
+                        Task { if !(await Reminders.turn(v, items ?? [])) { remind = false; refused = true } }
+                    })) { Label(Tx("Нагадувати за день", "Remind me a day before", "Напоминать за день"), systemImage: "bell").font(Theme.ui(style: .body, .semibold)) }
+                        .tint(Theme.accentText).padding(.horizontal, 14).padding(.vertical, 12).glass(12)
+                }
             }
             .padding(Theme.gutter).padding(.bottom, 20)
         }
@@ -132,10 +185,16 @@ struct UpcomingView: View {
         }
         .sensoryFeedback(.selection, trigger: day)
         .sensoryFeedback(.selection, trigger: month)
+        .sensoryFeedback(.selection, trigger: remind)
+        .alert(L("Сповіщення вимкнено в iPhone").s, isPresented: $refused) {
+            Button(L("Налаштування").s) { if let u = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(u) } }
+            Button(L("Закрити").s, role: .cancel) {}
+        }
         .task {
             balance = model.api.cached("accounts/main", as: API.Account.self)?.balance ?? 0
             async let b = model.api.account()
             items = await Due.load(model.api)
+            await Reminders.plan(items ?? [])
             if let v = try? await b { balance = v.balance }
         }
     }
