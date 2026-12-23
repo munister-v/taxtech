@@ -10,6 +10,10 @@ struct LupoView: View {
     var joy = false
     /// Сміється з відкритим ротом: оплата усмішкою.
     var grin = false
+    /// Освітлення: у темряві видно контур хутра й очі, удень - усе.
+    var dusk = false
+    /// Спить із заплющеними очима, доки сцена не почалась.
+    var asleep = false
     /// Погляд, який диктує екран (поле вводу); nil - дивиться сам.
     var look: Gaze?
 
@@ -28,9 +32,11 @@ struct LupoView: View {
     @State private var smiling = false
     /// Кадр рота: -1 закритий, далі ширше.
     @State private var mouth = -1
+    /// Сміх: голова підстрибує.
+    @State private var bob = false
 
     private var happy: Bool { joy || smiling || grin }
-    private var tile: Int { hide ? 7 : happy ? 17 : lid ?? (look ?? gaze).tile }
+    private var tile: Int { hide ? 16 : happy ? 17 : asleep ? 16 : lid ?? (look ?? gaze).tile }
 
     var body: some View {
         GeometryReader { g in
@@ -49,8 +55,8 @@ struct LupoView: View {
                     }
                 }
                 .frame(width: s, height: s, alignment: .topLeading)
-                .rotationEffect(.degrees(happy ? -3 : Double((look ?? gaze).x) * 1.2), anchor: LupoBox.headPivot)
-                .offset(y: happy ? -s * 0.014 : hide ? s * 0.012 : 0)
+                .rotationEffect(.degrees(happy ? (bob ? 2.4 : -3) : Double((look ?? gaze).x) * 1.2), anchor: LupoBox.headPivot)
+                .offset(y: happy ? (bob ? s * 0.006 : -s * 0.018) : hide || asleep ? s * 0.012 : 0)
                 .animation(reduce ? nil : .spring(response: 0.45, dampingFraction: 0.7), value: happy)
                 .animation(reduce ? nil : .smooth(duration: 0.5), value: gaze)
                 if pose == .card { layer("arm", LupoBox.arm, s, turn: wave ? -13 : 0, about: LupoBox.armPivot) }
@@ -77,19 +83,32 @@ struct LupoView: View {
                 mouth += mouth < to ? 1 : -1
                 guard await pause(0.055) else { return }
             }
+            guard grin else { bob = false; return }
+            // «ха-ха-ха»: голова й рот рухаються в одному ритмі, далі усмішка лишається
+            for i in 0..<LupoView.laughs {
+                withAnimation(.easeInOut(duration: LupoView.beat)) { bob.toggle() }
+                mouth = i.isMultiple(of: 2) ? 1 : 2
+                guard await pause(LupoView.beat) else { return }
+            }
+            mouth = 2
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) { bob = false }
         }
     }
 
+    /// Скільки разів він пирскає і як швидко: ті самі числа веде вібрація на екрані оплати.
+    static let laughs = 7, beat = 0.115
+
     private func layer(_ name: String, _ box: CGRect, _ s: CGFloat, turn: Double = 0, about: UnitPoint = .center) -> some View {
-        Image(uiImage: LupoArt.image(name)).resizable()
+        Image(uiImage: LupoArt.image(dusk ? "dusk-\(name)" : name)).resizable()
             .frame(width: box.width * s, height: box.height * s)
             .rotationEffect(.degrees(turn), anchor: about)
             .offset(x: box.minX * s, y: box.minY * s)
     }
 
     @ViewBuilder private func eyes(_ s: CGFloat) -> some View {
-        if LupoArt.eyes.indices.contains(tile) {
-            Image(uiImage: LupoArt.eyes[tile]).resizable()
+        let art = dusk ? LupoArt.duskEyes : LupoArt.eyes
+        if art.indices.contains(tile) {
+            Image(uiImage: art[tile]).resizable()
                 .frame(width: LupoBox.eyes.width * s, height: LupoBox.eyes.height * s)
                 .offset(x: LupoBox.eyes.minX * s, y: LupoBox.eyes.minY * s)
                 .transaction { $0.animation = nil }
@@ -146,20 +165,26 @@ struct LupoView: View {
     }
 
     /// Смужка очей, розрізана на кадри: 15 поглядів, напівзаплющені, заплющені, усмішка.
-    static let eyes: [UIImage] = {
-        guard let strip = image("eyes").cgImage else { return [] }
-        let h = strip.height / 18
-        return (0..<18).compactMap { strip.cropping(to: CGRect(x: 0, y: $0 * h, width: strip.width, height: h)).map { UIImage(cgImage: $0) } }
-    }()
-}
+    static let eyes = tiles("eyes", 18)
+    static let duskEyes = tiles("dusk-eyes", 18)
 
-/// Рот: три кадри від усмішки до сміху, лежать поверх закритого.
-extension LupoArt {
-    static let mouth: [UIImage] = {
-        guard let strip = image("grin").cgImage else { return [] }
-        let h = strip.height / 3
-        return (0..<3).compactMap { strip.cropping(to: CGRect(x: 0, y: $0 * h, width: strip.width, height: h)).map { UIImage(cgImage: $0) } }
-    }()
+    private static func tiles(_ name: String, _ n: Int) -> [UIImage] {
+        guard let strip = image(name).cgImage else { return [] }
+        let h = strip.height / n
+        return (0..<n).compactMap { strip.cropping(to: CGRect(x: 0, y: $0 * h, width: strip.width, height: h)).map { UIImage(cgImage: $0) } }
+    }
+
+    /// Рот: три кадри від усмішки до сміху, лежать поверх закритого.
+    static let mouth = tiles("grin", 3)
+
+    /// Сцена оплати відкривається одразу: обидва освітлення розпаковано заздалегідь, по шару за кадр.
+    static func warm() async {
+        for name in ["dusk-tail", "dusk-body", "dusk-head", "dusk-cover", "tail", "body", "head", "grip"] {
+            _ = image(name)
+            try? await Task.sleep(for: .milliseconds(16))
+        }
+        _ = duskEyes; _ = eyes; _ = mouth
+    }
 }
 
 /// Лупо визирає з лаймової плитки: вуха вище краю, груди зрізані її низом.
@@ -187,24 +212,6 @@ struct LupoTile: View {
                     }
             }
             .padding(.top, height * 0.26)
-            .accessibilityHidden(true)
-    }
-}
-
-/// Гроші пішли: Лупо радіє, поруч галочка.
-struct LupoDone: View {
-    @State private var tick = false
-
-    var body: some View {
-        LupoView(joy: true).frame(width: 190)
-            .overlay(alignment: .topTrailing) {
-                Image(systemName: "checkmark").font(Theme.ui(20, .bold)).foregroundStyle(Theme.onAccent)
-                    .frame(width: 46, height: 46)
-                    .background(Theme.accent, in: .circle)
-                    .scaleEffect(tick ? 1 : 0.3).opacity(tick ? 1 : 0)
-                    .offset(y: 14)
-            }
-            .onAppear { withAnimation(.spring(response: 0.4, dampingFraction: 0.6).delay(0.15)) { tick = true } }
             .accessibilityHidden(true)
     }
 }

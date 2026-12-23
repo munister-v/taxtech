@@ -349,9 +349,7 @@ struct ExchangeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    if let done {
-                        receipt(done)
-                    } else {
+                    Group {
                         pair
                         CurrencyField(title: Tx("Віддаєте", "You pay", "Отдаёте"), value: $value, currency: source)
                         Text(Tx("Доступно \(amount(balance, source))", "Available \(amount(balance, source))", "Доступно \(amount(balance, source))"))
@@ -380,6 +378,8 @@ struct ExchangeView: View {
             .onAppear { source = from; target = from == "TAX" ? (owned.first { $0 != "TAX" } ?? "USD") : "TAX" }
             .task(id: "\(source)|\(target)|\(value)") { await refreshQuote() }
         }
+        .lupoReceipt(done.map(slip)) { dismiss() }
+        .sensoryFeedback(.success, trigger: done?.rrn) { _, now in now != nil }
     }
 
     private var pair: some View {
@@ -427,19 +427,11 @@ struct ExchangeView: View {
         return "1 \(q.from) = \(String(format: "%.4f", q.rate)) \(q.to)"
     }
 
-    private func receipt(_ q: API.FXQuote) -> some View {
-        VStack(spacing: 16) {
-            LupoDone().padding(.top, 16)
-            Text(Tx("Обмін виконано", "Exchange completed", "Обмен выполнен")).font(Theme.ui(22, .bold))
-            Surface {
-                line(Tx("Списано", "Paid", "Списано"), amount(q.fromAmount, q.from))
-                Rule()
-                line(Tx("Зараховано", "Received", "Зачислено"), amount(q.toAmount, q.to), big: true)
-                Rule()
-                line("RRN", q.rrn ?? "—")
-            }
-            Button(Tx("Готово", "Done", "Готово")) { dismiss() }.buttonStyle(InkButton())
-        }
+    private func slip(_ q: API.FXQuote) -> Slip {
+        var lines = [Slip.Line(title: Tx("Списано", "Paid", "Списано"), value: amount(q.fromAmount, q.from)),
+                     .init(title: Tx("Курс", "Rate", "Курс"), value: rateText(q))]
+        if let r = q.rrn { lines.append(.init(title: "RRN", value: r)) }
+        return Slip(title: Tx("Обмін виконано", "Exchange completed", "Обмен выполнен"), name: "\(q.from) → \(q.to)", amount: q.toAmount, unit: q.to, lines: lines, code: q.rrn)
     }
 
     private func refreshQuote() async {
@@ -451,7 +443,8 @@ struct ExchangeView: View {
 
     private func submit() async {
         await screen.run {
-            done = try await model.api.fxExchange(from: source, to: target, amount: value)
+            let q = try await model.api.fxExchange(from: source, to: target, amount: value)
+            withAnimation(.smooth(duration: 0.3)) { done = q }
             await model.refresh()
         }
     }

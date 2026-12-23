@@ -89,7 +89,10 @@ struct TransferView: View {
     @State private var note = ""
     @State private var verdict: FraudTask.Verdict?
     @State private var record: DecisionRecord?
+    /// Банк зупинив переказ: його пояснення.
     @State private var outcome: String?
+    /// Гроші пішли: чек.
+    @State private var slip: Slip?
     @State private var error: String?
     @State private var busy = false
     @State private var confirming = false
@@ -97,7 +100,7 @@ struct TransferView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                if let outcome { sent(outcome) } else {
+                if let outcome { stopped(outcome) } else {
                 VStack(alignment: .leading, spacing: 22) {
                     amountBlock
                     TextTabs(items: [(false, L("На рахунок").s), (true, L("На картку").s)], selection: $byCard)
@@ -140,7 +143,8 @@ struct TransferView: View {
                         "To: \(recipient). This is a large amount: check the details, a transfer cannot be taken back.",
                         "Получатель: \(recipient). Крупная сумма: проверьте реквизиты, вернуть перевод не получится."))
             }
-            .sensoryFeedback(.success, trigger: outcome) { _, new in new?.hasPrefix(L("Надіслано").s) == true }
+            .sensoryFeedback(.success, trigger: slip != nil)
+            .sensoryFeedback(.error, trigger: outcome != nil)
             .sensoryFeedback(.error, trigger: error) { _, new in new != nil }
             .task {
                 if recipient.isEmpty {
@@ -156,6 +160,7 @@ struct TransferView: View {
                 if outcome == nil { ToolbarItem(placement: .cancellationAction) { Button(L("Скасувати").s) { dismiss() } } }
             }
         }
+        .lupoReceipt(slip) { dismiss() }
     }
 
     // MARK: Частини екрана
@@ -255,19 +260,25 @@ struct TransferView: View {
         }
     }
 
-    /// Підсумок замість форми: переказ пішов, правити вже нічого.
-    private func sent(_ text: String) -> some View {
+    /// Банк зупинив переказ: грошей не списано.
+    private func stopped(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            LupoDone()
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(Format.amount(amount ?? 0)).font(Theme.balance(52)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-                Text("TAX").font(Theme.ui(17, .bold)).tracking(1.5).foregroundStyle(Theme.accentText)
-            }
+            LupoTile(height: 118, hide: true)
+            Text(L("Відхилено").s).font(Theme.ui(30, .bold)).tracking(-0.6).padding(.top, 6)
             Text(text).font(Theme.ui(style: .body)).foregroundStyle(Theme.muted)
-            LearnLink(.idempotency).expertOnly()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, Theme.gutter).padding(.top, 28)
+    }
+
+    /// Чек переказу: кому, коли й з яким призначенням.
+    private func makeSlip() -> Slip {
+        let to = recipient.trimmingCharacters(in: .whitespaces)
+        var lines = [Slip.Line(title: L("Одержувач").s, value: byCard ? "•• \(to.suffix(4))" : to),
+                     .init(title: Tx("Дата", "Date", "Дата"), value: Date.now.formatted(.dateTime.day().month(.twoDigits).hour().minute().locale(Lang.current.locale)))]
+        if !note.isEmpty { lines.append(.init(title: L("Призначення").s, value: note)) }
+        let known = byCard ? nil : contacts.first { $0.accountNumber == to }?.contactName
+        return Slip(title: Tx("Надіслано", "Sent", "Отправлено"), name: known ?? L("Переказ").s, amount: amount ?? 0, lines: lines)
     }
 
     /// Одна кнопка внизу під великим пальцем: спершу перевірка, потім надсилання.
@@ -349,7 +360,8 @@ struct TransferView: View {
             } else {
                 _ = try await model.api.transfer(amount ?? 0, to: recipient, description: note)
             }
-            outcome = L("Надіслано \(Format.money(amount ?? 0)) на \(recipient)").s
+            hideKeyboard()
+            withAnimation(.smooth(duration: 0.3)) { slip = makeSlip() }
             await model.feedback(record.id, correct: true)
             await done()
         } catch {

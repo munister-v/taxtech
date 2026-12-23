@@ -15,6 +15,11 @@ struct OperationsView: View {
     @State private var topUp = false
     @State private var recent = RecentSearches.all
     @FocusState private var searchFocus: Bool
+    /// Стовпчик під пальцем: його день і сума стають у заголовок.
+    @State private var picked: Date?
+    /// Стовпчики виростають і бублик розкривається, коли екран показано.
+    @State private var grown = false
+    @State private var slice: Double?
 
     enum Sort: String, CaseIterable { case newest = "Нові", oldest = "Старі", amount = "Сума"
         var label: String { Translator.text(rawValue, []) } }
@@ -224,10 +229,13 @@ struct OperationsView: View {
         let byBucket = Dictionary(grouping: spent) { Calendar.current.dateInterval(of: period.unit, for: $0.date)?.start ?? $0.date }
             .map { (day: $0.key, sum: $0.value.reduce(0) { $0 + $1.amount }) }
             .sorted { $0.day < $1.day }
+        let hit = picked.flatMap { p in byBucket.first { Calendar.current.isDate($0.day, equalTo: p, toGranularity: period.unit) } }
         return HeroPanel {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline) {
-                    HeroCaption(L("Витрати за \(period.title)").s)
+                    HeroCaption(hit.map { $0.day.formatted(period == .year ? .dateTime.month(.wide).locale(Lang.current.locale)
+                                                                          : .dateTime.day().month(.wide).locale(Lang.current.locale)) }
+                                ?? L("Витрати за \(period.title)").s)
                     Spacer()
                     HStack(spacing: 4) {
                         ForEach(Period.allCases, id: \.self) { p in
@@ -240,17 +248,23 @@ struct OperationsView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                BigAmount(value: spent.reduce(0) { $0 + $1.amount }, size: 38)
+                BigAmount(value: hit?.sum ?? spent.reduce(0) { $0 + $1.amount }, size: 38)
+                    .animation(.snappy(duration: 0.2), value: hit?.day)
                 if byBucket.isEmpty {
                     Text(L("Витрат за цей час немає").s).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
                 } else {
                     Chart(byBucket, id: \.day) { b in
-                        BarMark(x: .value(L("Коли").s, b.day, unit: period.unit), y: .value(L("Сума").s, b.sum))
-                            .foregroundStyle(b.day == byBucket.last?.day
+                        BarMark(x: .value(L("Коли").s, b.day, unit: period.unit), y: .value(L("Сума").s, grown ? b.sum : 0))
+                            .foregroundStyle(b.day == (hit?.day ?? byBucket.last?.day)
                                 ? AnyShapeStyle(Theme.accent)
                                 : AnyShapeStyle(Theme.bar))
+                            .opacity(hit == nil || hit?.day == b.day ? 1 : 0.35)
                             .cornerRadius(5)
                     }
+                    .chartYScale(domain: 0...max(byBucket.map(\.sum).max() ?? 1, 1))
+                    .chartXSelection(value: $picked)
+                    .sensoryFeedback(.selection, trigger: hit?.day)
+                    .onAppear { withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : .spring(response: 0.7, dampingFraction: 0.74).delay(0.1)) { grown = true } }
                     .chartYAxis(.hidden)
                     // шкала від початку періоду до сьогодні: один день не розтягується на всю картку
                     .chartXScale(domain: min(period.start, byBucket.first?.day ?? period.start)...Date.now.addingTimeInterval(period == .year ? 86400 * 20 : 86400),
@@ -287,26 +301,36 @@ struct OperationsView: View {
     @ViewBuilder private func byType(_ s: API.Analytics) -> some View {
         let out = s.byType.filter { $0.direction == "out" && $0.total > 0 }.sorted { $0.total > $1.total }
         let total = max(out.reduce(0) { $0 + $1.total }, 1)
+        let hit = slice.flatMap { v -> Int? in
+            var sum = 0.0
+            return out.firstIndex { sum += $0.total; return v <= sum }
+        }
         if !out.isEmpty { VStack(alignment: .leading, spacing: 12) {
             BlockTitle(L("Витрати за видами").s)
             Surface {
                 HStack(alignment: .center, spacing: 18) {
                     Chart(Array(out.enumerated()), id: \.element.id) { i, t in
-                        SectorMark(angle: .value(L("Сума").s, t.total), innerRadius: .ratio(0.64), angularInset: 2)
+                        SectorMark(angle: .value(L("Сума").s, t.total), innerRadius: .ratio(hit == i ? 0.60 : 0.66),
+                                   outerRadius: .ratio(hit == i ? 1 : 0.94), angularInset: 2)
                             .cornerRadius(4)
+                            .opacity(hit == nil || hit == i ? 1 : 0.4)
                             .foregroundStyle(Self.palette[i % Self.palette.count])
                     }
                     .chartBackground { _ in
                         VStack(spacing: 0) {
-                            Text("\(out.count)").font(Theme.mono(style: .title2, .bold)).monospacedDigit()
-                            Text(L("видів").s).font(Theme.ui(style: .caption2)).foregroundStyle(.secondary)
+                            Text(hit.map { "\(Int((out[$0].total / total * 100).rounded()))%" } ?? "\(out.count)")
+                                .font(Theme.mono(style: .title2, .bold)).monospacedDigit().contentTransition(.numericText())
+                            if hit == nil { Text(L("видів").s).font(Theme.ui(style: .caption2)).foregroundStyle(.secondary) }
                         }
                     }
+                    .chartAngleSelection(value: $slice)
+                    .sensoryFeedback(.selection, trigger: hit)
+                    .animation(.snappy(duration: 0.22), value: hit)
                     .frame(width: 128, height: 128)
                     VStack(alignment: .leading, spacing: 9) {
                         ForEach(Array(out.prefix(6).enumerated()), id: \.element.id) { i, t in
                             HStack(spacing: 8) {
-                                Circle().fill(Self.palette[i % Self.palette.count]).frame(width: 9, height: 9)
+                                Circle().fill(Self.palette[i % Self.palette.count]).frame(width: 9, height: 9).scaleEffect(hit == i ? 1.5 : 1)
                                 Text(BankText.type(t.txType)).font(Theme.ui(style: .subheadline)).lineLimit(1)
                                 Spacer(minLength: 4)
                                 Text("\(Int((t.total / total * 100).rounded()))%")

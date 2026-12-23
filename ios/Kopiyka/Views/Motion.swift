@@ -151,9 +151,18 @@ struct LaunchSplash: View {
     var body: some View {
         ZStack {
             // той самий лайм, що в системному екрані запуску й угорі головної: переходу кольору не видно
-            Theme.accent.ignoresSafeArea().opacity(open ? 0 : 1)
+            GeometryReader { g in
+                let reach = 1.2 * hypot(g.size.width, g.size.height + g.safeAreaInsets.top + g.safeAreaInsets.bottom)
+                Theme.accent
+                    .overlay {
+                        if !reduce { Circle().frame(width: open ? reach : 0, height: open ? reach : 0).blendMode(.destinationOut) }
+                    }
+                    .compositingGroup()
+                    .opacity(open && reduce ? 0 : 1)
+                    .ignoresSafeArea()
+            }
             BrandSeal(size: 86, color: Theme.onAccent)
-                .scaleEffect(markIn ? 1 : 0.4)
+                .scaleEffect(markIn ? (open && !reduce ? 1.5 : 1) : 0.4)
                 .rotationEffect(.degrees(markIn || reduce ? 0 : -90))
                 .opacity(open ? 0 : (markIn ? 1 : 0))
         }
@@ -169,8 +178,8 @@ struct LaunchSplash: View {
             }
             withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { markIn = true }
             try? await Task.sleep(for: .milliseconds(380))
-            withAnimation(.easeIn(duration: 0.34)) { open = true }
-            try? await Task.sleep(for: .milliseconds(320))
+            withAnimation(.easeIn(duration: 0.42)) { open = true }
+            try? await Task.sleep(for: .milliseconds(420))
             finished()
         }
     }

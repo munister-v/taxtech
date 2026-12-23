@@ -48,6 +48,9 @@ struct OverviewView: View {
             .scrollIndicators(.hidden)
             .scrollsToTopOnRetap(.overview)
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, y in
+                // потягнули вниз: колода розсувається, Лупо визирає вище
+                let pull = min(max(-y, 0), 160)
+                if pull != edge.pull { edge.pull = pull }
                 // крок 0.05: тіло головної не перераховується на кожен піксель прокрутки
                 let e = (min(max(y / 70, 0), 1) * 20).rounded() / 20
                 if e != edge.value { edge.value = e }
@@ -152,10 +155,10 @@ struct OverviewView: View {
             .rise(0)
 
             accountPanel
-                .padding(.top, 26)
+                .padding(.top, 20)
                 .rise(1)
             }
-            .padding(.bottom, 24 + Self.cardOverlap)
+            .padding(.bottom, 14 + Self.cardOverlap)
             .limePlane()
 
             // картка лежить на стику лайму й паперу
@@ -205,36 +208,9 @@ struct OverviewView: View {
 
     /// Головна картка великою: решта колоди визирає з-за неї. Торкання відкриває «Carte».
     private var heroCard: some View {
-        let deck = Array(CardOrder.shared.sorted(bank.cards.filter { !$0.isClosed }).prefix(3))
-        return Button { open(.cards) } label: {
-            ZStack {
-                if deck.isEmpty {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(Theme.panel2)
-                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .strokeBorder(Theme.line2, style: StrokeStyle(lineWidth: 1, dash: [6, 6])))
-                        .aspectRatio(1.586, contentMode: .fit)
-                        .overlay {
-                            VStack(spacing: 12) {
-                                Image(systemName: "plus").font(Theme.ui(20, .semibold)).foregroundStyle(Theme.onAccent)
-                                    .frame(width: 52, height: 52)
-                                    .background(Theme.accent, in: .circle)
-                                Text(L("Випустити картку").s).font(Theme.ui(17, .semibold))
-                            }
-                        }
-                }
-                ForEach(Array(deck.enumerated().reversed()), id: \.element.id) { i, c in
-                    VirtualCardView(number: c.maskedNumber, expiry: c.expiryDisplay, holder: nil, look: c.look, frozen: c.isBlocked)
-                        .padding(.horizontal, Double(i) * 14)
-                        .offset(y: Double(i) * -16)
-                        .brightness(Double(i) * -0.12)
-                        .modifier(CardTilt(active: i == 0))
-                }
-            }
-            .padding(.top, CGFloat(max(deck.count - 1, 0)) * 16)
-        }
-        .buttonStyle(PressScale())
-        .sensoryFeedback(.impact(weight: .light), trigger: bank.cards.count)
+        HeroDeck(cards: Array(CardOrder.shared.sorted(bank.cards.filter { !$0.isClosed }).prefix(3)),
+                 balance: bank.account?.balance, edge: edge) { open(.cards) }
+            .sensoryFeedback(.impact(weight: .light), trigger: bank.cards.count)
     }
 
     private var firstName: String {
@@ -385,11 +361,103 @@ struct OverviewView: View {
 /// Наскільки прокручено головну. Окремий об'єкт: його читає лише затемнення під годинником, тож прокрутка
 /// не перераховує весь екран.
 @MainActor @Observable
-final class ScrollEdge { var value: CGFloat = 0 }
+final class ScrollEdge {
+    var value: CGFloat = 0
+    /// Наскільки екран відтягнуто донизу понад край.
+    var pull: CGFloat = 0
+}
 
 struct EdgeScrim: View {
     let edge: ScrollEdge
     var body: some View { Color.clear.frame(height: 0).frame(maxWidth: .infinity).statusScrim(edge.value) }
+}
+
+/// Колода карток, за якою стоїть Лупо: тримає її лапами, затуляє очі, коли баланс сховано, і радіє, коли прийшли гроші.
+private struct HeroDeck: View {
+    let cards: [API.Card]
+    let balance: Double?
+    let edge: ScrollEdge
+    let open: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    @AppStorage("balanceHidden") private var hidden = false
+    @State private var dealt = false
+    @State private var joy = false
+    @State private var seen: Double?
+
+    /// Сторона кадру Лупо; над карткою видно його до щік.
+    private static let lupo: CGFloat = 168, seen: CGFloat = 0.565, step: CGFloat = 13
+
+    var body: some View {
+        let pull = reduce ? 0 : edge.pull
+        let side = Self.lupo, head = side * Self.seen - 12
+        let top = max(head, CGFloat(max(cards.count - 1, 0)) * Self.step)
+        ZStack(alignment: .top) {
+            ForEach(Array(cards.enumerated().dropFirst().reversed()), id: \.element.id) { i, c in
+                card(c).padding(.horizontal, Double(i) * 14).brightness(Double(i) * -0.05)
+                    .padding(.top, top)
+                    .offset(y: dealt ? CGFloat(i) * -(Self.step + pull * 0.16) : 0)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            LupoView(pose: .bust, hide: hidden, joy: joy)
+                .frame(width: side, height: side)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.trailing, 18)
+                .offset(y: -12 + (dealt ? 0 : head) - pull * 0.10)
+            Button(action: open) {
+                if let first = cards.first { card(first) } else { empty }
+            }
+            .buttonStyle(PressScale())
+            .padding(.top, top)
+            HStack(spacing: side * 0.42) { paw(-1); paw(1) }
+                .frame(width: side)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.trailing, 18 + side * 0.025)
+                .offset(y: top - side * 0.035 + (hidden || !dealt ? 14 : 0))
+                .opacity(hidden || !dealt ? 0 : 1)
+                .allowsHitTesting(false)
+        }
+        .animation(reduce ? nil : .spring(response: 0.4, dampingFraction: 0.75), value: hidden)
+        .task(id: cards.isEmpty) {
+            guard !cards.isEmpty, !dealt else { return }
+            try? await Task.sleep(for: .milliseconds(reduce ? 0 : 420))
+            withAnimation(reduce ? nil : .spring(response: 0.55, dampingFraction: 0.68)) { dealt = true }
+        }
+        .onChange(of: balance, initial: true) { _, now in
+            defer { seen = now ?? seen }
+            guard let now, let seen, now > seen + 0.005, !hidden else { return }
+            joy = true
+            Task { try? await Task.sleep(for: .seconds(2.4)); joy = false }
+        }
+    }
+
+    private func card(_ c: API.Card) -> some View {
+        VirtualCardView(number: c.maskedNumber, expiry: c.expiryDisplay, holder: nil, look: c.look, frozen: c.isBlocked)
+    }
+
+    private func paw(_ side: CGFloat) -> some View {
+        Image(uiImage: LupoArt.image("grip")).resizable()
+            .frame(width: Self.lupo * 0.19, height: Self.lupo * 0.13)
+            .scaleEffect(x: side, y: 1)
+            .accessibilityHidden(true)
+    }
+
+    private var empty: some View {
+        RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(Theme.panel2)
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(Theme.line2, style: StrokeStyle(lineWidth: 1, dash: [6, 6])))
+            .aspectRatio(1.586, contentMode: .fit)
+            .overlay {
+                VStack(spacing: 12) {
+                    Image(systemName: "plus").font(Theme.ui(20, .semibold)).foregroundStyle(Theme.onAccent)
+                        .frame(width: 52, height: 52)
+                        .background(Theme.accent, in: .circle)
+                    Text(L("Випустити картку").s).font(Theme.ui(17, .semibold))
+                }
+            }
+    }
 }
 
 /// Баланс у шапці з власним станом: лічильник біжить сам і не чіпає решту головної.
@@ -419,14 +487,6 @@ private struct HeroBalance: View {
             withAnimation(.smooth(duration: 0.9)) { shown = v }
         }
         .sensoryFeedback(.success, trigger: shown > 0)
-    }
-}
-
-/// Раніше картка нахилялась за телефоном; тепер лежить рівно.
-private struct CardTilt: ViewModifier {
-    let active: Bool
-    func body(content: Content) -> some View {
-        content
     }
 }
 
@@ -557,6 +617,7 @@ struct HeroAmount: View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             if hidden {
                 Text("••••••").font(Theme.mono(size * 0.8))
+                Text(verbatim: "0").font(Theme.mono(size)).frame(width: 0).hidden()   // висота рядка та сама: екран не стрибає
             } else {
                 Text(Digits.tight(parts.first ?? s, size: size, tracking: -2)).font(Theme.mono(size, .regular))
                 if parts.count > 1, parts[1] != "00" {
@@ -587,7 +648,7 @@ enum Digits {
             }
             let isSep = between(i)
             let beforeSep = between(i + 1)
-            let pull = ch.isWhitespace ? size * 0.34 : size * 0.10
+            let pull = ch.isWhitespace ? 0 : size * 0.10   // пробіл у нашому Cousine вже вузький
             if isSep { run.kern = tracking - pull }
             else if beforeSep { run.kern = tracking - (chars[i + 1].isWhitespace ? size * 0.10 : size * 0.09) }
             else { run.kern = tracking }

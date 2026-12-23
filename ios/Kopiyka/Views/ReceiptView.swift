@@ -129,14 +129,15 @@ enum DemoReceipt {
         let view = VStack(alignment: .leading, spacing: 6) {
             Text("СІЛЬПО").font(Theme.mono(style: .title2, .bold))
             Text("м. Ірпінь, вул. Соборна 1")
-            Text("Хліб житній          32,50")
-            Text("Молоко 2,5%          41,90")
-            Text("Сир кисломолочний    89,00")
+            HStack { Text("Хліб житній"); Spacer(); Text("32,50") }
+            HStack { Text("Молоко 2,5%"); Spacer(); Text("41,90") }
+            HStack { Text("Сир кисломолочний"); Spacer(); Text("89,00") }
             Text("Картка 0000 1144 2233 5566")
-            Text("СУМА                163,40").font(Theme.ui(style: .headline))
+            HStack { Text("СУМА"); Spacer(); Text("163,40") }.font(Theme.ui(style: .headline))
         }
         .font(Theme.mono(18))
         .foregroundStyle(.black)
+        .frame(width: 290)
         .padding(24)
         .background(.white)
         let r = ImageRenderer(content: view)

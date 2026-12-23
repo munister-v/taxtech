@@ -48,6 +48,10 @@ struct CardsTab: View {
                 let a = old.filter { $0 }.count, b = new.filter { $0 }.count
                 return old.count != new.count || a == b ? nil : (b > a ? .warning : .success)
             }
+            .onChange(of: cards.map(\.isBlocked)) { old, new in
+                guard old.count == new.count, new.filter({ $0 }).count > old.filter({ $0 }).count else { return }
+                Task { await crackle() }
+            }
             .task { await load() }
             .refreshable { await load() }
             .onChange(of: index) { revealed = nil }
@@ -112,6 +116,15 @@ struct CardsTab: View {
     private func act(_ work: @escaping () async throws -> Void) {
         Task {
             if await screen.run(work) { await load() }
+        }
+    }
+
+    /// Іній хрустить: дрібні різкі поштовхи, поки він росте.
+    private func crackle() async {
+        let tap = UIImpactFeedbackGenerator(style: .rigid)
+        for _ in 0..<7 {
+            try? await Task.sleep(for: .milliseconds(Int.random(in: 60...150)))
+            tap.impactOccurred(intensity: .random(in: 0.25...0.6))
         }
     }
 
@@ -219,7 +232,7 @@ struct CardsTab: View {
                             .padding(.horizontal, 12).frame(height: 28)
                             .background(Theme.ice.opacity(0.2), in: .rect(cornerRadius: 10, style: .continuous))
                             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.ice.opacity(0.4), lineWidth: 0.6))
-                            .foregroundStyle(Theme.ice)
+                            .foregroundStyle(Theme.ink)
                     } else if let e = card.expiryDisplay {
                         Text((card.isPrimary ? L("Головна").s + " · " : "") + L("до \(e)").s)
                             .font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)

@@ -2,7 +2,7 @@ import bpy, sys, math, json
 from mathutils import Vector, Matrix, noise
 A=json.loads(sys.argv[sys.argv.index('--')+1])
 OUT=A['out']; RES=A.get('res',500); SPP=A.get('spp',48); POSE=A.get('pose','hero')
-gaze=A.get('gaze',[0,0]); lid=A.get('lid',38); wave=A.get('wave',0); layer=A.get('layer','all'); Q=A.get('q',1.0)
+gaze=A.get('gaze',[0,0]); lid=A.get('lid',37); wave=A.get('wave',0); layer=A.get('layer','all'); Q=A.get('q',1.0)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S=bpy.context.scene; S.render.engine='CYCLES'
 p=bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type='METAL'; p.get_devices()
@@ -81,28 +81,100 @@ GRIN=A.get('grin',0)   # 0 рот закрыт, 1 широкая улыбка: �
 def head():
     return blob('head',([((0,-.66,-.60-.20*GRIN),(.31,.30,.17),(0,0,0))] if GRIN else [])+[((0,0,0),(1.12,.94,.94),(0,0,0)),((-.62,-.28,-.34),(.52,.5,.44),(0,0,0)),((.62,-.28,-.34),(.52,.5,.44),(0,0,0)),
       ((0,-.72,-.36),(.42,.46,.30),(0,0,0)),((-.17,-.90,-.40),(.25,.24,.2),(0,0,0)),((.17,-.90,-.40),(.25,.24,.2),(0,0,0)),((0,-.72,-.55),(.3,.3,.18),(0,0,0))],vox=.03,smooth=10)
-EX,EY,EZ,ER=.415,-.70,.115,.265
+EX,EY,EZ,ER=.415,-.705,.12,.283
 def facemask(c):
     x=abs(c.x); z=c.z
     # светлая маска волка: щёки, морда, брови; тёмный лоб с клином
-    brow=.40+.10*math.sin(min(1,x/.7)*math.pi)-(.34*max(0,1-x/.17))
+    brow=.355+.075*math.sin(min(1,x/.8)*math.pi)-(.30*max(0,1-x/.17))
     front=ss(.25,-.25,c.y)
     m=ss(brow+.07,brow-.07,z+noise.noise(c*6)*.05)*front
     side=ss(.98,.78,x-.10*ss(.1,-.6,z))
     return max(0,min(1,m*max(side,ss(-.1,-.45,z))))
+def mat_lid(name,stops):
+    # веко: матовое, от тёмного края к цвету шерсти
+    m=bpy.data.materials.new(name); m.use_nodes=True; n=m.node_tree; b=n.nodes['Principled BSDF']; k=n.links.new
+    tc=n.nodes.new('ShaderNodeTexCoord'); sp=n.nodes.new('ShaderNodeSeparateXYZ'); k(tc.outputs['Object'],sp.inputs[0])
+    d=n.nodes.new('ShaderNodeMath'); d.operation='DIVIDE'; k(sp.outputs['Z'],d.inputs[0]); d.inputs[1].default_value=ER*1.09
+    r=n.nodes.new('ShaderNodeValToRGB'); e=r.color_ramp.elements; e[0].position=stops[0][1]; e[0].color=(*lin(stops[0][0]),1); e[1].position=stops[-1][1]; e[1].color=(*lin(stops[-1][0]),1)
+    for c,q in stops[1:-1]: x=e.new(q); x.color=(*lin(c),1)
+    # к уголкам глаза кромка светлеет до шерсти: иначе её хвостик читается как подводка
+    ab=n.nodes.new('ShaderNodeMath'); ab.operation='ABSOLUTE'; k(sp.outputs['X'],ab.inputs[0])
+    mr=n.nodes.new('ShaderNodeMapRange'); mr.interpolation_type='SMOOTHSTEP'; k(ab.outputs[0],mr.inputs['Value'])
+    for q,v in (('From Min',ER*.10),('From Max',ER*1.12),('To Min',0),('To Max',.40)): mr.inputs[q].default_value=v
+    ad=n.nodes.new('ShaderNodeMath'); ad.operation='ADD'; k(d.outputs[0],ad.inputs[0]); k(mr.outputs['Result'],ad.inputs[1]); d=ad
+    k(d.outputs[0],r.inputs[0]); k(r.outputs[0],b.inputs['Base Color'])
+    no=n.nodes.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=90; bu=n.nodes.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.18; bu.inputs['Distance'].default_value=.01; k(no.outputs[0],bu.inputs['Height']); k(bu.outputs[0],b.inputs['Normal'])
+    b.inputs['Roughness'].default_value=.88; b.inputs['Sheen Weight'].default_value=.35; b.inputs['Sheen Roughness'].default_value=.4; return m
+def mat_eye():
+    # глаз: мягкий зрачок, радужка с волокнами, тёмный лимб, свет, собранный роговицей на стороне против лампы
+    m=bpy.data.materials.new('eye'); m.use_nodes=True; n=m.node_tree; b=n.nodes['Principled BSDF']; k=n.links.new
+    def mt(op,x,y=None,z=None):
+        q=n.nodes.new('ShaderNodeMath'); q.operation=op
+        for i,v in enumerate((x,y,z)):
+            if v is None: continue
+            if isinstance(v,(int,float)): q.inputs[i].default_value=v
+            else: k(v,q.inputs[i])
+        return q.outputs[0]
+    def sm(v,a,c):
+        q=n.nodes.new('ShaderNodeMapRange'); q.interpolation_type='SMOOTHSTEP'; k(v,q.inputs['Value']); q.inputs['From Min'].default_value=a; q.inputs['From Max'].default_value=c; return q.outputs[0]
+    tc=n.nodes.new('ShaderNodeTexCoord'); nm=n.nodes.new('ShaderNodeVectorMath'); nm.operation='NORMALIZE'; k(tc.outputs['Object'],nm.inputs[0]); sp=n.nodes.new('ShaderNodeSeparateXYZ'); k(nm.outputs[0],sp.inputs[0]); X,Y,Z=sp.outputs
+    r=mt('ARCCOSINE',mt('MULTIPLY',Y,-1)); rho=mt('MAXIMUM',mt('SQRT',mt('ADD',mt('MULTIPLY',X,X),mt('MULTIPLY',Z,Z))),1e-4); ux,uz=mt('DIVIDE',X,rho),mt('DIVIDE',Z,rho)
+    def fibre(f,stretch,scale,seed):
+        c=n.nodes.new('ShaderNodeCombineXYZ'); k(mt('MULTIPLY',ux,f),c.inputs[0]); k(mt('ADD',mt('MULTIPLY',r,stretch),seed),c.inputs[1]); k(mt('MULTIPLY',uz,f),c.inputs[2])
+        q=n.nodes.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value=scale; q.inputs['Detail'].default_value=5; q.inputs['Roughness'].default_value=.62; k(c.outputs[0],q.inputs['Vector']); return q.outputs[0]
+    P0,P1,I1=.40,.445,.735
+    rag=mt('ADD',r,mt('MULTIPLY',mt('SUBTRACT',fibre(3,.4,2.4,3),.5),.05))
+    ramp=n.nodes.new('ShaderNodeValToRGB'); e=ramp.color_ramp.elements; e[0].position=0; e[0].color=(.002,.003,.002,1); e[1].position=P0; e[1].color=(.002,.003,.002,1)
+    for q,c in ((P1,'#4a5a0c'),(.50,'#8fa51a'),(.57,'#b4cb28'),(.645,'#86a018'),(.69,'#425010'),(I1-.012,'#1f2712'),(I1+.012,'#2a2f20'),(I1+.05,'#e9e6da'),(.98,'#ece8da')): x=e.new(q); x.color=(*lin(c),1)
+    k(rag,ramp.inputs[0])
+    iris=mt('MULTIPLY',sm(r,P0+.01,P1+.03),sm(r,I1,I1-.06))
+    f=mt('ADD',mt('MULTIPLY',sm(fibre(4,.7,3.2,0),.30,.72),.65),mt('MULTIPLY',sm(fibre(9,.9,4.0,7),.32,.70),.45))
+    gain=mt('ADD',mt('MULTIPLY',iris,mt('ADD',mt('MULTIPLY',f,.95),-.42)),1)
+    side=sm(mt('ADD',mt('MULTIPLY',ux,.50),mt('MULTIPLY',uz,-.866)),-.35,1.0); ca=mt('MULTIPLY',mt('MULTIPLY',iris,side),mt('ADD',mt('MULTIPLY',f,.55),.45))
+    shade=mt('SUBTRACT',1,mt('MULTIPLY',sm(Z,-.02,.62),.62))   # тень века сверху
+    mul=n.nodes.new('ShaderNodeVectorMath'); mul.operation='SCALE'; k(ramp.outputs[0],mul.inputs[0]); k(mt('MULTIPLY',gain,shade),mul.inputs['Scale'])
+    mx=n.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; k(mt('MULTIPLY',ca,.72),mx.inputs['Factor']); cs=[i for i in mx.inputs if i.type=='RGBA']; k(mul.outputs[0],cs[0]); cs[1].default_value=(*lin('#eef56a'),1)
+    out=[o for o in mx.outputs if o.type=='RGBA'][0]; k(out,b.inputs['Base Color']); k(out,b.inputs['Emission Color']); k(mt('MULTIPLY',mt('ADD',mt('MULTIPLY',iris,.10),mt('MULTIPLY',ca,.34)),1),b.inputs['Emission Strength'])
+    b.inputs['Roughness'].default_value=.35; b.inputs['Specular IOR Level'].default_value=.3; b.inputs['Coat Weight'].default_value=1; b.inputs['Coat Roughness'].default_value=.015; b.inputs['Coat IOR'].default_value=1.55; return m
+def lash_line(s,up):
+    # тёмная кромка века: глаз читается на светлой морде; к внешнему углу толще
+    R=ER*(1.10 if up else 1.025); cu=bpy.data.curves.new('m','CURVE'); cu.dimensions='3D'; cu.bevel_depth=.0125 if up else .006; cu.bevel_resolution=5; cu.use_fill_caps=True; sp=cu.splines.new('BEZIER'); n=11; sp.bezier_points.add(n-1)
+    for i,bp in enumerate(sp.bezier_points):
+        t=(i/(n-1)*2-1); o=t*s; az=math.radians((66 if up and o>0 else 76)*t)   # зовнішній кінець коротший: без «стрілки»
+        bp.co=(R*math.sin(az),-R*math.cos(az),.004); bp.radius=(.62+.42*ss(-1,.4,o))*(1-.85*ss(.5,1,abs(t))); bp.handle_left_type=bp.handle_right_type='AUTO'
+    q=link(bpy.data.objects.new('m',cu)); cu.materials.append(mat_plain('lash',lin('#1e2217' if up else '#8d8060'),.6)); return q
+LOW_=50
 GRP={}; EYES=[]; LIDS=[]; SHUT=[]; ARCS={'blink':[],'happy':[]}
+def socket(H):
+    # глазницы: кожа отступает за глаз, радужка остаётся круглой при любом взгляде
+    for v in H.data.vertices:
+        for s in (-1,1):
+            q=math.hypot(v.co.x-s*EX,v.co.z-EZ)
+            if v.co.y<EY+.2 and q<ER*1.5:
+                t=ss(ER*1.5,ER*1.04,q); v.co.y=max(v.co.y,v.co.y+(EY-.075-v.co.y)*t)
+    H.data.update()
 def build():
-    H=head()
+    H=head(); socket(H)
     dg=bpy.context.evaluated_depsgraph_get()
     def hit(x,z):
         ok,loc,n,_=H.ray_cast(Vector((x,-4,z)),Vector((0,1,0))); return loc if ok else Vector((x,-1,z))
     nose_z=-.225; ny=hit(0,nose_z).y
     # рот: линия вниз от носа и широкая хитрая улыбка
     pts=[(-.50,-.40),(-.44,-.465),(-.33,-.525),(-.2,-.55),(-.08,-.53),(0,-.475),(.08,-.53),(.2,-.55),(.34,-.52),(.47,-.44),(.55,-.345)]
-    M=[hit(x,z)+Vector((0,-.012,0)) for x,z in pts]
+    M=[hit(x,z)+Vector((0,-.018,0)) for x,z in pts]
     if GRIN:   # уголки вверх, нижняя губа опускается
-        pts=[(x*(1+.07*GRIN*abs(x)*2),z+.07*GRIN*max(0,abs(x)-.2)) for x,z in pts]; M=[hit(x,z)+Vector((0,-.012,0)) for x,z in pts]
-    dense=[]
+        pts=[(x*(1+.07*GRIN*abs(x)*2),z+.07*GRIN*max(0,abs(x)-.2)) for x,z in pts]; M=[hit(x,z)+Vector((0,-.018,0)) for x,z in pts]
+    def curve(P,n=6):   # гладкая линия по коже: сглаженная глубина, частые точки
+        Q=[]
+        for i in range(len(P)-1):
+            a,b,c,d=[P[max(0,min(len(P)-1,j))] for j in (i-1,i,i+1,i+2)]
+            for q in range(n):
+                t=q/n; Q.append(tuple(.5*((2*b[j])+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t**3) for j in (0,1)))
+        Q.append(P[-1]); L=[hit(x,z) for x,z in Q]
+        for _ in range(12): L=[L[0]]+[Vector((v.x,(u.y+2*v.y+w.y)/4,v.z)) for u,v,w in zip(L,L[1:],L[2:])]+[L[-1]]
+        return [Vector((v.x,min(v.y,h.y)-.022-.030*ss(.28,.46,abs(v.x)),v.z)) for v,h in zip(L,[hit(x,z) for x,z in Q])]
+    ML=curve(pts)
+    dense=list(ML)
     for i in range(len(M)-1):
         for k in range(8): dense.append(M[i].lerp(M[i+1],k/8))
     line=[hit(0,z)+Vector((0,-.012,0)) for z in (-.30,-.36,-.42,-.475)]; dense+=line
@@ -146,58 +218,54 @@ def build():
         l=.55+.95*ss(.55,1.05,abs(c.x))*ss(.35,-.3,c.z)+.35*ss(-.45,-.85,c.z)*ss(-.9,-.3,c.y)
         d=min((c-e).length for e in eyes); l*=.18+.82*ss(.30,.62,d)
         l*=.16+.84*ss(.2,.62,(c-nose).length)
-        l*=.35+.65*ss(.0,.35,min((c-q).length for q in dense[::3])); 
+        k=min((c-q).length for q in dense[::3]); l*=.14+.86*ss(.03,.50,k)   # у рта ворс короткий, линия не рвётся
+        l=max(l,.13*ss(.0,.10,k))
         if c.z>.5: l*=1.05
         return l
     def dens(c,n):
         if min((c-e).length for e in eyes)<ER+.02: return 0
-        if min((c-q).length for q in dense[::2])<.022: return 0
+        if min((c-q).length for q in dense[::2])<.042+.05*ss(.26,.42,abs(c.x)): return 0
         if c.y<-.1 and GRIN and X0-.02<c.x<X1+.02 and zl(c.x)-.03<c.z<zu(c.x)+.02: return 0
         return 0 if (Vector((c.x*1.0,(c.y-ny)*.8,c.z-nose_z))).length<.115 else 1
     furry(H,col,length,dens,(0,.15,-.62),.34,5200,1)
     parts=[H]+([GR]+TG if GRIN else [])
     # глаза
-    em=bpy.data.materials.new('eye'); em.use_nodes=True; n=em.node_tree; b=n.nodes['Principled BSDF']
-    tc=n.nodes.new('ShaderNodeTexCoord'); nm=n.nodes.new('ShaderNodeVectorMath'); nm.operation='NORMALIZE'; dt=n.nodes.new('ShaderNodeVectorMath'); dt.operation='DOT_PRODUCT'; dt.inputs[1].default_value=(0,-1,0)
-    ac=n.nodes.new('ShaderNodeMath'); ac.operation='ARCCOSINE'; r=n.nodes.new('ShaderNodeValToRGB'); e=r.color_ramp.elements
-    n.links.new(tc.outputs['Object'],nm.inputs[0]); n.links.new(nm.outputs[0],dt.inputs[0]); n.links.new(dt.outputs['Value'],ac.inputs[0]); n.links.new(ac.outputs[0],r.inputs[0]); n.links.new(r.outputs[0],b.inputs['Base Color'])
-    e[0].position=0; e[0].color=(.003,.004,.003,1); e[1].position=.40; e[1].color=(.003,.004,.003,1)
-    for pos,c in ((.43,lin('#7d8f1e')),(.60,lin('#d6e24a')),(.655,lin('#3a4318')),(.685,lin('#fffdf5'))): x=e.new(pos); x.color=(*c,1)
-    b.inputs['Roughness'].default_value=.12; b.inputs['Coat Weight'].default_value=1; b.inputs['Coat Roughness'].default_value=.01
-    lm=mat_plain('lid',lin('#47512f'),.55); lm2=mat_plain('lidl',lin('#e9dfc4'),.6)
+    em=mat_eye()
+    lm,lm2=mat_lid('lid',(('#3a4229',0),('#5a6142',.07),('#b3ac88',.20),('#f0e7cd',.42))),mat_lid('lidl',(('#d9ccaa',0),('#ece1c4',.12),('#f3ead2',.5)))
     for s,c in zip((-1,1),eyes):
         bpy.ops.mesh.primitive_uv_sphere_add(segments=64,ring_count=40,radius=ER,location=c); o=bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(em)
         EYES.append((o,s)); o.rotation_euler=(math.radians(gaze[1]*24),0,math.radians(gaze[0]*26-s*3)); parts.append(o)
         for up in (1,0):
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=64,ring_count=40,radius=ER*(1.075 if up else 1.045)); L=bpy.context.object; me=L.data
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=64,ring_count=40,radius=ER*(1.065 if up else 1.008)); L=bpy.context.object; me=L.data
             import bmesh; bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.z<-.001],context='VERTS'); bm.to_mesh(me); bm.free(); bpy.ops.object.shade_smooth()
-            q=L.modifiers.new('t','SOLIDIFY'); q.thickness=.022; q.offset=1; L.data.materials.append(lm if up else lm2)
-            brow=math.radians(s*A.get('brow',9))
-            LIDS.append((L,c.copy(),brow,up))
-            if up: L.matrix_world=Matrix.Translation(c)@Matrix.Rotation(brow,4,'Y')@Matrix.Rotation(math.radians(-lid),4,'X')
-            else: L.matrix_world=Matrix.Translation(c)@Matrix.Rotation(-brow*.5,4,'Y')@Matrix.Rotation(math.radians(180+A.get('low',56)),4,'X')
-            parts.append(L)
-    cr=mat_plain('shut',lin('#f3ead2'),.75); lash=mat_plain('lash',lin('#2b2a1c'),.5)
+            q=L.modifiers.new('t','SOLIDIFY'); q.thickness=.022 if up else .006; q.offset=1; L.data.materials.append(lm if up else lm2)
+            brow=math.radians(s*A.get('brow',-1))
+            for q in (L,lash_line(s,up)):
+                LIDS.append((q,c.copy(),brow,up))
+                if up: q.matrix_world=Matrix.Translation(c)@Matrix.Rotation(brow,4,'Y')@Matrix.Rotation(math.radians(-lid),4,'X')
+                else: q.matrix_world=Matrix.Translation(c)@Matrix.Rotation(-brow*.5,4,'Y')@Matrix.Rotation(math.radians(180+A.get('low',LOW_)),4,'X')
+                parts.append(q)
+    cr=mat_plain('shut',lin('#f4ebd4'),.85); lash=mat_plain('lash',lin('#23261a'),.5)
     for s,c in zip((-1,1),eyes):
         bpy.ops.mesh.primitive_uv_sphere_add(segments=64,ring_count=40,radius=ER*1.03,location=c); o=bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(cr); SHUT.append(o); parts.append(o)
         for kind in ARCS:
             P=[]
             for i in range(9):
-                t=(i-4)/4; az=t*math.radians(52); el=math.radians(-26+20*t*t if kind=='blink' else 14-30*t*t); R=ER*1.05
+                t=(i-4)/4; az=t*math.radians(58); el=math.radians(-26+20*t*t if kind=='blink' else 20-34*t*t); R=ER*1.05
                 P.append(c+Vector((R*math.sin(az)*math.cos(el),-R*math.cos(az)*math.cos(el),R*math.sin(el))))
-            cu=bpy.data.curves.new('m','CURVE'); cu.dimensions='3D'; cu.bevel_depth=.022; cu.bevel_resolution=6; cu.use_fill_caps=True; sp=cu.splines.new('BEZIER'); sp.bezier_points.add(8)
-            for bp,q in zip(sp.bezier_points,P): bp.co=q; bp.handle_left_type=bp.handle_right_type='AUTO'
+            cu=bpy.data.curves.new('m','CURVE'); cu.dimensions='3D'; cu.bevel_depth=.026; cu.bevel_resolution=6; cu.use_fill_caps=True; sp=cu.splines.new('BEZIER'); sp.bezier_points.add(8)
+            for i,(bp,q) in enumerate(zip(sp.bezier_points,P)): bp.co=q; bp.radius=1-.55*(abs(i-4)/4)**2.2; bp.handle_left_type=bp.handle_right_type='AUTO'
             a=link(bpy.data.objects.new('m',cu)); cu.materials.append(lash); ARCS[kind].append(a); parts.append(a)
     # нос — ромб из знака
     bpy.ops.mesh.primitive_cube_add(size=1); N=bpy.context.object; N.rotation_euler=(0,math.radians(45),0); bpy.ops.object.transform_apply(rotation=True)
     N.scale=(.245,.17,.195); N.location=(0,ny-.03,nose_z); bpy.ops.object.transform_apply(location=False,scale=True)
     m=N.modifiers.new('b','BEVEL'); m.width=.05; m.segments=6; m=N.modifiers.new('s','SUBSURF'); m.levels=m.render_levels=2; bpy.ops.object.shade_smooth()
     N.rotation_euler=(math.radians(-8),0,0); N.data.materials.append(mat_plain('nose',lin('#1b2016'),.22,1)); parts.append(N)
-    def wire(P,r):
+    def wire(P,r,ends=1):
         cu=bpy.data.curves.new('m','CURVE'); cu.dimensions='3D'; cu.bevel_depth=r; cu.bevel_resolution=6; cu.use_fill_caps=True; sp=cu.splines.new('BEZIER'); sp.bezier_points.add(len(P)-1)
-        for bp,q in zip(sp.bezier_points,P): bp.co=q; bp.handle_left_type=bp.handle_right_type='AUTO'
+        for i,(bp,q) in enumerate(zip(sp.bezier_points,P)): bp.co=q; bp.handle_left_type=bp.handle_right_type='AUTO'; bp.radius=ends+(1-ends)*ss(0,.16,min(i,len(P)-1-i)/len(P))
         o=link(bpy.data.objects.new('m',cu)); cu.materials.append(mat_plain('mouth',lin('#2b1d17'),.6)); parts.append(o)
-    wire(M,.017); wire(line,.012)
+    wire(ML,.019,.45); wire(line,.012)
     if GRIN: wire(LOW,.014)
     # уши
     pink=lin('#e8a58f')
@@ -215,8 +283,8 @@ def build():
         for v in E.data.vertices: v.co.y+=.13*inner(v.co)
         def ecol(c,n,base=base,ax=ax,L=d.length,inner=inner):
             i=inner(Vector((c.x,min(c.y,.0),c.z))); t=(c-base).dot(ax)/L
-            return mix(mix(OLIVE,DARK,ss(.45,.85,t)),pink,i)
-        furry(E,ecol,lambda c,n,inner=inner: .36-.20*inner(Vector((c.x,0,c.z))),lambda c,n,inner=inner:1-.55*inner(Vector((c.x,0,c.z))),(s*.2,0,.6),.30,1500,5+s,.3,60); parts.append(E)
+            return mix(mix(OLIVE,DARK,ss(.45,.85,t)),mix(lin('#f0c9ae'),pink,ss(.05,.55,t)),i)
+        furry(E,ecol,lambda c,n,inner=inner: .36-.33*inner(Vector((c.x,0,c.z))),lambda c,n,inner=inner:1-.15*inner(Vector((c.x,0,c.z))),(s*.2,0,.6),.30,1500,5+s,.3,60); parts.append(E)
         if s>0:
             for i,z in enumerate((.80,)):
                 bpy.ops.mesh.primitive_torus_add(major_radius=.115,minor_radius=.02,major_segments=48,location=(1.17,-.02,1.02),rotation=(math.radians(82),0,math.radians(28))); r_=bpy.context.object; bpy.ops.object.shade_smooth(); r_.data.materials.append(mat_plain('gold',lin('#e8c04a'),.18,0,1)); parts.append(r_)
@@ -295,9 +363,9 @@ if POSE=='coin':
 if POSE=='coin': GRP['body']=[B]+arms+[o for o in S.objects if o not in n2]
 # ── свет, камера ──
 def area(loc,to,size,power,col=(1,1,1)):
-    l=bpy.data.lights.new('a','AREA'); l.size=size; l.energy=power; l.color=col; o=link(bpy.data.objects.new('a',l)); o.location=loc; o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
+    l=bpy.data.lights.new('a','AREA'); l.shape='DISK'; l.size=size*1.13; l.energy=power; l.color=col; o=link(bpy.data.objects.new('a',l)); o.location=loc; o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
 E_=A.get('light',1)
-area((-3.2,-5,3.4),(0,0,-.5),3.2,430*E_,(1,.97,.9)); area((4.2,-3.2,.6),(0,0,-.6),4,130*E_,(.96,1,.86)); area((2.4,3.6,3.2),(0,0,0),2,480*E_,(1,1,.82)); area((-3.4,3,1.5),(0,0,-.4),2,300*E_,(.95,1,.85))
+area((-3.2,-5,3.4),(0,0,-.5),3.2,430*E_,(1,.97,.9)); fill=area((4.2,-3.2,.6),(0,0,-.6),4,130*E_,(.96,1,.86)); fill.visible_glossy=False; spark=area((2.9,-7,-2.6),(0,-.7,0),.9,46*E_); spark.visible_diffuse=False; area((2.4,3.6,3.2),(0,0,0),2,480*E_,(1,1,.82)); area((-3.4,3,1.5),(0,0,-.4),2,300*E_,(.95,1,.85))
 W=bpy.data.worlds.new('w'); S.world=W; W.use_nodes=True; W.node_tree.nodes['Background'].inputs[0].default_value=(1,1,.93,1); W.node_tree.nodes['Background'].inputs[1].default_value=.62
 cam=bpy.data.cameras.new('c'); co=link(bpy.data.objects.new('c',cam)); S.camera=co; cam.type='PERSP'; cam.lens=85
 ctr=Vector(A.get('ctr',[.12,0,-.36])); co.location=ctr+Vector((0,-11.5,.35)); co.rotation_euler=(ctr-co.location).to_track_quat('-Z','Y').to_euler()
@@ -342,6 +410,8 @@ def objbox(k,pad):
 want=A.get('layers',list(GRP))
 if 'grin' in want:   # тот же кадр, вырезан вокруг рта
     only('head'); P=[root.matrix_world@Vector((x,y,z)) for x in(-.80,.84) for y in(-.9,-.5) for z in(-.17,-1.22)]
+    for o in SHUT+ARCS['happy']: o.hide_render=False   # сміється з примруженими очима: край кадру збігається з ними
+    for q in LIDS: q[0].hide_render=True
     b=pxbox(P); info['grin']=b; shot(f"{OUT}/grin-{A['name']}.png",b); json.dump(info,open(f'{OUT}/grin.json','w')); sys.exit()
 for k in want:
     if k=='eyes': continue
@@ -362,9 +432,12 @@ if 'eyes' in want:
     for y in (1,0,-1):
         for x in (-1,-.5,0,.5,1): setg(x,y); shot(f'{OUT}/eye-{i:02d}.png',b); i+=1
     setg(0,0)
-    setlid(2,50); shot(f'{OUT}/eye-{i:02d}.png',b); i+=1; setlid(lid,56)
+    setlid(2,50); shot(f'{OUT}/eye-{i:02d}.png',b); i+=1; setlid(lid,LOW_)
     for kind in ('blink','happy'):
+        if kind=='blink':
+            setlid(A.get('shut',-27),24); shot(f'{OUT}/eye-{i:02d}.png',b); i+=1; setlid(lid,LOW_); continue
         for o in SHUT: o.hide_render=False
+        for q in LIDS: q[0].hide_render=True   # усмішка очима: лише дуга, без вік і їхніх кромок
         for q in ARCS: 
             for o in ARCS[q]: o.hide_render=q!=kind
         shot(f'{OUT}/eye-{i:02d}.png',b); i+=1

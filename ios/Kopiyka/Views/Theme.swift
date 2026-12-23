@@ -28,6 +28,8 @@ enum Theme {
     static let accentText = Color(UIColor(hex: 0x4F7A2C))
     /// Темна олива шапки й вибраного, як --dark на сайті.
     static let bar = Color(UIColor(hex: 0x2C3424))
+    /// Темрява сцени оплати.
+    static let night = Color(UIColor(hex: 0x171C11))
     /// Друга лінія сайту (--line2): контури кнопок і полів.
     static let line2 = Color(UIColor(hex: 0xC9C7B4))
     /// Другий папір сайту (--panel2): плитки значків, поля, вибраний рядок.
@@ -517,13 +519,7 @@ struct VirtualCardView: View {
             CardSurface(look: resolved, corner: corner).equatable()
             if !compact && !flat { HoloSheen(look: resolved).clipShape(shape) }
             if !compact { face }
-            if frozen {
-                shape.fill(.black.opacity(0.62))
-                Label(L("Заморожена").s, systemImage: "snowflake")
-                    .font(compact ? .caption2 : .headline)
-                    .labelStyle(compact ? AnyLabelStyle(.iconOnly) : AnyLabelStyle(.titleAndIcon))
-                    .foregroundStyle(.white)
-            }
+            CardFrost(on: frozen, compact: compact)
         }
         .aspectRatio(1.586, contentMode: .fit)
         .clipShape(shape)
@@ -586,6 +582,41 @@ struct VirtualCardView: View {
         .padding(20)
         .foregroundStyle(l.text)
     }
+}
+
+/// Заморожена картка: іній росте від країв, посередині лишається напис. Розморозка - іній відступає назад.
+struct CardFrost: View {
+    let on: Bool
+    let compact: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduce
+
+    var body: some View {
+        ZStack {
+            Color(red: 0.36, green: 0.46, blue: 0.52).opacity(on ? 0.45 : 0)
+            if let ice = Self.ice {
+                Image(uiImage: ice).resizable()
+                    .mask {
+                        // край до середини: обведення товщає, доки не закриє всю картку
+                        GeometryReader { g in
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .stroke(lineWidth: on ? g.size.height * 1.3 : 0)
+                                .blur(radius: compact ? 2 : 12)
+                        }
+                    }
+                    .opacity(on ? 1 : 0)
+            }
+            Label(L("Заморожена").s, systemImage: "snowflake")
+                .font(compact ? Theme.ui(style: .caption2, .bold) : Theme.ui(18, .bold))
+                .labelStyle(compact ? AnyLabelStyle(.iconOnly) : AnyLabelStyle(.titleAndIcon))
+                .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.35), radius: 6)
+                .scaleEffect(on || reduce ? 1 : 0.8).opacity(on ? 1 : 0)
+        }
+        .animation(reduce ? .easeOut(duration: 0.2) : .easeInOut(duration: on ? 1.0 : 0.6), value: on)
+        .allowsHitTesting(false)
+    }
+
+    @MainActor static let ice = Bundle.main.url(forResource: "frost", withExtension: "webp").flatMap { UIImage(contentsOfFile: $0.path) }
 }
 
 /// Стиль підпису, обраний під час виконання.

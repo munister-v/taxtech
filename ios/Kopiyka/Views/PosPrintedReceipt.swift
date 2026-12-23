@@ -121,7 +121,8 @@ struct PosPrintedReceipt: View {
                     .rotation3DEffect(.degrees(Double(-drag.height) / 18), axis: (1, 0, 0), perspective: 0.6)
             }
             .padding(.bottom, 30)
-            .clipped()
+            // папір ховається лише за щілиною; тінь з боків і знизу вільна
+            .mask { Rectangle().padding(.horizontal, -40).padding(.bottom, -40) }
             .frame(maxWidth: 300)
             .padding(.top, -7)
             .padding(.bottom, 14)

@@ -125,6 +125,8 @@ private struct OverviewPart: View {
     let income: [API.Transaction]
     let interest: Double
     let deposits: [API.Deposit]
+    @State private var picked: Date?
+    @State private var grown = false
 
     private var byMonth: [(month: Date, sum: Double)] {
         Dictionary(grouping: income) { Calendar.current.dateInterval(of: .month, for: $0.date)?.start ?? $0.date }
@@ -135,16 +137,26 @@ private struct OverviewPart: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             if !byMonth.isEmpty {
+                let hit = picked.flatMap { p in byMonth.first { Calendar.current.isDate($0.month, equalTo: p, toGranularity: .month) } }
                 VStack(alignment: .leading, spacing: 12) {
-                    BlockTitle(L("Доходи по місяцях").s)
+                    HStack(alignment: .firstTextBaseline) {
+                        BlockTitle(L("Доходи по місяцях").s)
+                        Spacer(minLength: 8)
+                        if let hit { BigAmount(value: hit.sum, size: 20).transition(.opacity) }
+                    }
+                    .animation(.snappy(duration: 0.2), value: hit?.month)
                     Surface {
                         Chart(byMonth, id: \.month) { m in
-                            BarMark(x: .value(L("Місяць").s, m.month, unit: .month), y: .value(L("Сума").s, m.sum))
-                                .foregroundStyle(m.month == byMonth.last?.month
+                            BarMark(x: .value(L("Місяць").s, m.month, unit: .month), y: .value(L("Сума").s, grown ? m.sum : 0))
+                                .opacity(hit == nil || hit?.month == m.month ? 1 : 0.35)
+                                .foregroundStyle(m.month == (hit?.month ?? byMonth.last?.month)
                                     ? AnyShapeStyle(Theme.accent)
                                     : AnyShapeStyle(Theme.bar))
                                 .cornerRadius(5)
                         }
+                        .chartXSelection(value: $picked)
+                        .sensoryFeedback(.selection, trigger: hit?.month)
+                        .onAppear { withAnimation(UIAccessibility.isReduceMotionEnabled ? nil : .spring(response: 0.7, dampingFraction: 0.74).delay(0.1)) { grown = true } }
                         .chartXAxis {
                             AxisMarks(values: .stride(by: .month)) {
                                 AxisValueLabel(format: .dateTime.month(.abbreviated).locale(Lang.current.locale)).font(Theme.ui(11, .medium))

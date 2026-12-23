@@ -11164,5 +11164,215 @@
 "it": "Autorizzazione…",
 "de": "Autorisierung…",
 "ru": "Авторизация…"
+},
+"Камера": {
+"en": "Camera",
+"it": "Fotocamera",
+"de": "Kamera",
+"ru": "Камера"
+},
+"Це не код TaxTech": {
+"en": "Not a TaxTech code",
+"it": "Non è un codice TaxTech",
+"de": "Kein TaxTech-Code",
+"ru": "Это не код TaxTech"
+},
+"Наведіть на QR-код": {
+"en": "Point at the QR code",
+"it": "Inquadra il codice QR",
+"de": "QR-Code anvisieren",
+"ru": "Наведите на QR-код"
+},
+"Код оплати": {
+"en": "Payment code",
+"it": "Codice di pagamento",
+"de": "Zahlungscode",
+"ru": "Код оплаты"
+},
+"Код під QR або посилання /pay/…": {
+"en": "The code under the QR or the /pay/… link",
+"it": "Il codice sotto il QR o il link /pay/…",
+"de": "Code unter dem QR oder Link /pay/…",
+"ru": "Код под QR или ссылка /pay/…"
+},
+"Камера недоступна. Вставте посилання /pay/… або код під QR.": {
+"en": "No camera here. Paste the /pay/… link or the code under the QR.",
+"it": "Fotocamera non disponibile. Incolla il link /pay/… o il codice sotto il QR.",
+"de": "Kamera nicht verfügbar. Fügen Sie den Link /pay/… oder den Code unter dem QR ein.",
+"ru": "Камера недоступна. Вставьте ссылку /pay/… или код под QR."
+},
+"Не схоже на код оплати.": {
+"en": "That does not look like a payment code.",
+"it": "Non sembra un codice di pagamento.",
+"de": "Das sieht nicht nach einem Zahlungscode aus.",
+"ru": "Не похоже на код оплаты."
+},
+"Дійсний": {
+"en": "Valid for",
+"it": "Valido per",
+"de": "Gültig noch",
+"ru": "Действует"
+},
+"Увійдіть у банк, щоб оплатити.": {
+"en": "Sign in to the bank to pay.",
+"it": "Accedi alla banca per pagare.",
+"de": "Melden Sie sich an, um zu zahlen.",
+"ru": "Войдите в банк, чтобы оплатить."
+},
+"Бракує коштів на рахунку.": {
+"en": "Not enough on the account.",
+"it": "Saldo insufficiente.",
+"de": "Nicht genug Guthaben.",
+"ru": "Недостаточно средств."
+},
+"З рахунку": {
+"en": "From",
+"it": "Dal conto",
+"de": "Vom Konto",
+"ru": "Со счёта"
+},
+"Відповідь": {
+"en": "Response",
+"it": "Risposta",
+"de": "Antwort",
+"ru": "Ответ"
+},
+"Час вийшов": {
+"en": "Expired",
+"it": "Scaduto",
+"de": "Abgelaufen",
+"ru": "Истёк"
+},
+"Попросіть новий код.": {
+"en": "Ask for a new code.",
+"it": "Chiedi un nuovo codice.",
+"de": "Bitten Sie um einen neuen Code.",
+"ru": "Попросите новый код."
+},
+"Відкрити в браузері": {
+"en": "Open in the browser",
+"it": "Apri nel browser",
+"de": "Im Browser öffnen",
+"ru": "Открыть в браузере"
+},
+"Код не знайдено.": {
+"en": "Code not found.",
+"it": "Codice non trovato.",
+"de": "Code nicht gefunden.",
+"ru": "Код не найден."
+},
+"Немає зв'язку з банком.": {
+"en": "No connection to the bank.",
+"it": "Nessuna connessione con la banca.",
+"de": "Keine Verbindung zur Bank.",
+"ru": "Нет связи с банком."
+},
+"Ресторан": {
+"en": "Restaurant",
+"it": "Ristorante",
+"de": "Restaurant",
+"ru": "Ресторан"
+},
+"Бар": {
+"en": "Bar",
+"it": "Bar",
+"de": "Bar",
+"ru": "Бар"
+},
+"Крамниця": {
+"en": "Shop",
+"it": "Negozio",
+"de": "Geschäft",
+"ru": "Магазин"
+},
+"Готель": {
+"en": "Hotel",
+"it": "Hotel",
+"de": "Hotel",
+"ru": "Отель"
+},
+"Культура": {
+"en": "Culture",
+"it": "Cultura",
+"de": "Kultur",
+"ru": "Культура"
+},
+"Аптека": {
+"en": "Pharmacy",
+"it": "Farmacia",
+"de": "Apotheke",
+"ru": "Аптека"
+},
+"Місце": {
+"en": "Place",
+"it": "Luogo",
+"de": "Ort",
+"ru": "Место"
+},
+"Недостатньо коштів": {
+"en": "Not enough funds",
+"it": "Fondi insufficienti",
+"de": "Guthaben reicht nicht",
+"ru": "Недостаточно средств"
+},
+"Номер картки - 16 цифр": {
+"en": "A card number has 16 digits",
+"it": "Il numero della carta ha 16 cifre",
+"de": "Eine Kartennummer hat 16 Ziffern",
+"ru": "Номер карты - 16 цифр"
+},
+"Рахунок виглядає так: KP-100003": {
+"en": "An account looks like KP-100003",
+"it": "Un conto è del tipo KP-100003",
+"de": "Ein Konto sieht so aus: KP-100003",
+"ru": "Счёт выглядит так: KP-100003"
+},
+"Дата": {
+"en": "Date",
+"it": "Data",
+"de": "Datum",
+"ru": "Дата"
+},
+"Надіслано": {
+"en": "Sent",
+"it": "Inviato",
+"de": "Gesendet",
+"ru": "Отправлено"
+},
+"Сховано": {
+"en": "Hidden",
+"it": "Nascosto",
+"de": "Ausgeblendet",
+"ru": "Скрыто"
+},
+"Показати реквізити": {
+"en": "Show details",
+"it": "Mostra i dati",
+"de": "Daten anzeigen",
+"ru": "Показать реквизиты"
+},
+"Картка": {
+"en": "Card",
+"it": "Carta",
+"de": "Karte",
+"ru": "Карта"
+},
+"Сканувати QR": {
+"en": "Scan QR",
+"it": "Scansiona QR",
+"de": "QR scannen",
+"ru": "Сканировать QR"
+},
+"Скинути пошук": {
+"en": "Clear search",
+"it": "Cancella ricerca",
+"de": "Suche löschen",
+"ru": "Сбросить поиск"
+},
+"Виписка CSV": {
+"en": "Statement CSV",
+"it": "Estratto conto CSV",
+"de": "Kontoauszug CSV",
+"ru": "Выписка CSV"
 }
 }

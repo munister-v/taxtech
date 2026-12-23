@@ -38,6 +38,8 @@ struct PosTerminalView: View {
     @State private var cardIndex = 0
     @State private var history: [API.PosPayment] = []
     @State private var result: API.PosPayment?
+    @State private var tapped = false
+    @State private var tall: CGFloat = 1
     @State private var stagesShown = 0
     @State private var challenge: API.Challenge?
     @State private var otp = ""
@@ -250,7 +252,7 @@ struct PosTerminalView: View {
                 Text(merchant.name).font(Theme.ui(style: .subheadline)).foregroundStyle(.secondary)
                 Text(OverviewView.compact(amount)).font(Theme.ui(44, .semibold)).tracking(-1).monospacedDigit()
             }
-            NfcRings().frame(height: 200)
+            NfcRings().frame(height: 200).scaleEffect(tapped ? 1.12 : 1)
             if cards.isEmpty {
                 Text(L("Карток немає").s).foregroundStyle(.secondary)
             } else {
@@ -262,10 +264,13 @@ struct PosTerminalView: View {
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .frame(height: 176)
+                .rotation3DEffect(.degrees(tapped ? 34 : 0), axis: (x: 1, y: 0, z: 0), perspective: 0.5)
+                .offset(y: tapped ? -150 : 0)
+                .zIndex(1)
             }
             Spacer(minLength: 0)
-            Button(L("Прикласти картку").s) { Task { await charge(tds: nil) } }
-                .buttonStyle(InkButton()).disabled(cards.isEmpty)
+            Button(L("Прикласти картку").s) { Task { await tapCard() } }
+                .buttonStyle(InkButton()).disabled(cards.isEmpty || tapped)
                 .padding(.bottom, 8)
         }
     }
@@ -302,6 +307,17 @@ struct PosTerminalView: View {
             .background(Theme.frost, in: .rect(cornerRadius: 12, style: .continuous))
             Spacer(minLength: 0)
         }
+    }
+
+    /// Картка торкається термінала: рух, поштовх, далі запит.
+    private func tapCard() async {
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.72)) { tapped = true }
+        try? await Task.sleep(for: .milliseconds(330))
+        UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+        try? await Task.sleep(for: .milliseconds(240))
+        guard phase == .waiting else { tapped = false; return }   // повернулися назад: не списуємо
+        await charge(tds: nil)
+        tapped = false
     }
 
     private func charge(tds: String?) async {
@@ -380,9 +396,16 @@ struct PosTerminalView: View {
     /// Успішна оплата: чек виїжджає зі щілини термінала.
     private func receiptResult(_ r: API.PosPayment) -> some View {
         VStack(spacing: 8) {
-            PosPrintedReceipt(payment: r, cardLast4: card?.maskedNumber.suffix(4).description, symbol: merchant.symbol)
-                .id(r.id ?? 0)
-            Spacer(minLength: 0)
+            // довгий чек стискається, щоб не виштовхувати шапку під виріз
+            GeometryReader { g in
+                PosPrintedReceipt(payment: r, cardLast4: card?.maskedNumber.suffix(4).description, symbol: merchant.symbol)
+                    .id(r.id ?? 0)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tall = $0 }
+                    .scaleEffect(min(1, g.size.height / max(tall, 1)), anchor: .top)
+                    .frame(width: g.size.width)
+            }
+            .padding(.top, 10)
             VStack(spacing: 10) {
                 Button(L("Готово").s) { digits = ""; withAnimation(.smooth) { phase = .entry } }.buttonStyle(InkButton())
                 if model.expert, r.id != nil {

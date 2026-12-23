@@ -133,7 +133,7 @@ struct AmountSheet: View {
 enum BankText {
     static var types: [String: String] { ["topup": L("Поповнення").s, "transfer": L("Перекази").s, "payment": L("Покупки").s, "payout": L("Виплати").s,
                         "donation": L("Донати").s, "credit": L("Кредити").s, "deposit": L("Депозити").s, "savings": L("Накопичення").s,
-                        "marketplace": L("Магазин").s, "credit_repay": L("Погашення кредиту").s, "card_topup": L("Поповнення картки").s] }
+                        "marketplace": L("Магазин").s, "exchange": L("Обмін валют").s, "credit_repay": L("Погашення кредиту").s, "card_topup": L("Поповнення картки").s] }
 
     static func type(_ t: String) -> String { types[t] ?? t.capitalized }
 

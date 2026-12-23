@@ -17,6 +17,7 @@ struct FloatingTabBar: View {
     var onPaste: (() -> Void)?
     var onRetap: ((RootView.AppTab) -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduce
+    @Namespace private var ns
 
     var body: some View {
         HStack(spacing: 0) {
@@ -47,6 +48,7 @@ struct FloatingTabBar: View {
         VStack(spacing: 3) {
             Image(systemName: symbol)
                 .font(Theme.ui(20, on ? .semibold : .regular))
+                .symbolEffect(.bounce.up, options: .speed(1.4), value: on && !reduce)
                 .frame(height: 24)
             Text(title)
                 .font(Theme.ui(11, on ? .semibold : .regular))
@@ -56,7 +58,10 @@ struct FloatingTabBar: View {
         .frame(maxWidth: .infinity)
         .frame(height: 56)
         .overlay(alignment: .top) {
-            if on { Rectangle().fill(Theme.accent).frame(height: 3).padding(.horizontal, 12).offset(y: -1) }
+            if on {
+                Capsule().fill(Theme.accent).frame(height: 3).padding(.horizontal, 12).offset(y: -1)
+                    .matchedGeometryEffect(id: "mark", in: ns)
+            }
         }
         .contentShape(.rect)
     }
@@ -65,7 +70,7 @@ struct FloatingTabBar: View {
         let on = item.tab == selection
         return Button {
             guard !on else { onRetap?(item.tab); return }
-            withAnimation(reduce ? .easeOut(duration: 0.12) : .snappy(duration: 0.2)) { selection = item.tab }
+            withAnimation(reduce ? .easeOut(duration: 0.12) : .spring(response: 0.34, dampingFraction: 0.72)) { selection = item.tab }
         } label: {
             column(symbol: item.symbol, title: item.tab.title, on: on)
         }
