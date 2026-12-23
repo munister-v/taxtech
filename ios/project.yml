@@ -15,8 +15,8 @@ settings:
     DEVELOPMENT_TEAM: 63PXV4HLQZ
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "1.10"
-    CURRENT_PROJECT_VERSION: "35"
+    MARKETING_VERSION: "1.11"
+    CURRENT_PROJECT_VERSION: "36"
 
 targets:
   Kopiyka:
@@ -41,9 +41,8 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: TaxTech
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.education
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        INFOPLIST_KEY_NSFaceIDUsageDescription: Щоб підтвердити особу в навчальній перевірці. Біометрія лишається в iPhone.
         INFOPLIST_KEY_NSCameraUsageDescription: Щоб сфотографувати чек, відсканувати QR-код оплати або ціну. Зображення розпізнається на телефоні й нікуди не надсилається.
-        INFOPLIST_KEY_NSFaceIDUsageDescription: Щоб відмикати банк обличчям замість PIN-коду.
+        INFOPLIST_KEY_NSFaceIDUsageDescription: Щоб відмикати банк і підтверджувати платежі обличчям замість PIN-коду.
         INFOPLIST_KEY_NSLocalNetworkUsageDescription: Щоб підключитися до навчального сервера в локальній мережі.
     entitlements:
       path: Kopiyka/Kopiyka.entitlements

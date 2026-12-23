@@ -1,4 +1,4 @@
 "NSCameraUsageDescription" = "Чтобы сфотографировать чек, отсканировать QR-код оплаты или цену. Изображение распознаётся на телефоне и никуда не отправляется.";
-"NSFaceIDUsageDescription" = "Чтобы открывать банк лицом вместо PIN-кода.";
+"NSFaceIDUsageDescription" = "Чтобы открывать банк и подтверждать платежи лицом вместо PIN-кода.";
 "NSLocalNetworkUsageDescription" = "Чтобы подключиться к учебному серверу в локальной сети.";
 "CFBundleDisplayName" = "TaxTech";

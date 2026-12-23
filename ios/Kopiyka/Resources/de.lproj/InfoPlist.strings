@@ -1,4 +1,4 @@
 "NSCameraUsageDescription" = "Um einen Beleg zu fotografieren, einen Zahlungs-QR-Code zu scannen oder einen Preis zu lesen. Das Bild wird auf dem Telefon erkannt und nirgendwohin gesendet.";
-"NSFaceIDUsageDescription" = "Um die Bank mit dem Gesicht statt per PIN zu entsperren.";
+"NSFaceIDUsageDescription" = "Um die Bank zu entsperren und Zahlungen mit dem Gesicht statt per PIN zu bestätigen.";
 "NSLocalNetworkUsageDescription" = "Um sich mit dem Lernserver im lokalen Netzwerk zu verbinden.";
 "CFBundleDisplayName" = "TaxTech";
