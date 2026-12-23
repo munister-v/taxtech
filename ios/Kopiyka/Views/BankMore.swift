@@ -792,6 +792,9 @@ struct PinLockView: View {
             do {
                 try await model.api.verifyPin(pin)
                 model.bankUnlocked = true
+            } catch is URLError {
+                // PIN перевіряє банк: без зв'язку спроба не рахується за невдалу
+                self.error = L("Немає зв'язку з банком.").s
             } catch {
                 self.error = L("Невірний PIN").s
                 failures += 1

@@ -31,7 +31,10 @@ final class AppModel {
     /// Банк відкрито кодом у цьому сеансі; скидається, коли застосунок іде у фон.
     var bankUnlocked = false
     /// PIN заданий: банк під замком, доки його не введуть. Екран PIN змінює це одразу, а не з наступного запуску.
-    var pinRequired = false
+    /// Відповідь сервера пам'ятаємо: без зв'язку замок лишається, а не зникає.
+    var pinRequired = UserDefaults.standard.bool(forKey: "pinRequired") {
+        didSet { UserDefaults.standard.set(pinRequired, forKey: "pinRequired") }
+    }
     var signedIn: Bool { token != nil }
     /// Вкладка, на яку просять перейти з іншої (з досліду - до банку); RootView скидає її після переходу.
     var jumpTab: RootView.AppTab?
@@ -180,6 +183,7 @@ final class AppModel {
         payRequest = nil
         token = nil
         bankUnlocked = false
+        pinRequired = false
         Keychain.write("sandboxToken", nil)
         ResponseCache.shared.clear()
         // чужих нагадувань та імен на телефоні не лишається

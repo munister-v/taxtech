@@ -30,7 +30,7 @@ extension RootView.AppTab {
     var title: String {
         switch self {
         case .overview: L("Домівка").s
-        case .operations: L("Активність").s
+        case .operations: Lang.current == .uk ? "Операції" : L("Активність").s   // «Активність» не вміщалась у панель
         case .cards: L("Картки").s
         case .taxes: L("Податки").s
         case .lab: "Studio"

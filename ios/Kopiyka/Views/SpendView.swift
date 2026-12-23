@@ -183,9 +183,18 @@ private struct Treemap: View {
         default: (Theme.surface, Theme.ink)
         }
         let wide = s.width > 86 && s.height > 84, big = s.width > 150 && s.height > 130, cap = budget[p.kind], over = cap.map { p.sum > $0 } ?? false
+        let row = s.height <= 50 && s.width > 70   // низька й широка: сума стає поруч зі значком
         return ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 12, style: .continuous).fill(look.0)
             if i > 3 { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.line, lineWidth: 1) }
+            if row {
+                HStack(spacing: 6) {
+                    Image(systemName: p.kind.symbol).font(.system(size: 15, weight: .semibold))
+                    Spacer(minLength: 0)
+                    Text(Digits.tight(Format.amount(p.sum.rounded()), size: 15, tracking: -0.6)).font(Theme.mono(15, .bold)).lineLimit(1).minimumScaleFactor(0.6)
+                }
+                .foregroundStyle(look.1).padding(.horizontal, 9).frame(maxHeight: .infinity)
+            } else {
             VStack(alignment: .leading, spacing: 2) {
                 Image(systemName: p.kind.symbol).font(.system(size: big ? 24.0 : 17.0, weight: .semibold)).frame(height: big ? 28.0 : 20.0)
                 Spacer(minLength: 0)
@@ -205,6 +214,7 @@ private struct Treemap: View {
             }
             .foregroundStyle(look.1)
             .padding(wide ? 14 : 9)
+            }
             if over {
                 Image(systemName: "exclamationmark").font(.system(size: 12, weight: .black)).foregroundStyle(.white).frame(width: 22, height: 22)
                     .background(Theme.alert, in: .circle).padding(9).frame(maxWidth: .infinity, alignment: .trailing)

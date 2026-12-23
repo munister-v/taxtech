@@ -106,10 +106,11 @@ struct CardsTab: View {
     private func load() async {
         async let c = model.api.cards()
         async let a = model.api.account()
-        async let s = model.api.analytics()
+        async let h = model.api.history()
         cards = CardOrder.shared.sorted(((try? await c) ?? []).filter { !$0.isClosed })
         account = try? await a
-        monthOut = (try? await s)?.currentMonth.totalOut
+        // той самий підрахунок, що на головній і в «Операціях»: гроші, відкладені собі, не є витратою
+        monthOut = (try? await h).map { Spend.total($0, month: .now) }
         index = min(index, max(cards.count - 1, 0))
         loaded = true
     }

@@ -140,7 +140,7 @@ struct RootView: View {
         .animation(.smooth(duration: 0.35), value: model.bankUnlocked)
         .overlay { if splash { LaunchSplash { splash = false } } }
         .task(id: model.signedIn) {
-            pinRequired = model.signedIn ? ((try? await model.api.hasPin()) ?? false) : false
+            pinRequired = model.signedIn ? ((try? await model.api.hasPin()) ?? pinRequired) : false
             pinKnown = true
             showWaiting()
         }
@@ -333,8 +333,8 @@ extension RootView {
 
 enum Format {
     static func money(_ v: Double) -> String {
-        // валюта застосунку - навчальний токен TAX, не гривня
-        v.formatted(.number.precision(.fractionLength(2)).locale(Lang.current.locale)) + " TAX"
+        // валюта застосунку - навчальний токен TAX, не гривня; копійки лише якщо вони є, як на великих сумах
+        short(v)
     }
 
     /// Число без «,00»: копійки лише якщо вони є, і тоді завжди дві цифри («350,50», не «350,5»).

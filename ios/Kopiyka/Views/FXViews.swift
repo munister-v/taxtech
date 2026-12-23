@@ -246,7 +246,7 @@ struct WalletView: View {
                         }
                     }
                 } else {
-                    Text(Tx("Операції основного рахунку - у вкладці «Активність».", "Main account activity is in the Activity tab.", "Операции основного счёта - во вкладке «Активность»."))
+                    Text(Tx("Операції основного рахунку - у вкладці «Операції».", "Main account activity is in the Activity tab.", "Операции основного счёта - во вкладке «Операции»."))
                         .font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
                 }
                 ErrorSection(error: screen.error)

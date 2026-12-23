@@ -42,7 +42,8 @@ final class BankModel {
         deposits = ((try? await d) ?? []).filter(\.isActive)
         credits = ((try? await k) ?? []).filter(\.isActive)
         goals = (try? await g) ?? []
-        loaded = true
+        // без відповіді й без збереженого лишаються заглушки: нуль на рахунку читався б як зниклі гроші
+        loaded = account != nil
     }
 
     var primaryCard: API.Card? { cards.first { $0.isPrimary } ?? cards.first }

@@ -144,7 +144,9 @@ struct BalanceView: View {
                 }
             }
             .frame(minHeight: 26).padding(.top, 20)
-            HeroAmount(value: picked?.sum ?? model.api.cached("accounts/main", as: API.Account.self)?.balance ?? 0, size: 52, unit: Theme.accent, ink: .white)
+            let known = picked?.sum ?? model.api.cached("accounts/main", as: API.Account.self)?.balance
+            HeroAmount(value: known ?? 0, size: 52, unit: Theme.accent, ink: .white)
+                .opacity(known == nil ? 0 : 1)
                 .animation(.snappy(duration: 0.18), value: picked?.sum)
 
             BalanceChart(points: points, today: today, day: $day)

@@ -8781,7 +8781,7 @@
 "en": "Activity",
 "it": "Attività",
 "de": "Aktivität",
-"ru": "Активность"
+"ru": "Операции"
 },
 "Challenge вже використано або прострочено (%@).": {
 "en": "The challenge was already used or has expired (%@).",
@@ -10193,9 +10193,9 @@
 "it": "Ancora niente. Ricarica o cambia valuta.",
 "de": "Noch nichts. Aufladen oder tauschen."
 },
-"Операції основного рахунку - у вкладці «Активність».": {
+"Операції основного рахунку - у вкладці «Операції».": {
 "en": "Main account activity is in the Activity tab.",
-"ru": "Операции основного счёта - во вкладке «Активность».",
+"ru": "Операции основного счёта - во вкладке «Операции».",
 "it": "L'attività del conto principale è nella scheda Attività.",
 "de": "Die Aktivität des Hauptkontos finden Sie im Reiter Aktivität."
 },

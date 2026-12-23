@@ -35,7 +35,7 @@ struct OverviewView: View {
                     HomeShelf(days: dailySpend, gift: bank.history.first(where: Gift.waits)).padding(.top, 22).rise(4)
                     VStack(spacing: 12) {
                         activity.rise(4)
-                        spending.rise(6)
+                        spending.redacted(reason: bank.loaded ? [] : .placeholder).rise(6)
                         HStack(spacing: 12) {
                             taxesCard
                             if Build.shop, let hit = hits.first { shopCard(hit) }
@@ -232,7 +232,7 @@ struct OverviewView: View {
     /// Головна картка великою: решта колоди визирає з-за неї. Торкання відкриває «Carte».
     private var heroCard: some View {
         HeroDeck(cards: Array(CardOrder.shared.sorted(bank.cards.filter { !$0.isClosed }).prefix(3)),
-                 balance: bank.account?.balance, edge: edge) { open(.cards) }
+                 balance: bank.account?.balance, edge: edge, loaded: bank.loaded) { open(.cards) }
             .sensoryFeedback(.impact(weight: .light), trigger: bank.cards.count)
     }
 
@@ -402,6 +402,8 @@ private struct HeroDeck: View {
     let cards: [API.Card]
     let balance: Double?
     let edge: ScrollEdge
+    /// Поки карток не отримано, «Випустити картку» не пропонуємо: вони можуть просто ще не прийти.
+    var loaded = true
     let open: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduce
@@ -432,7 +434,9 @@ private struct HeroDeck: View {
                 .padding(.trailing, 18)
                 .offset(y: -12 + (dealt ? 0 : head) - pull * 0.10)
             Button(action: open) {
-                if let first = cards.first { card(first) } else { empty }
+                if let first = cards.first { card(first) }
+                else if loaded { empty }
+                else { RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.panel2).aspectRatio(1.586, contentMode: .fit) }
             }
             .buttonStyle(PressScale())
             .padding(.top, top)

@@ -108,8 +108,8 @@ private struct MonthArt: View {
 private struct YearArt: View {
     var body: some View {
         let y = YearDigest.title
-        VStack(alignment: .leading, spacing: -14) { Text(y.prefix(2)); Text(y.suffix(2)) }
-            .font(Theme.ui(62, .bold)).tracking(-3).monospacedDigit().foregroundStyle(Theme.accent)
+        VStack(alignment: .leading, spacing: -20) { Text(y.prefix(2)); Text(y.suffix(2)) }
+            .font(Theme.ui(50, .bold)).tracking(-3).monospacedDigit().foregroundStyle(Theme.accent)
             .padding(.horizontal, 11).padding(.bottom, 2).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
     }
 }
