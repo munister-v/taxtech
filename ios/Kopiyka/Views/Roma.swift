@@ -17,7 +17,9 @@ final class RomaModel {
     var last: Flash?
     var shop: API.CityShop?
     var shops: [API.CityShop] = []
-    var paidHere: Set<Int> = []
+    /// Де вже платили і скільки разів: значки лаймові, райони в паспорті закриті.
+    var paidHere: [Int: Int] = [:]
+    var account = ""
     var pins: [Rome.Place] = []
     var spots: [Rome.Site] = []
     var cat: String?
@@ -26,6 +28,7 @@ final class RomaModel {
     private(set) var region: MKCoordinateRegion?
     private var queue: [Flash] = []
     private var lastId = 0
+    private var beat = 0
     private var shownAt = Date.distantPast
 
     func open(_ api: API) async {
@@ -39,6 +42,9 @@ final class RomaModel {
         if let v = try? await r { revenue = v; settle() }
         shop = try? await s
         shops = (try? await all) ?? []
+        account = api.cached("accounts/main", as: API.Account.self)?.accountNumber ?? ""
+        paidHere = Rioni.paid(places, (try? await api.history()) ?? api.cached("transactions/history") ?? [], account)
+        settle()
     }
 
     func place(_ id: Int) -> Rome.Place? {
@@ -62,7 +68,7 @@ final class RomaModel {
         }
         var out: [Rome.Place] = []
         for p in places.filter({ (cat == nil || $0.cat == cat) && inside($0.at) })
-            .sorted(by: { (paidHere.contains($0.id) ? 1e9 : revenue[$0.id] ?? 0) > (paidHere.contains($1.id) ? 1e9 : revenue[$1.id] ?? 0) }) {
+            .sorted(by: { (paidHere[$0.id] != nil ? 1e9 : revenue[$0.id] ?? 0) > (paidHere[$1.id] != nil ? 1e9 : revenue[$1.id] ?? 0) }) {
             guard out.count < 30 else { break }
             if out.allSatisfy({ far($0.at, p.at) }) { out.append(p) }
         }
@@ -85,6 +91,8 @@ final class RomaModel {
                     .filter { cat == nil || $0.place.cat == cat }
                 for p in l.payments where p.ok { revenue[p.v, default: 0] += p.a }
             }
+            beat += 1
+            if beat % 5 == 0, shop != nil, let s = try? await api.myShop() { shop = s }
             for _ in 0..<8 {
                 try? await Task.sleep(for: .milliseconds(500))
                 if Task.isCancelled { return }
@@ -121,6 +129,7 @@ struct RomaView: View {
     @State private var site: Rome.Site?
     @State private var myShop = false
     @State private var search = false
+    @State private var passport = false
 
     static func view(_ at: CLLocationCoordinate2D, _ distance: Double, _ heading: Double = 18) -> MapCamera {
         MapCamera(centerCoordinate: at, distance: distance, heading: heading, pitch: 58)
@@ -140,7 +149,8 @@ struct RomaView: View {
             .task { await city.listen(model.api) }
             .sheet(item: $chosen) { p in
                 RomaPlaceSheet(place: p, revenue: city.revenue[p.id] ?? 0, mine: p.id == city.shop?.id) {
-                    city.paidHere.insert(p.id); city.settle()
+                    Rioni.add(p.id, city.account)
+                    city.paidHere[p.id, default: 0] += 1; city.settle()
                     await done()
                 }
                 .preferredColorScheme(.light)
@@ -159,6 +169,9 @@ struct RomaView: View {
                     RomaMyShop(shop: s) { city.shop = $0; await done() }.preferredColorScheme(.light)
                 }
             }
+            .sheet(isPresented: $passport) {
+                RomaPassport(places: city.places, paid: city.paidHere) { at in passport = false; fly(at, 1300) }.preferredColorScheme(.light)
+            }
             .sheet(isPresented: $search) {
                 RomaSearch(places: city.places) { p in search = false; fly(p.at, 520); open(p) } landmark: { l in search = false; fly(l, 900) }
                     .preferredColorScheme(.light)
@@ -169,7 +182,7 @@ struct RomaView: View {
                 let env = ProcessInfo.processInfo.environment
                 guard let n = env["KOPIYKA_ROMA"], n != "1" else { return }
                 try? await Task.sleep(for: .seconds(2))
-                if n == "search" { search = true } else if n == "claim" { claiming = true } else if let i = Int(n), let p = city.place(i) { fly(p.at, 520); open(p) }
+                if n == "search" { search = true } else if n == "pass" { passport = true } else if n == "claim" { claiming = true } else if let i = Int(n), let p = city.place(i) { fly(p.at, 520); open(p) }
             }
             #endif
     }
@@ -207,6 +220,10 @@ struct RomaView: View {
                 glyph("xmark", L("Закрити").s) { dismiss() }
                 Spacer()
                 glyph("magnifyingglass", L("Пошук").s) { search = true }
+                    .overlay(alignment: .bottom) {
+                        // під пошуком - паспорт районів: скільки вже закрито
+                        glyph("text.book.closed", Tx("Паспорт", "Passport", "Паспорт")) { passport = true }.offset(y: 54)
+                    }
             }
             .overlay {
                 VStack(spacing: 0) {
@@ -229,6 +246,7 @@ struct RomaView: View {
                 }
                 .padding(.top, 10)
                 .transition(.opacity)
+                .accessibilityElement(children: .combine)
             }
         }
         .foregroundStyle(.white)
@@ -429,7 +447,7 @@ private struct RomaPins: View {
     }
 
     private func pin(_ p: Rome.Place, _ named: Bool) -> some View {
-        let paid = city.paidHere.contains(p.id)
+        let paid = city.paidHere[p.id] != nil
         return Button { place(p) } label: {
             Image(systemName: Rome.symbol(p.cat)).font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(paid ? Theme.onAccent : .white)

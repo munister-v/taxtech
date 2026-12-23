@@ -112,6 +112,11 @@ struct OverviewView: View {
         if let v = try? await u { unread = v; PushCenter.shared.unread(v) }
         await b
         if !Task.isCancelled { model.serverTrouble = bank.error != nil }
+        // «Решта» щодня: внесок іде сам, коли відкрили застосунок
+        if bank.error == nil, let n = bank.account?.accountNumber, let put = await ChangeJar.sweep(model.api, account: n, history: bank.history) {
+            model.showToast("\(L("Відкладено").s) \(Format.short(put))", symbol: "target")
+            await bank.load(model.api)
+        }
         if Build.shop, hits.isEmpty {
             hits = ((try? await model.api.catalog(search: "", page: 1, sort: "stock", perPage: 40))?.items ?? [])
                 .filter { ["HOT", "TOP", "NEW"].contains($0.badge ?? "") }

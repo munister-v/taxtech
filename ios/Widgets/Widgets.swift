@@ -136,17 +136,21 @@ private struct RomaFace: View {
             ZStack(alignment: .topLeading) {
                 if let u = Bundle.main.url(forResource: "rome-small", withExtension: "jpg"), let i = UIImage(contentsOfFile: u.path()) {
                     Image(uiImage: i).resizable().widgetAccentedRenderingMode(.desaturated).frame(width: side, height: side)
-                        .position(x: g.size.width / 2, y: family == .systemSmall ? g.size.height * 0.74 : g.size.height * 0.95)
+                        .position(x: g.size.width / 2, y: g.size.height * (family == .systemSmall ? 0.74 : 0.66))
                 }
-                LinearGradient(stops: [.init(color: Ink.sky, location: 0.12), .init(color: Ink.sky.opacity(0), location: 0.68)], startPoint: .top, endPoint: .bottom)
+                LinearGradient(stops: [.init(color: Ink.sky, location: 0.12), .init(color: Ink.sky.opacity(0), location: 0.8)], startPoint: .top, endPoint: .bottom)
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
                         Text("Roma").font(Ink.ui(15))
                         Spacer()
                         if let d = now.degrees { Text("\(d)°").font(Ink.ui(15, .semibold)).foregroundStyle(.white.opacity(0.75)) }
                     }
-                    Text(now.total.map(family == .systemSmall ? short : whole) ?? "–").font(Ink.mono(family == .systemSmall ? 28 : 38)).tracking(-1)
-                        .foregroundStyle(Ink.lime).lineLimit(1).minimumScaleFactor(0.6).padding(.top, 2).widgetAccentable()
+                    // моноширинний пробіл завширшки з цифру: групи стоять окремо, з вузьким проміжком
+                    HStack(spacing: 7) {
+                        ForEach(Array((now.total.map(family == .systemSmall ? short : whole) ?? "–").split(separator: "\u{2009}").enumerated()), id: \.offset) { _, g in Text(g) }
+                    }
+                    .font(Ink.mono(family == .systemSmall ? 30 : 38)).tracking(-1)
+                    .foregroundStyle(Ink.lime).lineLimit(1).minimumScaleFactor(0.6).padding(.top, 2).widgetAccentable()
                     Text(say("\(whole(Double(now.count))) оплат", "\(whole(Double(now.count))) payments", "\(whole(Double(now.count))) pagamenti", "\(whole(Double(now.count))) Zahlungen", "\(whole(Double(now.count))) оплат"))
                         .font(Ink.ui(13, .semibold)).foregroundStyle(.white.opacity(0.8))
                     Spacer(minLength: 0)

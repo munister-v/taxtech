@@ -147,7 +147,7 @@ struct MoreHub: View {
                      colors: [Theme.bar, Color(red: 0.17, green: 0.21, blue: 0.13)]) { shop = true }
             }
             HStack(spacing: 12) {
-                hero(title: Tx("Термінал", "Terminal", "Терминал"), sub: "POS · 3-D Secure", symbol: "wave.3.right", compact: true,
+                hero(title: Tx("Термінал", "Terminal", "Терминал"), sub: "3‑D Secure", symbol: "wave.3.right", compact: true,
                      colors: [Theme.accent, Theme.accent], dark: true) { terminal = true }
                 if model.expert {
                     hero(title: "Studio", sub: Tx("Лабораторія", "Lab", "Лаборатория"), symbol: "flask.fill", compact: true,
