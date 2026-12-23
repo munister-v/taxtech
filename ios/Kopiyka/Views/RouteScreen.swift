@@ -19,6 +19,8 @@ struct RouteScreen: View {
         case .topup: TopUpView(done: refresh)
         case .wardrobe: WardrobeView()
         case .converter: ConverterView()
+        case .balance: BalanceView()
+        case .people: PeopleView()
         case .scan: EmptyView()
         }
     }

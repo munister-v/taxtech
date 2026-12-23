@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Полиця на головній: Рим, місяць, конвертер, решта, гардероб, календар, отримати. На кожній картці один малюнок і назва.
+/// Полиця на головній: Рим, місяць, люди, конвертер, решта, гардероб, календар, отримати. На кожній картці один малюнок і назва.
 struct HomeShelf: View {
     @Environment(AppModel.self) private var model
     /// Витрати по днях місяця - малюнок картки «Мій місяць».
@@ -11,6 +11,7 @@ struct HomeShelf: View {
             HStack(spacing: 10) {
                 tile(.roma, Tx("Рим", "Rome", "Рим"), Theme.sky, .white) { RomaArt() }
                 tile(.month, Tx("Мій місяць", "My month", "Мой месяц"), Theme.accent, Theme.onAccent) { MonthArt(days: days) }
+                tile(.people, Tx("Люди", "People", "Люди"), Theme.bar, .white) { TalkArt() }
                 tile(.converter, Tx("Конвертер", "Converter", "Конвертер"), Theme.surface, Theme.ink) { LensArt() }
                 tile(.change, Tx("Решта", "Spare change", "Сдача"), Theme.bar, .white) { CoinsArt() }
                 tile(.wardrobe, Tx("Гардероб", "Wardrobe", "Гардероб"), WardrobeView.ground, Theme.ink) { LupoArtTile() }
@@ -79,6 +80,24 @@ private struct CoinsArt: View {
                     .position(x: g.size.width * p.0, y: g.size.height * p.1)
             }
         }
+    }
+}
+
+/// Дві репліки грошима.
+private struct TalkArt: View {
+    var body: some View {
+        VStack(spacing: 7) {
+            say("+120", Theme.surface, Theme.ink, .leading)
+            say("45", Theme.accent, Theme.onAccent, .trailing)
+        }
+        .padding(.horizontal, 11).frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 14)
+    }
+
+    private func say(_ t: String, _ fill: Color, _ ink: Color, _ side: HorizontalAlignment) -> some View {
+        let own = side == .trailing
+        return Text(verbatim: t).font(Theme.mono(21, .bold)).tracking(-0.8).foregroundStyle(ink).padding(.horizontal, 11).padding(.vertical, 7)
+            .background(fill, in: .rect(topLeadingRadius: 12, bottomLeadingRadius: own ? 12 : 3, bottomTrailingRadius: own ? 3 : 12, topTrailingRadius: 12, style: .continuous))
+            .frame(maxWidth: .infinity, alignment: own ? .trailing : .leading)
     }
 }
 

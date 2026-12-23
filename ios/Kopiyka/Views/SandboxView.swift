@@ -28,7 +28,7 @@ struct TransferView: View {
 
     @State private var recipient = ""
     @State private var byCard = false
-    @State private var contacts: [API.Contact] = []
+    @State private var people: [Person] = []
     @State private var templates: [API.Template] = []
     @State private var amount: Double?
     @State private var note = ""
@@ -48,12 +48,11 @@ struct TransferView: View {
                 if let outcome { stopped(outcome) } else {
                 VStack(alignment: .leading, spacing: 22) {
                     amountBlock
+                    if !people.isEmpty { strip }
                     TextTabs(items: [(false, L("На рахунок").s), (true, L("На картку").s)], selection: $byCard)
                     fields
                     if overLimit {
-                        Text(Tx("Ліміт на один переказ — \(Format.money(KYCLimits.transfer)). Підтвердьте особу в профілі, щоб підняти до \(Format.money(KYCLimits.verified)).",
-                                "The limit per transfer is \(Format.money(KYCLimits.transfer)). Verify your identity in Profile to raise it to \(Format.money(KYCLimits.verified)).",
-                                "Лимит на один перевод — \(Format.money(KYCLimits.transfer)). Подтвердите личность в профиле, чтобы поднять до \(Format.money(KYCLimits.verified))."))
+                        Text(L("Ліміт на один переказ — \(Format.money(KYCLimits.transfer)). Підтвердьте особу в профілі, щоб підняти до \(Format.money(KYCLimits.verified)).").s)
                             .font(Theme.ui(style: .footnote)).foregroundStyle(Theme.muted)
                     }
                     if verdict == nil {
@@ -79,14 +78,12 @@ struct TransferView: View {
             .onChange(of: byCard) { reset() }
             .onChange(of: amount) { reset() }
             .onChange(of: note) { reset() }
-            .alert(Tx("Надіслати \(Format.money(amount ?? 0))?", "Send \(Format.money(amount ?? 0))?", "Отправить \(Format.money(amount ?? 0))?"),
+            .alert(L("Надіслати \(Format.money(amount ?? 0))?").s,
                    isPresented: $confirming) {
                 Button(Tx("Надіслати", "Send", "Отправить")) { Task { await send() } }
                 Button(Tx("Скасувати", "Cancel", "Отмена"), role: .cancel) {}
             } message: {
-                Text(Tx("Одержувач: \(recipient). Велика сума: перевірте реквізити, повернути переказ не вийде.",
-                        "To: \(recipient). This is a large amount: check the details, a transfer cannot be taken back.",
-                        "Получатель: \(recipient). Крупная сумма: проверьте реквизиты, вернуть перевод не получится."))
+                Text(L("Одержувач: \(recipient). Велика сума: перевірте реквізити, повернути переказ не вийде.").s)
             }
             .sensoryFeedback(.success, trigger: slip != nil)
             .sensoryFeedback(.error, trigger: outcome != nil)
@@ -156,13 +153,10 @@ struct TransferView: View {
                 }
             }
             AuthField(title: L("Призначення").s, placeholder: "", text: $note, submit: .done)
-            if !contacts.isEmpty || !templates.isEmpty {
+            if !templates.isEmpty {
                 Menu {
-                    ForEach(contacts.filter { ($0.accountNumber ?? "").isEmpty == false }) { c in
-                        Button(c.contactName) { byCard = false; recipient = c.accountNumber ?? "" }
-                    }
                     ForEach(templates) { t in
-                        Button(L("Шаблон: \(t.name)").s) {
+                        Button(t.name) {
                             byCard = false
                             recipient = t.recipientAccount ?? ""
                             if let a = t.amount { amount = a }
@@ -170,12 +164,37 @@ struct TransferView: View {
                         }
                     }
                 } label: {
-                    Label(L("Обрати зі збережених").s, systemImage: "person.crop.rectangle.stack")
+                    Label(L("Шаблони платежів").s, systemImage: "doc.on.doc")
                         .font(Theme.ui(style: .subheadline, .semibold)).foregroundStyle(Theme.accentText)
                         .frame(minHeight: 44).contentShape(.rect)
                 }
             }
         }
+    }
+
+    /// Люди, з якими вже ходили гроші: одне торкання замість номера рахунку.
+    private var strip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: 6) {
+                ForEach(people.prefix(12)) { p in
+                    let on = !byCard && recipient == p.account
+                    Button { withAnimation(.snappy(duration: 0.2)) { byCard = false; recipient = on ? "" : p.account } } label: {
+                        VStack(spacing: 7) {
+                            PersonBadge(person: p, size: 56)
+                                .padding(4).overlay(Circle().strokeBorder(on ? Theme.ink : .clear, lineWidth: 2.5))
+                            Text(p.known ? String(p.name.split(separator: " ").first ?? "") : "•• \(p.account.suffix(4))")
+                                .font(Theme.ui(style: .footnote, on ? .bold : .medium)).foregroundStyle(on ? Theme.ink : Theme.muted).lineLimit(1)
+                        }
+                        .frame(width: 74).contentShape(.rect)
+                    }
+                    .buttonStyle(PressScale())
+                    .accessibilityLabel(p.name).accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, Theme.gutter - 9)
+        }
+        .padding(.horizontal, -Theme.gutter)
+        .sensoryFeedback(.selection, trigger: recipient)
     }
 
     private func risk(_ verdict: FraudTask.Verdict, _ record: DecisionRecord) -> some View {
@@ -221,7 +240,7 @@ struct TransferView: View {
         let to = recipient.trimmingCharacters(in: .whitespaces)
         var lines = [Slip.when(.now), Slip.Line(title: L("Одержувач").s, value: byCard ? "•• \(to.suffix(4))" : to, personal: !byCard)]
         if !note.isEmpty { lines.append(.init(title: L("Призначення").s, value: note)) }
-        let known = byCard ? nil : contacts.first { $0.accountNumber == to }?.contactName
+        let known = byCard ? nil : people.first { $0.account == to && $0.known }?.name
         return Slip(title: known ?? L("Переказ").s, sub: known == nil ? "" : L("Переказ").s, sign: "−", amount: amount ?? 0,
                     status: Tx("Надіслано", "Sent", "Отправлено"), lines: lines, named: known != nil)
     }
@@ -264,8 +283,10 @@ struct TransferView: View {
     }
 
     private func loadSaved() async {
-        contacts = (try? await model.api.contacts()) ?? []
-        templates = (try? await model.api.templates()) ?? []
+        async let t = model.api.templates()
+        let p = await Person.load(model.api)
+        withAnimation(.smooth(duration: 0.25)) { people = p }
+        templates = (try? await t) ?? []
     }
 
     private func reset() {

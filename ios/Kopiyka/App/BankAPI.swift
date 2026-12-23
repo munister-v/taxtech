@@ -242,6 +242,8 @@ extension API {
     func contribute(_ id: Int, _ amount: Double) async throws { try await change("POST", "savings-goals/\(id)/contribute", ["amount": amount]) }
     func deleteGoal(_ id: Int) async throws { try await change("DELETE", "savings-goals/\(id)") }
 
+    /// Перекази з одним рахунком, найновіші перші.
+    func thread(_ account: String) async throws -> [Transaction] { try await list("transactions/with-contact/\(account)") }
     func contacts() async throws -> [Contact] { try await list("family-contacts") }
     func addContact(name: String, relation: String, account: String, phone: String) async throws {
         let _: Ignored = try await post("family-contacts", json: ["contact_name": name, "relation_type": relation,

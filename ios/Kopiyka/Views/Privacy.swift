@@ -73,9 +73,7 @@ struct PrivacyPolicyView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     Text(PrivacyPolicy.heading).font(.display(32, .medium)).tracking(-0.8)
-                    Text(Tx("Версія \(PrivacyPolicy.version), оновлено \(PrivacyPolicy.updated)",
-                            "Version \(PrivacyPolicy.version), updated \(PrivacyPolicy.updated)",
-                            "Версия \(PrivacyPolicy.version), обновлено \(PrivacyPolicy.updated)"))
+                    Text(L("Версія \(PrivacyPolicy.version), оновлено \(PrivacyPolicy.updated)").s)
                         .font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
                     ForEach(PrivacyPolicy.sections) { s in
                         VStack(alignment: .leading, spacing: 8) {

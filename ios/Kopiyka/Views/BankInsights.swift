@@ -14,6 +14,7 @@ struct TransactionDetailView: View {
     @State private var checking = true
     @State private var again: Double?
     @State private var splitting = false
+    @State private var talk: Person?
 
     private var slip: Slip { Slip(tx: tx, doc: document, checking: checking) }
 
@@ -28,6 +29,11 @@ struct TransactionDetailView: View {
                 }
                 if !tx.isIncome, tx.txType == "payment", tx.amount >= 2 {
                     Button { splitting = true } label: { NightAction(title: Tx("Поділити", "Split", "Разделить"), symbol: "person.2") }
+                }
+                if tx.txType == "transfer", let a = tx.relatedAccount, a.hasPrefix("KP-") {
+                    Button { Task { talk = await Person.load(model.api).first { $0.account == a } ?? Person(account: a, name: a, known: false) } } label: {
+                        NightAction(title: Tx("Історія", "History", "История"), symbol: "bubble.left.and.bubble.right")
+                    }
                 }
                 if !tx.isIncome, tx.txType == "transfer", tx.relatedAccount != nil {
                     Button { Task { again = (try? await model.api.account().balance) ?? 0 } } label: {
@@ -55,6 +61,7 @@ struct TransactionDetailView: View {
             checking = false
         }
         .quickLookPreview($preview)
+        .sheet(item: $talk) { p in NavigationStack { PersonView(person: p, closable: true) {} } }
         .sheet(isPresented: $splitting) { SplitBillView(tx: tx) }
         #if DEBUG
         .task { if ProcessInfo.processInfo.environment["KOPIYKA_SPLIT"] != nil { try? await Task.sleep(for: .seconds(1)); splitting = true } }

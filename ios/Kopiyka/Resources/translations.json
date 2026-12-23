@@ -12058,5 +12058,131 @@
  "it": "Scegli i prezzi",
  "de": "Preise wählen",
  "ru": "Выберите цены"
+},
+"Версія %@, оновлено %@": {
+ "en": "Version %@, updated %@",
+ "it": "Versione %@, aggiornata il %@",
+ "de": "Version %@, aktualisiert am %@",
+ "ru": "Версия %@, обновлено %@"
+},
+"Курс за 1 одиницю в TAX. Різниця між купівлею і продажем (%@% з кожного боку) і є ціна обміну.": {
+ "en": "Rate per 1 unit in TAX. The gap between buy and sell (%@% each way) is the cost of exchange.",
+ "it": "Tasso per 1 unità in TAX. La differenza tra acquisto e vendita (%@% per lato) è il costo del cambio.",
+ "de": "Kurs für 1 Einheit in TAX. Die Spanne zwischen Ankauf und Verkauf (%@% je Seite) ist der Preis des Umtauschs.",
+ "ru": "Курс за 1 единицу в TAX. Разница между покупкой и продажей (%@% с каждой стороны) и есть цена обмена."
+},
+"Навчальне зарахування, ніби прийшов %@-переказ на ваш IBAN.": {
+ "en": "A training credit, as if a %@ transfer arrived at your IBAN.",
+ "it": "Un accredito di prova, come se fosse arrivato un bonifico %@ sul tuo IBAN.",
+ "de": "Eine Übungsgutschrift, als wäre eine %@-Überweisung auf Ihrer IBAN eingegangen.",
+ "ru": "Учебное зачисление, будто пришёл %@-перевод на ваш IBAN."
+},
+"Переказ %@ відправлено": {
+ "en": "%@ transfer sent",
+ "it": "Bonifico %@ inviato",
+ "de": "%@-Überweisung gesendet",
+ "ru": "Перевод %@ отправлен"
+},
+"Між IBAN TaxTech у тій самій валюті - без комісії. Назовні (%@) комісія 0,5%, мінімум 1.": {
+ "en": "Between TaxTech IBANs in the same currency: free. Outbound (%@): 0.5% fee, minimum 1.",
+ "it": "Tra IBAN TaxTech nella stessa valuta: gratis. Verso l'esterno (%@) commissione 0,5%, minimo 1.",
+ "de": "Zwischen TaxTech-IBANs in derselben Währung: kostenlos. Nach außen (%@) 0,5 % Gebühr, mindestens 1.",
+ "ru": "Между IBAN TaxTech в той же валюте - без комиссии. Наружу (%@) комиссия 0,5%, минимум 1."
+},
+"Ліміт на один переказ — %@. Підтвердьте особу в профілі, щоб підняти до %@.": {
+ "en": "The limit per transfer is %@. Verify your identity in Profile to raise it to %@.",
+ "it": "Il limite per bonifico è %@. Verifica l'identità nel profilo per portarlo a %@.",
+ "de": "Das Limit pro Überweisung beträgt %@. Bestätigen Sie Ihre Identität im Profil, um es auf %@ zu erhöhen.",
+ "ru": "Лимит на один перевод — %@. Подтвердите личность в профиле, чтобы поднять до %@."
+},
+"Надіслати %@?": {
+ "en": "Send %@?",
+ "it": "Inviare %@?",
+ "de": "%@ senden?",
+ "ru": "Отправить %@?"
+},
+"Одержувач: %@. Велика сума: перевірте реквізити, повернути переказ не вийде.": {
+ "en": "To: %@. This is a large amount: check the details, a transfer cannot be taken back.",
+ "it": "Destinatario: %@. Importo elevato: controlla i dati, il bonifico non si può annullare.",
+ "de": "Empfänger: %@. Hoher Betrag: Prüfen Sie die Daten, eine Überweisung lässt sich nicht zurückholen.",
+ "ru": "Получатель: %@. Крупная сумма: проверьте реквизиты, вернуть перевод не получится."
+},
+"Квартал": {
+ "en": "Quarter",
+ "it": "Trimestre",
+ "de": "Quartal",
+ "ru": "Квартал"
+},
+"Прогноз": {
+ "en": "Forecast",
+ "it": "Previsione",
+ "de": "Prognose",
+ "ru": "Прогноз"
+},
+"Найбільше": {
+ "en": "Highest",
+ "it": "Massimo",
+ "de": "Höchster",
+ "ru": "Больше всего"
+},
+"Найменше": {
+ "en": "Lowest",
+ "it": "Minimo",
+ "de": "Niedrigster",
+ "ru": "Меньше всего"
+},
+"Попереду": {
+ "en": "Coming up",
+ "it": "In arrivo",
+ "de": "Demnächst",
+ "ru": "Впереди"
+},
+"Без операцій": {
+ "en": "No activity",
+ "it": "Nessun movimento",
+ "de": "Keine Umsätze",
+ "ru": "Без операций"
+},
+"Щоденні витрати": {
+ "en": "Everyday spending",
+ "it": "Spese quotidiane",
+ "de": "Alltagsausgaben",
+ "ru": "Ежедневные траты"
+},
+"Щодня": {
+ "en": "Every day",
+ "it": "Ogni giorno",
+ "de": "Täglich",
+ "ru": "Каждый день"
+},
+"Баланс у часі": {
+ "en": "Balance over time",
+ "it": "Saldo nel tempo",
+ "de": "Saldo im Verlauf",
+ "ru": "Баланс во времени"
+},
+"Попросити": {
+ "en": "Ask",
+ "it": "Chiedi",
+ "de": "Anfordern",
+ "ru": "Попросить"
+},
+"Ви надіслали": {
+ "en": "You sent",
+ "it": "Hai inviato",
+ "de": "Gesendet",
+ "ru": "Вы отправили"
+},
+"Ви отримали": {
+ "en": "You got",
+ "it": "Hai ricevuto",
+ "de": "Erhalten",
+ "ru": "Вы получили"
+},
+"Люди": {
+ "en": "People",
+ "it": "Persone",
+ "de": "Personen",
+ "ru": "Люди"
 }
 }

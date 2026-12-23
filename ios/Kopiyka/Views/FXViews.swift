@@ -87,9 +87,7 @@ struct AccountsView: View {
                             .font(Theme.mono(15)).padding(.horizontal, 16).padding(.vertical, 13)
                         }
                     }
-                    Text(Tx("Курс за 1 одиницю в TAX. Різниця між купівлею і продажем (\(String(format: "%.1f", rates.spread * 100))% з кожного боку) і є ціна обміну.",
-                            "Rate per 1 unit in TAX. The gap between buy and sell (\(String(format: "%.1f", rates.spread * 100))% each way) is the cost of exchange.",
-                            "Курс за 1 единицу в TAX. Разница между покупкой и продажей (\(String(format: "%.1f", rates.spread * 100))% с каждой стороны) и есть цена обмена."))
+                    Text(L("Курс за 1 одиницю в TAX. Різниця між купівлею і продажем (\(String(format: "%.1f", rates.spread * 100))% з кожного боку) і є ціна обміну.").s)
                         .font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
                 }
                 ErrorSection(error: screen.error)
@@ -288,9 +286,7 @@ private struct TopupView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(Tx("Вхідний переказ", "Incoming transfer", "Входящий перевод")).font(Theme.ui(20, .bold))
-            Text(Tx("Навчальне зарахування, ніби прийшов \(account.currency == "EUR" ? "SEPA" : "SWIFT")-переказ на ваш IBAN.",
-                    "A training credit, as if a \(account.currency == "EUR" ? "SEPA" : "SWIFT") transfer arrived at your IBAN.",
-                    "Учебное зачисление, будто пришёл \(account.currency == "EUR" ? "SEPA" : "SWIFT")-перевод на ваш IBAN."))
+            Text(L("Навчальне зарахування, ніби прийшов \(account.currency == "EUR" ? "SEPA" : "SWIFT")-переказ на ваш IBAN.").s)
                 .font(Theme.ui(style: .subheadline)).foregroundStyle(.secondary)
             CurrencyField(title: Tx("Сума", "Amount", "Сумма"), value: $value, currency: account.currency)
             ErrorSection(error: screen.error)
@@ -352,7 +348,7 @@ struct ExchangeView: View {
                     Group {
                         pair
                         CurrencyField(title: Tx("Віддаєте", "You pay", "Отдаёте"), value: $value, currency: source)
-                        Text(Tx("Доступно \(amount(balance, source))", "Available \(amount(balance, source))", "Доступно \(amount(balance, source))"))
+                        Text(L("Доступно \(amount(balance, source))").s)
                             .font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
                         Surface {
                             line(Tx("Отримуєте", "You get", "Получаете"), quote.map { amount($0.toAmount, target) } ?? "—", big: true)
@@ -474,7 +470,7 @@ struct IbanTransferView: View {
                         VStack(spacing: 16) {
                             Image(systemName: "paperplane.circle.fill").font(Theme.ui(56)).foregroundStyle(Theme.accentText).padding(.top, 30)
                             Text(result.isInternal ? Tx("Зараховано одразу", "Credited instantly", "Зачислено сразу")
-                                                   : Tx("Переказ \(result.rail) відправлено", "\(result.rail) transfer sent", "Перевод \(result.rail) отправлен"))
+                                                   : L("Переказ \(result.rail) відправлено").s)
                                 .font(Theme.mono(20, .bold)).multilineTextAlignment(.center)
                             Surface {
                                 row(Tx("Сума", "Amount", "Сумма"), amount(result.amount, result.currency))
@@ -502,9 +498,7 @@ struct IbanTransferView: View {
                         field(Tx("Одержувач", "Beneficiary", "Получатель")) { TextField("", text: $name).textContentType(.name) }
                         CurrencyField(title: Tx("Сума", "Amount", "Сумма"), value: $value, currency: account.currency)
                         field(Tx("Призначення", "Purpose", "Назначение")) { TextField("", text: $purpose) }
-                        Text(Tx("Між IBAN TaxTech у тій самій валюті - без комісії. Назовні (\(rail)) комісія 0,5%, мінімум 1.",
-                                "Between TaxTech IBANs in the same currency: free. Outbound (\(rail)): 0.5% fee, minimum 1.",
-                                "Между IBAN TaxTech в той же валюте - без комиссии. Наружу (\(rail)) комиссия 0,5%, минимум 1."))
+                        Text(L("Між IBAN TaxTech у тій самій валюті - без комісії. Назовні (\(rail)) комісія 0,5%, мінімум 1.").s)
                             .font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
                         ErrorSection(error: screen.error)
                         Button(Tx("Надіслати", "Send", "Отправить")) {

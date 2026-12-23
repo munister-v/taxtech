@@ -8,6 +8,7 @@ struct OverviewView: View {
     @State private var me: API.Me?
     @State private var summary: API.Analytics?
     @State private var unread = 0
+    @State private var spark: [Double] = []
     @State private var sheet: Sheet?
     @State private var prefill = ""
     @State private var showProfile = false
@@ -102,13 +103,16 @@ struct OverviewView: View {
         if me == nil {
             me = model.api.cached("auth/me")
             summary = model.api.cached("analytics/summary")
+            spark = (model.api.cached("analytics/balance-history?days=30", as: [API.BalancePoint].self) ?? []).map(\.balance)
         }
         async let b: Void = bank.load(model.api)
         async let m = model.api.me()
         async let s = model.api.analytics()
         async let u = model.api.unreadCount()
+        async let line = model.api.balanceHistory(days: 30)
         if let v = try? await m { me = v }
         if let v = try? await s { summary = v }
+        if let v = try? await line { spark = v.map(\.balance) }
         if let v = try? await u { unread = v; PushCenter.shared.unread(v) }
         await b
         if !Task.isCancelled { model.serverTrouble = bank.error != nil }
@@ -199,18 +203,31 @@ struct OverviewView: View {
     /// Рахунок просто на небі: номер і великий баланс. Без окремої панелі - площина сама є панеллю.
     private var accountPanel: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Button { if let n = bank.account?.accountNumber { model.copy(n) } } label: {
-                HStack(spacing: 6) {
-                    Text(bank.account?.accountNumber ?? "KP-000000").monospacedDigit()
-                    Image(systemName: "doc.on.doc").font(Theme.ui(12, .medium)).opacity(0.7)
+            HStack(spacing: 0) {
+                Button { if let n = bank.account?.accountNumber { model.copy(n) } } label: {
+                    HStack(spacing: 6) {
+                        Text(bank.account?.accountNumber ?? "KP-000000").monospacedDigit()
+                        Image(systemName: "doc.on.doc").font(Theme.ui(12, .medium)).opacity(0.7)
+                    }
+                    .font(Theme.ui(style: .subheadline, .medium)).foregroundStyle(.white.opacity(0.66))
+                    .frame(minHeight: 30).contentShape(.rect)
                 }
-                .font(Theme.ui(style: .subheadline, .medium)).foregroundStyle(.white.opacity(0.66))
-                .frame(minHeight: 30).contentShape(.rect)
+                .buttonStyle(.plain)
+                .redacted(reason: bank.loaded ? [] : .placeholder)
+                .accessibilityLabel(L("Скопіювати номер рахунку").s)
+                .accessibilityValue(bank.account?.accountNumber ?? "")
+                Spacer(minLength: 12)
+                // маленька лінія місяця: торкання відкриває баланс у часі
+                if spark.count > 2, Set(spark).count > 1 {
+                    Button { model.route = .balance } label: {
+                        BalanceSpark(values: spark).frame(width: 92, height: 30).padding(.leading, 16).frame(height: 44).contentShape(.rect)
+                    }
+                    .buttonStyle(PressScale())
+                    .accessibilityLabel(Tx("Баланс у часі", "Balance over time", "Баланс во времени"))
+                    .transition(.opacity)
+                }
             }
-            .buttonStyle(.plain)
-            .redacted(reason: bank.loaded ? [] : .placeholder)
-            .accessibilityLabel(L("Скопіювати номер рахунку").s)
-            .accessibilityValue(bank.account?.accountNumber ?? "")
+            .frame(height: 30)
             HeroBalance(balance: bank.account?.balance, loaded: bank.loaded)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
