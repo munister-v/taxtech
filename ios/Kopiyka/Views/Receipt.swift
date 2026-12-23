@@ -346,6 +346,8 @@ struct SlipScreen<Below: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var laid = false
     @State private var marked = false
+    /// 1 - папір під'їхав під хрестик, 2 - сума вже сховалася.
+    @State private var under = 0
 
     var body: some View {
         ScrollView {
@@ -360,7 +362,23 @@ struct SlipScreen<Below: View>: View {
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
+        .onScrollGeometryChange(for: Int.self) { g in
+            let y = g.contentOffset.y + g.contentInsets.top
+            return y > 250 ? 2 : y > 36 ? 1 : 0
+        } action: { _, v in withAnimation(.easeOut(duration: 0.18)) { under = v } }
         .background(Theme.sky.ignoresSafeArea())
+        .overlay(alignment: .top) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(slip.title).font(Theme.ui(style: .body, .semibold)).lineLimit(1)
+                Spacer(minLength: 8)
+                if let v = slip.amount { Text(slip.sign + Format.amount(v)).font(Theme.mono(17, .bold)).lineLimit(1) }
+            }
+            .foregroundStyle(.white).opacity(under == 2 ? 1 : 0)
+            .padding(.leading, 78).padding(.trailing, 20)
+            .frame(maxWidth: .infinity).frame(height: 56).padding(.top, 16).padding(.bottom, 6)
+            .background(Theme.sky)
+            .opacity(under > 0 ? 1 : 0).allowsHitTesting(false).accessibilityHidden(true)
+        }
         .overlay(alignment: .topLeading) {
             Button(action: close) {
                 Image(systemName: "xmark").font(Theme.ui(17, .semibold)).foregroundStyle(.white)
