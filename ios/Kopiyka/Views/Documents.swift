@@ -1,4 +1,3 @@
-import CoreImage.CIFilterBuiltins
 import SwiftUI
 
 // MARK: Єдине сховище документів
@@ -33,6 +32,8 @@ extension API {
             let count: Int?
             let totalIn: Double?
             let totalOut: Double?
+            /// Валюта довідки про рахунок.
+            let currency: String?
         }
 
         var isReceipt: Bool { kind == "receipt" }
@@ -72,123 +73,6 @@ extension API {
     func receiptDocument(_ txId: Int) async throws -> DocumentRecord {
         let w: Wrapped<DocumentRecord> = try await send(request("documents/receipt/\(txId)", method: "GET"))
         return w.data
-    }
-}
-
-// MARK: QR
-
-enum QR {
-    /// Чорно-білий QR із посиланням, масштабований цілими пікселями - без розмиття.
-    static func image(_ text: String, scale: CGFloat = 10) -> UIImage? {
-        let f = CIFilter.qrCodeGenerator()
-        f.message = Data(text.utf8)
-        f.correctionLevel = "Q"
-        guard let out = f.outputImage?.transformed(by: .init(scaleX: scale, y: scale)),
-              let cg = CIContext().createCGImage(out, from: out.extent) else { return nil }
-        return UIImage(cgImage: cg)
-    }
-}
-
-/// QR на білій плитці з золотими кутами: так він читається в будь-якій темі.
-struct QRPlate: View {
-    let text: String
-    var size: CGFloat = 168
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white)
-            if let img = QR.image(text) {
-                Image(uiImage: img).interpolation(.none).resizable().scaledToFit()
-                    .padding(14)
-            }
-            QRCorners().stroke(Theme.accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                .padding(5)
-        }
-        .frame(width: size, height: size)
-        .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
-        .accessibilityLabel(L("QR-код перевірки документа").s)
-    }
-}
-
-private struct QRCorners: Shape {
-    func path(in r: CGRect) -> Path {
-        var p = Path()
-        let l: CGFloat = 16
-        for (x, y, dx, dy) in [(r.minX, r.minY, 1.0, 1.0), (r.maxX, r.minY, -1.0, 1.0),
-                               (r.minX, r.maxY, 1.0, -1.0), (r.maxX, r.maxY, -1.0, -1.0)] {
-            p.move(to: CGPoint(x: x + dx * l, y: y)); p.addLine(to: CGPoint(x: x, y: y))
-            p.addLine(to: CGPoint(x: x, y: y + dy * l))
-        }
-        return p
-    }
-}
-
-// MARK: Печатка перевірки
-
-/// Блок «Перевірка документа»: QR, код, відкриття сторінки перевірки, поширення посилання.
-struct VerifySeal: View {
-    let doc: API.DocumentRecord
-    @State private var copied = false
-
-    var body: some View {
-        VStack(spacing: 14) {
-            if let sig = doc.signature { SignatureSeal(sig: sig) }
-            QRPlate(text: doc.verifyUrl)
-            VStack(spacing: 4) {
-                Text(L("Код документа").s).font(Theme.ui(style: .caption1, .semibold)).foregroundStyle(.secondary)
-                Text(doc.code)
-                    .font(Theme.mono(style: .title3).weight(.bold)).tracking(1.2)
-                    .textSelection(.enabled).minimumScaleFactor(0.7).lineLimit(1)
-            }
-            Text(L("Наведіть камеру на QR або введіть код на сторінці перевірки: вона звіряє документ із реєстром і не показує особистих даних.").s)
-                .font(Theme.ui(style: .footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center).expertOnly()
-            HStack(spacing: 10) {
-                if let url = doc.url {
-                    Link(destination: doc.openUrl ?? url) {
-                        Label(L("Перевірити онлайн").s, systemImage: "checkmark.shield")
-                            .font(Theme.ui(style: .subheadline, .semibold))
-                            .frame(maxWidth: .infinity).padding(.vertical, 12)
-                            .foregroundStyle(Theme.onAccent)
-                            .background(Theme.accent, in: .rect(cornerRadius: 12, style: .continuous))
-                    }
-                    ShareLink(item: url, subject: Text(Translator.server(doc.title)), message: Text(L("Код \(doc.code)").s)) {
-                        Image(systemName: "square.and.arrow.up").font(Theme.ui(style: .subheadline, .semibold))
-                            .frame(width: 48).padding(.vertical, 12)
-                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .strokeBorder(Theme.accent.opacity(0.7), lineWidth: 1))
-                    }
-                    .foregroundStyle(Theme.ink)
-                    .accessibilityLabel(L("Поділитися посиланням").s)
-                }
-            }
-            Button(copied ? L("Код скопійовано").s : L("Скопіювати код").s) {
-                UIPasteboard.general.string = doc.code
-                copied = true
-            }
-            .font(Theme.ui(style: .footnote, .semibold)).foregroundStyle(Theme.ink)
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-/// Електронний підпис документа: печатка, серійний номер, алгоритм.
-struct SignatureSeal: View {
-    let sig: API.DocumentRecord.Signature
-
-    var body: some View {
-        HStack(spacing: 14) {
-            GuillocheBadge(symbol: "signature", tint: Theme.auraGold, size: 56)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(L("Електронний підпис").s).font(Theme.ui(style: .caption1, .semibold)).foregroundStyle(.secondary)
-                Text(sig.serial).font(Theme.mono(style: .subheadline).weight(.bold)).tracking(0.6)
-                    .lineLimit(1).minimumScaleFactor(0.7).textSelection(.enabled)
-                Text("\(sig.signer) · \(sig.algorithm)").font(Theme.ui(style: .caption2)).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 0)
-            Image(systemName: "checkmark.seal.fill").font(.title2).foregroundStyle(Theme.income)
-        }
-        .padding(14)
-        .glass(18)
     }
 }
 
@@ -290,14 +174,14 @@ struct DocumentRow: View {
             GuillocheBadge(symbol: doc.isCertificate ? "building.columns.fill" : doc.isReceipt ? "checkmark.seal.fill" : "doc.text.fill",
                            tint: doc.isReceipt ? Theme.income : Theme.accent, size: 46)
             VStack(alignment: .leading, spacing: 3) {
-                Text(Translator.server(doc.title)).font(Theme.ui(style: .body, .medium)).lineLimit(2).minimumScaleFactor(0.85)
+                Text(TransactionRow.clean(doc.title)).font(Theme.ui(style: .body, .medium)).lineLimit(2).minimumScaleFactor(0.85)
                 Text(doc.code).font(Theme.mono(12)).foregroundStyle(.secondary)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
             Spacer(minLength: 6)
             VStack(alignment: .trailing, spacing: 3) {
                 if let a = doc.amount {
-                    Text((doc.direction == "in" ? "+" : doc.direction == "out" ? "−" : "") + Format.money(a))
+                    Text((doc.direction == "in" ? "+" : doc.direction == "out" ? "−" : "") + Format.money(a).replacingOccurrences(of: "TAX", with: doc.meta.currency ?? "TAX"))
                         .font(Theme.ui(style: .callout, .semibold)).monospacedDigit()
                         .lineLimit(1).fixedSize()
                         .foregroundStyle(doc.direction == "in" ? Theme.accentText : Theme.ink)
@@ -320,64 +204,22 @@ struct DocumentDetailView: View {
     @State private var preview: URL?
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    HeroPanel {
-                        VStack(spacing: 8) {
-                            GuillocheBadge(symbol: doc.isReceipt ? "checkmark.seal.fill" : "doc.text.fill",
-                                           tint: doc.isReceipt ? Theme.income : Theme.accent, size: 72)
-                            Text(Translator.server(doc.title)).font(Theme.ui(style: .subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                            if let a = doc.amount {
-                                Text((doc.direction == "in" ? "+" : "−") + Format.money(a))
-                                    .font(Theme.ui(38, .bold)).monospacedDigit()
-                                    .minimumScaleFactor(0.5).lineLimit(1)
-                                    .foregroundStyle(doc.direction == "in" ? Theme.accentText : Theme.ink)
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                        Rule().padding(.horizontal, -16).padding(.top, 14)
-                        VStack(spacing: 0) {
-                            LeaderRow(title: L("Вид").s, value: doc.isReceipt ? L("Квитанція").s : L("Виписка").s)
-                            LeaderRow(title: L("Видано").s, value: doc.date.formatted(Date.FormatStyle(date: .long, time: .shortened).locale(Lang.current.locale)))
-                            if doc.isReceipt {
-                                LeaderRow(title: L("Операція").s, value: "№ " + String(format: "%08d", Int(doc.ref) ?? 0))
-                            } else {
-                                if let p = doc.meta.period { LeaderRow(title: L("Період").s, value: p) }
-                                if let n = doc.meta.count { LeaderRow(title: L("Операцій").s, value: "\(n)") }
-                                if let i = doc.meta.totalIn { LeaderRow(title: L("Надійшло").s, value: Format.money(i)) }
-                                if let o = doc.meta.totalOut { LeaderRow(title: L("Витрачено").s, value: Format.money(o)) }
-                            }
-                        }
-                        .padding(.horizontal, -18)
-                    }
-
-                    Surface { VerifySeal(doc: doc).padding(18) }
-
-                    Surface { LearnLink(.seal).padding(.horizontal, 16).padding(.vertical, 8) }.expertOnly()
-
-                    Button {
-                        Task {
-                            await screen.run {
-                                preview = try await model.api.document(doc.pdfPath, name: doc.fileName)
-                            }
-                        }
-                    } label: {
-                        Label(L("Відкрити PDF").s, systemImage: "doc.richtext")
-                    }
-                    .buttonStyle(InkButton())
+        SlipScreen(slip: Slip(doc: doc), close: { dismiss() }) {
+            HStack(alignment: .top, spacing: 8) {
+                SlipShare(slip: Slip(doc: doc))
+                Button {
+                    Task { await screen.run { preview = try await model.api.document(doc.pdfPath, name: doc.fileName) } }
+                } label: { NightAction(title: "PDF", symbol: "doc.richtext", busy: screen.busy) }
                     .disabled(screen.busy)
-                    if screen.busy { ProgressView() }
-                    if let e = screen.error { Text(e).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary) }
+                if let url = doc.openUrl {
+                    Link(destination: url) { NightAction(title: Tx("Перевірити", "Verify", "Проверить"), symbol: "checkmark.shield") }
                 }
-                .padding(Theme.gutter)
+                Button { model.copy(doc.code) } label: { NightAction(title: Tx("Код", "Code", "Код"), symbol: "doc.on.doc") }
             }
-            .screenBackground(.hatch)
-            .navigationTitle(doc.isReceipt ? L("Квитанція").s : L("Виписка").s)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Готово").s) { dismiss() } } }
+            .buttonStyle(PressScale())
+            if let e = screen.error { Text(e).font(Theme.ui(style: .footnote)).foregroundStyle(.white.opacity(0.75)) }
+            Surface { LearnLink(.seal).padding(.horizontal, 16).padding(.vertical, 6) }.expertOnly()
         }
         .quickLookPreview($preview)
-        .presentationDetents([.large])
     }
 }

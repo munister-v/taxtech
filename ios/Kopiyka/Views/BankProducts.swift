@@ -152,6 +152,7 @@ struct OpenDepositView: View {
     @State private var renew = false
     @State private var note = ""
     @State private var screen = Screen()
+    @State private var slip: Slip?
 
     static let rates = [1: 8.0, 3: 10.0, 6: 12.0, 12: 14.0]
 
@@ -173,8 +174,8 @@ struct OpenDepositView: View {
                 FormAction(title: L("Відкрити депозит").s, disabled: (amount ?? 0) < 500 || screen.busy) {
                     Task {
                         if await screen.run({ try await model.api.openDeposit(amount: amount ?? 0, months: months, autoRenew: renew, note: note) }) {
+                            withAnimation(.smooth(duration: 0.3)) { slip = opened }
                             await done()
-                            dismiss()
                         }
                     }
                 }
@@ -184,6 +185,14 @@ struct OpenDepositView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Скасувати").s) { dismiss() } } }
         }
+        .lupoReceipt(slip) { dismiss() }
+    }
+
+    private var opened: Slip {
+        Slip(title: note.isEmpty ? Tx("Депозит", "Deposit", "Депозит") : note, sub: note.isEmpty ? "" : Tx("Депозит", "Deposit", "Депозит"), symbol: "lock.fill",
+             amount: amount ?? 0, status: Tx("Відкрито", "Opened", "Открыт"),
+             lines: [Slip.when(.now), .init(title: L("Строк").s, value: L("\(months) міс. · \((Self.rates[months] ?? 0).formatted())%").s),
+                     .init(title: Tx("Дохід", "Income", "Доход"), value: "≈ " + Format.short(estimate))])
     }
 
     private var estimate: Double { (amount ?? 0) * (Self.rates[months] ?? 0) / 100 * Double(months) * 30.4 / 365 }
@@ -235,7 +244,9 @@ struct CreditsView: View {
                         hint: L("Залишилось \(Format.money(c.balanceRemaining)).").s,
                         amount: min(c.monthlyPayment, c.balanceRemaining)) { a in
                 try await model.api.repayCredit(c.id, amount: a)
-                await load()
+                Task { await load() }
+                return Slip(title: L("Платіж за кредитом").s, sub: c.description ?? "", symbol: "building.columns.fill", sign: "−", amount: a, status: L("Оплачено").s,
+                            lines: [Slip.when(.now), .init(title: L("Залишок боргу").s, value: Format.short(max(0, c.balanceRemaining - a)))])
             }
         }
     }
@@ -283,6 +294,7 @@ struct TakeCreditView: View {
     @State private var months = 6
     @State private var note = ""
     @State private var screen = Screen()
+    @State private var slip: Slip?
 
     static let rates = [3: 18.0, 6: 20.0, 12: 22.0, 24: 24.0, 36: 26.0]
 
@@ -302,8 +314,8 @@ struct TakeCreditView: View {
                 FormAction(title: L("Оформити кредит").s, disabled: (amount ?? 0) < 1000 || screen.busy) {
                     Task {
                         if await screen.run({ try await model.api.takeCredit(amount: amount ?? 0, months: months, note: note) }) {
+                            withAnimation(.smooth(duration: 0.3)) { slip = issued }
                             await done()
-                            dismiss()
                         }
                     }
                 }
@@ -313,6 +325,14 @@ struct TakeCreditView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Скасувати").s) { dismiss() } } }
         }
+        .lupoReceipt(slip) { dismiss() }
+    }
+
+    private var issued: Slip {
+        Slip(title: note.isEmpty ? Tx("Кредит", "Loan", "Кредит") : note, sub: note.isEmpty ? "" : Tx("Кредит", "Loan", "Кредит"), symbol: "building.columns.fill", sign: "+",
+             amount: amount ?? 0, status: L("Видано").s,
+             lines: [Slip.when(.now), .init(title: L("Строк").s, value: L("\(months) міс. · \((Self.rates[months] ?? 0).formatted())%").s),
+                     .init(title: L("Щомісяця").s, value: "≈ " + Format.short(monthly))])
     }
 
     /// Ануїтет: P·r / (1 − (1 + r)^−n), r - місячна ставка.

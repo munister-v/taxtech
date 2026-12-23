@@ -11386,5 +11386,101 @@
   "it": "Torcia",
   "de": "Taschenlampe",
   "ru": "Фонарик"
- }
+ },
+"Підписано": {
+ "en": "Signed",
+ "it": "Firmato",
+ "de": "Signiert",
+ "ru": "Подписано"
+},
+"Відкрито": {
+ "en": "Opened",
+ "it": "Aperto",
+ "de": "Eröffnet",
+ "ru": "Открыт"
+},
+"Дякуємо": {
+ "en": "Thank you",
+ "it": "Grazie",
+ "de": "Danke",
+ "ru": "Спасибо"
+},
+"Код": {
+ "en": "Code",
+ "it": "Codice",
+ "de": "Code",
+ "ru": "Код"
+},
+"Перевірити": {
+ "en": "Verify",
+ "it": "Verifica",
+ "de": "Prüfen",
+ "ru": "Проверить"
+},
+"Повторити": {
+ "en": "Repeat",
+ "it": "Ripeti",
+ "de": "Wiederholen",
+ "ru": "Повторить"
+},
+"Частково": {
+ "en": "Partial",
+ "it": "In parte",
+ "de": "Teilweise",
+ "ru": "Частично"
+},
+"Оскаржити": {
+ "en": "Dispute",
+ "it": "Contesta",
+ "de": "Anfechten",
+ "ru": "Оспорить"
+},
+"Розбір": {
+ "en": "Breakdown",
+ "it": "Dettaglio",
+ "de": "Details",
+ "ru": "Разбор"
+},
+"Довідка": {
+ "en": "Certificate",
+ "it": "Certificato",
+ "de": "Bescheinigung",
+ "ru": "Справка"
+},
+"Накопичено": {
+ "en": "Saved so far",
+ "it": "Accumulato",
+ "de": "Angespart",
+ "ru": "Накоплено"
+},
+"Дохід": {
+ "en": "Income",
+ "it": "Rendimento",
+ "de": "Ertrag",
+ "ru": "Доход"
+},
+"Депозит": {
+ "en": "Deposit",
+ "it": "Deposito",
+ "de": "Einlage",
+ "ru": "Депозит"
+},
+"Кредит": {
+ "en": "Loan",
+ "it": "Prestito",
+ "de": "Kredit",
+ "ru": "Кредит"
+},
+"Історія не завантажилась": {
+ "en": "History didn't load",
+ "it": "Cronologia non caricata",
+ "de": "Verlauf nicht geladen",
+ "ru": "История не загрузилась"
+},
+"Повернення коштів": {
+ "en": "Refund",
+ "it": "Rimborso",
+ "de": "Erstattung",
+ "ru": "Возврат"
+}
 }

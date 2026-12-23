@@ -251,6 +251,12 @@
 "Führen Sie die erste Transaktion aus",
 "Esegui la prima transazione"
 ],
+"Виконано": [
+"Completed",
+"Выполнено",
+"Ausgeführt",
+"Eseguito"
+],
 "Виписка": [
 "Statement",
 "Выписка",
@@ -371,6 +377,12 @@
 "Die Hauptkarte nutzt bereits das Kontoguthaben.",
 "La carta principale usa già il saldo del conto."
 ],
+"Дата": [
+"Date",
+"Дата",
+"Datum",
+"Data"
+],
 "Дата наступного виконання обов'язкова.": [
 "The next run date is required.",
 "Дата следующего выполнения обязательна.",
@@ -388,6 +400,12 @@
 "Демо-начисления отключены в этой среде.",
 "Demo-Gutschriften sind in dieser Umgebung deaktiviert.",
 "Gli accrediti demo sono disattivati in questo ambiente."
+],
+"Депозит": [
+"Deposit",
+"Депозит",
+"Einlage",
+"Deposito"
 ],
 "Депозит %@м.": [
 "Deposit, %@ mo.",
@@ -695,6 +713,12 @@
 "TaxTech-Kunde nicht gefunden.",
 "Cliente TaxTech non trovato."
 ],
+"Код": [
+"Code",
+"Код",
+"Code",
+"Codice"
+],
 "Комісія": [
 "Fees",
 "Комиссия",
@@ -736,6 +760,12 @@
 "Корзина пуста.",
 "Der Warenkorb ist leer.",
 "Il carrello è vuoto."
+],
+"Кредит": [
+"Loan",
+"Кредит",
+"Kredit",
+"Prestito"
 ],
 "Кредит %@ міс.": [
 "Loan, %@ mo.",
@@ -1402,6 +1432,12 @@
 "Платёж уже обрабатывается.",
 "Die Zahlung wird bereits verarbeitet.",
 "Il pagamento è già in elaborazione."
+],
+"Повернення коштів": [
+"Refund",
+"Возврат",
+"Erstattung",
+"Rimborso"
 ],
 "Повертати нічого.": [
 "There is nothing to refund.",

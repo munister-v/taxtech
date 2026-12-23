@@ -60,9 +60,15 @@ struct TransactionRow: View {
                   amount: (tx.isIncome ? "+" : "−") + Format.money(tx.amount), positive: tx.isIncome)
     }
 
+    /// Опис із сервера мовою застосунку. «POS · Roma · Fatamorgana» і «POS refund · Café Roma» - це заклади: службовий початок термінала не показуємо.
+    static func clean(_ d: String) -> String {
+        if let m = d.wholeMatch(of: /POS[a-z ]* · (?:Roma · )?(.+)/) { return String(m.1) }
+        return Translator.server(d)
+    }
+
     /// «(віртуальна покупка)» сервер дописує до кожної покупки - тут це зайве, екран і так про віртуальні гроші.
     var title: String {
-        let d = Translator.server(tx.description ?? tx.relatedAccount ?? L("Операція").s)
+        let d = Self.clean(tx.description ?? tx.relatedAccount ?? L("Операція").s)
         return d.replacingOccurrences(of: L(" (віртуальна покупка)").s, with: "")
     }
 

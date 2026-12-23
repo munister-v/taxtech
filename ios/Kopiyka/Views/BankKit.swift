@@ -81,52 +81,70 @@ struct Line: View {
     }
 }
 
-/// Мала форма з однією сумою: поповнити ціль, картку, внести платіж.
+/// Одна сума й одна кнопка: поповнити рахунок, картку, ціль, внести платіж. Далі той самий аркуш показує чек.
 struct AmountSheet: View {
     @Environment(\.dismiss) private var dismiss
     let title: String
     let action: String
     var hint: String?
+    var quick = [100.0, 500, 1000, 5000]
     @State var amount: Double?
-    let submit: (Double) async throws -> Void
+    /// Виконує операцію й віддає чек.
+    let submit: (Double) async throws -> Slip
     @State private var screen = Screen()
-    @FocusState private var focused: Bool
+    @State private var slip: Slip?
 
     var body: some View {
         NavigationStack {
-            LabForm {
-                Section {
-                    TextField(L("Сума, TAX").s, value: $amount, format: .number).keyboardType(.decimalPad).focused($focused)
-                    // швидкі суми: торкнувся - додалося до введеного
-                    HStack(spacing: 8) {
-                        ForEach([100.0, 500, 1000], id: \.self) { v in
-                            Button { withAnimation(.snappy) { amount = (amount ?? 0) + v } } label: {
-                                Text("+" + Format.amount(v)).font(Theme.ui(style: .subheadline, .semibold)).monospacedDigit()
-                                    .frame(maxWidth: .infinity, minHeight: 36)
-                                    .glassCapsule().foregroundStyle(Theme.ink)
-                            }
-                            .buttonStyle(PressScale())
+            // велика сума посередині, готові суми під нею, одна кнопка внизу
+            VStack(spacing: 18) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    TextField("0", value: $amount, format: .number.locale(Lang.current.locale))
+                        .keyboardType(.decimalPad)
+                        .font(Theme.mono(48))
+                        .multilineTextAlignment(.center)
+                        .monospacedDigit()
+                        .fixedSize()
+                    Text("TAX").font(Theme.ui(17, .bold)).tracking(1.5).foregroundStyle(Theme.accentText)
+                }
+                .padding(.top, 20)
+                HStack(spacing: 8) {
+                    ForEach(quick, id: \.self) { v in
+                        let on = amount == v
+                        Button { amount = v } label: {
+                            Text(Format.amount(v)).font(Theme.ui(style: .subheadline, .semibold)).monospacedDigit()
+                                .padding(.horizontal, 14).padding(.vertical, 8)
+                                .foregroundStyle(on ? Theme.onInk : Theme.ink)
+                                .background(on ? AnyShapeStyle(Theme.ink) : AnyShapeStyle(Theme.frost), in: .rect(cornerRadius: 10, style: .continuous))
                         }
+                        .buttonStyle(.plain)
                     }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-                } footer: {
-                    if let hint { Text(hint) }
                 }
-                ErrorSection(error: screen.error)
-                FormAction(title: action, disabled: (amount ?? 0) <= 0 || screen.busy) {
+                if let hint { Text(hint).font(Theme.ui(style: .subheadline)).foregroundStyle(Theme.muted).multilineTextAlignment(.center) }
+                if let e = screen.error { Text(e).font(Theme.ui(style: .footnote)).foregroundStyle(Theme.alert).multilineTextAlignment(.center) }
+                Spacer(minLength: 0)
+                Button(action) {
+                    let a = amount ?? 0
                     Task {
-                        if await screen.run({ try await submit(amount ?? 0) }) { dismiss() }
+                        var made: Slip?
+                        if await screen.run({ made = try await submit(a) }) { withAnimation(.smooth(duration: 0.3)) { slip = made } }
                     }
                 }
+                .buttonStyle(InkButton())
+                .disabled((amount ?? 0) <= 0 || screen.busy)
             }
-            .labForm()
+            .padding(.horizontal, Theme.gutter)
+            .padding(.bottom, 12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .screenBackground()
+            .keyboardDone()
+            .sensoryFeedback(.selection, trigger: amount)
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Скасувати").s) { dismiss() } } }
-            .task { try? await Task.sleep(for: .milliseconds(350)); focused = true }
         }
-        .presentationDetents([.medium])
+        .lupoReceipt(slip) { dismiss() }
+        .presentationDetents(slip == nil ? [.medium] : [.large])
     }
 }
 

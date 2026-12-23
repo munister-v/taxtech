@@ -130,50 +130,32 @@ struct PosReceipt: View {
     @State var payment: API.PosPayment
     let changed: () -> Void
 
+    @State private var refundAsk = false
     @State private var partialAsk = false
     @State private var partialText = ""
     @State private var disputeAsk = false
     @State private var capturing = false
+    @State private var analysing = false
     @State private var error: String?
     @State private var busy = false
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Text(payment.merchant ?? "").font(.display(30, .medium)).tracking(-0.8).padding(.top, 28)
-                Text(Format.short(payment.amount ?? 0)).font(Theme.mono(style: .title2).monospacedDigit()).foregroundStyle(Theme.accentText)
-                Card {
-                    row(L("Статус").s, PosStatus.text(payment))
-                    if payment.isHeld {
-                        Rule().padding(.leading, 18); row(L("Утримано").s, Format.short(payment.authAmount ?? payment.amount ?? 0))
-                    } else {
-                        Rule().padding(.leading, 18); row(L("Комісія еквайра").s, Format.short(payment.fee ?? 0))
-                    }
-                    if (payment.refunded ?? 0) > 0 {
-                        Rule().padding(.leading, 18); row(L("Повернено").s, Format.short(payment.refunded ?? 0))
-                    }
-                    if let d = payment.dispute {
-                        Rule().padding(.leading, 18); row(L("Спір").s, PosStatus.reason(d.reason))
-                        if d.verdict != nil { Rule().padding(.leading, 18); row(L("Рішення").s, PosStatus.verdict(d.verdict)) }
-                    }
-                    if model.expert {
-                        Rule().padding(.leading, 18); row(L("Код відповіді").s, "\(payment.responseCode) · \(payment.message)")
-                    }
-                }
-                if payment.isDisputed {
-                    Text(L("Кардхолдер уже отримав тимчасовий кредит. Магазин приймає спір або заперечує.").s)
-                        .font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
-                }
-                if model.expert { PosBreakdown(payment: payment) }
-                if let error { Text(error).font(Theme.ui(style: .footnote)).foregroundStyle(Theme.alert) }
-                actions
-            }
-            .padding(.horizontal, 20).padding(.bottom, 12)
+        let slip = Slip(pos: payment, expert: model.expert)
+        SlipScreen(slip: slip, close: { dismiss() }) {
+            tiles(slip)
+            if let error { Text(error).font(Theme.ui(style: .footnote)).foregroundStyle(.white.opacity(0.75)) }
+            actions
         }
-        .scrollIndicators(.hidden)
-        .screenBackground()
+        .sheet(isPresented: $analysing) {
+            ScrollView { PosBreakdown(payment: payment).padding(.horizontal, 20).padding(.top, 28) }
+                .screenBackground().presentationDetents([.large]).presentationDragIndicator(.visible)
+        }
         .sheet(isPresented: $capturing) {
             PosCaptureSheet(payment: payment) { payment = $0; changed() }.presentationDetents([.large])
+        }
+        .confirmationDialog(Format.short(payment.refundable), isPresented: $refundAsk, titleVisibility: .visible) {
+            Button((payment.refunded ?? 0) > 0 ? L("Повернути залишок").s : L("Повернути платіж").s) { run { try await model.api.posRefund(payment.id ?? 0) } }
+            Button(L("Скасувати").s, role: .cancel) {}
         }
         .alert(L("Часткове повернення").s, isPresented: $partialAsk) {
             TextField(L("Сума повернення").s, text: $partialText).keyboardType(.decimalPad)
@@ -190,26 +172,44 @@ struct PosReceipt: View {
         }
     }
 
-    @ViewBuilder private var actions: some View {
-        VStack(spacing: 10) {
-            if payment.isHeld {
-                Button(L("Захопити").s) { capturing = true }.buttonStyle(InkButton())
-                Button(L("Скасувати утримання").s) { run { try await model.api.posVoid(payment.id ?? 0) } }.buttonStyle(LineButton())
-            } else if payment.status == "captured", payment.id != nil {
-                Button((payment.refunded ?? 0) > 0 ? L("Повернути залишок").s : L("Повернути платіж").s) {
-                    run { try await model.api.posRefund(payment.id ?? 0) }
+    private func tiles(_ slip: Slip) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            SlipShare(slip: slip)
+            if payment.status == "captured", payment.id != nil {
+                Button { refundAsk = true } label: {
+                    NightAction(title: L("Повернути").s, symbol: "arrow.uturn.backward", busy: busy)
                 }
-                .buttonStyle(LineButton())
-                Button(L("Часткове повернення").s) { partialText = ""; partialAsk = true }.buttonStyle(LineButton())
+                Button { partialText = ""; partialAsk = true } label: {
+                    NightAction(title: Tx("Частково", "Partial", "Частично"), symbol: "circle.lefthalf.filled")
+                }
                 if (payment.refunded ?? 0) == 0 && payment.dispute == nil {
-                    Button(L("Оскаржити платіж").s) { disputeAsk = true }.buttonStyle(LineButton())
+                    Button { disputeAsk = true } label: {
+                        NightAction(title: Tx("Оскаржити", "Dispute", "Оспорить"), symbol: "exclamationmark.bubble")
+                    }
                 }
-            } else if payment.isDisputed {
-                Button(L("Заперечити").s) { run { try await model.api.posDisputeRespond(payment.id ?? 0, contest: true) } }.buttonStyle(InkButton())
-                Button(L("Прийняти спір").s) { run { try await model.api.posDisputeRespond(payment.id ?? 0, contest: false) } }.buttonStyle(LineButton())
+            }
+            if model.expert {
+                Button { analysing = true } label: { NightAction(title: Tx("Розбір", "Breakdown", "Разбор"), symbol: "list.bullet.rectangle") }
             }
         }
+        .buttonStyle(PressScale())
         .disabled(busy)
+    }
+
+    @ViewBuilder private var actions: some View {
+        if payment.isHeld {
+            VStack(spacing: 10) {
+                Button(L("Захопити").s) { capturing = true }.buttonStyle(InkButton())
+                Button(L("Скасувати утримання").s) { run { try await model.api.posVoid(payment.id ?? 0) } }.buttonStyle(NightButton())
+            }
+            .disabled(busy)
+        } else if payment.isDisputed {
+            VStack(spacing: 10) {
+                Button(L("Заперечити").s) { run { try await model.api.posDisputeRespond(payment.id ?? 0, contest: true) } }.buttonStyle(InkButton())
+                Button(L("Прийняти спір").s) { run { try await model.api.posDisputeRespond(payment.id ?? 0, contest: false) } }.buttonStyle(NightButton())
+            }
+            .disabled(busy)
+        }
     }
 
     private func refund(_ amount: Double?) async {
@@ -228,14 +228,5 @@ struct PosReceipt: View {
             }
             busy = false
         }
-    }
-
-    private func row(_ t: String, _ v: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(t).foregroundStyle(.secondary)
-            Spacer(minLength: 12)
-            Text(v).monospacedDigit().multilineTextAlignment(.trailing)
-        }
-        .font(Theme.ui(style: .subheadline)).padding(.horizontal, 18).padding(.vertical, 13)
     }
 }

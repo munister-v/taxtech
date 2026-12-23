@@ -41,7 +41,10 @@ struct GoalsView: View {
         .sheet(item: $funding) { g in
             AmountSheet(title: g.title, action: L("Відкласти").s, amount: 500) { a in
                 try await model.api.contribute(g.id, a)
-                await load()
+                Task { await load() }
+                return Slip(title: g.title, sub: L("Накопичення").s, symbol: "target", sign: "+", amount: a, status: L("Відкладено").s,
+                            lines: [Slip.when(.now), .init(title: Tx("Накопичено", "Saved so far", "Накоплено"),
+                                                           value: "\(Format.amount(g.currentAmount + a)) / \(Format.amount(g.targetAmount))")])
             }
         }
     }

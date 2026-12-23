@@ -7,133 +7,79 @@ struct TransactionDetailView: View {
     @Environment(\.dismiss) private var dismiss
     let tx: API.Transaction
     @State private var note = ""
+    @State private var saved = ""
     @State private var screen = Screen()
-    @State private var receipt: URL?
     @State private var preview: URL?
-    @State private var copied = false
     @State private var document: API.DocumentRecord?
+    @State private var checking = true
     @State private var again: Double?
 
-    /// Підсумок операції для «Поділитися»: без номерів рахунків і персональних даних.
-    private var shareText: String {
-        let when = tx.date.formatted(Date.FormatStyle(date: .long, time: .shortened).locale(Lang.current.locale))
-        return "\(TransactionRow(tx: tx).title)\n\((tx.isIncome ? "+" : "−") + Format.money(tx.amount))\n\(when)\n№ " + String(format: "%08d", tx.id)
-    }
+    private var slip: Slip { Slip(tx: tx, doc: document, checking: checking) }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    HeroPanel {
-                        VStack(spacing: 10) {
-                            TxGlyph(tx: tx, size: 76)
-                            Text(TransactionRow(tx: tx).title)
-                                .font(Theme.ui(style: .subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                            Text((tx.isIncome ? "+" : "−") + Format.money(tx.amount))
-                                .font(Theme.mono(38)).monospacedDigit()
-                                .minimumScaleFactor(0.5).lineLimit(1)
-                                .foregroundStyle(tx.isIncome ? Theme.income : Theme.ink)
-                            Label(L("Виконано").s, systemImage: "checkmark.seal.fill")
-                                .font(Theme.ui(style: .caption1, .semibold)).foregroundStyle(Theme.income)
-                                .padding(.horizontal, 12).padding(.vertical, 6)
-                                .background(Theme.income.opacity(0.14), in: .rect(cornerRadius: 10, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.income.opacity(0.4), lineWidth: 0.6))
-                        }
-                        .frame(maxWidth: .infinity)
-                        Rule().padding(.horizontal, -16).padding(.top, 14)
-                        VStack(spacing: 0) {
-                            LeaderRow(title: L("Вид").s, value: BankText.type(tx.txType))
-                            LeaderRow(title: L("Коли").s, value: tx.date.formatted(Date.FormatStyle(date: .long, time: .shortened).locale(Lang.current.locale)))
-                            if let r = tx.relatedAccount {
-                                LeaderRow(title: tx.isIncome ? L("Від").s : L("Кому").s, value: r)
-                                    .contentShape(.rect)
-                                    .onTapGesture { model.copy(r) }
-                                    .accessibilityHint(Tx("Торкніться, щоб скопіювати", "Tap to copy", "Нажмите, чтобы скопировать"))
-                                    .accessibilityAddTraits(.isButton)
-                            }
-                            LeaderRow(title: L("Номер операції").s, value: "№ " + String(format: "%08d", tx.id))
-                        }
-                        .padding(.horizontal, -18)
-                    }
-
-                    Button {
-                        if let receipt { preview = receipt; return }
-                        Task {
-                            await screen.run {
-                                receipt = try await model.api.document("transactions/\(tx.id)/receipt", name: L("Квитанція \(tx.id).pdf").s)
-                                preview = receipt
-                            }
-                        }
-                    } label: {
-                        Label(receipt == nil ? L("Переглянути квитанцію").s : L("Відкрити квитанцію").s, systemImage: "doc.richtext")
-                    }
-                    .buttonStyle(InkButton())
+        SlipScreen(slip: slip, close: { dismiss() }, copy: { model.copy($0) }) {
+            HStack(alignment: .top, spacing: 8) {
+                SlipShare(slip: slip)
+                Button { Task { await openPDF() } } label: { NightAction(title: "PDF", symbol: "doc.richtext", busy: screen.busy) }
                     .disabled(screen.busy)
-
-                    if !tx.isIncome, tx.txType == "transfer", tx.relatedAccount != nil {
-                        Button {
-                            Task { again = (try? await model.api.account().balance) ?? 0 }
-                        } label: {
-                            Label(Tx("Надіслати ще раз", "Send again", "Отправить ещё раз"), systemImage: "arrow.triangle.2.circlepath")
-                        }
-                        .buttonStyle(LineButton())
-                    }
-
-                    if let document {
-                        Surface { VerifySeal(doc: document).padding(18) }
-                    }
-
-                    if let h = tx.hash {
-                        Surface {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text(L("Хеш запису").s).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary)
-                                Text(h.prefix(32) + "\n" + h.suffix(32))
-                                    .font(Theme.mono(style: .footnote)).textSelection(.enabled)
-                                Button(copied ? L("Скопійовано").s : L("Скопіювати хеш").s) {
-                                    UIPasteboard.general.string = h
-                                    copied = true
-                                }
-                                .font(Theme.ui(style: .footnote, .semibold)).foregroundStyle(Theme.ink)
-                                Group { Rule(); LearnLink(.chain) }.expertOnly()
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(16)
-                        }
-                    }
-
-                    Surface {
-                        TextField(L("Додайте нотатку").s, text: $note, axis: .vertical)
-                            .lineLimit(1...4)
-                            .padding(16)
-                    }
-
-                    if let e = screen.error { Text(e).font(Theme.ui(style: .footnote)).foregroundStyle(.secondary) }
-
-                    if note != (tx.note ?? "") {
-                        Button(L("Зберегти нотатку").s) {
-                            Task { if await screen.run({ try await model.api.setNote(tx.id, note) }) { dismiss() } }
-                        }
-                        .buttonStyle(LineButton())
-                        .disabled(screen.busy)
+                if let url = document?.openUrl {
+                    Link(destination: url) { NightAction(title: Tx("Перевірити", "Verify", "Проверить"), symbol: "checkmark.shield") }
+                }
+                if !tx.isIncome, tx.txType == "transfer", tx.relatedAccount != nil {
+                    Button { Task { again = (try? await model.api.account().balance) ?? 0 } } label: {
+                        NightAction(title: L("Повторити").s, symbol: "arrow.triangle.2.circlepath")
                     }
                 }
-                .padding(Theme.gutter)
             }
-            .screenBackground()
-            .navigationTitle(L("Операція").s)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { ShareLink(item: shareText) }
-                ToolbarItem(placement: .confirmationAction) { Button(L("Готово").s) { dismiss() } }
+            .buttonStyle(PressScale())
+            if let e = screen.error { Text(e).font(Theme.ui(style: .footnote)).foregroundStyle(.white.opacity(0.75)) }
+            HStack(alignment: .bottom, spacing: 10) {
+                TextField("", text: $note, prompt: Text(L("Додайте нотатку").s).foregroundStyle(.white.opacity(0.55)), axis: .vertical)
+                    .lineLimit(1...4).foregroundStyle(.white).tint(Theme.accent)
+                if note != saved {
+                    Button(L("Зберегти").s) { Task { await saveNote() } }
+                        .font(Theme.ui(style: .subheadline, .bold)).foregroundStyle(Theme.accent).disabled(screen.busy)
+                }
             }
-            .onAppear { note = tx.note ?? "" }
-            .task { document = try? await model.api.receiptDocument(tx.id) }
+            .padding(16)
+            .background(.white.opacity(0.09), in: .rect(cornerRadius: 12, style: .continuous))
+            if let h = tx.hash { hash(h) }
+        }
+        .onAppear { note = tx.note ?? ""; saved = note }
+        .task {
+            document = try? await model.api.receiptDocument(tx.id)
+            checking = false
         }
         .quickLookPreview($preview)
         .sheet(isPresented: Binding(get: { again != nil }, set: { if !$0 { again = nil } })) {
             TransferView(balance: again ?? 0, startRecipient: tx.relatedAccount ?? "", startAmount: tx.amount) {}
         }
-        .presentationDetents([.medium, .large])
+    }
+
+    private func hash(_ h: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button { model.copy(h) } label: {
+                VStack(alignment: .leading, spacing: 5) {
+                    HStack { Text(L("Хеш запису").s); Spacer(); Image(systemName: "doc.on.doc") }
+                        .font(Theme.ui(style: .footnote, .medium)).foregroundStyle(.white.opacity(0.6))
+                    Text(h.prefix(32) + "\n" + h.suffix(32)).font(Theme.mono(13)).lineLimit(2).minimumScaleFactor(0.6)
+                        .foregroundStyle(.white.opacity(0.85))
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Tx("Торкніться, щоб скопіювати", "Tap to copy", "Нажмите, чтобы скопировать"))
+            Surface { LearnLink(.chain).padding(.horizontal, 16).padding(.vertical, 6) }.expertOnly()
+        }
+        .padding(.horizontal, 4)
+    }
+
+    private func openPDF() async {
+        await screen.run { preview = try await model.api.document("transactions/\(tx.id)/receipt", name: L("Квитанція \(tx.id).pdf").s) }
+    }
+
+    private func saveNote() async {
+        if await screen.run({ try await model.api.setNote(tx.id, note) }) { withAnimation(.smooth) { saved = note } }
     }
 }
 

@@ -137,8 +137,8 @@ _T: dict[str, tuple[str, str, str, str]] = {
     'Детальна виписка': ('Detailed statement', 'Подробная выписка', 'Detaillierter Auszug', 'Estratto dettagliato'),
     'Розрахунковий звіт': ('Settlement report', 'Расчётный отчёт', 'Abrechnungsbericht', 'Rapporto di regolamento'),
     # квитанція
-    'КВИТАНЦІЯ': ('RECEIPT', 'КВИТАНЦИЯ', 'BELEG', 'RICEVUTA'),
-    'Операцію виконано': ('Transaction completed', 'Операция выполнена', 'Transaktion ausgeführt', 'Operazione eseguita'),
+    'Повернення коштів': ('Refund', 'Возврат', 'Erstattung', 'Rimborso'),
+    'Виконано': ('Completed', 'Выполнено', 'Ausgeführt', 'Eseguito'),
     'Дата й час': ('Date and time', 'Дата и время', 'Datum und Uhrzeit', 'Data e ora'),
     'Власник': ('Holder', 'Владелец', 'Inhaber', 'Titolare'),
     'Рахунок': ('Account', 'Счёт', 'Konto', 'Conto'),
@@ -163,11 +163,6 @@ _T: dict[str, tuple[str, str, str, str]] = {
     'Документ підписано електронною печаткою TaxTech. Будь-яка зміна змісту робить підпис недійсним.': ('Signed with the TaxTech electronic seal. Any change to the content invalidates the signature.', 'Документ подписан электронной печатью TaxTech. Любое изменение содержания делает подпись недействительной.', 'Mit dem elektronischen Siegel von TaxTech signiert. Jede Änderung des Inhalts macht die Signatur ungültig.', 'Firmato con il sigillo elettronico TaxTech. Qualsiasi modifica del contenuto invalida la firma.'),
     'Навчальний документ. Суми у віртуальних токенах, не є банківською довідкою.': ('Educational document. Amounts are in virtual tokens, not a bank certificate.', 'Учебный документ. Суммы в виртуальных токенах, не является банковской справкой.', 'Lehrdokument. Beträge in virtuellen Token, keine Bankbescheinigung.', 'Documento didattico. Importi in token virtuali, non è un certificato bancario.'),
     '№ операції': ('Transaction no.', '№ операции', 'Transaktionsnr.', 'N. operazione'),
-    'Скануйте QR, щоб звірити квитанцію з реєстром TaxTech': (
-        'Scan the QR to check the receipt against the TaxTech register',
-        'Сканируйте QR, чтобы сверить квитанцию с реестром TaxTech',
-        'QR scannen, um den Beleg mit dem TaxTech-Register abzugleichen',
-        'Inquadra il QR per confrontare la ricevuta con il registro TaxTech'),
     'Навчальний документ: токени TAX не є грошима': (
         'Educational document: TAX tokens are not money',
         'Учебный документ: токены TAX не являются деньгами',

@@ -205,6 +205,8 @@ struct API: Sendable {
         if let token { r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         // PDF, квитанції й тексти сервера - мовою застосунку, а не системи
         r.setValue(Lang.current.rawValue, forHTTPHeaderField: "Accept-Language")
+        // час у PDF - за годинником телефона
+        r.setValue(TimeZone.current.identifier, forHTTPHeaderField: "X-Timezone")
         // про власну дію з цього телефона пуш йому не потрібен: сервер надішле його решті пристроїв
         if method != "GET", let push = PushCenter.savedToken { r.setValue(push, forHTTPHeaderField: "X-Push-Token") }
         return r

@@ -85,7 +85,7 @@ struct QRPayView: View {
             Spacer()
             if let inv, step == .review || step == .paying { timer(inv) }
         }
-        .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 14)
+        .padding(.horizontal, 20).padding(.top, 20)
     }
 
     /// How long the code lives: a ring that runs out, the time inside.
@@ -111,7 +111,7 @@ struct QRPayView: View {
     private func bill(_ q: API.QRInvoice) -> some View {
         VStack(spacing: 0) {
             ScrollView {
-                paper(q).padding(.horizontal, 20).rise(0)
+                paper(q).padding(.horizontal, 20).padding(.top, 14).rise(0)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { paperHeight = $0 }
             }
             .scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize)
@@ -146,8 +146,7 @@ struct QRPayView: View {
     private func paper(_ q: API.QRInvoice) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 14) {
-                Image(systemName: glyph(q.cat)).font(Theme.ui(20, .semibold)).foregroundStyle(Theme.accent)
-                    .frame(width: 48, height: 48).background(Theme.bar, in: .rect(cornerRadius: 12, style: .continuous))
+                SlipBadge(symbol: glyph(q.cat))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(q.name).font(Theme.ui(20, .bold)).tracking(-0.3).lineLimit(2)
                     Text("\(category(q.cat)) · \(q.rione.isEmpty ? "Roma" : q.rione)").font(Theme.ui(style: .subheadline, .medium)).foregroundStyle(Theme.muted).lineLimit(1)
@@ -167,7 +166,7 @@ struct QRPayView: View {
         .foregroundStyle(Theme.ink)
         .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 26)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { PaperShape().fill(Theme.surface).overlay(PaperShape().stroke(Theme.line, lineWidth: 1)) }
+        .paper()
     }
 
     /// Which card pays and what stays on it.
@@ -225,11 +224,11 @@ struct QRPayView: View {
     private func slip(_ q: API.QRInvoice) -> Slip {
         var lines: [Slip.Line] = []
         if let c = me?.cardLast4 { lines.append(.init(title: Tx("З рахунку", "From", "Со счёта"), value: "•• \(c)")) }
-        if let b = q.newBalance ?? me?.balance { lines.append(.init(title: Tx("Баланс", "Balance", "Баланс"), value: Format.amount(b))) }
+        if let b = q.newBalance ?? me?.balance { lines.append(.init(title: Tx("Баланс", "Balance", "Баланс"), value: Format.amount(b), personal: true)) }
         if let a = q.authCode { lines.append(.init(title: Tx("Код авторизації", "Auth code", "Код авторизации"), value: a)) }
         if q.threeDs == true { lines.append(.init(title: "SCA", value: "3-D Secure")) }
-        if let r = q.rrn { lines.append(.init(title: "RRN", value: r)) }
-        return Slip(title: L("Оплачено").s, name: "\(q.name) · \(q.rione.isEmpty ? "Roma" : q.rione)", amount: q.amount, lines: lines, code: q.rrn)
+        return Slip(title: q.name, sub: "\(category(q.cat)) · \(q.rione.isEmpty ? "Roma" : q.rione)", symbol: glyph(q.cat), sign: "−", amount: q.amount,
+                    status: L("Оплачено").s, lines: [Slip.when(.now)] + lines, code: q.rrn)
     }
 
     private func declined(_ q: API.QRInvoice) -> some View {

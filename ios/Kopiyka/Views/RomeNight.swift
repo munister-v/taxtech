@@ -3,12 +3,14 @@ import SwiftUI
 /// Нічний Рим за шапкою головної: той самий, над яким летить лендинг. Над дахами пролітають платежі.
 /// Картинка квадратна, обрій на 46 % висоти, купол ліворуч, праворуч місце для Лупо.
 struct RomeNight: View {
+    /// Без дуг: для картинки «Поділитися».
+    var still = false
     @Environment(\.accessibilityReduceMotion) private var reduce
 
     var body: some View {
         Image(uiImage: Self.art).resizable()
             .aspectRatio(1, contentMode: .fit)
-            .overlay { if !reduce { PayArcs() } }
+            .overlay { if !reduce && !still { PayArcs() } }
             .accessibilityHidden(true)
     }
 

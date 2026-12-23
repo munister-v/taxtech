@@ -77,7 +77,7 @@ struct PosTerminalView: View {
             PosCaptureSheet(payment: p) { result = $0; digits = ""; withAnimation(.smooth) { phase = .entry }; Task { await load() } }
                 .presentationDetents([.large])
         }
-        .sheet(item: $detail) { p in PosReceipt(payment: p) { Task { await load() } }.presentationDetents(model.expert ? [.large] : [.medium, .large]) }
+        .sheet(item: $detail) { p in PosReceipt(payment: p) { Task { await load() } } }
     }
 
     // MARK: Шапка
@@ -395,10 +395,11 @@ struct PosTerminalView: View {
 
     /// Успішна оплата: чек виїжджає зі щілини термінала.
     private func receiptResult(_ r: API.PosPayment) -> some View {
-        VStack(spacing: 8) {
+        let slip = Slip(pos: r, card: card?.maskedNumber.suffix(4).description)
+        return VStack(spacing: 8) {
             // довгий чек стискається, щоб не виштовхувати шапку під виріз
             GeometryReader { g in
-                PosPrintedReceipt(payment: r, cardLast4: card?.maskedNumber.suffix(4).description, symbol: merchant.symbol)
+                PosPrintedReceipt(slip: slip)
                     .id(r.id ?? 0)
                     .fixedSize(horizontal: false, vertical: true)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tall = $0 }
@@ -407,7 +408,15 @@ struct PosTerminalView: View {
             }
             .padding(.top, 10)
             VStack(spacing: 10) {
-                Button(L("Готово").s) { digits = ""; withAnimation(.smooth) { phase = .entry } }.buttonStyle(InkButton())
+                HStack(spacing: 10) {
+                    Button(L("Готово").s) { digits = ""; withAnimation(.smooth) { phase = .entry } }.buttonStyle(InkButton())
+                    ShareLink(item: SlipPicture(slip: slip), preview: SharePreview(slip.title)) {
+                        Image(systemName: "square.and.arrow.up").font(Theme.ui(18, .semibold)).foregroundStyle(Theme.ink)
+                            .frame(width: 54, height: 54).background(Theme.panel2, in: .rect(cornerRadius: 10, style: .continuous))
+                    }
+                    .buttonStyle(PressScale())
+                    .accessibilityLabel(L("Поділитися").s)
+                }
                 if model.expert, r.id != nil {
                     Button(L("Розбір платежу").s) { detail = r }.buttonStyle(LineButton())
                 }

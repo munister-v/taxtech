@@ -60,7 +60,7 @@ struct SmilePayView: View {
                     ring(side, at: face, ink: Theme.bar, glow: Theme.bar, scan: false)
                         .opacity(step == .receipt ? 0 : 1).scaleEffect(step == .receipt ? 1.25 : 1, anchor: UnitPoint(x: 0.5, y: face.y / size.height))
                         .animation(.easeOut(duration: 0.4), value: step)
-                    LupoReceipt(slip: slip ?? Slip(title: caption, name: name, amount: amount),
+                    LupoReceipt(slip: slip ?? Slip(title: name, amount: amount, status: caption, named: true),
                                 seat: .init(x: seat.x, y: seat.y - safe.top, side: side),
                                 out: step == .receipt, grin: happy, done: done)
                         .padding(.top, safe.top).padding(.bottom, safe.bottom)

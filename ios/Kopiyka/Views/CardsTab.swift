@@ -76,7 +76,8 @@ struct CardsTab: View {
             .sheet(item: $topping) { c in
                 AmountSheet(title: L("На картку").s, action: L("Поповнити").s, hint: L("З головного рахунку на картку.").s, amount: 500) { a in
                     try await model.api.topUpCard(c.id, a)
-                    await load()
+                    Task { await load() }
+                    return .credited("\(L("Картка").s) •• \(c.maskedNumber.suffix(4))", L("Поповнення картки").s, a, symbol: "creditcard.fill")
                 }
             }
             .confirmationDialog(L("Закрити картку назавжди?").s, isPresented: $confirmClose, titleVisibility: .visible) {

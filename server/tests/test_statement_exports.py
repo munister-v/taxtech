@@ -50,6 +50,31 @@ def test_receipt_pdf_has_readable_filename(client):
     assert f'kopiyka_receipt_tx{tx_id}' in disposition
 
 
+def test_receipt_shows_the_time_of_the_phone():
+    from backend.services.statement_service import _local_time
+    assert _local_time('2026-12-21 08:20:00', 'Europe/Kyiv') == '21.12.2026, 10:20'
+    assert _local_time('2026-07-01 23:30:00', 'Europe/Rome') == '02.07.2026, 01:30'
+    # no zone or a made-up one: UTC, and the receipt says so
+    assert _local_time('2026-12-21 08:20:00', None) == '21.12.2026, 08:20 UTC'
+    assert _local_time('2026-12-21 08:20:00', '../../etc/passwd') == '21.12.2026, 08:20 UTC'
+    assert _local_time('2026-12-21 08:20:00', 'Mars/Olympus') == '21.12.2026, 08:20 UTC'
+
+
+def test_receipt_initials_match_the_app():
+    from backend.services.statement_service import _initials
+    assert [_initials(n) for n in ('Café Roma', 'Trattoria da Enzo', 'Esselunga', 'Поповнення рахунку', '·')] == ['CR', 'TE', 'E', 'П', '']
+
+
+def test_receipt_pdf_survives_long_names_and_amounts(client):
+    """Довга назва, сума з мільйонами й незнайомі символи вміщаються на одну сторінку."""
+    from backend.services.statement_service import StatementService
+    tx = {'id': 7, 'amount': 123456789.55, 'direction': 'in', 'tx_type': 'transfer', 'created_at': '2026-12-21 08:20:00',
+          'description': 'Associazione Culturale <b>& Amici</b> ' * 6, 'related_account': 'KP-000111', 'account_id': 1}
+    doc = {'code': 'TT-AAAA-BBBB-CCCC', 'created_at': '2026-12-21 08:20:00', 'digest': 'x', 'kind': 'receipt', 'ref': '7', 'user_id': 1}
+    pdf = StatementService()._build_receipt({'id': 1, 'account_number': 'KP-1'}, {'full_name': 'Дуже Довге Імʼя ' * 5}, tx, doc=doc, tz='Europe/Kyiv')
+    assert pdf[:5] == b'%PDF-' and pdf.count(b'/Type /Page\n') + pdf.count(b'/Type /Page ') <= 1
+
+
 def test_statement_order_flow(client):
     token = _register(client)
     headers = {'Authorization': f'Bearer {token}'}

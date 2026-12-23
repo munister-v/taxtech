@@ -12,6 +12,9 @@ struct OperationsView: View {
     @State private var period = Period.month
     @State private var selected: API.Transaction?
     @State private var loaded = false
+    /// Історія не приїхала: це не «операцій немає».
+    @State private var failed = false
+    @State private var attempt = 0
     @State private var topUp = false
     @State private var recent = RecentSearches.all
     @FocusState private var searchFocus: Bool
@@ -93,7 +96,7 @@ struct OperationsView: View {
             .sensoryFeedback(.selection, trigger: period)
             .auroraBackground(warm: Theme.amber, cool: Theme.auraBronze)
             .toolbar(.hidden, for: .navigationBar)
-            .task(id: "\(filter.search)|\(filter.direction ?? "")") {
+            .task(id: "\(filter.search)|\(filter.direction ?? "")|\(attempt)") {
                 if !loaded, let hit = model.api.cached("transactions/history", as: [API.Transaction].self) {
                     items = hit
                     loaded = true
@@ -101,7 +104,10 @@ struct OperationsView: View {
                 // пауза потрібна лише пошуку: перше завантаження й перемикання вкладок не чекають
                 if !filter.search.isEmpty { try? await Task.sleep(for: .milliseconds(250)) }
                 guard !Task.isCancelled else { return }
-                if let fresh = try? await model.api.history(filter) { items = fresh } else if !loaded { items = [] }
+                if let fresh = try? await model.api.history(filter) { items = fresh; failed = false } else {
+                    guard !Task.isCancelled else { return }
+                    failed = true
+                }
                 loaded = true
             }
             .task {
@@ -111,13 +117,25 @@ struct OperationsView: View {
                 insights = (try? await i) ?? []
             }
             .refreshable {
-                if let fresh = try? await model.api.history(filter) { items = fresh }
+                if let fresh = try? await model.api.history(filter) { items = fresh; failed = false }
                 if let s = try? await model.api.analytics() { summary = s }
             }
             .onChange(of: model.syncTick) { _, _ in
-                Task { if let fresh = try? await model.api.history(filter) { items = fresh } }
+                Task { if let fresh = try? await model.api.history(filter) { items = fresh; failed = false; loaded = true } }
             }
             .sheet(item: $selected) { tx in TransactionDetailView(tx: tx) }
+            #if DEBUG
+            // KOPIYKA_TX=0 відкриває чек першої операції й кладе його картинку в Documents
+            .onChange(of: items.count) {
+                guard let n = ProcessInfo.processInfo.environment["KOPIYKA_TX"].flatMap(Int.init), sorted.indices.contains(n), selected == nil else { return }
+                let tx = sorted[n]
+                selected = tx
+                Task {
+                    let doc = try? await model.api.receiptDocument(tx.id)
+                    try? SlipPicture(slip: Slip(tx: tx, doc: doc, checking: false)).png().write(to: .documentsDirectory.appending(path: "slip.png"))
+                }
+            }
+            #endif
         }
     }
 
@@ -367,6 +385,10 @@ struct OperationsView: View {
     @ViewBuilder private var history: some View {
         if !loaded {
             Surface { ForEach(0..<6, id: \.self) { _ in SkeletonRow() } }
+        } else if items.isEmpty, failed {
+            BrandEmpty(title: Tx("Історія не завантажилась", "History didn't load", "История не загрузилась"), action: L("Повторити").s) {
+                loaded = false; attempt += 1
+            }
         } else if items.isEmpty {
             if filter.search.isEmpty && filter.direction == nil {
                 BrandEmpty(title: L("Операцій ще немає").s, detail: L("Поповніть рахунок, і тут з'являться покупки, перекази та графіки").s,

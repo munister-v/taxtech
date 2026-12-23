@@ -555,7 +555,8 @@ def export_receipt_pdf(tx_id: int):
     """
     try:
         from ..services.statement_service import StatementService
-        receipt   = StatementService().generate_receipt_with_meta(g.current_user['id'], tx_id, verify_root=request.url_root)
+        receipt   = StatementService().generate_receipt_with_meta(g.current_user['id'], tx_id, verify_root=request.url_root,
+                                                                  tz=request.headers.get('X-Timezone'))
         pdf_bytes = receipt['pdf_bytes']
         filename  = receipt['filename']
         return Response(

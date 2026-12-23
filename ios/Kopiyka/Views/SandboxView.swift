@@ -3,69 +3,14 @@ import SwiftUI
 
 struct TopUpView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
     let done: () async -> Void
-    @State private var amount: Double? = 1000
-    @State private var error: String?
-    @State private var busy = false
 
     var body: some View {
-        NavigationStack {
-            // велика сума посередині, готові суми під нею, одна кнопка внизу
-            VStack(spacing: 18) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    TextField("0", value: $amount, format: .number.locale(Lang.current.locale))
-                        .keyboardType(.decimalPad)
-                        .font(Theme.mono(48))
-                        .multilineTextAlignment(.center)
-                        .monospacedDigit()
-                        .fixedSize()
-                    Text("TAX").font(Theme.ui(17, .bold)).tracking(1.5).foregroundStyle(Theme.accentText)
-                }
-                .padding(.top, 20)
-                HStack(spacing: 8) {
-                    ForEach([500.0, 1000, 5000, 10000], id: \.self) { v in
-                        let on = amount == v
-                        Button { amount = v } label: {
-                            Text(Format.amount(v)).font(Theme.ui(style: .subheadline, .semibold)).monospacedDigit()
-                                .padding(.horizontal, 14).padding(.vertical, 8)
-                                .foregroundStyle(on ? Theme.onInk : Theme.ink)
-                                .background(on ? AnyShapeStyle(Theme.ink) : AnyShapeStyle(Theme.frost), in: .rect(cornerRadius: 10, style: .continuous))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                if let error { Text(error).font(Theme.ui(style: .footnote)).foregroundStyle(Theme.alert).multilineTextAlignment(.center) }
-                Spacer(minLength: 0)
-                Button(L("Поповнити").s) {
-                    busy = true
-                    Task {
-                        do {
-                            _ = try await model.api.topUp(amount ?? 0)
-                            await done()
-                            dismiss()
-                        } catch {
-                            self.error = error.localizedDescription
-                        }
-                        busy = false
-                    }
-                }
-                .buttonStyle(InkButton())
-                .disabled((amount ?? 0) <= 0 || busy)
-            }
-            .padding(.horizontal, Theme.gutter)
-            .padding(.bottom, 12)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .screenBackground()
-            .keyboardDone()
-            .sensoryFeedback(.selection, trigger: amount)
-            .navigationTitle(L("Поповнити").s)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("Скасувати").s) { dismiss() } }
-            }
+        AmountSheet(title: L("Поповнити").s, action: L("Поповнити").s, quick: [500, 1000, 5000, 10000], amount: 1000) { a in
+            let account = try await model.api.topUp(a)
+            Task { await done() }
+            return .credited(L("Поповнення рахунку").s, "", a, lines: [.init(title: L("Баланс").s, value: Format.short(account.balance), personal: true)])
         }
-        .presentationDetents([.medium])
     }
 }
 
@@ -274,11 +219,11 @@ struct TransferView: View {
     /// Чек переказу: кому, коли й з яким призначенням.
     private func makeSlip() -> Slip {
         let to = recipient.trimmingCharacters(in: .whitespaces)
-        var lines = [Slip.Line(title: L("Одержувач").s, value: byCard ? "•• \(to.suffix(4))" : to),
-                     .init(title: Tx("Дата", "Date", "Дата"), value: Date.now.formatted(.dateTime.day().month(.twoDigits).hour().minute().locale(Lang.current.locale)))]
+        var lines = [Slip.when(.now), Slip.Line(title: L("Одержувач").s, value: byCard ? "•• \(to.suffix(4))" : to, personal: !byCard)]
         if !note.isEmpty { lines.append(.init(title: L("Призначення").s, value: note)) }
         let known = byCard ? nil : contacts.first { $0.accountNumber == to }?.contactName
-        return Slip(title: Tx("Надіслано", "Sent", "Отправлено"), name: known ?? L("Переказ").s, amount: amount ?? 0, lines: lines)
+        return Slip(title: known ?? L("Переказ").s, sub: known == nil ? "" : L("Переказ").s, sign: "−", amount: amount ?? 0,
+                    status: Tx("Надіслано", "Sent", "Отправлено"), lines: lines, named: known != nil)
     }
 
     /// Одна кнопка внизу під великим пальцем: спершу перевірка, потім надсилання.

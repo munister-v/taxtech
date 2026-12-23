@@ -101,6 +101,7 @@ _OLIVE = colors.HexColor('#23291f')   # the bank's dark and lime, as on the site
 _LIME = colors.HexColor('#c9da4f')
 _LEAF = colors.HexColor('#6f8f1f')
 _OKGREEN = colors.HexColor('#16a05a')
+_GREY = colors.HexColor('#6b7062')
 _MARK_CACHE: list = []
 
 
@@ -166,15 +167,6 @@ def _mark_drawing(height: float, color=colors.white):
     return d
 
 
-def _check_badge(size: float, color=_OKGREEN):
-    from reportlab.graphics.shapes import Drawing, Circle, PolyLine
-    d = Drawing(size, size)
-    d.add(Circle(size / 2, size / 2, size / 2, fillColor=color, strokeColor=None))
-    d.add(PolyLine([size * .28, size * .5, size * .44, size * .34, size * .73, size * .66],
-                   strokeColor=colors.white, strokeWidth=size * .1, strokeLineCap=1, strokeLineJoin=1))
-    return d
-
-
 # ── Кольорова схема виписок TaxTech: лише сірі тони, як у застосунку ───────────────
 _NAVY   = colors.HexColor('#2b2b2b')
 _NAVY2  = colors.HexColor('#1a1a1a')
@@ -204,6 +196,7 @@ _TX_TYPE_LABELS = {
     'card_topup': 'Поповнення картки',
     'marketplace_invoice': 'Оплата в магазині',
     'marketplace_refund': 'Повернення з магазину',
+    'refund': 'Повернення коштів',
     'cashback': 'Кешбек',
     'fee': 'Комісія',
     'tax': 'Податок',
@@ -222,6 +215,27 @@ _REPORT_TYPE_LABELS = {
     'detailed': 'Детальна виписка',
     'tax': 'Розрахунковий звіт',
 }
+
+
+def _local_time(ts, tz: str | None) -> str:
+    """Час операції в поясі телефона (заголовок X-Timezone); без нього або з невідомим поясом - UTC з позначкою."""
+    from zoneinfo import ZoneInfo
+    try:
+        at = datetime.fromisoformat(str(ts or '').replace('Z', '+00:00'))
+    except ValueError:
+        return str(ts or '')[:16] or '—'
+    at = at if at.tzinfo else at.replace(tzinfo=timezone.utc)
+    try:
+        return at.astimezone(ZoneInfo(str(tz))).strftime('%d.%m.%Y, %H:%M') if tz else at.strftime('%d.%m.%Y, %H:%M UTC')
+    except (KeyError, ValueError, OSError):
+        return at.strftime('%d.%m.%Y, %H:%M UTC')
+
+
+def _initials(name: str) -> str:
+    """«Café Roma» -> «CR»: ті самі дві літери, що й у застосунку."""
+    words = re.findall(r"[^\W_][\w'’]*", name)
+    big = [w for w in words if w[0].isupper()] or words
+    return ''.join(w[0] for w in big[:2]).upper()
 
 
 def _fmt_utc(ts) -> str:
@@ -464,7 +478,7 @@ class StatementService:
         receipt = self.generate_receipt_with_meta(user_id, tx_id, verify_root)
         return receipt['pdf_bytes']
 
-    def generate_receipt_with_meta(self, user_id: int, tx_id: int, verify_root: str | None = None) -> dict:
+    def generate_receipt_with_meta(self, user_id: int, tx_id: int, verify_root: str | None = None, tz: str | None = None) -> dict:
         """Повертає PDF + метадані чека (tx, filename)."""
         account = self._accounts.get_account_by_user_id(user_id)
         if not account:
@@ -493,7 +507,7 @@ class StatementService:
         )
 
         _ensure_fonts()
-        pdf_bytes = self._build_receipt(account, user, tx_dict, doc=doc, root=verify_root)
+        pdf_bytes = self._build_receipt(account, user, tx_dict, doc=doc, root=verify_root, tz=tz)
 
         self._features.add_audit_log(
             user_id,
@@ -596,133 +610,114 @@ class StatementService:
     # ──────────────────────────────────────────────────────────────────────
     # Receipt PDF
     # ──────────────────────────────────────────────────────────────────────
-    def _build_receipt(self, account: dict, user: dict, tx: dict, doc: dict | None = None, root: str | None = None) -> bytes:
-        """Генерує одну сторінку PDF-квитанції (A6-ширина) для транзакції: знак, сума, реквізити, QR."""
-        buf = io.BytesIO()
-        width = 105 * mm
-        pad = 9 * mm
+    def _build_receipt(self, account: dict, user: dict, tx: dict, doc: dict | None = None, root: str | None = None,
+                       tz: str | None = None) -> bytes:
+        """Одна сторінка A6-ширини, як чек у застосунку: хто, скільки, реквізити, корінець із QR і підписом."""
+        from reportlab.graphics import renderPDF
+        from reportlab.pdfgen.canvas import Canvas
+
+        width, pad = 105 * mm, 9 * mm
         inner = width - 2 * pad
-
-        direction = str(tx.get('direction') or 'out').lower()
-        is_in = direction == 'in'
-        amount = float(tx.get('amount') or 0)
-        sign = '+' if is_in else '−'
-        amount_str = f'{sign}{self._money(amount)}'
-
-        raw_dt = str(tx.get('created_at') or '')
-        try:
-            dt = datetime.fromisoformat(raw_dt.replace('Z', '+00:00'))
-            date_str = dt.strftime('%d.%m.%Y, %H:%M')
-        except Exception:
-            date_str = raw_dt[:16] or '—'
-
-        tx_type = _tx_label(tx.get('tx_type'))
-        tx_num = int(tx.get('id') or 0)
-
-        def P(text, size=8.5, bold=False, color=_INK, align=1, leading=None, font=None):
-            return Paragraph(text, ParagraphStyle(
-                'r', fontName=font or _f(bold), fontSize=size, leading=leading or size * 1.3,
-                textColor=color, alignment=align))
-
-        story = []
-
-        # ── Темна шапка: знак і назва ────────────────────────────────────────
-        band = Table(
-            [[_mark_drawing(10 * mm, _LIME)],
-             [P('TaxTech', 15, True, colors.white)],
-             [P(tr('КВИТАНЦІЯ').upper(), 6.6, True, _LIME)]],
-            colWidths=[width], rowHeights=None)
-        band.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), _OLIVE),
-            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-            ('TOPPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
-            ('TOPPADDING', (0, 0), (0, 0), 7 * mm), ('TOPPADDING', (0, 1), (0, 1), 2.4 * mm),
-            ('TOPPADDING', (0, 2), (0, 2), 2.2 * mm), ('BOTTOMPADDING', (0, 2), (0, 2), 8 * mm),
-        ]))
-        story.append(band)
-
-        # ── Статус, сума, вид операції ───────────────────────────────────────
-        badge = Table([[_check_badge(9 * mm, _LEAF)]], colWidths=[width])
-        badge.setStyle(TableStyle([('ALIGN', (0, 0), (-1, -1), 'CENTER'), ('TOPPADDING', (0, 0), (-1, -1), 6 * mm),
-                                   ('BOTTOMPADDING', (0, 0), (-1, -1), 0)]))
-        story.append(badge)
-        story.append(Spacer(1, 2.5 * mm))
-        story.append(P(tr('Операцію виконано'), 8.2, False, _MUTED))
-        story.append(Spacer(1, 2.5 * mm))
-        story.append(P(amount_str, 22, True, _LEAF if is_in else _INK, leading=26))
-        story.append(Spacer(1, 1 * mm))
-        story.append(P(tx_type, 9, False, colors.HexColor('#555555')))
-        story.append(Spacer(1, 5 * mm))
-
-        # ── Реквізити ────────────────────────────────────────────────────────
-        lbl = ParagraphStyle('rl', fontName=_f(), fontSize=7.6, leading=10.5, textColor=_MUTED)
-        val = ParagraphStyle('rv', fontName=_f(True), fontSize=8, leading=10.5, textColor=_INK, alignment=2)
-
-        rows = [(tr('Дата й час'), date_str), (tr('Власник'), user.get('full_name') or '—'),
-                (tr('Рахунок'), account.get('account_number') or '—')]
-        related = tx.get('related_account')
+        is_in = str(tx.get('direction') or 'out').lower() == 'in'
+        tx_type, tx_num = _tx_label(tx.get('tx_type')), int(tx.get('id') or 0)
         raw_desc = str(tx.get('description') or '').strip()
-        pos = re.match(r'^POS · (Roma) · (.+)$', raw_desc)
-        if pos:
-            # a card payment in Roma Live: the place is the counterparty, not the terminal's code
-            rows.append((tr('Контрагент'), _esc(pos.group(2))))
-            rows.append((tr('Призначення'), f"{tr('Оплата карткою')} · {pos.group(1)}"))
-        elif related:
-            rows.append((tr('Контрагент'), _esc(str(related))))
-        desc = '' if pos else tr_text(raw_desc)
-        if desc:
-            rows.append((tr('Призначення'), desc if len(desc) <= 60 else desc[:57] + '…'))
-        rows.append((tr('№ операції'), f'#{tx_num}'))
-        det = Table([[Paragraph(k, lbl), Paragraph(v, val)] for k, v in rows],
-                    colWidths=[26 * mm, inner - 26 * mm])
-        det.setStyle(TableStyle([
-            ('LINEBELOW', (0, 0), (-1, -2), 0.3, colors.HexColor('#e4e4e4')),
-            ('TOPPADDING', (0, 0), (-1, -1), 3.3), ('BOTTOMPADDING', (0, 0), (-1, -1), 3.3),
-            ('LEFTPADDING', (0, 0), (-1, -1), 0), ('RIGHTPADDING', (0, 0), (-1, -1), 0),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ]))
-        wrap = Table([[det]], colWidths=[width])
-        wrap.setStyle(TableStyle([('LEFTPADDING', (0, 0), (-1, -1), pad), ('RIGHTPADDING', (0, 0), (-1, -1), pad),
-                                  ('TOPPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 0)]))
-        story.append(wrap)
-        story.append(Spacer(1, 4 * mm))
+        related = str(tx.get('related_account') or '').strip()
+        # a card payment: the place is the counterparty, not the terminal's code
+        pos = re.match(r'^POS[a-z ]* · (Roma · )?(.+)$', raw_desc)
+        title = pos.group(2) if pos else (tr_text(raw_desc) if raw_desc else related or tx_type)
 
-        # ── Перевірка: QR, код, відбиток ─────────────────────────────────────
-        from .integrity_service import IntegrityService
-        record_hash = IntegrityService().hashes_for(
-            [{**dict(tx), 'account_id': tx.get('account_id') or account.get('id')}]).get(tx_num, '')
+        rows = [(tr('Дата й час'), _local_time(tx.get('created_at'), tz)), (tr('Власник'), user.get('full_name') or '—'),
+                (tr('Рахунок'), account.get('account_number') or '—')]
+        if related and related != title and not related.startswith(('POS-', 'MRC-')):
+            rows.append((tr('Контрагент'), related))
+        if pos and pos.group(1):
+            rows.append((tr('Призначення'), f"{tr('Оплата карткою')} · Roma"))
+        rows.append((tr('№ операції'), f'{tx_num:08d}'))
+
+        def para(text, size, bold=False, color=_INK, align=0, w=inner):
+            p = Paragraph(_esc(str(text)), ParagraphStyle('r', fontName=_f(bold), fontSize=size, leading=size * 1.25,
+                                                          textColor=color, alignment=align))
+            return p, p.wrap(w, 1000 * mm)[1]
+
+        head, head_h = para(title if len(title) <= 90 else title[:87] + '…', 16, True)
+        cells = [(para(k, 8, color=_GREY, w=30 * mm), para(v, 8.5, True, align=2, w=inner - 32 * mm)) for k, v in rows]
+        rows_h = sum(max(k[1], v[1]) + 2.6 * mm for k, v in cells)
+        height = 58 * mm + head_h + rows_h + (52 * mm if doc else 6 * mm)
+
+        buf = io.BytesIO()
+        c = Canvas(buf, pagesize=(width, height))
+        c.setTitle(f"{tr('Квитанція')} {tx_num}")
+        c.setAuthor('TaxTech')
+        renderPDF.draw(_mark_drawing(66 * mm, colors.HexColor('#f6f6f2')), c, width - 44 * mm, height - 72 * mm)
+
+        # знак банку й назва документа
+        y = height - 14 * mm
+        renderPDF.draw(_mark_drawing(6 * mm, _INK), c, pad, y - 1.3 * mm)
+        c.setFillColor(_INK); c.setFont(_f(True), 11); c.drawString(pad + 7 * mm, y, 'TaxTech')
+        c.setFillColor(_GREY); c.setFont(_f(), 8.5); c.drawRightString(width - pad, y, tr('Квитанція'))
+
+        # кружок з ініціалами, статус
+        y -= 17 * mm
+        c.setFillColor(colors.HexColor('#e8efb6')); c.circle(pad + 6 * mm, y + 1.2 * mm, 6 * mm, stroke=0, fill=1)
+        c.setFillColor(_INK); c.setFont(_f(True), 12); c.drawCentredString(pad + 6 * mm, y - 0.3 * mm, _initials(title))
+        r, cx = 2.7 * mm, width - pad - 2.7 * mm
+        c.setFillColor(_LIME); c.circle(cx, y + 1.2 * mm, r, stroke=0, fill=1)
+        c.setStrokeColor(_INK); c.setLineWidth(1.3); c.setLineCap(1); c.setLineJoin(1)
+        tick = c.beginPath(); tick.moveTo(cx - 1.1 * mm, y + 1.2 * mm); tick.lineTo(cx - 0.3 * mm, y + 0.4 * mm); tick.lineTo(cx + 1.2 * mm, y + 2.1 * mm)
+        c.drawPath(tick, stroke=1, fill=0)
+        c.setFillColor(_INK); c.setFont(_f(True), 9); c.drawRightString(cx - r - 1.8 * mm, y + 0.1 * mm, tr('Виконано'))
+
+        # назва, вид операції, сума
+        y -= 8 * mm + head_h
+        head.drawOn(c, pad, y)
+        y -= 5 * mm
+        c.setFillColor(_GREY); c.setFont(_f(), 9); c.drawString(pad, y, tx_type)
+        y -= 12.5 * mm
+        color = _LEAF if is_in else _INK
+        c.setFillColor(color); c.setStrokeColor(color); c.setLineWidth(2.4)
+        mid = y + 3.7 * mm
+        c.line(pad + 0.5 * mm, mid, pad + 4 * mm, mid)
+        if is_in:
+            c.line(pad + 2.25 * mm, mid - 1.75 * mm, pad + 2.25 * mm, mid + 1.75 * mm)
+        money, size = self._money(float(tx.get('amount') or 0)).rsplit(' ', 1)[0], 30
+        while size > 14 and c.stringWidth(money, _f(True), size) > inner - 22 * mm:
+            size -= 1
+        c.setFont(_f(True), size); c.drawString(pad + 6 * mm, y, money)
+        x = pad + 6 * mm + c.stringWidth(money, _f(True), size) + 2 * mm
+        c.setFillColor(_LEAF); c.setFont(_f(True), 11); c.drawString(x, y, 'TAX')
+
+        def tear(at):
+            c.setStrokeColor(colors.HexColor('#c9c9c0')); c.setLineWidth(0.8); c.setLineCap(0); c.setDash(2.4, 2.4)
+            c.line(pad, at, width - pad, at); c.setDash()
+
+        y -= 7 * mm
+        tear(y)
+        y -= 3.4 * mm
+        for (k, kh), (v, vh) in cells:
+            h = max(kh, vh)
+            k.drawOn(c, pad, y - kh)
+            v.drawOn(c, pad + 32 * mm, y - vh)
+            y -= h + 2.6 * mm
+
+        # корінець: QR, код, підпис, відбиток запису
         if doc:
-            from .document_service import qr_drawing, verify_url
-            qr = qr_drawing(verify_url(doc['code'], root), 27 * mm)
-            check = Table(
-                [[qr], [P(doc['code'], 9.5, True, _INK, font=_f(True))],
-                 [P(tr('Скануйте QR, щоб звірити квитанцію з реєстром TaxTech'), 6.8, False, _MUTED, leading=9)],
-                 [P(f'SHA-256 · {record_hash[:32]}<br/>{record_hash[32:]}', 5.4, False, colors.HexColor('#a0a0a0'),
-                    leading=7)]],
-                colWidths=[width])
-            check.setStyle(TableStyle([
-                ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
-                ('TOPPADDING', (0, 0), (-1, -1), 0), ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
-                ('TOPPADDING', (0, 1), (0, 1), 2 * mm), ('TOPPADDING', (0, 2), (0, 2), 1 * mm),
-                ('TOPPADDING', (0, 3), (0, 3), 2.4 * mm),
-            ]))
-            story.append(HRFlowable(width=inner, thickness=0.6, color=colors.HexColor('#cfcfcf'),
-                                    dash=[2, 2.4], spaceAfter=4 * mm, hAlign='CENTER'))
-            story.append(check)
-
-        story.append(Spacer(1, 6 * mm))
-
-        # Висота сторінки рахується за вмістом: довге призначення чи контрагент не зсуне підвал на другу сторінку.
-        needed = 0.0
-        for fl in story:
-            needed += fl.wrap(width, 10_000 * mm)[1] + fl.getSpaceBefore() + fl.getSpaceAfter()
-        height = max(184 * mm, needed + 6 * mm)
-        from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate
-        pdf_doc = BaseDocTemplate(buf, pagesize=(width, height), leftMargin=0, rightMargin=0,
-                                  topMargin=0, bottomMargin=0)
-        pdf_doc.addPageTemplates([PageTemplate(id='r', frames=[Frame(
-            0, 0, width, height, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0, id='f')])])
-        pdf_doc.build(story)
+            from .document_service import qr_drawing, signature, verify_url
+            from .integrity_service import IntegrityService
+            y -= 1.4 * mm
+            tear(y)
+            y -= 4 * mm
+            qr = 27 * mm
+            renderPDF.draw(qr_drawing(verify_url(doc['code'], root), qr), c, pad - 1.6 * mm, y - qr)
+            x = pad + qr + 5 * mm
+            c.setFillColor(_INK); c.setFont(_f(True), 11); c.drawString(x, y - 8 * mm, doc['code'])
+            c.setFillColor(_GREY); c.setFont(_f(), 7.6); c.drawString(x, y - 14.5 * mm, tr('Електронний підпис'))
+            c.setFillColor(_INK); c.setFont(_f(), 9); c.drawString(x, y - 18.6 * mm, signature(doc)['serial'])
+            digest = IntegrityService().hashes_for(
+                [{**dict(tx), 'account_id': tx.get('account_id') or account.get('id')}]).get(tx_num, '')
+            c.setFillColor(colors.HexColor('#a0a0a0')); c.setFont(_f(), 5.4)
+            c.drawString(pad, y - qr - 4.5 * mm, f'SHA-256 · {digest}')
+        c.showPage()
+        c.save()
         return buf.getvalue()
 
     # ──────────────────────────────────────────────────────────────────────

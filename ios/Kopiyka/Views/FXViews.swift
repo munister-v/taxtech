@@ -428,10 +428,10 @@ struct ExchangeView: View {
     }
 
     private func slip(_ q: API.FXQuote) -> Slip {
-        var lines = [Slip.Line(title: Tx("Списано", "Paid", "Списано"), value: amount(q.fromAmount, q.from)),
+        let lines = [Slip.Line(title: Tx("Списано", "Paid", "Списано"), value: amount(q.fromAmount, q.from)),
                      .init(title: Tx("Курс", "Rate", "Курс"), value: rateText(q))]
-        if let r = q.rrn { lines.append(.init(title: "RRN", value: r)) }
-        return Slip(title: Tx("Обмін виконано", "Exchange completed", "Обмен выполнен"), name: "\(q.from) → \(q.to)", amount: q.toAmount, unit: q.to, lines: lines, code: q.rrn)
+        return Slip(title: "\(q.from) → \(q.to)", sub: Tx("Обмін валют", "Currency exchange", "Обмен валют"), symbol: "arrow.left.arrow.right", sign: "+",
+                    amount: q.toAmount, unit: q.to, status: L("Виконано").s, lines: [Slip.when(.now)] + lines, code: q.rrn)
     }
 
     private func refreshQuote() async {

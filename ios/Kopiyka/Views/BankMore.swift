@@ -63,6 +63,7 @@ struct DonateView: View {
     @State private var amount: Double? = 200
     @State private var comment = ""
     @State private var screen = Screen()
+    @State private var slip: Slip?
 
     static var funds: [String] { [L("Повернись живим").s, L("Фонд Сергія Притули").s, "United24", L("Госпітальєри").s, L("Інший напрям").s] }
 
@@ -78,8 +79,8 @@ struct DonateView: View {
                 FormAction(title: L("Задонатити").s, disabled: (amount ?? 0) <= 0 || screen.busy) {
                     Task {
                         if await screen.run({ try await model.api.donate(fund: fund, amount: amount ?? 0, comment: comment) }) {
+                            withAnimation(.smooth(duration: 0.3)) { slip = given }
                             await done()
-                            dismiss()
                         }
                     }
                 }
@@ -89,7 +90,13 @@ struct DonateView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(L("Скасувати").s) { dismiss() } } }
         }
-        .presentationDetents([.medium, .large])
+        .lupoReceipt(slip) { dismiss() }
+        .presentationDetents(slip == nil ? [.medium, .large] : [.large])
+    }
+
+    private var given: Slip {
+        Slip(title: fund, sub: L("Донат").s, symbol: "heart.fill", sign: "−", amount: amount ?? 0, status: Tx("Дякуємо", "Thank you", "Спасибо"),
+             lines: [Slip.when(.now)] + (comment.isEmpty ? [] : [.init(title: L("Коментар").s, value: comment)]))
     }
 }
 

@@ -50,7 +50,8 @@ struct OverviewView: View {
             .scrollIndicators(.hidden)
             .scrollsToTopOnRetap(.overview)
             .onGeometryChange(for: Bool.self) { $0.size.height > 700 } action: { tall = $0 }
-            .onChange(of: edge.paper, initial: true) { _, paper in model.nightTop = !paper }
+            // термінал і валютні рахунки світлі: під ними годинник знову темний
+            .onChange(of: edge.night && !showTerminal && !showFX, initial: true) { _, on in model.nightTop = on }
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, y in
                 // потягнули вниз: колода розсувається, Лупо визирає вище
                 let pull = min(max(-y, 0), 160)
@@ -164,7 +165,7 @@ struct OverviewView: View {
             }
             .padding(.bottom, (tall ? 62 : 8) + Self.cardOverlap)
             .nightPlane(horizon: Self.cardOverlap - HeroDeck.head + (tall ? 46 : 22))
-            .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY < 56 } action: { edge.paper = $0 }
+            .onGeometryChange(for: Bool.self) { $0.frame(in: .global).maxY >= 56 } action: { edge.night = $0 }
 
             // картка лежить на стику ночі й паперу
             heroCard.padding(.top, -Self.cardOverlap).rise(2)
@@ -363,13 +364,13 @@ final class ScrollEdge {
     var value: CGFloat = 0
     /// Наскільки екран відтягнуто донизу понад край.
     var pull: CGFloat = 0
-    /// Нічна шапка пішла вгору: під годинником уже папір.
-    var paper = false
+    /// Під годинником нічна шапка. На інших екранах її немає, там завжди папір.
+    var night = false
 }
 
 struct EdgeScrim: View {
     let edge: ScrollEdge
-    var body: some View { Color.clear.frame(height: 0).frame(maxWidth: .infinity).statusScrim(edge.value, night: !edge.paper) }
+    var body: some View { Color.clear.frame(height: 0).frame(maxWidth: .infinity).statusScrim(edge.value, night: edge.night) }
 }
 
 /// Колода карток, за якою стоїть Лупо: тримає її лапами, затуляє очі, коли баланс сховано, і радіє, коли прийшли гроші.
@@ -511,27 +512,23 @@ struct TxGlyph: View {
     let tx: API.Transaction
     var size: CGFloat = 46
 
-    private var symbol: String {
+    static func symbol(_ tx: API.Transaction) -> String {
         switch tx.txType {
         case "payment": "bag.fill"
         case "topup": "plus"
+        case "savings": "target"
         case "transfer": tx.isIncome ? "arrow.down.left" : "arrow.up.right"
         default: tx.isIncome ? "arrow.down" : "arrow.up"
         }
     }
 
-    /// Цвет за видом: надходження м'ятні, покупки золоті, перекази сині, решта світла.
-    private var tint: Color {
-        if tx.isIncome { return Theme.income }
-        switch tx.txType {
-        case "payment", "marketplace": return Theme.accent
-        case "transfer": return Theme.info
-        case "credit", "credit_repay": return Theme.expense
-        default: return Theme.ink.opacity(0.85)
-        }
-    }
+    /// Чи описує операцію ім'я людини або закладу.
+    static func named(_ tx: API.Transaction) -> Bool { ["payment", "transfer", "refund", "donation", "marketplace"].contains(tx.txType) }
 
-    var body: some View { GuillocheBadge(symbol: symbol, tint: tint, size: size) }
+    var body: some View {
+        SlipBadge(initials: Self.named(tx) ? Slip.initials(TransactionRow(tx: tx).title) : nil, symbol: Self.symbol(tx), size: size,
+                  tint: tx.isIncome ? Theme.income.opacity(0.2) : Theme.accent.opacity(0.34))
+    }
 }
 
 /// Рядок операції: значок, назва у два рядки, час, сума праворуч з підписом TAX.
