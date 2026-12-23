@@ -23,7 +23,7 @@ final class AppModel {
         #if targetEnvironment(simulator)
         URL(string: "http://localhost:5050")!
         #else
-        URL(string: "https://bank.munister.com.ua")!
+        URL(string: "https://bank.munister.com")!
         #endif
     }
 
@@ -112,7 +112,8 @@ final class AppModel {
 
     private static var savedServer: URL {
         let saved = UserDefaults.standard.string(forKey: "serverURL").flatMap(URL.init(string:))
-        return saved.flatMap { reachable($0) ? $0 : nil } ?? defaultServer
+        // банк переїхав: збережена стара адреса означає новий дім
+        return saved.flatMap { reachable($0) && $0.host() != "bank.munister.com.ua" ? $0 : nil } ?? defaultServer
     }
 
     /// Банк того, хто увійшов, коли моделі немає: пуш розбудив застосунок без екрана.

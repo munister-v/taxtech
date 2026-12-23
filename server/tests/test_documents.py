@@ -68,3 +68,22 @@ def test_documents_list_and_pdfs_register_documents(client):
     other = _login(client)
     assert client.get('/api/documents', headers=other).get_json()['data'] == []
     assert client.get(f'/api/documents/receipt/{tx_id}', headers=other).get_json().get('ok') is False
+
+
+def test_links_for_people_carry_the_new_name_whatever_name_was_asked():
+    """The app in the App Store and the shop still call bank.munister.com.ua; receipts and QR codes show bank.munister.com."""
+    from backend.config import public_root
+    from backend.services.document_service import verify_url
+    for asked in ('http://bank.munister.com.ua/', 'https://bank.munister.com.ua', 'http://bank.munister.com/', None):
+        assert verify_url('TT-1', asked) == 'https://bank.munister.com/v/TT-1'
+    assert public_root('http://localhost:5050/') == 'http://localhost:5050'
+    assert public_root('https://bank.munister.com.uax/') == 'https://bank.munister.com.uax'
+
+
+def test_the_old_name_still_answers_the_app_and_the_receipt_shows_the_new_one(client):
+    h = _login(client)
+    tx = _first_tx(client, h)
+    r = client.get('/api/documents', headers=h, base_url='https://bank.munister.com.ua')
+    assert r.status_code == 200
+    doc = client.get(f'/api/documents/receipt/{tx}', headers=h, base_url='https://bank.munister.com.ua').get_json()['data']
+    assert doc['verify_url'].startswith('https://bank.munister.com/v/TT-')

@@ -208,7 +208,7 @@ struct RootView: View {
             #endif
         }
         .fullScreenCover(isPresented: $showConsent) { ConsentView() }
-        // https://bank.munister.com.ua/pay/<code> (universal link) or taxtech://pay/<code>: the invoice opens in the app
+        // https://bank.munister.com/pay/<code> (universal link) or taxtech://pay/<code>: the invoice opens in the app
         .onOpenURL { url in
             if let r = AppRoute(url: url) { model.route = r } else { model.accept(url.absoluteString) }
         }

@@ -15,7 +15,7 @@ import json
 from datetime import datetime, timezone
 from html import escape
 
-from ..config import PUBLIC_BASE_URL, SECRET_KEY, USE_PG
+from ..config import public_root, SECRET_KEY, USE_PG
 from ..database import get_connection
 from ..i18n import current_lang, tr
 
@@ -40,7 +40,7 @@ def normalize_code(code: str) -> str:
 
 
 def base_url(request_root: str | None = None) -> str:
-    return (PUBLIC_BASE_URL or request_root or 'https://bank.munister.com.ua').rstrip('/')
+    return public_root(request_root)
 
 
 def verify_url(code: str, root: str | None = None) -> str:

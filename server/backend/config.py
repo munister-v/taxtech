@@ -5,6 +5,7 @@
 """
 from pathlib import Path
 import os
+import re
 
 from dotenv import load_dotenv
 
@@ -28,6 +29,14 @@ DEBUG = (os.getenv('DEBUG') or '0') == '1'
 
 # Публічна адреса банку для посилань перевірки в QR-кодах документів. Порожньо - адреса поточного запиту.
 PUBLIC_BASE_URL = (os.getenv('PUBLIC_BASE_URL') or '').strip().rstrip('/')
+
+
+def public_root(root: str | None = None) -> str:
+    """Адреса банку в посиланнях для людей. Застосунок і магазин ще звертаються на bank.munister.com.ua,
+    а в чеку, QR-коді та рахунку має стояти нове імʼя."""
+    base = (PUBLIC_BASE_URL or root or 'https://bank.munister.com').rstrip('/')
+    return re.sub(r'^https?://bank\.munister\.com(\.ua)?(?=$|/)', 'https://bank.munister.com', base)
+
 
 # Базовий шлях при розміщенні за проксі (наприклад /kopiyka). За замовчуванням — корінь.
 BASE_PATH = (os.getenv('BASE_PATH') or '').rstrip('/')

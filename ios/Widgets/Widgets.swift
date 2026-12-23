@@ -92,7 +92,7 @@ struct RomaProvider: TimelineProvider {
     }
 
     private static func load() async -> RomaNow {
-        guard let url = URL(string: "https://bank.munister.com.ua/api/city/live?since=999999999") else { return RomaNow(date: .now) }
+        guard let url = URL(string: "https://bank.munister.com/api/city/live?since=999999999") else { return RomaNow(date: .now) }
         guard let (d, _) = try? await URLSession.shared.data(from: url), let a = try? JSONDecoder().decode(Answer.self, from: d) else { return RomaNow(date: .now) }
         return RomaNow(date: .now, total: a.data.stats.vol, count: a.data.stats.n, degrees: a.data.weather?.t.map { Int($0.rounded()) }, event: a.data.events.first(where: \.on)?.name)
     }

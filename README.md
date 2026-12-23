@@ -27,7 +27,7 @@
   або Postgres), `/api/research/*`, розмічені синтетичні дані. Запуск і ендпоінти - [server/README.md](server/README.md).
 
 Повний опис дослідження (постановка задачі, формули, карти рішень, набір даних, паритет, література,
-стандарти) - [docs/RESEARCH.md](docs/RESEARCH.md). Сайт <https://bank.munister.com.ua> показує сам банк.
+стандарти) - [docs/RESEARCH.md](docs/RESEARCH.md). Сайт <https://bank.munister.com> показує сам банк.
 
 ## Задачі, які маршрутизуються
 

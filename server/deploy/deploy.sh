@@ -6,7 +6,7 @@ set -euo pipefail
 
 TARGET=${1:?користувач@хост}
 KEY=${2:-}
-DOMAIN=bank.munister.com.ua
+DOMAIN=bank.munister.com
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 SSH=(ssh -o BatchMode=yes ${KEY:+-i "$KEY"})
 SUDO=$([ "${TARGET%%@*}" = root ] && echo "" || echo "sudo")

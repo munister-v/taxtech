@@ -6,6 +6,7 @@ import type { SceneApi } from './cityScene';
 import { initialLandingLang, landingText, LANDING_LANGS, saveLandingLang, type LandingLang } from '../landingLang';
 import { api, returnHere, type ApiErr, type Me, type MyShop, type PayRes, type QrInvoice } from './cityApi';
 import './city.css';
+import { payOrigin } from '../payOrigin';
 
 // Roma Live (/roma). The city runs on the bank's server (server/backend/services/city_service.py) on Rome's real clock:
 // every visitor sees the same payments, the same totals, the same roofs lit. A signed-in client pays a place with
@@ -418,7 +419,7 @@ export default function CityLive() {
   const showQr = async (v: Venue, amount: number) => {
     try {
       const q = await api<QrInvoice>('/api/city/qr', { venue: v.i, amount });
-      setQr({ ...q, url: `${location.origin}/pay/${q.code}`, at: Date.now() });
+      setQr({ ...q, url: `${payOrigin()}/pay/${q.code}`, at: Date.now() });
     } catch (e) { say({ ok: false, text: (e as Error).message }); }
   };
   const qrCode = qr?.code, qrStatus = qr?.status;

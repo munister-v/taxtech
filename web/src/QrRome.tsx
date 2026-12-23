@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { chime } from './paySound';
 import './qrRome.css';
+import { payOrigin } from './payOrigin';
 
 // "Rome by QR code": the street map of Rome around a real café of Roma Live and a real invoice for it
 // (POST /api/city/qr). Scanned with a phone it opens /pay/<code> - the TaxTech app takes it as a universal link,
@@ -54,7 +55,7 @@ export default function QrRome({ t }: { t: (uk: string, en: string) => string })
   const touch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
   const px = inv ? inv.x : START.x, py = inv ? inv.y : START.y;
   const paid = inv?.status === 'paid';
-  const url = inv ? `${location.origin}/pay/${inv.code}` : '';
+  const url = inv ? `${payOrigin()}/pay/${inv.code}` : '';
 
   // load the map and the first code only when the section comes close
   useEffect(() => {

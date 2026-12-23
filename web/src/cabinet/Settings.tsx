@@ -235,7 +235,7 @@ function Friends() {
   const [ach, setAch] = useState<{ achievements: Achievement[]; done: number; total: number } | null>(null);
   useEffect(() => { apiRequest<{ achievements: Achievement[]; done: number; total: number }>('/api/achievements').then(setAch).catch(() => {}); }, []);
   const code = `TT${(user?.phone || '').replace(/\D/g, '').slice(-6)}`;
-  const link = `https://bank.munister.com.ua/?ref=${code}`;
+  const link = `https://bank.munister.com/?ref=${code}`;
   const share = () => {
     if (navigator.share) { navigator.share({ title: 'TaxTech', url: link }).catch(() => {}); return; }
     navigator.clipboard?.writeText(link).then(() => toast(tr('Посилання скопійовано', 'Link copied'))).catch(() => {});

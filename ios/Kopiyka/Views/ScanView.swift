@@ -337,7 +337,7 @@ private struct ScanDemo: View {
 
     private static let code: UIImage = {
         let f = CIFilter(name: "CIQRCodeGenerator")!
-        f.setValue(Data("https://bank.munister.com.ua/pay/demo".utf8), forKey: "inputMessage")
+        f.setValue(Data("https://bank.munister.com/pay/demo".utf8), forKey: "inputMessage")
         return UIImage(cgImage: CIContext().createCGImage(f.outputImage!, from: f.outputImage!.extent)!)
     }()
 }

@@ -213,7 +213,7 @@ struct ProfileView: View {
                 Text(inviteCode).font(Theme.mono(style: .title3, .bold))
             }
             Spacer()
-            ShareLink(item: URL(string: "https://bank.munister.com.ua/?ref=\(inviteCode)")!,
+            ShareLink(item: URL(string: "https://bank.munister.com/?ref=\(inviteCode)")!,
                       message: Text(L("TaxTech: картки, депозити й перекази на токенах TAX").s)) {
                 Image(systemName: "square.and.arrow.up")
                     .font(Theme.ui(17, .semibold))

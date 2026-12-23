@@ -20,6 +20,7 @@ from typing import Any
 
 from flask import Blueprint, g, jsonify, request, send_file
 
+from ..config import public_root
 from ..database import get_connection, get_returning_id_suffix, insert_last_id
 from ..services import shop_sync
 from .helpers import _client_ip, api_error, auth_required, auth_service, rate_limit
@@ -193,7 +194,7 @@ def merchant_create_session():
     base = request.host_url.rstrip('/')
     if request.headers.get('X-Forwarded-Proto', '').startswith('https'):
         base = base.replace('http://', 'https://', 1)
-    return jsonify({'ok': True, 'token': token, 'pay_url': f'{base}/pay/{token}', 'expires_in': SESSION_TTL})
+    return jsonify({'ok': True, 'token': token, 'pay_url': f'{public_root(base)}/pay/{token}', 'expires_in': SESSION_TTL})
 
 
 @taxpay_bp.get('/api/taxpay/merchant/sessions/<token>')

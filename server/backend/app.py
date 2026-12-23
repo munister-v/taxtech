@@ -249,7 +249,7 @@ def create_app() -> Flask:
     # Файли збірки віддаємо як є, решту шляхів (не /api) - index.html: маршрути вирішує застосунок.
     frontend = BASE_DIR / 'frontend'
 
-    # Universal links: iOS opens https://bank.munister.com.ua/pay/<code> (a Roma Live QR) in the TaxTech app
+    # Universal links: iOS opens /pay/<code> (a Roma Live QR) in the TaxTech app; versions up to 1.10 know only bank.munister.com.ua
     @app.get('/.well-known/apple-app-site-association')
     def apple_app_site_association():
         return jsonify({'applinks': {'details': [{

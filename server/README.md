@@ -31,7 +31,7 @@ cp .env.example .env                 # за потреби додайте ANTHRO
 
 ## Розгортання на VPS
 
-Банк працює на <https://bank.munister.com.ua> (VPS `173.242.49.73`): служба `kopiyka-bank` під користувачем
+Банк працює на <https://bank.munister.com> (VPS `173.242.49.73`): служба `kopiyka-bank` під користувачем
 `kopiyka`, gunicorn на `127.0.0.1:5050`, код і база в `/opt/kopiyka`, TLS і проксі - nginx.
 
 ```bash

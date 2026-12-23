@@ -13,9 +13,9 @@
     <meta property="og:title" content="TaxTech · рахунок і картка за хвилину" />
     <meta property="og:description" content="TaxTech: рахунок, картки з Римом, депозити, кредити й оплата за QR на віртуальному токені TAX. У браузері й на iPhone." />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://bank.munister.com.ua/" />
+    <meta property="og:url" content="https://bank.munister.com/" />
     <meta property="og:locale" content="uk_UA" />
-    <meta property="og:image" content="https://bank.munister.com.ua/landing/og-rome.jpg" />
+    <meta property="og:image" content="https://bank.munister.com/landing/og-rome.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Вовченя Лупо з чорною карткою TaxTech над нічним Римом" />
@@ -180,6 +180,10 @@
         window.addEventListener('orientationchange', setAppVh);
         window.addEventListener('pageshow', setAppVh);
       })();
+    </script>
+    <script>
+      // nginx adds moved=1 for a browser that remembered the old redirect (see server/deploy/nginx-bank.conf): tidy the address
+      if (/[?&]moved=1(&|$)/.test(location.search)) history.replaceState(null, '', location.pathname + location.search.replace(/([?&])moved=1(&|$)/, function (_, a, b) { return b ? a : ''; }) + location.hash);
     </script>
     <script>
       (function () {
