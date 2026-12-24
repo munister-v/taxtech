@@ -12,7 +12,7 @@
 /* the paws wait below and come up over the eyes */
 .lupo-cover { opacity: 0; transform: translateY(62%); transition: transform .38s cubic-bezier(.3,.9,.3,1.08), opacity .12s .2s; }
 /* a touch lighter than the forehead, or the paws read as a mask */
-.lupo-cover img { filter: brightness(1.35) drop-shadow(0 4px 6px rgba(20,24,16,.35)); }
+.lupo-cover img { filter: brightness(1.9) contrast(.92) drop-shadow(0 4px 6px rgba(20,24,16,.35)); }
 .lupo.hide .lupo-cover { opacity: 1; transform: none; transition: transform .38s cubic-bezier(.3,.9,.3,1.08), opacity .08s; }
 .lupo.hide .lupo-head { transform: translateY(1.2%) rotate(-1.5deg); }
 @media (prefers-reduced-motion: reduce) { .lupo-cover, .lupo-head { transition: none !important; } }

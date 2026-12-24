@@ -16,5 +16,6 @@ for L in day dusk; do
 done
 go day '"gear":["scarf","boater","phones","glasses","bow","medal","chef","wreath"]'
 python3 $D/pack.py $O/day $O/dusk $R
+python3 $D/fur.py $D/../../src/landing/lupo/*.webp $D/../../src/landing/lupo/dusk/*.webp   # the site shows him grey, the app keeps the green coat
 python3 $D/gear.py $O/day $R
 python3 $D/icons.py
