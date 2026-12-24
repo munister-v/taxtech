@@ -257,7 +257,7 @@
 .v-load .split { display: flex; gap: 6px; }
 .v-load .split p { flex: var(--v) 1 0; min-width: 0; padding: clamp(18px, 2.4vw, 32px); border-radius: 26px; background: var(--panel2); font-size: 18px; }
 .v-load .split p:first-child { background: var(--y); color: #12160c; }
-.v-load .split b { display: block; margin: clamp(40px, 8vw, 120px) 0 14px; font-size: clamp(52px, 11vw, 164px); line-height: .82; letter-spacing: -.055em; }
+.v-load .split b { display: block; margin: clamp(40px, 7.4vw, 110px) 0 .2em; font-size: clamp(52px, 11vw, 164px); line-height: .82; letter-spacing: -.055em; }
 .v-load dl { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 28px; padding-top: 32px; }
 .v-load dl > div { display: flex; flex-direction: column-reverse; gap: 6px; }
 .v-load dd { font-size: clamp(30px, 3.4vw, 48px); font-weight: 600; line-height: 1; letter-spacing: -.04em; }
