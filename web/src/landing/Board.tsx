@@ -19,7 +19,7 @@ const figure = (v: number, [k, p]: [string, string]) => { const [a, b] = v.toFix
 
 /** One pair of flaps; the comma and the gap between thousands stand in a narrow place without them.
  *  It never jumps to a figure, it turns through a few others first. */
-function Flap({ ch, wait, thin }: { ch: string; wait: number; thin: boolean }) {
+export function Flap({ ch, wait, thin }: { ch: string; wait: number; thin: boolean }) {
   const [s, set] = useState({ from: ' ', to: ' ', n: 0 });
   const now = useRef(' ');
   useEffect(() => {

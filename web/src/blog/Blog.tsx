@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import markSvg from '../assets/mark.svg?raw';
 import Lupo from '../landing/Lupo';
 import { POSTS, postBySlug, type Block, type Post } from './posts';
-import { VIZ } from './Viz';
+import { INLINE, VIZ } from './Viz';
 import './blog.css';
 
 // The bank's journal: /blog opens on the newest article, /blog/<slug> is one article. The landing's language (night Rome,
@@ -94,8 +94,8 @@ function Hero({ post, className, children }: { post: Post; className: string; ch
   );
 }
 
-const Meta = ({ post }: { post: Post }) => (
-  <p className="tb-meta"><span>{post.section}</span><span>{day(post.date)}</span><span>Viacheslav Munister</span></p>
+const Meta = ({ post, min }: { post: Post; min?: number }) => (
+  <p className="tb-meta"><span>{post.section}</span><span>{day(post.date)}</span><span>Viacheslav Munister</span>{min && <span>{min} min</span>}</p>
 );
 
 // a small highlighter for the SQL and pseudo-code snippets: keywords, strings, numbers, comments
@@ -116,53 +116,65 @@ function hl(code: string): ReactNode[] {
   });
 }
 
-function Body({ blocks }: { blocks: Block[] }) {
-  return (
-    <>
-      {blocks.map((b, i) => {
-        if ('p' in b) return <p key={i} className="tb-p">{b.p}</p>;
-        if ('h2' in b) return <h2 key={i} className="tb-h2">{b.h2}</h2>;
-        if ('quote' in b) return <blockquote key={i} className="tb-quote"><p>“{b.quote}”</p>{b.by && <cite>{b.by}</cite>}</blockquote>;
-        if ('ul' in b) return <ul key={i} className="tb-ul">{b.ul.map((x, j) => <li key={j}>{x}</li>)}</ul>;
-        if ('code' in b) return <pre key={i} className="tb-code" tabIndex={0}><code>{hl(b.code)}</code></pre>;
-        if ('viz' in b) { const V = VIZ[b.viz]; return V ? <V key={i} /> : null; }
-        if ('table' in b) return (
-          <table key={i} className="tb-table"><thead><tr>{b.table.head.map(h => <th key={h}>{h}</th>)}</tr></thead>
-            <tbody>{b.table.rows.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody></table>
-        );
-        if ('callout' in b) return <aside key={i} className="tb-callout"><b>{b.callout[0]}</b>{b.callout[1]}</aside>;
-        if ('phones' in b) return (
-          <figure key={i} className="tb-fig tb-phones">
-            <div>{b.phones.map(ph => <div key={ph.img} className="tb-phone"><img src={ph.img} alt={ph.cap} loading="lazy" decoding="async" /><span>{ph.cap}</span></div>)}</div>
-            <figcaption>{b.cap}</figcaption>
-          </figure>
-        );
-        return (
-          <figure key={i} className={`tb-fig${b.wide ? ' tb-wide' : ''}`}>
-            <img src={b.img} alt={b.cap} loading="lazy" decoding="async" />
-            <figcaption>{b.cap}</figcaption>
-          </figure>
-        );
-      })}
-    </>
+function Item({ b }: { b: Block }) {
+  if ('p' in b) return <p className="tb-p">{b.p}</p>;
+  if ('quote' in b) return <blockquote className="tb-quote"><p>“{b.quote}”</p>{b.by && <cite>{b.by}</cite>}</blockquote>;
+  if ('ul' in b) return <ul className="tb-ul">{b.ul.map(x => <li key={x}>{x}</li>)}</ul>;
+  if ('code' in b) return <pre className="tb-code" tabIndex={0}><code>{hl(b.code)}</code></pre>;
+  if ('viz' in b) { const V = VIZ[b.viz]; return V ? <V /> : null; }
+  if ('table' in b) return (
+    <table className="tb-table"><thead><tr>{b.table.head.map(h => <th key={h}>{h}</th>)}</tr></thead>
+      <tbody>{b.table.rows.map(r => <tr key={r[0]}>{r.map((c, k) => <td key={k} data-head={b.table.head[k]}>{c}</td>)}</tr>)}</tbody></table>
   );
+  if ('callout' in b) return <aside className="tb-callout"><b>{b.callout[0]}</b><p>{b.callout[1]}</p></aside>;
+  if ('phones' in b) return <div className="tb-phones">{b.phones.map(ph => <div key={ph.img} className="phone"><img src={ph.img} alt={ph.alt} width="660" height="1431" loading="lazy" decoding="async" /></div>)}</div>;
+  if ('img' in b) return <figure className="tb-fig"><img src={b.img} alt={b.cap} loading="lazy" decoding="async" /><figcaption>{b.cap}</figcaption></figure>;
+  return null;
 }
+
+/** A hyphen never ends a line of a heading. */
+const whole = (h = '') => h.replace(/-/g, '\u2060-\u2060');
+const anchor = (h: string) => h.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/** What stands beside the heading; everything else takes the whole width. */
+const reads = (b: Block) => !('table' in b || 'phones' in b || 'img' in b || ('viz' in b && !INLINE.has(b.viz)));
+
+/** The article cut at its headings: each part has its heading on the left, holding while the text goes by on the right. */
+function parts(body: Block[]) {
+  const out: { h2?: string; runs: { text: boolean; items: Block[] }[] }[] = [{ runs: [] }];
+  body.forEach(b => {
+    if ('h2' in b) { out.push({ h2: b.h2, runs: [] }); return; }
+    const at = out[out.length - 1], last = at.runs[at.runs.length - 1], text = reads(b);
+    if (text && last?.text) last.items.push(b); else at.runs.push({ text, items: [b] });
+  });
+  return out;
+}
+
+const minutes = (body: Block[]) => Math.round(body.map(b => 'p' in b ? b.p : 'callout' in b ? b.callout[1] : '').join(' ').split(/\s+/).length / 220);
 
 function Article({ post }: { post: Post }) {
   usePage(`${post.title} | TaxTech Blog`, post.dek);
+  const [intro, ...rest] = parts(post.body);
+  const links = rest.map(s => <li key={s.h2}><a href={`#${anchor(s.h2 ?? '')}`}>{s.h2}</a></li>);
+  const runs = (s: (typeof rest)[number], head?: ReactNode) => s.runs.map((r, i) => r.text
+    ? <div key={i} className="tb-run">{i === 0 && head}<div className="tb-text">{r.items.map((b, k) => <Item key={k} b={b} />)}</div></div>
+    : <Item key={i} b={r.items[0]} />);
   return (
     <main>
       <article>
         <Hero post={post} className="tb-hero-article">
           <a className="tb-back" href="/blog"><span aria-hidden="true">←</span> All articles</a>
           <h1>{post.title}</h1>
-          <Meta post={post} />
+          <Meta post={post} min={minutes(post.body)} />
         </Hero>
-        <div className="tb-col">
+        <div className="tb-sec tb-intro">
           <p className="tb-dek">{post.dek}</p>
-          <div className="tb-body"><Body blocks={post.body} /></div>
+          <details className="tb-toc-m"><summary>Contents</summary><ol>{links}</ol></details>
+          {runs(intro, <nav className="tb-toc" aria-label="Contents"><ol>{links}</ol></nav>)}
+        </div>
+        {rest.map(s => <section key={s.h2} id={anchor(s.h2 ?? '')} className="tb-sec">{runs(s, <h2>{whole(s.h2)}</h2>)}</section>)}
+        <div className="tb-sec tb-after">
+          <p>Viacheslav Munister is the product architect and developer of TaxTech.</p>
           <ul className="tb-tags">{post.tags.map(t => <li key={t}>{t}</li>)}</ul>
-          <p className="tb-author">Viacheslav Munister is the product architect and developer of TaxTech.</p>
         </div>
       </article>
       <End />

@@ -2,6 +2,10 @@
 // night Rome, the same still the landing opens on (imported: the file name carries a hash)
 import night from '../landing/flight/first.webp';
 import nightTall from '../landing/flight/first-m.webp';
+import appHome from './img/app-home.webp';
+import appMonth from './img/app-month.webp';
+import appSpend from './img/app-spend.webp';
+
 export type Block =
   | { p: string }
   | { h2: string }
@@ -11,8 +15,8 @@ export type Block =
   | { viz: string }
   | { table: { head: string[]; rows: string[][] } }
   | { callout: [string, string] }
-  | { img: string; cap: string; wide?: boolean; ratio?: string }
-  | { phones: { img: string; cap: string }[]; cap: string };
+  | { img: string; cap: string }
+  | { phones: { img: string; alt: string }[] };
 
 export type Post = {
   slug: string;
@@ -26,8 +30,6 @@ export type Post = {
   body: Block[];
 };
 
-const B = '/blog/how-i-built-my-bank/';
-
 export const POSTS: Post[] = [{
   slug: 'how-i-built-my-own-bank',
   title: 'How I Built My Own Bank',
@@ -40,37 +42,23 @@ export const POSTS: Post[] = [{
   body: [
     { p: 'I started working on the bank in March. The part people notice is the face of it, and I will get to the face at the end. This article is about everything under it: what a request goes through before a single unit of TAX moves, what the server refuses to believe, and why a bank with a toy currency still needs the same discipline as a bank with a licence.' },
     { p: 'TaxTech is a laboratory bank. Its token, TAX, is not money, and no real card or account exists. That changes what is at stake, and it changes nothing about how the system has to behave. A transfer endpoint that can double-charge, a session that can be replayed or a ledger that does not add up is a bug whether the unit is euro or a game token, and the only way to find those bugs is to build the system as if it mattered.' },
-    { viz: 'stats' },
     { p: 'Numbers first, so the scale is honest. Today the system holds eleven registered users and ten accounts, a few cards, sixty-four ordinary transactions and twenty-eight terminal sales. The one big figure is the Rome simulation: more than two hundred thousand city payments, produced by simulated residents and pushed through the same payment code as everything else. That is the point of the lab: few people, but the code paths are exercised constantly.' },
+    { viz: 'stats' },
     { viz: 'live' },
 
     { h2: 'The shape of the API' },
     { p: 'The server exposes about 170 endpoints, grouped into fifteen route modules: accounts, cards, transfers, deposits, credits, foreign-exchange wallets, documents, a point-of-sale terminal, a hosted checkout for merchants, a marketplace, a city simulation and an admin area. Every module follows the same three layers. A route does only transport: it authenticates, validates, limits, and turns exceptions into one error format. A service owns the rules. A repository owns the SQL. Twenty service modules sit in the middle, and a route is never allowed to touch the database directly.' },
     { p: 'The number of endpoints is not the hard part. The hard part is that they are not independent. A card top-up, a transfer to a card number, a transfer between accounts, a point-of-sale sale, a QR payment in the city simulation and a hosted-checkout payment are six different doors into the same room, and all of them have to end in the same place: one atomic movement of balance, two ledger entries, one chain link, one audit line. If each door implemented that itself there would be six slightly different banks. So there is exactly one room.' },
     { viz: 'doors' },
-    { code: 'route      auth · CSRF · rate limit · validation · idempotency key\nservice    rules, limits, 3-D Secure, fraud decision\ncore       PaymentCore.transfer(): the only code that moves money\nrepository SQL, parameterised, one place per table' },
-    { viz: 'modules' },
+    { viz: 'layers' },
     { callout: ['Rule of the house', 'A route never touches the database and a repository never makes a decision. When something is wrong with a balance there is exactly one place to look.'] },
+    { viz: 'modules' },
     { viz: 'schema' },
 
     { h2: 'One payment, eleven checkpoints' },
     { p: 'Everything that moves money ends up in a single method, and a payment is a state machine rather than a function call. An order is created as pending, becomes processing when the funds are about to move, and ends as completed, failed or blocked. Nothing is ever deleted or edited backwards; a mistake is a new order that reverses the old one.' },
-    { code: 'pending ──► processing ──► completed\n   │                  └────► failed\n   └──────────────────────────► blocked   (fraud: no balance was touched)' },
     { viz: 'states' },
     { p: 'Between the request arriving and the money moving there are eleven checkpoints, in this order, and the order matters because the cheap ones run first.' },
-    { ul: [
-      'Transport and headers: a body size limit, an origin allowlist, a request identifier that follows the call through the logs.',
-      'Authentication: a bearer token, or an HttpOnly cookie for browsers.',
-      'CSRF: for cookie sessions, a double-submit token compared in constant time.',
-      'Rate limit: a per-user bucket for money endpoints, a per-address one for anonymous calls.',
-      'Validation: types, lengths and a ceiling on the amount before any business code sees the body.',
-      'Idempotency: the request is fingerprinted and the key is reserved atomically.',
-      'Ownership: the account and the card belong to the caller, and a budget limit that is crossed raises a notification.',
-      '3-D Secure: above a threshold the payment needs a one-time challenge first.',
-      'Fraud assessment: 28 rules score the transfer before any balance changes.',
-      'Atomic movement: the debit, the credit and the balance check in one transaction.',
-      'Afterwards: double-entry lines, a hash-chain link, a notification and an audit record.',
-    ] },
     { viz: 'pipeline' },
     { p: 'The order of the first six is a security decision as much as a performance one. An unauthenticated caller must cost the server almost nothing, so the headers, the size limit and the token lookup come before any parsing of the payload. A malformed amount should be rejected before it is ever used as a key for anything.' },
 
@@ -87,7 +75,7 @@ export const POSTS: Post[] = [{
 
     { h2: 'The atomic part' },
     { p: 'The most important line in the system is a condition inside an UPDATE. The usual way to write a transfer is to read the balance, check it in code, and write it back. Under concurrency that is a race: two requests read 100, both decide that 80 is affordable, and the account ends at minus 60. The check has to live in the same statement as the write.' },
-    { code: 'UPDATE accounts\n   SET balance = balance - :amount\n WHERE id = :from AND balance >= :amount;\n-- zero rows updated = insufficient funds, nothing happened' },
+    { viz: 'sql' },
     { viz: 'race' },
     { p: 'If that statement touches no row, the payment fails and nothing else runs. The credit to the other side is in the same transaction, so there is no moment where money has left one account and not arrived at the other. The double-entry lines and the hash-chain link are written after the transaction commits, deliberately: a failure in bookkeeping must not undo a payment that already happened, and an end-of-day reconciliation catches any entry that went missing.' },
 
@@ -95,7 +83,6 @@ export const POSTS: Post[] = [{
     { p: 'Before the balance moves, the transfer is scored. The engine has 28 rules in three layers, ordered by cost. Five rules in the first layer need only the arguments of the transfer itself: the amount, whether it is suspiciously round, a description that looks like a script. Twelve rules in the second layer read the sender’s history: velocity, a sudden jump from the usual size, a night-time transfer from someone who never pays at night, an account that was dormant and woke up. Eleven in the third look at the pair of sender and recipient and at the graph around them: a recipient that collects from many strangers and passes it on, a transfer split into pieces just under a limit, a counterparty that makes up most of the sender’s spending.' },
     { viz: 'rules' },
     { p: 'Each rule returns a belief between zero and one rather than a verdict, and the beliefs are combined as independent evidence with Noisy-OR, so that many weak signals add up without ever overflowing past certainty.' },
-    { code: 'score = 1 − ∏ (1 − pᵢ)\n\n0–25 low · 26–50 medium · 51–75 high · 76+ critical' },
     { viz: 'noisy' },
     { p: 'The cheap rules run first and the engine stops as soon as the result is critical, so an obvious attack never pays for the expensive graph queries. A critical score sets the order to blocked, writes a risk event and a notification, and returns before any balance is read for writing. The decision is stored with the rules that fired, so a verdict can always be explained afterwards, and so I can tune a rule that is too eager.' },
 
@@ -110,6 +97,7 @@ export const POSTS: Post[] = [{
     { h2: 'Passwords, codes and passkeys' },
     { p: 'Passwords are hashed with bcrypt at cost 12, which is about a quarter of a second on a modern CPU, a price an attacker pays for every guess and a user pays once per sign-in. A password change asks for the old password first, and an account that signs in with Apple has no password to reset at all.' },
     { p: 'Reset codes are never stored. What is stored is a SHA-256 of the reset identifier and the code together, so a leaked table cannot be replayed. The code is compared in constant time, it expires, asking for a new one retires the old one, and after five wrong attempts it is burned, so a six-digit code cannot be brute-forced inside its lifetime.' },
+    { viz: 'vault' },
     { p: 'The strongest sign-in is no password at all. Passkeys use WebAuthn: the device holds a private key that never leaves it, and the server holds only a public key. User verification is required, which means a Face ID or Touch ID check on every sign-in, not just possession of the device. The challenge is single-use and is removed from the session the moment it is read. The server checks the relying-party identifier and the origin, so a phishing page on another domain gets a signature that is worthless. And it stores a signature counter, so a cloned authenticator that goes backwards is detectable.' },
 
     { h2: 'Rate limits that know who is asking' },
@@ -123,14 +111,13 @@ export const POSTS: Post[] = [{
     { h2: 'A point-of-sale terminal is a small bank' },
     { p: 'If one endpoint shows how much complexity hides behind a button, it is the card terminal. A sale is one call. But the life of a card payment is not a sale. A hold reserves funds for a pre-authorisation. A capture settles it, and the amount may exceed the hold by a tip of up to twenty percent. A void releases a hold that was never captured. A refund may be partial, in which case the merchant keeps the fee, and a full refund waives it. A dispute credits the customer provisionally the moment it is raised, asks the merchant to respond, and resolves one way or the other.' },
     { p: 'Each of those transitions has rules about what it may follow, who may call it and how much money it may touch, and the rules interact. A dispute can only be contested with evidence that fits the reason, and a contest wins only when the reason is not-recognised and the payment went through 3-D Secure, because that is where the liability shifts from the merchant to the issuer. A payment above the threshold cannot complete without a challenge: a six-digit one-time code that lives for 180 seconds and then yields a session token valid for 300 seconds, which the payment spends exactly once. Settlement of the merchant’s takings is scheduled for the next day. All of it is nine endpoints, and every one of them has to agree with the others about what a payment is allowed to become.' },
-    { img: B + 'paid.webp', cap: 'The receipt of a completed payment carries a TT-XXXX-XXXX-XXXX code and a QR code that the public verification page checks against the ledger', wide: true },
+    { viz: 'terminal' },
 
     { h2: 'Proof you can hold in your hand' },
     { p: 'Every number that the bank prints can be checked. Each transaction of an account gets a hash that includes the hash of the one before it, so changing a row anywhere in the history breaks every later link, and the verification of the chain finds it. A double-entry ledger records every transfer as a debit and a credit, and an end-of-day reconciliation proves that the two columns are equal and hunts for entries that belong to no order.' },
     { p: 'Receipts and statements are signed in a way that anyone can check and nobody can forge. The code on a receipt is twelve base32 characters from an HMAC-SHA256 over the kind of document, its reference and its owner, using a key that exists only on the server. The public page that verifies a code shows masked details and nothing that identifies a person, and it checks the code against the ledger rather than against its own memory.' },
     { viz: 'ledger' },
     { viz: 'chain' },
-    { img: B + 'line-t.webp', cap: 'The landing explains the nine mechanisms as stations of a metro line, in the order a payment meets them', wide: true },
 
     { h2: 'What happens with 670 accounts' },
     { p: 'The live system is small, so I tested the scale separately. I copied nothing from production: I started a fresh instance on an empty database, with two gunicorn workers like the real service, registered 670 users through the public register endpoint, gave each of them 1,000 TAX and then fired 3,000 transfers between random pairs of accounts, sixteen at a time. Registration was the slow part, about three minutes in all, because every password is hashed on purpose with a slow function. The rate limits were switched off for the run, otherwise the test would only have measured the limiter.' },
@@ -144,9 +131,9 @@ export const POSTS: Post[] = [{
     { p: 'The weak points I know about, I keep on a list, and I would rather have the list than the illusion that it is empty. A system like this is never finished: it is only checked more often than it is changed.' },
 
     { h2: 'The face of it' },
-    { p: 'None of this is visible, which is why the front of the bank has to say it. The first screen is Leonardo’s Vitruvian Man, the drawing of a body measured against a circle and a square, over the name TaxTech Bank. It is not decoration. The Italian Renaissance is where banking learned to count: the Medici kept the accounts of the Pope in Rome, and in 1494 a friar named Luca Pacioli printed the rules of double entry, the same rule that the ledger under this site still obeys. A bank is a system of measure, and the picture is a diagram of measure.' },
-    { p: 'The card is black with a guilloche rosette, the engraving pattern of banknotes, drawn by a formula on every render: twenty-two curves, each a circle whose radius is modulated by two cosines. Six faces of Rome stand in a cover flow beside it. The rest of the page is a night map of Rome on which a payment travels, a metro line that explains the nine mechanisms above, and Roma Live, a city of 18 659 buildings that pays in real time.' },
-    { img: B + 'city.webp', cap: 'Roma Live: thousands of places paying through the point-of-sale pipeline, with a verdict on every payment', wide: true },
+    { p: 'None of this is visible, which is why the front of the bank has to say it. The first screen is Rome at night, with payments crossing it as arcs of light. It is not decoration. The Italian Renaissance is where banking learned to count: the Medici kept the accounts of the Pope in Rome, and in 1494 a friar named Luca Pacioli printed the rules of double entry, the same rule that the ledger under this site still obeys.' },
+    { p: 'A wolf cub named Lupo lives there. He looks out from behind the card, covers his eyes while a password is typed and laughs when a payment goes through. Roma Live, a city of 18 659 buildings that pays in real time, has a page of its own.' },
+    { phones: [{ img: appHome, alt: 'The app at home: balance, card and Lupo over night Rome' }, { img: appMonth, alt: 'My month: Lupo with a coin in front of the dome' }, { img: appSpend, alt: 'Spending as tiles' }] },
     { p: 'Eight months after the first line of server code, the bank has an API I can reason about, a payment path that cannot double-charge, a ledger that adds up, and a front page I would trust. The rules that survived every rebuild are the same ones on both sides of the screen: one place where money moves, every claim provable, and no input believed before it is checked.' },
   ],
 }];
