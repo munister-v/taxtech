@@ -26,12 +26,13 @@ TaxTech допомагає розібратися в грошах: тут усе
 Застосунок створено в межах наукового дослідження того, як розподіляти обчислення між телефоном і хмарою у фінансових сервісах.
 
 ЩО НОВОГО, 1.12
+• Лупо перевдягнувся: тепер він сірий, як справжній вовк, і в застосунку, і на іконках.
 • Лупо в «Моєму місяці» тепер цілий і з розплющеними очима.
 • Текст на посвідченні читається добре, а рядки перевірки більше не накладаються.
 • Виправлено відмінювання лічильників.
 
 ДЛЯ РЕЦЕНЗЕНТА (додати до нотаток)
-Version 1.12: visual fixes only (mascot layers in the month story, contrast of the ID card text, layout of the verification check list, plural forms) and new screenshots. No new features and no changes to data collection.
+Version 1.12: visual changes only (the mascot's fur is grey instead of green, also on the alternate icons, mascot layers in the month story, contrast of the ID card text, layout of the verification check list, plural forms) and new screenshots. No new features and no changes to data collection.
 
 ПРЕЖНИЙ ПОДЗАГОЛОВОК (если вернуть)
 Лабораторія цифрових фінансів

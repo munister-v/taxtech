@@ -76,7 +76,7 @@ struct LupoView: View {
                 if pose == .card { layer("arm", LupoBox.arm, s, turn: wave ? -13 : 0, about: LupoBox.armPivot) }
                 if pose == .bust {
                     layer("cover", LupoBox.cover, s)
-                        .brightness(0.06)   // інакше лапи зливаються з лобом
+                        .brightness(0.1)   // інакше лапи зливаються з лобом
                         .offset(y: hide ? 0 : s * 0.48)
                         .opacity(hide ? 1 : 0)
                         .animation(reduce ? nil : .spring(response: 0.38, dampingFraction: 0.78), value: hide)

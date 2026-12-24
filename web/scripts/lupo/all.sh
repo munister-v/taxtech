@@ -16,6 +16,7 @@ for L in day dusk; do
 done
 go day '"gear":["scarf","boater","phones","glasses","bow","medal","chef","wreath"]'
 python3 $D/pack.py $O/day $O/dusk $R
-python3 $D/fur.py $D/../../src/landing/lupo/*.webp $D/../../src/landing/lupo/dusk/*.webp   # the site shows him grey, the app keeps the green coat
+I=$D/../../../ios/Kopiyka/Resources/Lupo; setopt extendedglob   # the coat turns grey before the clothes are added: they keep their lime
+python3 $D/fur.py $D/../../src/landing/lupo/*.webp $D/../../src/landing/lupo/dusk/*.webp $I/lupo-*~*gear*.webp
 python3 $D/gear.py $O/day $R
 python3 $D/icons.py

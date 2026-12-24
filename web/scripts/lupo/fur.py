@@ -1,4 +1,4 @@
-# Lupo's coat from leaf green to wolf grey, on the finished pictures: the model grows him green, the site shows him grey.
+# Lupo's coat from leaf green to wolf grey, on the finished pictures: the model grows him green, the site and the app show him grey.
 # Eyes, coin, earring, nose, paw pads and tongue keep their colour. Run it once on freshly packed pictures.
 #   python3 fur.py <picture.webp> [more pictures]
 import sys
