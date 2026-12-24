@@ -46,7 +46,7 @@ export default function Smile({ t }: { t: T }) {
           <span className="ld-smile-ok"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" /></svg></span>
         </div>
         <button type="button" className="ld-btn main" onClick={() => play(true)}>{t('Усміхнутися', 'Smile')}</button>
-        <p>{t('Підтверджує Face ID. Скоро в застосунку.', 'Confirmed by Face ID. Coming to the app.')}</p>
+        <p>{t('Підтверджує Face ID.', 'Confirmed by Face ID.')}</p>
         <span className="ld-smile-said" role="status">{said && step === 'paid' ? t('Сплачено', 'Paid') : ''}</span>
       </div>
     </section>
