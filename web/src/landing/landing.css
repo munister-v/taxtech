@@ -745,3 +745,8 @@
 /* The sum of the payment reads over the lit windows. */
 .ld-fly-paid > div { isolation: isolate; }
 .ld-fly-paid > div::before { content: ""; position: absolute; z-index: -1; inset: -70px -90px -60px -70px; background: radial-gradient(closest-side, rgba(5,8,8,.86), rgba(5,8,8,.62) 45%, rgba(5,8,8,0)); }
+
+/* the first screen printed into index.html: nothing to scroll yet, and once React takes over the title stays where it is */
+.ld.first { overflow-y: scroll; }
+.ld.first .ld-fly { height: 100svh; min-height: 520px; overflow: hidden; }
+.ld.first .ld-hero-text > *, .ld.shown .ld-hero-text > * { animation: none; }

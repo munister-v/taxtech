@@ -408,3 +408,22 @@ def test_a_name_already_stored_is_hidden_from_others(client):
     assert next(s['name'] for s in shops if s['id'] == d['id']) == 'Locale'
     assert client.get(f"/api/city/venue/{d['id']}").get_json()['data']['name'] == 'Locale'
 
+
+
+def test_the_page_is_sent_compressed_to_those_who_can_read_it(monkeypatch, tmp_path):
+    """The landing's first screen lives in index.html, so the page itself must travel compressed."""
+    import gzip
+    from backend import app as module
+    (tmp_path / 'frontend').mkdir()
+    page = '<!doctype html><title>TaxTech</title>' + 'x' * 2000
+    (tmp_path / 'frontend' / 'index.html').write_text(page, encoding='utf-8')
+    (tmp_path / 'frontend' / 'index.html.gz').write_bytes(gzip.compress(page.encode()))
+    monkeypatch.setattr(module, 'BASE_DIR', tmp_path)
+    client = module.create_app().test_client()
+    for path in ('/', '/blog/how-i-built-my-own-bank'):
+        packed = client.get(path, headers={'Accept-Encoding': 'gzip, deflate, br'})
+        assert packed.status_code == 200 and packed.headers['Content-Encoding'] == 'gzip'
+        assert packed.mimetype == 'text/html' and packed.headers['Vary'] == 'Accept-Encoding' and packed.headers['Cache-Control'] == 'no-cache'
+        assert gzip.decompress(packed.data).decode() == page
+    plain = client.get('/', headers={'Accept-Encoding': 'identity'})
+    assert 'Content-Encoding' not in plain.headers and plain.get_data(as_text=True) == page

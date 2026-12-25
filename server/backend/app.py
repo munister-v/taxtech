@@ -258,6 +258,19 @@ def create_app() -> Flask:
             'components': [{'/': '/pay/????????????', 'comment': 'Roma Live QR invoices'}],
         }]}})
 
+    def packed(path: str):
+        """Файл збірки, стиснутий, якщо браузер це вміє: копії .br і .gz робить збірка (web/scripts/compress.mjs)."""
+        accept = request.headers.get('Accept-Encoding', '')
+        for enc, ext in (('br', '.br'), ('gzip', '.gz')):
+            if enc in accept and (frontend / (path + ext)).is_file():
+                resp = send_from_directory(frontend, path + ext, mimetype=mimetypes.guess_type(path)[0])
+                resp.headers['Content-Encoding'] = enc
+                break
+        else:
+            resp = send_from_directory(frontend, path)
+        resp.headers['Vary'] = 'Accept-Encoding'
+        return resp
+
     @app.get(prefix + '/' if prefix else '/')
     @app.get(prefix + '/<path:path>')
     def web_app(path: str = ''):
@@ -266,16 +279,8 @@ def create_app() -> Flask:
         target = (frontend / path).resolve() if path else None
         if target and target.is_file() and frontend.resolve() in target.parents:
             if path.startswith('assets/'):
-                # файли з хешем у назві не змінюються - кешуємо надовго; стиснуту копію робить збірка (web/scripts/compress.mjs)
-                accept = request.headers.get('Accept-Encoding', '')
-                for enc, ext in (('br', '.br'), ('gzip', '.gz')):
-                    if enc in accept and target.with_name(target.name + ext).is_file():
-                        resp = send_from_directory(frontend, path + ext, mimetype=mimetypes.guess_type(path)[0])
-                        resp.headers['Content-Encoding'] = enc
-                        break
-                else:
-                    resp = send_from_directory(frontend, path)
-                resp.headers['Vary'] = 'Accept-Encoding'
+                # файли з хешем у назві не змінюються - кешуємо надовго
+                resp = packed(path)
                 resp.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
                 return resp
             resp = send_from_directory(frontend, path)
@@ -283,7 +288,7 @@ def create_app() -> Flask:
             if path.startswith(('cards/', 'landing/', 'shop/', 'icons/')):
                 resp.headers['Cache-Control'] = 'public, max-age=604800, stale-while-revalidate=86400'
             return resp
-        resp = send_from_directory(frontend, 'index.html')
+        resp = packed('index.html')
         resp.headers['Cache-Control'] = 'no-cache'
         return resp
 

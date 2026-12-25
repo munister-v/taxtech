@@ -201,10 +201,14 @@ function Questions({ t, lang }: { t: T; lang: LandingLang }) {
   );
 }
 
-export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login' | 'register' | 'app') => void; authed?: boolean }) {
-  const [lang, setLang] = useState<LandingLang>(initialLandingLang);
+/** The build has put the first screen into index.html (web/firstScreen.ts): it is being looked at already, so it does not rise in a second time. */
+const SHOWN = typeof document !== 'undefined' && !!document.querySelector('#root > .ld.first');
+
+/** `first`: only the header and the first screen in this language, without Lupo; the build prints it into index.html. */
+export default function Landing({ onAuth, authed = false, first }: { onAuth: (m: 'login' | 'register' | 'app') => void; authed?: boolean; first?: LandingLang }) {
+  const [lang, setLang] = useState<LandingLang>(() => first ?? initialLandingLang());
   const [menu, setMenu] = useState(false);
-  const [fly, setFly] = useState(canFly);
+  const [fly, setFly] = useState(() => !!first || canFly());
   const root = useRef<HTMLDivElement | null>(null);
   const t: T = (uk, en) => tie(landingText(lang, uk, en));
   const join = () => onAuth(authed ? 'app' : 'register');
@@ -304,9 +308,8 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
     ['doc', t('Квитанції', 'Receipts'), t('Кожну можна перевірити за QR-кодом.', 'Each one can be verified by its QR code.')],
   ];
 
-  return (
-    <LandingLangContext.Provider value={lang}>
-      <div className="ld" ref={root} tabIndex={-1}>
+  const top = (
+    <>
         <a className="ld-skip" href="#deposit">{t('До змісту', 'Skip to content')}</a>
         <header className={`ld-top${past ? ' solid' : ''}`}>
           <div className="ld-wrap">
@@ -319,6 +322,14 @@ export default function Landing({ onAuth, authed = false }: { onAuth: (m: 'login
           </div>
           {menu && <nav id="ld-menu" className="ld-sheet" aria-label={t('Меню', 'Menu')}>{nav.map(([h, x]) => <a key={h} href={h} onClick={() => setMenu(false)}>{x}</a>)}</nav>}
         </header>
+    </>
+  );
+  if (first) return <div className="ld first">{top}<main><Flight t={t} box={root} onFail={() => {}} lupo={null} cards={() => null}>{hello}</Flight></main></div>;
+
+  return (
+    <LandingLangContext.Provider value={lang}>
+      <div className={`ld${SHOWN ? ' shown' : ''}`} ref={root} tabIndex={-1}>
+        {top}
 
         <main>
           {fly ? <Flight t={t} box={root} onFail={() => setFly(false)} lupo={<Stage />} cards={near => <Cards t={t} onOpen={join} stage near={near} />}>{hello}</Flight> : (
