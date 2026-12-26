@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#c9da4f">
+<title>TaxTech</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-items: center; background: #c9da4f; color: #12140a; font: 600 19px/1.4 ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; }
+  main { padding: 24px; max-width: 24rem; }
+  h1 { font-size: 26px; line-height: 1.15; margin: 0 0 10px; }
+  p { margin: 0 0 22px; font-weight: 500; }
+  a { display: inline-block; padding: 15px 24px; border-radius: 12px; background: #12140a; color: #fff; text-decoration: none; }
+  a:focus-visible { outline: 3px solid #12140a; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite">__WAIT__</main>
+<script>
+(function () {
+  var D = "__DATA__", PENDING = 'tt-identity-pending', RESULT = 'tt-identity';
+
+  function stop() {
+    var t = D.text, app = document.getElementById('app');
+    app.innerHTML = '<h1></h1><p></p><a href="/"></a>';
+    app.children[0].textContent = t.broken; app.children[1].textContent = t.again; app.children[2].textContent = t.back;
+  }
+  function hex(bytes) { return Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function random() { return hex(crypto.getRandomValues(new Uint8Array(24))); }
+  // назад лише на нашу ж сторінку: адреса приходить у посиланні, а його міг скласти хто завгодно
+  function safe(path) { try { var u = new URL(path || '/', location.origin); return u.origin === location.origin && !/^\/auth\//.test(u.pathname) ? u.pathname + u.search + u.hash : '/'; } catch (e) { return '/'; } }
+
+  function go() {
+    var q = new URLSearchParams(location.search), provider = q.get('provider'), client = D.clients[provider];
+    if (!client) return stop();
+    var nonce = random(), state = random();
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce)).then(function (digest) {
+      sessionStorage.removeItem(RESULT);
+      sessionStorage.setItem(PENDING, JSON.stringify({ provider: provider, purpose: q.get('purpose') || 'login', back: safe(q.get('back')), nonce: nonce, state: state }));
+      var p = { client_id: client, redirect_uri: location.origin + '/auth/return', nonce: hex(new Uint8Array(digest)), state: state };
+      var url;
+      if (provider === 'google') {
+        url = 'https://accounts.google.com/o/oauth2/v2/auth';
+        p.response_type = 'id_token'; p.scope = 'openid email profile'; p.hl = D.lang;
+        if (q.get('hint')) p.login_hint = q.get('hint'); else p.prompt = 'select_account';
+      } else {
+        url = 'https://appleid.apple.com/auth/authorize';
+        p.response_type = 'code id_token'; p.response_mode = 'form_post'; p.scope = 'name email';
+      }
+      location.replace(url + '?' + new URLSearchParams(p).toString().replace(/\+/g, '%20'));
+    }).catch(stop);
+  }
+
+  function back() {
+    var got = D.posted;
+    if (!got) {
+      var h = new URLSearchParams(location.hash.slice(1));
+      got = { id_token: h.get('id_token') || '', state: h.get('state') || '', error: h.get('error') || '' };
+    }
+    history.replaceState(null, '', '/auth/return');   // токен в історії браузера не лишаємо
+    var was = null;
+    try { was = JSON.parse(sessionStorage.getItem(PENDING) || 'null'); } catch (e) {}
+    sessionStorage.removeItem(PENDING);
+    if (!was || !got.state || got.state !== was.state) return stop();
+    var name = '';   // Apple називає людину лише при першому вході; ім'я від Google сервер бере з токена
+    try { var n = (JSON.parse(got.user || '{}').name) || {}; name = [n.firstName, n.lastName].filter(Boolean).join(' '); } catch (e) {}
+    sessionStorage.setItem(RESULT, JSON.stringify({
+      provider: was.provider, purpose: was.purpose, nonce: was.nonce, identity_token: got.id_token, full_name: name,
+      error: got.id_token ? '' : (/cancel|access_denied/.test(got.error) ? 'cancelled' : (got.error || 'failed')), at: Date.now()
+    }));
+    location.replace(was.back);
+  }
+
+  try { D.step === 'go' ? go() : back(); } catch (e) { stop(); }
+})();
+</script>
+</body>
+</html>

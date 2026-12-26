@@ -1872,8 +1872,9 @@ export async function apiRequest<T>(url: string, options: RequestInit = {}): Pro
 
   if (!response.ok || payload.ok === false) {
     const msg = String(payload.error_local || payload.error || payload.message || translations[getStoredLanguage()].request_error);
-    const err = new Error(msg) as Error & { status?: number };
+    const err = new Error(msg) as Error & { status?: number; code?: string };
     err.status = response.status;
+    err.code = payload.code as string | undefined;
     throw err;
   }
   return ((payload.data ?? payload) as T);

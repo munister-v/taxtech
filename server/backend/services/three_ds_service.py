@@ -22,6 +22,7 @@ from datetime import datetime, timezone, timedelta
 from typing import Optional
 
 from ..database import get_connection, get_returning_id_suffix, insert_last_id
+from .auth_service import public_phone
 
 
 _OTP_TTL_SECONDS = 180   # 3 хвилини
@@ -309,7 +310,7 @@ class ThreeDSService:
                     row = conn.execute(
                         f"SELECT phone FROM users WHERE id={ph}", (user_id,)
                     ).fetchone()
-                if row and row['phone']:
+                if row and public_phone(row['phone']):
                     p = str(row['phone'])
                     if len(p) >= 7:
                         return p[:3] + '***' + p[-4:]

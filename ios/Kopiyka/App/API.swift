@@ -9,6 +9,10 @@ struct API: Sendable {
 
     struct Failure: LocalizedError {
         let message: String
+        /// Код відмови, коли застосунок має щось показати, а не лише текст (link_existing, link_required).
+        var code: String?
+        var email: String?
+        var canClaim = false
         var errorDescription: String? { Translator.server(message) }
     }
 
@@ -50,19 +54,11 @@ struct API: Sendable {
 
     // MARK: Навчальний банк
 
-    struct Session: Decodable, Sendable { let token: String }
+    struct Session: Decodable, Sendable { let token: String; var linkRequired: Bool? }
     struct Wrapped<T: Decodable>: Decodable { let data: T }
 
     func login(email: String, password: String) async throws -> Session {
         let w: Wrapped<Session> = try await post("auth/login", json: ["identity": email, "password": password])
-        return w.data
-    }
-
-    /// Вхід або реєстрація через Apple: токен Apple + «сирий» nonce (в токені лежить його SHA-256).
-    func appleLogin(identityToken: String, nonce: String, fullName: String?) async throws -> Session {
-        var body: [String: Any] = ["identity_token": identityToken, "nonce": nonce]
-        if let fullName, !fullName.isEmpty { body["full_name"] = fullName }
-        let w: Wrapped<Session> = try await post("auth/apple", json: body)
         return w.data
     }
 
@@ -226,9 +222,13 @@ struct API: Sendable {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         guard (200..<300).contains(status) else {
-            let message = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])
-                .flatMap { ($0["error"] as? String) ?? ($0["message"] as? String) }
-            throw Failure(message: message ?? L("Сервер відповів кодом \(status)").s)
+            let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+            let message = body.flatMap { ($0["error"] as? String) ?? ($0["message"] as? String) }
+            let code = body?["code"] as? String, extra = body?["data"] as? [String: Any]
+            if code == "link_required" { NotificationCenter.default.post(name: .linkRequired, object: nil) }
+            if code == "session_ended" { NotificationCenter.default.post(name: .sessionEnded, object: token) }
+            throw Failure(message: message ?? L("Сервер відповів кодом \(status)").s, code: code,
+                          email: extra?["email"] as? String, canClaim: extra?["can_claim"] as? Bool ?? false)
         }
         let value = try decoder.decode(T.self, from: data)
         // відповіді головного екрана лишаємо на диску: наступний запуск показує їх одразу, а мережа лише оновлює

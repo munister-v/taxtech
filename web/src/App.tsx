@@ -16,6 +16,7 @@ import Finance from './cabinet/Finance';
 import Settings from './cabinet/Settings';
 import Transfer from './cabinet/Transfer';
 import Login from './cabinet/Login';
+import { LinkGate } from './cabinet/Identity';
 import Shop from './cabinet/Shop';
 
 export class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { error: string | null }> {
@@ -65,6 +66,7 @@ export default function App({ initialAuthView }: { initialAuthView?: 'login' | '
   const [loading, setLoading] = useState(() => !!getToken());
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const [gate, setGate] = useState(false);   // an old account waits for Google or Apple
   const toastTimer = useRef<number | undefined>(undefined);
   const isDesktop = useWindowWidth() >= 768;
   const t = useCallback((key: TranslationKey) => translations[lang][key], [lang]);
@@ -101,7 +103,7 @@ export default function App({ initialAuthView }: { initialAuthView?: 'login' | '
     history.replaceState(null, '', '/');
     try { localStorage.removeItem(ACTIVE_TAB_STORAGE_KEY); } catch { /* storage can be blocked */ }
     setAuthed(false); setAuthView('promo'); setRoute({ tab: 'overview', sub: '' });
-    setUser(null); setAccount(null); setCards([]); setTransactions([]); setAnalytics(null); setError(''); setLoading(false);
+    setUser(null); setAccount(null); setCards([]); setTransactions([]); setAnalytics(null); setError(''); setLoading(false); setGate(false);
   }, []);
 
   const load = async (silent = false) => {
@@ -116,6 +118,7 @@ export default function App({ initialAuthView }: { initialAuthView?: 'login' | '
       setCards(Array.isArray(cardList) ? cardList : []); setAnalytics(summary); setError('');
     } catch (e) {
       if ((e as { status?: number }).status === 401) { logout(); return; }
+      if ((e as { code?: string }).code === 'link_required') { setGate(true); return; }
       if (!silent) setError((e as Error).message || t('data_load_failed'));
     } finally { setRefreshing(false); setLoading(false); }
   };
@@ -128,9 +131,10 @@ export default function App({ initialAuthView }: { initialAuthView?: 'login' | '
     loadRef.current(loadedLang.current !== null);
     loadedLang.current = lang;
     // Picks up money that arrives while the page is open.
+    if (gate) return;
     const id = window.setInterval(() => { if (document.visibilityState !== 'hidden') loadRef.current(true); }, 30_000);
     return () => window.clearInterval(id);
-  }, [authed, lang]);
+  }, [authed, lang, gate]);
   const refresh = useCallback(() => loadRef.current(true), []);
 
   const prefs: PreferencesCtxType = { profilePhoto, setProfilePhotoValue, lang, setLang: l => { setStoredLanguage(l); setLangState(l); }, t };
@@ -149,6 +153,8 @@ export default function App({ initialAuthView }: { initialAuthView?: 'login' | '
       </PreferencesCtx.Provider>
     );
   }
+
+  if (gate) return <PreferencesCtx.Provider value={prefs}><LinkGate onDone={() => { setLoading(true); setGate(false); }} onLogout={logout} /></PreferencesCtx.Provider>;
 
   const app: AppCtxType = { logout, goTo, sub: route.sub, toast, user, account, transactions, cards, refreshDashboard: refresh, openTransfer: m => goTo('transfer', m), tabBarHidden, setTabBarHidden };
   const bank: BankDataCtxType = { loading, refreshing, error, analytics, refresh };

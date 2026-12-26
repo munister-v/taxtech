@@ -2,3 +2,4 @@
 "NSFaceIDUsageDescription" = "Per sbloccare la banca e confermare i pagamenti con il volto al posto del PIN.";
 "NSLocalNetworkUsageDescription" = "Per collegarsi al server didattico nella rete locale.";
 "CFBundleDisplayName" = "TaxTech";
+"CFBundleName" = "TaxTech";

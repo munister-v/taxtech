@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import hashlib
-from typing import Callable
+from typing import Callable, Sequence
 
 import jwt
 from jwt import PyJWKClient
@@ -25,10 +25,10 @@ def verify_identity_token(
     token: str,
     raw_nonce: str,
     *,
-    audience: str,
+    audience: str | Sequence[str],
     key_resolver: Callable[[str], object] | None = None,
 ) -> dict:
-    """Перевіряє підпис, видавця, одержувача (bundle id), строк дії й nonce.
+    """Перевіряє підпис, видавця, одержувача (bundle id застосунку або Services ID сайту), строк дії й nonce.
 
     Клієнт кладе в запит Apple SHA-256 від випадкового nonce, а серверу шле сам nonce:
     так вкрадений токен не можна використати повторно в іншому запиті входу.
@@ -41,7 +41,7 @@ def verify_identity_token(
             token,
             (key_resolver or _apple_key)(token),
             algorithms=['RS256'],
-            audience=audience,
+            audience=audience if isinstance(audience, str) else list(audience),
             issuer=APPLE_ISSUER,
             options={'require': ['exp', 'iat', 'iss', 'aud', 'sub']},
         )

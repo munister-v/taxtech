@@ -12556,5 +12556,221 @@
  "it": "Un regalo per te",
  "de": "Ein Geschenk für Sie",
  "ru": "Вам подарок"
+},
+"Не передано токен Google.": {
+"en": "The Google token was not provided.",
+"it": "Il token Google non è stato fornito.",
+"de": "Das Google-Token wurde nicht übergeben.",
+"ru": "Токен Google не передан."
+},
+"Вхід через Google на цьому сервері не налаштовано.": {
+"en": "Google sign-in is not set up on this server.",
+"it": "L'accesso con Google non è configurato su questo server.",
+"de": "Die Google-Anmeldung ist auf diesem Server nicht eingerichtet.",
+"ru": "Вход через Google на этом сервере не настроен."
+},
+"Токен Google не пройшов перевірку.": {
+"en": "The Google token failed verification.",
+"it": "Il token Google non ha superato la verifica.",
+"de": "Das Google-Token hat die Prüfung nicht bestanden.",
+"ru": "Токен Google не прошёл проверку."
+},
+"Не вдалося перевірити токен Google.": {
+"en": "Couldn't verify the Google token.",
+"it": "Impossibile verificare il token Google.",
+"de": "Das Google-Token konnte nicht geprüft werden.",
+"ru": "Не удалось проверить токен Google."
+},
+"Невідомий спосіб входу.": {
+"en": "Unknown sign-in method.",
+"it": "Metodo di accesso sconosciuto.",
+"de": "Unbekannte Anmeldeart.",
+"ru": "Неизвестный способ входа."
+},
+"Новий рахунок відкривається через Google або Apple. Оновіть застосунок або зайдіть на bank.munister.com.": {
+"en": "New accounts are opened with Google or Apple. Update the app or go to bank.munister.com.",
+"it": "I nuovi conti si aprono con Google o Apple. Aggiorna l'app o vai su bank.munister.com.",
+"de": "Neue Konten werden mit Google oder Apple eröffnet. Aktualisieren Sie die App oder gehen Sie auf bank.munister.com.",
+"ru": "Новый счёт открывается через Google или Apple. Обновите приложение или зайдите на bank.munister.com."
+},
+"Прив'яжіть Google або Apple, щоб відкрити рахунок. Оновіть застосунок або зайдіть на bank.munister.com.": {
+"en": "Link Google or Apple to open your account. Update the app or go to bank.munister.com.",
+"it": "Collega Google o Apple per aprire il conto. Aggiorna l'app o vai su bank.munister.com.",
+"de": "Verknüpfen Sie Google oder Apple, um Ihr Konto zu öffnen. Aktualisieren Sie die App oder gehen Sie auf bank.munister.com.",
+"ru": "Привяжите Google или Apple, чтобы открыть счёт. Обновите приложение или зайдите на bank.munister.com."
+},
+"Це єдине підтвердження вашого рахунку. Спершу прив'яжіть інше.": {
+"en": "This is the only confirmation of your account. Link another one first.",
+"it": "È l'unica conferma del tuo conto. Prima collegane un'altra.",
+"de": "Das ist die einzige Bestätigung Ihres Kontos. Verknüpfen Sie zuerst eine andere.",
+"ru": "Это единственное подтверждение вашего счёта. Сначала привяжите другое."
+},
+"Цей рахунок підтверджено через Google або Apple. Увійдіть ними.": {
+"en": "This account is confirmed with Google or Apple. Sign in with them.",
+"it": "Questo conto è confermato con Google o Apple. Accedi con uno dei due.",
+"de": "Dieses Konto ist mit Google oder Apple bestätigt. Melden Sie sich damit an.",
+"ru": "Этот счёт подтверждён через Google или Apple. Войдите через них."
+},
+"Підтвердження застаріло. Спробуйте ще раз.": {
+"en": "The confirmation has expired. Try again.",
+"it": "La conferma è scaduta. Riprova.",
+"de": "Die Bestätigung ist abgelaufen. Versuchen Sie es noch einmal.",
+"ru": "Подтверждение устарело. Попробуйте ещё раз."
+},
+"На цю пошту вже відкрито рахунок. Увійдіть паролем, і ми прив'яжемо %@.": {
+"en": "This email already has an account. Sign in with your password and we'll link %@.",
+"it": "Questa email ha già un conto. Accedi con la password e collegheremo %@.",
+"de": "Zu dieser E-Mail gibt es schon ein Konto. Melden Sie sich mit dem Passwort an, dann verknüpfen wir %@.",
+"ru": "На эту почту уже открыт счёт. Войдите паролем, и мы привяжем %@."
+},
+"До цього рахунку прив'язано інший %@.": {
+"en": "Another %@ account is already linked here.",
+"it": "A questo conto è collegato un altro account %@.",
+"de": "Mit diesem Konto ist bereits ein anderes %@-Konto verknüpft.",
+"ru": "К этому счёту привязан другой %@."
+},
+"Цей %@ уже прив'язано до іншого рахунку.": {
+"en": "This %@ account is already linked to another bank account.",
+"it": "Questo account %@ è già collegato a un altro conto.",
+"de": "Dieses %@-Konto ist schon mit einem anderen Bankkonto verknüpft.",
+"ru": "Этот %@ уже привязан к другому счёту."
+},
+"Цей %@ не прив'язано до вашого рахунку.": {
+"en": "This %@ account is not linked to your bank account.",
+"it": "Questo account %@ non è collegato al tuo conto.",
+"de": "Dieses %@-Konto ist nicht mit Ihrem Bankkonto verknüpft.",
+"ru": "Этот %@ не привязан к вашему счёту."
+},
+"Прив'язано %@.": {
+"en": "%@ linked.",
+"it": "%@ collegato.",
+"de": "%@ verknüpft.",
+"ru": "Привязан %@."
+},
+"Відв'язано %@.": {
+"en": "%@ unlinked.",
+"it": "%@ scollegato.",
+"de": "%@ getrennt.",
+"ru": "Отвязан %@."
+},
+"Рахунок підтверджено через %@; старий пароль і сесії скасовано.": {
+"en": "Account confirmed with %@; the old password and sessions were cancelled.",
+"it": "Conto confermato con %@; vecchia password e sessioni annullate.",
+"de": "Konto mit %@ bestätigt; altes Passwort und Sitzungen wurden aufgehoben.",
+"ru": "Счёт подтверждён через %@; старый пароль и сессии отменены."
+},
+"Вхід через %@.": {
+"en": "Sign-in with %@.",
+"it": "Accesso con %@.",
+"de": "Anmeldung mit %@.",
+"ru": "Вход через %@."
+},
+"Користувач %@": {
+"en": "%@ user",
+"it": "Utente %@",
+"de": "%@-Nutzer",
+"ru": "Пользователь %@"
+},
+"Створено обліковий запис через %@ та рахунок у пісочниці.": {
+"en": "Account created with %@, plus a sandbox account.",
+"it": "Creati l'account con %@ e il conto sandbox.",
+"de": "Konto über %@ und Sandbox-Konto angelegt.",
+"ru": "Создана учётная запись через %@ и счёт в песочнице."
+},
+"Google не завершив вхід. Спробуйте ще раз.": {
+"en": "Google did not finish the sign-in. Try again.",
+"it": "Google non ha completato l'accesso. Riprova.",
+"de": "Google hat die Anmeldung nicht abgeschlossen. Versuchen Sie es noch einmal.",
+"ru": "Google не завершил вход. Попробуйте ещё раз."
+},
+"Продовжити з Google": {
+"en": "Continue with Google",
+"it": "Continua con Google",
+"de": "Weiter mit Google",
+"ru": "Продолжить с Google"
+},
+"Підтвердьте свій рахунок": {
+"en": "Confirm your account",
+"it": "Conferma il tuo conto",
+"de": "Bestätigen Sie Ihr Konto",
+"ru": "Подтвердите свой счёт"
+},
+"Тепер кожен рахунок підтверджують через Google або Apple. Прив'яжіть один із них: гроші, картки й історія лишаються на місці, а входити стане швидше.": {
+"en": "Every account is now confirmed with Google or Apple. Link one of them: your money, cards and history stay where they are, and signing in gets quicker.",
+"it": "Ora ogni conto si conferma con Google o Apple. Collegane uno: soldi, carte e cronologia restano al loro posto, e accedere diventa più rapido.",
+"de": "Jedes Konto wird jetzt mit Google oder Apple bestätigt. Verknüpfen Sie eines davon: Geld, Karten und Verlauf bleiben, wo sie sind, und die Anmeldung geht schneller.",
+"ru": "Теперь каждый счёт подтверждают через Google или Apple. Привяжите один из них: деньги, карты и история остаются на месте, а входить станет быстрее."
+},
+"Увійти в інший рахунок": {
+"en": "Use another account",
+"it": "Usa un altro conto",
+"de": "Anderes Konto verwenden",
+"ru": "Войти в другой счёт"
+},
+"Підтвердження рахунку": {
+"en": "Account confirmation",
+"it": "Conferma del conto",
+"de": "Kontobestätigung",
+"ru": "Подтверждение счёта"
+},
+"Прив'язано": {
+"en": "Linked",
+"it": "Collegato",
+"de": "Verknüpft",
+"ru": "Привязан"
+},
+"Не прив'язано": {
+"en": "Not linked",
+"it": "Non collegato",
+"de": "Nicht verknüpft",
+"ru": "Не привязан"
+},
+"Прив'язати": {
+"en": "Link",
+"it": "Collega",
+"de": "Verknüpfen",
+"ru": "Привязать"
+},
+"Відв'язати": {
+"en": "Unlink",
+"it": "Scollega",
+"de": "Trennen",
+"ru": "Отвязать"
+},
+"Входьте будь-яким із прив'язаних: рахунок той самий.": {
+"en": "Sign in with any linked one: it is the same account.",
+"it": "Accedi con uno qualsiasi di quelli collegati: il conto è lo stesso.",
+"de": "Melden Sie sich mit einem der verknüpften an: Es ist dasselbe Konto.",
+"ru": "Входите любым из привязанных: счёт тот же."
+},
+"На %@ вже відкрито рахунок. Введіть його пароль один раз, а далі входьте через %@.": {
+"en": "%@ already has an account. Enter its password once, and from then on sign in with %@.",
+"it": "%@ ha già un conto. Inserisci la password una volta, poi accedi con %@.",
+"de": "Für %@ gibt es schon ein Konto. Geben Sie das Passwort einmal ein, danach melden Sie sich mit %@ an.",
+"ru": "На %@ уже открыт счёт. Введите его пароль один раз, а дальше входите через %@."
+},
+"Увійти й прив'язати": {
+"en": "Sign in and link",
+"it": "Accedi e collega",
+"de": "Anmelden und verknüpfen",
+"ru": "Войти и привязать"
+},
+"Не пам'ятаю пароль, увійти через %@": {
+"en": "I forgot the password, sign in with %@",
+"it": "Ho dimenticato la password, accedi con %@",
+"de": "Passwort vergessen, mit %@ anmelden",
+"ru": "Не помню пароль, войти через %@"
+},
+"Старий пароль перестане діяти, а на інших пристроях відбудеться вихід.": {
+"en": "The old password will stop working and other devices will be signed out.",
+"it": "La vecchia password smetterà di funzionare e gli altri dispositivi verranno disconnessi.",
+"de": "Das alte Passwort gilt dann nicht mehr, andere Geräte werden abgemeldet.",
+"ru": "Старый пароль перестанет действовать, а на других устройствах произойдёт выход."
+},
+"Вхід через Google": {
+"en": "Sign-in with Google",
+"it": "Accesso con Google",
+"de": "Anmeldung mit Google",
+"ru": "Вход через Google"
 }
 }

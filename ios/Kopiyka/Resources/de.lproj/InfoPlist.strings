@@ -2,3 +2,4 @@
 "NSFaceIDUsageDescription" = "Um die Bank zu entsperren und Zahlungen mit dem Gesicht statt per PIN zu bestätigen.";
 "NSLocalNetworkUsageDescription" = "Um sich mit dem Lernserver im lokalen Netzwerk zu verbinden.";
 "CFBundleDisplayName" = "TaxTech";
+"CFBundleName" = "TaxTech";

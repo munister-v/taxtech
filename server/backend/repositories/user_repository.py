@@ -121,7 +121,8 @@ class UserRepository(BaseRepository):
         with self.connection() as conn:
             return conn.execute(
                 '''
-                SELECT u.*, s.expires_at
+                SELECT u.*, s.expires_at,
+                       EXISTS(SELECT 1 FROM user_identities i WHERE i.user_id = u.id) AS has_identity
                 FROM sessions s
                 JOIN users u ON u.id = s.user_id
                 WHERE s.token = %s OR s.token = %s
@@ -201,3 +202,11 @@ class UserRepository(BaseRepository):
     def update_password(self, user_id: int, password_hash: str) -> None:
         with self.connection() as conn:
             conn.execute('UPDATE users SET password_hash = %s WHERE id = %s', (password_hash, user_id))
+
+    def update_phone(self, user_id: int, phone: str) -> None:
+        with self.connection() as conn:
+            conn.execute('UPDATE users SET phone = %s WHERE id = %s', (phone, user_id))
+
+    def delete_passkeys(self, user_id: int) -> None:
+        with self.connection() as conn:
+            conn.execute('DELETE FROM passkeys WHERE user_id = %s', (user_id,))

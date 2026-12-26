@@ -74,6 +74,7 @@ extension API {
         let email: String?
         let phone: String?
         let bankAccountNumber: String?
+        var linkRequired: Bool?
     }
 
     struct Device: Decodable, Sendable, Identifiable {

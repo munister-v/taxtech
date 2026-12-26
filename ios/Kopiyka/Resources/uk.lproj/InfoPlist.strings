@@ -2,3 +2,4 @@
 "NSFaceIDUsageDescription" = "Щоб відмикати банк і підтверджувати платежі обличчям замість PIN-коду.";
 "NSLocalNetworkUsageDescription" = "Щоб підключитися до навчального сервера в локальній мережі.";
 "CFBundleDisplayName" = "TaxTech";
+"CFBundleName" = "TaxTech";

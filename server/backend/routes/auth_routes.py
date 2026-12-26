@@ -15,7 +15,8 @@ from flask import Blueprint, jsonify, request, g
 from ..config import AUTH_LOGIN_RATE_LIMIT, AUTH_RATE_WINDOW_SECONDS, AUTH_REGISTER_RATE_LIMIT
 from ..config import AUTH_RESET_SHOW_CODE, TOKEN_TTL_HOURS
 from ..services.push_service import push_service
-from ..services.auth_service import AuthService          # вся бізнес-логіка автентифікації
+from .. import config
+from ..services.auth_service import AuthService, IdentityError   # вся бізнес-логіка автентифікації
 from .helpers import _cfg_bool, api_error, auth_required, rate_limit  # спільні декоратори та утиліти
 
 # Blueprint реєструє всі маршрути цього модуля під /api/auth
@@ -101,6 +102,17 @@ def _login_rate_key() -> str:
     return f'auth:login:{_auth_client_ip()}:{identity}'             # namespace:action:ip:identity
 
 
+def _identity_rate_key() -> str:
+    """Ключ для входу через Google чи Apple: identity тут немає, лишається IP."""
+    return f'auth:identity:{_auth_client_ip()}'
+
+
+def _identity_error(exc: Exception, status: int):
+    if isinstance(exc, IdentityError):
+        return api_error(str(exc), exc.status, code=exc.code, data=exc.data)
+    return api_error(str(exc), status)
+
+
 def _register_rate_key() -> str:
     """Ключ обмеження для реєстрації: лише IP (identity ще не відома)."""
     return f'auth:register:{_auth_client_ip()}'
@@ -125,7 +137,7 @@ def register():
             use_cookie=bool(data.get('use_cookie', False)),
         )
     except Exception as exc:
-        return api_error(str(exc))   # перетворює виняток на {ok: false, error: "..."} + HTTP 400
+        return _identity_error(exc, 400)   # перетворює виняток на {ok: false, error: "..."} + HTTP 400
 
 
 def _notify_sign_in(payload: dict) -> None:
@@ -162,22 +174,80 @@ def login():
         return api_error(str(exc), 401)   # 401 = невірні облікові дані
 
 
-# ── Вхід і реєстрація через Apple ───────────────────────────────────────────
+# ── Google і Apple: вхід, реєстрація, прив'язка ─────────────────────────────
 
-@auth_bp.post('/apple')
-@rate_limit(AUTH_LOGIN_RATE_LIMIT, AUTH_RATE_WINDOW_SECONDS, key_func=_login_rate_key)
-def apple_login():
-    """POST /api/auth/apple — вхід або реєстрація через Sign in with Apple.
+@auth_bp.get('/providers')
+def providers():
+    """GET /api/auth/providers — чим можна увійти на цьому сервері та чи обов'язкове підтвердження особи.
 
-    Body: { identity_token, nonce, full_name? } - nonce тут «сирий», у токені Apple лежить його SHA-256.
+    Ідентифікатори клієнтів відкриті: вони й так видні в адресі сторінки входу Google та Apple.
     """
+    return jsonify({'ok': True, 'data': {
+        'google': {'web': config.GOOGLE_WEB_CLIENT_ID, 'ios': config.GOOGLE_IOS_CLIENT_ID},
+        'apple': {'web': config.APPLE_WEB_CLIENT_ID, 'ios': config.APPLE_CLIENT_ID},
+        'policy': config.IDENTITY_POLICY,
+    }})
+
+
+def _identity_login(provider: str):
     try:
         data = request.get_json(force=True) or {}
-        payload = auth_service.login_with_apple(data, client_info=_client_context())
+        payload = auth_service.login_with_identity(provider, data, client_info=_client_context())
         _notify_sign_in(payload)
-        return _browser_auth_response(payload, remember=True, use_cookie=False)
+        return _browser_auth_response(payload, remember=bool(data.get('remember', True)),
+                                      use_cookie=bool(data.get('use_cookie', False)))
     except Exception as exc:
-        return api_error(str(exc), 401)
+        return _identity_error(exc, 401)
+
+
+@auth_bp.post('/google')
+@rate_limit(AUTH_LOGIN_RATE_LIMIT, AUTH_RATE_WINDOW_SECONDS, key_func=_identity_rate_key)
+def google_login():
+    """POST /api/auth/google — вхід або реєстрація через Google.
+
+    Body: { identity_token, nonce, full_name?, claim? } - nonce тут «сирий», у токені лежить його SHA-256.
+    409 link_existing: на цю пошту вже є рахунок; claim=true забирає його, якщо Google відповідає за адресу.
+    """
+    return _identity_login('google')
+
+
+@auth_bp.post('/apple')
+@rate_limit(AUTH_LOGIN_RATE_LIMIT, AUTH_RATE_WINDOW_SECONDS, key_func=_identity_rate_key)
+def apple_login():
+    """POST /api/auth/apple — вхід або реєстрація через Sign in with Apple (застосунок і сайт).
+
+    Body: { identity_token, nonce, full_name?, can_link? }
+    """
+    return _identity_login('apple')
+
+
+@auth_bp.get('/identities')
+@auth_required
+def identities():
+    """GET /api/auth/identities — що прив'язано, чи є пароль і чи закрито рахунок до прив'язки."""
+    return jsonify({'ok': True, 'data': auth_service.identity_status(g.current_user['id'])})
+
+
+@auth_bp.post('/identities/<provider>')
+@auth_required
+@rate_limit(AUTH_LOGIN_RATE_LIMIT, AUTH_RATE_WINDOW_SECONDS, key_func=_identity_rate_key)
+def link_identity(provider: str):
+    """POST /api/auth/identities/{google|apple} — прив'язати до поточного облікового запису."""
+    try:
+        data = request.get_json(force=True) or {}
+        return jsonify({'ok': True, 'data': auth_service.link_identity(g.current_user['id'], provider, data)})
+    except Exception as exc:
+        return _identity_error(exc, 400)
+
+
+@auth_bp.delete('/identities/<provider>')
+@auth_required
+def unlink_identity(provider: str):
+    """DELETE /api/auth/identities/{google|apple} — відв'язати, якщо лишається чим увійти."""
+    try:
+        return jsonify({'ok': True, 'data': auth_service.unlink_identity(g.current_user['id'], provider)})
+    except Exception as exc:
+        return _identity_error(exc, 400)
 
 
 # ── Видалення облікового запису ──────────────────────────────────────────────
@@ -236,6 +306,7 @@ def me():
             'bank_account_number':  account.get('account_number') if account else None,
             # банківський рахунок створено автоматично — попереджаємо UI
             'bank_notice': 'Рахунок у пісочниці створено автоматично (токени TAX).' if auto_created else None,
+            'link_required': auth_service.link_required(user),
         }})
     except Exception as exc:
         return api_error(str(exc))

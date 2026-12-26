@@ -804,3 +804,16 @@ select.cb-in.auto { width: auto; }
 /* long German words and account numbers: a second line instead of a cut one */
 .cb-reg .cb-row small { white-space: normal; }
 @media (max-width: 359px) { .cb.ph .cb-tools2 .cb-seg button { padding: 0 9px; } .cb.ph .cb-row b, .cb.ph .cb-row small { white-space: normal; overflow-wrap: anywhere; hyphens: auto; } }
+
+/* Google and Apple on the sign-in screen */
+.cb-idps { display: grid; gap: 10px; }
+.cb-idp svg { flex: none; }
+.cb-idp.google { background: #fff; border-color: #747775; color: #1f1f1f !important; }
+.cb-idp.google:hover:not(:disabled) { background: #f7f8f8; border-color: #5f6368; }
+.cb-idp.apple { background: #000; border-color: #000; color: #fff !important; }
+.cb-idp.apple:hover:not(:disabled) { background: #1c1c1c; border-color: #1c1c1c; }
+.cb-or { display: flex; align-items: center; gap: 14px; margin: 2px 0 16px; color: var(--mut); font-size: 14px; }
+.cb-or::before, .cb-or::after { content: ""; flex: 1; height: 1px; background: var(--line2); }
+.cb-login-p { margin: 0 0 4px; color: var(--ink2); line-height: 1.5; text-wrap: pretty; }
+.cb-login > .cb-login-p { margin-bottom: 20px; }
+.cb-login-pay small { color: inherit; opacity: .75; overflow-wrap: anywhere; }

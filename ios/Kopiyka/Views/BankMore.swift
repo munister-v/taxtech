@@ -511,6 +511,7 @@ struct SecurityView: View {
     @State private var me: API.Me?
     @State private var hasPin = false
     @State private var sessions: [API.Device] = []
+    @State private var identities: API.IdentityStatus?
     @State private var settingPin = false
     @State private var changingPassword = false
     @State private var screen = Screen()
@@ -582,16 +583,21 @@ struct SecurityView: View {
                     }
                 }
 
-                section(L("Пароль").s, footer: L("Після зміни пароля інші пристрої лишаються в акаунті; завершіть їхні сесії нижче, якщо треба.").s) {
-                    Button { changingPassword = true } label: {
-                        HStack {
-                            Text(L("Змінити пароль").s)
-                            Spacer()
-                            Image(systemName: "chevron.right").font(Theme.ui(style: .footnote, .bold)).foregroundStyle(.tertiary)
+                if identities != nil { LinkedIdentitiesView(status: $identities) }
+
+                // хто ввійшов через Google чи Apple, пароля не має
+                if identities?.hasPassword != false {
+                    section(L("Пароль").s, footer: L("Після зміни пароля інші пристрої лишаються в акаунті; завершіть їхні сесії нижче, якщо треба.").s) {
+                        Button { changingPassword = true } label: {
+                            HStack {
+                                Text(L("Змінити пароль").s)
+                                Spacer()
+                                Image(systemName: "chevron.right").font(Theme.ui(style: .footnote, .bold)).foregroundStyle(.tertiary)
+                            }
+                            .padding(16).contentShape(.rect)
                         }
-                        .padding(16).contentShape(.rect)
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
 
                 section(L("Пристрої в акаунті").s, footer: nil) {
@@ -689,6 +695,7 @@ struct SecurityView: View {
     private func device(_ s: API.Device) -> String {
         let ua = s.userAgent ?? ""
         if s.authMethod == "apple" { return L("Вхід через Apple").s }
+        if s.authMethod == "google" { return L("Вхід через Google").s }
         if ua.contains("iPhone") || ua.contains("CFNetwork") || ua.contains("TaxTech") || ua.contains("Kopiyka") { return "iPhone" }
         if ua.contains("Mac") { return "Mac" }
         if ua.contains("curl") { return L("Командний рядок").s }
@@ -699,6 +706,8 @@ struct SecurityView: View {
         async let m = model.api.me()
         async let p = model.api.hasPin()
         async let s = model.api.sessions()
+        async let i = model.api.identities()
+        identities = try? await i
         me = try? await m
         hasPin = (try? await p) ?? false
         sessions = (try? await s) ?? []

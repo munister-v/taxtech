@@ -73,6 +73,10 @@ curl -s -X POST http://127.0.0.1:5050/api/auth/login \
 | `LLM_MAX_TOKENS` | `4096` | Стеля відповіді |
 | `LLM_TIMEOUT_SECONDS` | `60` | Таймаут SDK |
 | `RESEARCH_ECHO_MAX_BYTES` | `5242880` | Ліміт тіла `/api/research/echo` |
+| `GOOGLE_WEB_CLIENT_ID` / `GOOGLE_IOS_CLIENT_ID` | порожньо | Клієнти Google для сайту й iPhone (відкриті ідентифікатори, секрету не треба); порожньо — кнопки немає |
+| `APPLE_CLIENT_ID` / `APPLE_WEB_CLIENT_ID` | bundle id / порожньо | Apple для iPhone і Services ID для сайту |
+| `IDENTITY_POLICY` | `off` | `register` — нові рахунки лише через Google або Apple; `all` — старі теж мають прив'язати одне з двох |
+| `IDENTITY_EXEMPT` | `@kopiyka.test` | Адреси чи домени, яких правило не стосується |
 | `ENFORCE_IDEMPOTENCY_HEADERS` | `1` | Вимагати `Idempotency-Key` для грошових POST |
 
 ### PostgreSQL (необов'язково)
@@ -188,6 +192,7 @@ PostgreSQL-only:
 | Група | Ендпоінти |
 |---|---|
 | Auth | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, сесії, зміна пароля |
+| Google і Apple | `GET /api/auth/providers`, `POST /api/auth/google`, `POST /api/auth/apple`, `GET /api/auth/identities`, `POST/DELETE /api/auth/identities/{google\|apple}`; сторінки `/auth/go` і `/auth/return` для сайту |
 | Рахунок | `GET /api/accounts/main`, `GET /api/dashboard`, `GET /api/transactions/history`, `GET /api/transactions/{id}` |
 | Гроші | `POST /api/transactions/topup` (віртуальне поповнення), `POST /api/transactions/transfer`, `POST /api/transactions/transfer-by-card` — з `Idempotency-Key` |
 | Картки | `GET/POST /api/cards`, `PATCH /api/cards/{id}/block` (заморозити/розморозити), `.../close`, `.../design`, `.../set_primary`, `GET .../reveal`, `POST .../topup` |

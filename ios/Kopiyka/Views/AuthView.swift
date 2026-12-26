@@ -1,18 +1,15 @@
-import AuthenticationServices
-import CryptoKit
 import SwiftUI
 
-/// Вітальний екран: картка в лаймовому сяйві, заголовок і три шляхи - Apple, новий акаунт, вхід.
+/// Вітальний екран: картка в лаймовому сяйві, заголовок і шляхи - Google, Apple, вхід паролем.
 /// Форми не тут: вхід відкривається аркушем, реєстрація - кроками по одному питанню.
 struct AuthView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.colorScheme) private var scheme
     /// Є, коли вхід відкрито зсередини застосунку: тоді його можна закрити й повернутися до лабораторії.
     var onClose: (() -> Void)?
     @State private var status: String?
     @State private var working = false
-    @State private var nonce = ""
     @State private var signingIn = false
+    @State private var twin: TwinOffer?
     @State private var signingUp = false
     @State private var server = false
 
@@ -81,25 +78,18 @@ struct AuthView: View {
             }
 
             VStack(spacing: 10) {
-                SignInWithAppleButton(.continue) { request in
-                    nonce = Self.randomNonce()
-                    request.requestedScopes = [.fullName, .email]
-                    request.nonce = Self.sha256(nonce)
-                } onCompletion: { result in
-                    Task { await finishApple(result) }
-                }
-                .signInWithAppleButtonStyle(scheme == .dark ? .white : .black).id(scheme)
-                .frame(height: 54)
-                .clipShape(.rect(cornerRadius: 10, style: .continuous))
-                .disabled(working)
+                IdentityButtons(disabled: working) { result in Task { await enter(result) } }
 
-                Button { signingUp = true } label: {
-                    HStack(spacing: 8) {
-                        Text(L("Створити акаунт").s)
-                        Image(systemName: "arrow.right").font(Theme.ui(14, .bold))
+                // за правилом банку новий рахунок підтверджують Google або Apple; форма лишається, доки правило вимкнене
+                if model.identityOptions.policy == .off {
+                    Button { signingUp = true } label: {
+                        HStack(spacing: 8) {
+                            Text(L("Створити акаунт").s)
+                            Image(systemName: "arrow.right").font(Theme.ui(14, .bold))
+                        }
                     }
+                    .buttonStyle(InkButton())
                 }
-                .buttonStyle(InkButton())
 
                 Button(L("Увійти телефоном або поштою").s) { signingIn = true }
                     .buttonStyle(LineButton())
@@ -116,7 +106,10 @@ struct AuthView: View {
         .padding(.bottom, 8)
         .background { AuthBackdrop() }
         .animation(.smooth(duration: 0.2), value: status)
+        .animation(.smooth(duration: 0.25), value: model.identityOptions)
+        .task { await model.loadIdentityOptions() }
         .sheet(isPresented: $signingIn) { SignInSheet() }
+        .sheet(item: $twin) { SignInSheet(twin: $0) }
         .sheet(isPresented: $signingUp) { SignUpFlow() }
         .sheet(isPresented: $server) { ServerSheet() }
         .sheet(isPresented: $policy) { PrivacyPolicyView() }
@@ -128,50 +121,19 @@ struct AuthView: View {
         }
     }
 
-    private func finishApple(_ result: Result<ASAuthorization, Error>) async {
-        switch result {
-        case .failure(let error):
-            status = Self.appleMessage(error)
-        case .success(let auth):
-            guard let credential = auth.credential as? ASAuthorizationAppleIDCredential,
-                  let data = credential.identityToken, let token = String(data: data, encoding: .utf8) else {
-                status = L("Apple не віддала токен входу.").s
-                return
+    private func enter(_ result: Result<IdentityProof, Error>) async {
+        status = nil
+        working = true
+        defer { working = false }
+        do {
+            let proof = try result.get()
+            do { try await model.signIn(proof) } catch {
+                guard let offer = TwinOffer(error, proof: proof) else { throw error }
+                twin = offer
             }
-            // ім'я Apple віддає лише при першому вході
-            let name = credential.fullName.flatMap {
-                PersonNameComponentsFormatter.localizedString(from: $0, style: .default)
-            }
-            working = true
-            defer { working = false }
-            do {
-                try await model.signInWithApple(identityToken: token, nonce: nonce, fullName: name)
-            } catch {
-                status = L("Сервер не прийняв вхід через Apple: \(error.localizedDescription)").s
-            }
+        } catch {
+            status = error.localizedDescription
         }
-    }
-
-    /// Людське пояснення, чому Apple не пустила; nil - користувач сам закрив вікно.
-    private static func appleMessage(_ error: Error) -> String? {
-        guard let e = error as? ASAuthorizationError else { return "Apple: \(error.localizedDescription)" }
-        switch e.code {
-        case .canceled: return nil
-        case .unknown:
-            return L("Apple не відповіла (код 1000). Перевірте, що в Параметрах виконано вхід в Apple ID з двоетапною перевіркою, і спробуйте ще раз.").s
-        case .notInteractive: return L("Apple не змогла показати вікно входу. Спробуйте ще раз.").s
-        case .failed, .invalidResponse, .notHandled:
-            return L("Apple не завершила вхід (код \(e.code.rawValue)). Спробуйте ще раз або увійдіть поштою.").s
-        default: return L("Apple: код \(e.code.rawValue). \(e.localizedDescription)").s
-        }
-    }
-
-    private static func randomNonce() -> String {
-        (0..<32).map { _ in String(format: "%02x", UInt8.random(in: .min ... .max)) }.joined()
-    }
-
-    private static func sha256(_ s: String) -> String {
-        SHA256.hash(data: Data(s.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 }
 
@@ -210,6 +172,8 @@ struct WelcomeCard: View {
 struct SignInSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    /// Прийшли з Google чи Apple, а на цю пошту вже є рахунок: пароль потрібен один раз.
+    var twin: TwinOffer?
     @State private var identity = ""
     @State private var password = ""
     @State private var status: String?
@@ -245,7 +209,8 @@ struct SignInSheet: View {
                             .padding(.bottom, 10)
                         Text(L("З поверненням").s)
                             .font(Theme.ui(34, .bold)).tracking(-0.8)
-                        Text(L("Увійдіть у свій рахунок TaxTech").s)
+                        Text(twin.map { L("На \($0.email) вже відкрито рахунок. Введіть його пароль один раз, а далі входьте через \($0.proof.provider.title).").s }
+                             ?? L("Увійдіть у свій рахунок TaxTech").s)
                             .font(Theme.ui(style: .body)).foregroundStyle(Theme.muted)
                     }
                     .padding(.top, 8).padding(.bottom, 4)
@@ -260,9 +225,11 @@ struct SignInSheet: View {
                                       content: .password, submit: .go,
                                       onSubmit: { Task { await submit() } },
                                       onFocus: { on, shown in typing = on ? .password(shown: shown) : nil })
-                            Button(L("Забули пароль?").s) { forgot = true }
-                                .font(Theme.ui(style: .subheadline, .semibold))
-                                .foregroundStyle(Theme.accentText)
+                            if twin == nil {
+                                Button(L("Забули пароль?").s) { forgot = true }
+                                    .font(Theme.ui(style: .subheadline, .semibold))
+                                    .foregroundStyle(Theme.accentText)
+                            }
                         }
                     }
                     .rise(2)
@@ -277,7 +244,7 @@ struct SignInSheet: View {
                     Button { Task { await submit() } } label: {
                         HStack(spacing: 8) {
                             if working { ProgressView().tint(Theme.onAccent) }
-                            Text(L("Увійти").s)
+                            Text(twin == nil ? L("Увійти").s : L("Увійти й прив'язати").s)
                             if !working { Image(systemName: "arrow.right").font(Theme.ui(14, .bold)) }
                         }
                     }
@@ -285,6 +252,15 @@ struct SignInSheet: View {
                     .disabled(!valid || working)
                     .padding(.top, 4)
                     .rise(3)
+                    if let twin, twin.canClaim {
+                        VStack(spacing: 10) {
+                            Button(L("Не пам'ятаю пароль, увійти через \(twin.proof.provider.title)").s) { Task { await claim(twin) } }
+                                .buttonStyle(LineButton())
+                                .disabled(working)
+                            Text(L("Старий пароль перестане діяти, а на інших пристроях відбудеться вихід.").s)
+                                .font(Theme.ui(style: .footnote)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+                        }
+                    }
                 }
                 .padding(.horizontal, 24).padding(.top, 22).padding(.bottom, 24)
             }
@@ -294,7 +270,7 @@ struct SignInSheet: View {
             .sensoryFeedback(.error, trigger: shakes)
             .sheet(isPresented: $forgot) { ForgotPasswordView(identity: identity) }
             .onAppear {
-                if identity.isEmpty { identity = model.lastIdentity }
+                if identity.isEmpty { identity = twin?.email ?? model.lastIdentity }
                 #if DEBUG
                 let env = ProcessInfo.processInfo.environment
                 if let id = env["KOPIYKA_DEMO_IDENTITY"] { identity = id }
@@ -313,12 +289,18 @@ struct SignInSheet: View {
         working = true
         defer { working = false }
         do {
-            try await model.signIn(email: identity, password: password)
+            try await model.signIn(email: identity, password: password, linking: twin?.proof)
         } catch {
             let m = error.localizedDescription
             status = m.contains("Невірні облікові дані") ? L("Пароль або логін не підходять. Перевірте або відновіть пароль.").s : m
             withAnimation(.linear(duration: 0.4)) { shakes += 1 }
         }
+    }
+
+    private func claim(_ twin: TwinOffer) async {
+        working = true
+        defer { working = false }
+        do { try await model.signIn(twin.proof, claim: true) } catch { status = error.localizedDescription }
     }
 }
 

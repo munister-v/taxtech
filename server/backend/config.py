@@ -48,6 +48,25 @@ PORT = int(os.getenv('PORT') or '5050')
 
 # Вхід через Apple: bundle id застосунку - одержувач (aud) identity token
 APPLE_CLIENT_ID = os.getenv('APPLE_CLIENT_ID', 'com.eprisjournal.kopiyka').strip()
+# Той самий вхід на сайті: Services ID з кабінету Apple. Порожньо - кнопки Apple на сайті немає.
+APPLE_WEB_CLIENT_ID = (os.getenv('APPLE_WEB_CLIENT_ID') or '').strip()
+
+# Вхід через Google: ідентифікатори клієнтів з Google Cloud Console (відкриті, секрету не треба).
+# Порожньо - кнопки Google на цій платформі немає.
+GOOGLE_WEB_CLIENT_ID = (os.getenv('GOOGLE_WEB_CLIENT_ID') or '').strip()
+GOOGLE_IOS_CLIENT_ID = (os.getenv('GOOGLE_IOS_CLIENT_ID') or '').strip()
+
+# Чи обов'язково підтвердити особу через Google або Apple:
+#   off      - ні, кнопки лише як ще один спосіб увійти;
+#   register - новий рахунок відкривається тільки через Google або Apple;
+#   all      - ще й кожен старий обліковий запис має прив'язати Google або Apple, інакше рахунок закритий.
+IDENTITY_POLICY = (os.getenv('IDENTITY_POLICY') or 'off').strip().lower()
+if IDENTITY_POLICY not in {'off', 'register', 'all'}:
+    raise RuntimeError(f"IDENTITY_POLICY має бути off, register або all, а не {IDENTITY_POLICY!r}")
+if IDENTITY_POLICY != 'off' and not (GOOGLE_WEB_CLIENT_ID or APPLE_WEB_CLIENT_ID):
+    raise RuntimeError('IDENTITY_POLICY увімкнено, а входу через Google чи Apple на сайті немає: увійти не зміг би ніхто')
+# Кого правило не стосується: адреси або домени з @ на початку. Типово - згенеровані акаунти пісочниці.
+IDENTITY_EXEMPT = tuple(x.strip().lower() for x in os.getenv('IDENTITY_EXEMPT', '@kopiyka.test').split(',') if x.strip())
 
 # ── Віртуальна валюта ────────────────────────────────────────────────────────
 # Код валюти навмисно НЕ з ISO 4217: TAX - токенізований атрибут лабораторії TaxTech, не гроші.

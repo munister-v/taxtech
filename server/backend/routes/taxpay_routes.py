@@ -140,6 +140,8 @@ def _public(s: dict[str, Any], user: dict[str, Any] | None) -> dict[str, Any]:
             'name': user.get('full_name') or '',
             'balance': round(float((acc or {}).get('balance') or 0), 2),
             'account': ('•• ' + number[-4:]) if number else '',
+            # чим підтвердити платіж: паролем, Google чи Apple; link_required - рахунок закритий до прив'язки
+            **auth_service.identity_status(int(user['id'])),
         }
     return out
 
@@ -300,16 +302,23 @@ def session_pay(token: str):
     _ensure_schema()
     user_id = int(g.current_user['id'])
     # A signed-in browser session is not consent to spend: every payment needs
-    # the account password typed now (the cookie may be on a shared or borrowed
-    # device, or left logged in for weeks). Wrong tries count against the limit.
+    # the account password typed now, or a fresh token from the linked Google or
+    # Apple (the cookie may be on a shared or borrowed device, or left logged in
+    # for weeks). Wrong tries count against the limit.
     data = request.get_json(silent=True) or {}
     password = str(data.get('password') or '')
-    with get_connection() as conn:
-        row = conn.execute('SELECT password_hash FROM users WHERE id = %s', (user_id,)).fetchone()
-    if not password:
-        return api_error('Введіть пароль, щоб підтвердити платіж.', 400)
-    if not row or not verify_password(password, str(row['password_hash'] or '')):
-        return api_error('Невірний пароль. Гроші не списано.', 403)
+    if data.get('identity_token'):
+        try:
+            auth_service.confirm_identity(user_id, data)
+        except ValueError as exc:
+            return api_error(str(exc), 403)
+    else:
+        if not password:
+            return api_error('Введіть пароль, щоб підтвердити платіж.', 400)
+        with get_connection() as conn:
+            row = conn.execute('SELECT password_hash FROM users WHERE id = %s', (user_id,)).fetchone()
+        if not row or not verify_password(password, str(row['password_hash'] or '')):
+            return api_error('Невірний пароль. Гроші не списано.', 403)
     with get_connection() as conn:
         s = _load(conn, token)
         if not s:

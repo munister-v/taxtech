@@ -31,6 +31,7 @@ struct ConnectionBanner: View {
 
     private var text: String? {
         if !model.online { return Tx("Немає зв'язку. Показано збережене", "No connection. Showing saved data", "Нет связи. Показано сохранённое") }
+        if model.linkRequired { return nil }   // відмови тут очікувані: екран прив'язки вже все пояснює
         if model.serverTrouble { return Tx("Сервер не відповів", "The server did not respond", "Сервер не ответил") }
         return nil
     }

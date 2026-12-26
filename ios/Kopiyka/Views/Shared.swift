@@ -56,7 +56,7 @@ struct RootView: View {
 
     /// The home header is a night sky: the clock above it turns white.
     private var nightTop: Bool {
-        model.nightTop && model.signedIn && selection == .overview && !splash && (model.bankUnlocked || !pinRequired)
+        model.nightTop && model.signedIn && !model.linkRequired && selection == .overview && !splash && (model.bankUnlocked || !pinRequired)
     }
 
     /// The bar stays away from the PIN screen and the keyboard.
@@ -138,6 +138,8 @@ struct RootView: View {
         .onChange(of: model.coverNight ?? (nightTop || (scheme == .dark && Look.current != .light && model.signedIn)), initial: true) { _, on in StatusBar.light = on }
         .animation(.smooth(duration: 0.45), value: model.signedIn)
         .animation(.smooth(duration: 0.35), value: model.bankUnlocked)
+        // старий рахунок без Google чи Apple: поверх банку, але під заставкою запуску
+        .modifier(LinkGate(unlocked: pinKnown && (!pinRequired || model.bankUnlocked), opened: showWaiting))
         .overlay { if splash { LaunchSplash { splash = false } } }
         .task(id: model.signedIn) {
             pinRequired = model.signedIn ? ((try? await model.api.hasPin()) ?? pinRequired) : false
@@ -282,17 +284,17 @@ extension RootView {
 
     /// Без Face ID власника на аркуші ніхто не перевіряє, тож запит чекає, доки банк відімкнуть PIN-кодом.
     private var approvalReady: Bool {
-        model.signedIn && pinKnown && (!pinRequired || model.bankUnlocked || Biometrics.kind != .none)
+        model.signedIn && !model.linkRequired && pinKnown && (!pinRequired || model.bankUnlocked || Biometrics.kind != .none)
     }
 
     /// Банк на екрані: вхід є, PIN (якщо він заданий) введено, заставку й згоду закрито.
     private var bankOpen: Bool {
-        model.signedIn && pinKnown && (!pinRequired || model.bankUnlocked) && !showConsent && !splash
+        model.signedIn && !model.linkRequired && pinKnown && (!pinRequired || model.bankUnlocked) && !showConsent && !splash
     }
 
     /// Рахунок на оплату й екран із пуша чекають, доки банк відкриється.
     func showWaiting() {
-        guard pinKnown, !splash, !showConsent, !pinRequired || model.bankUnlocked else { return }
+        guard pinKnown, !splash, !showConsent, !model.linkRequired, !pinRequired || model.bankUnlocked else { return }
         if let code = model.payCode, invoice == nil {
             model.payCode = nil
             invoice = code

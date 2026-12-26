@@ -3,6 +3,7 @@ import { startRegistration } from '@simplewebauthn/browser';
 import { achTitle, apiRequest, initials, setProfilePhoto, useApp, useLayout, usePreferences, type Achievement, type AppLang, type TabKey } from '../core';
 import { tr } from '../appI18n';
 import { Field, Icon, Row, Section, Sheet, Switch, type IconName } from './ui';
+import { LinkedIdentities, type IdentityStatus } from './Identity';
 
 type Page = 'profile' | 'security' | 'language' | 'friends' | 'about';
 
@@ -110,6 +111,8 @@ function Profile() {
 
 function Security() {
   const { t } = usePreferences();
+  const [ids, setIds] = useState<IdentityStatus | null>(null);
+  useEffect(() => { apiRequest<IdentityStatus>('/api/auth/identities').then(setIds).catch(() => {}); }, []);
   const { toast } = useApp();
   const [face, setFace] = useState<boolean | null>(null); // null: this device has no Face ID / Touch ID
   const [pin, setPin] = useState(false);
@@ -143,7 +146,7 @@ function Security() {
     <div className="cb-panel">
       {face !== null && <Row icon="face" title="Face ID / Touch ID" end={<Switch on={face} label="Face ID / Touch ID" disabled={busy} onChange={toggleFace} />} />}
       <Row icon="lock" title={t('settings_pin')} end={<small>{pin ? tr('Увімкнено', 'On') : tr('Вимкнено', 'Off')}</small>} go onClick={() => open('pin')} />
-      <Row icon="user" title={t('profile_change_password')} go onClick={() => open('password')} />
+      {ids?.has_password !== false && <Row icon="user" title={t('profile_change_password')} go onClick={() => open('password')} />}
       {sheet === 'pin' && (
         <Sheet title={pin ? t('settings_pin_change') : t('settings_pin_set')} onClose={() => setSheet(null)}>
           <form className="cb-form" onSubmit={e => { e.preventDefault(); savePin(); }}>
@@ -163,6 +166,7 @@ function Security() {
         </Sheet>
       )}
     </div>
+    <LinkedIdentities status={ids} onChange={setIds} />
     <Sessions />
     </div>
   );

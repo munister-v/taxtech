@@ -17,7 +17,7 @@ from webauthn.helpers.exceptions import InvalidCBORData, InvalidAuthenticatorDat
 
 from ..repositories.passkey_repository import PasskeyRepository
 from ..repositories.user_repository import UserRepository
-from ..services.auth_service import AuthService
+from ..services.auth_service import AuthService, public_phone
 from ..utils.security import generate_token, token_expiration_iso
 from .helpers import _client_ip, api_error, auth_required
 
@@ -197,13 +197,14 @@ def login_verify():
             'user': {
                 'id': user['id'],
                 'full_name': user.get('full_name'),
-                'phone': user.get('phone'),
+                'phone': public_phone(user.get('phone')),
                 'email': user.get('email'),
                 'role': user.get('role'),
                 'bank_account_linked': bool(account),
                 'bank_account_number': account.get('account_number') if account else None,
             },
             'bank_notice': 'Банківський рахунок створено автоматично.' if auto_created else None,
+            'link_required': _auth.link_required(user),
         },
     })
     from .auth_routes import set_auth_cookies

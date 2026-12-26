@@ -36,9 +36,20 @@ _RATE_LOCK = threading.Lock()
 _RATE_BUCKETS: dict[str, deque[float]] = defaultdict(deque)
 
 
-def api_error(message: str, status: int = 400):
-    """Уніфікований формат помилки API: {'ok': False, 'error': ...}."""
-    return jsonify({'ok': False, 'error': message}), status
+def api_error(message: str, status: int = 400, **extra):
+    """Уніфікований формат помилки API: {'ok': False, 'error': ...}; extra - код і дані для клієнта."""
+    return jsonify({'ok': False, 'error': message, **extra}), status
+
+
+# Що доступно, доки людина не прив'язала Google або Apple: сама прив'язка, профіль, вихід і видалення акаунта.
+LINK_FREE_ENDPOINTS = {
+    'auth.me', 'auth.logout', 'auth.delete_account', 'auth.create_browser_session',
+    'auth.identities', 'auth.link_identity',
+    # застосунок спершу питає PIN і лише потім дає прив'язати
+    'feature.pin_status', 'feature.verify_pin',
+}
+LINK_REQUIRED_MESSAGE = ("Прив'яжіть Google або Apple, щоб відкрити рахунок. Оновіть застосунок "
+                         "або зайдіть на bank.munister.com.")
 
 
 def auth_required(func):
@@ -67,7 +78,10 @@ def auth_required(func):
         # перевіряє, що сесія ще не прострочена (expires_at > now).
         user = auth_service.get_user_by_token(token)
         if not user:
-            return api_error('Недійсна або прострочена сесія.', 401)
+            return api_error('Недійсна або прострочена сесія.', 401, code='session_ended')
+
+        if request.endpoint not in LINK_FREE_ENDPOINTS and auth_service.link_required(user):
+            return api_error(LINK_REQUIRED_MESSAGE, 403, code='link_required')
 
         g.current_user = user
         g.current_token = token

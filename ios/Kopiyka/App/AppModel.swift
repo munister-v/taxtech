@@ -36,6 +36,9 @@ final class AppModel {
         didSet { UserDefaults.standard.set(pinRequired, forKey: "pinRequired") }
     }
     var signedIn: Bool { token != nil }
+    /// Рахунок старий і ще не підтверджений через Google чи Apple: замість банку стоїть екран прив'язки.
+    var linkRequired = false
+    private(set) var identityOptions = IdentityOptions.saved
     /// Вкладка, на яку просять перейти з іншої (з досліду - до банку); RootView скидає її після переходу.
     var jumpTab: RootView.AppTab?
     /// A QR invoice to pay (scanned, or opened from a /pay/<code> link); RootView presents it once the bank is unlocked.
@@ -133,9 +136,26 @@ final class AppModel {
         #endif
     }
 
-    func signIn(email: String, password: String) async throws {
-        adopt(try await api.login(email: email, password: password))
+    /// `proof` - підтвердження, з яким людина прийшла, але на її пошту вже був рахунок із паролем.
+    func signIn(email: String, password: String, linking proof: IdentityProof? = nil) async throws {
+        let session = try await api.login(email: email, password: password)
+        // пароль правильний: невдала прив'язка не має лишати людину за дверима, повторити її можна в «Безпеці»
+        let linked = if let proof { try? await API(baseURL: serverURL, token: session.token).link(proof) } else { nil as API.IdentityStatus? }
+        adopt(session)
+        if let linked { linkRequired = linked.linkRequired }
         lastIdentity = email.trimmingCharacters(in: .whitespaces)
+    }
+
+    func loadIdentityOptions() async {
+        guard let o = try? await api.identityOptions(), o != identityOptions else { return }
+        identityOptions = o
+        o.save()
+    }
+
+    /// Прив'язка з екрана, що закриває банк; після неї екрани перечитують дані.
+    func link(_ proof: IdentityProof) async throws {
+        linkRequired = try await api.link(proof).linkRequired
+        syncTick += 1
     }
 
     #if DEBUG && targetEnvironment(simulator)
@@ -155,8 +175,8 @@ final class AppModel {
         lastIdentity = email.trimmingCharacters(in: .whitespaces)
     }
 
-    func signInWithApple(identityToken: String, nonce: String, fullName: String?) async throws {
-        adopt(try await api.appleLogin(identityToken: identityToken, nonce: nonce, fullName: fullName))
+    func signIn(_ proof: IdentityProof, claim: Bool = false) async throws {
+        adopt(try await api.identityLogin(proof, claim: claim))
     }
 
     /// Новий пароль за кодом: сервер закриває всі старі сесії й одразу відкриває нову.
@@ -165,6 +185,7 @@ final class AppModel {
     }
 
     private func adopt(_ session: API.Session) {
+        linkRequired = session.linkRequired ?? false
         token = session.token
         Keychain.write("sandboxToken", session.token)
     }
@@ -182,6 +203,7 @@ final class AppModel {
         route = nil
         payRequest = nil
         token = nil
+        linkRequired = false
         bankUnlocked = false
         pinRequired = false
         Keychain.write("sandboxToken", nil)

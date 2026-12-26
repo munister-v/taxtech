@@ -82,6 +82,11 @@
   .pay[disabled]::after { display: none; }
   @keyframes sheen { 60%, 100% { transform: translateX(100%); } }
   .spinner { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid rgba(0,0,0,.25); border-top-color: #000; animation: spin .7s linear infinite; }
+  .idp { margin-top: 10px; width: 100%; height: 54px; border: 1px solid transparent; border-radius: 16px; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; color: #1f1f1f; }
+  .idp[disabled] { opacity: .45; cursor: default; }
+  .or { display: flex; align-items: center; gap: 12px; margin: 16px 0 14px; color: var(--dim); font-size: 13px; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
   .cancel { margin-top: 10px; width: 100%; height: 48px; border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
   .err { margin-top: 12px; color: var(--red); font-size: 14px; text-align: center; min-height: 1px; }
   .links { margin-top: 12px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
@@ -120,7 +125,21 @@
 (function () {
   var token = location.pathname.split('/').filter(Boolean).pop() || '';
   var app = document.getElementById('app');
-  var S = null, mode = 'login', busy = false, err = '', timer = null, typedPw = '';
+  var S = null, busy = false, err = '', timer = null, typedPw = '';
+  var idp = { google: false, apple: false }, TITLE = { google: 'Google', apple: 'Apple' }, INTENT = 'tt-pay-intent';
+  var MARK = {
+    google: '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+    apple: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 12.54c-.03-2.85 2.33-4.22 2.43-4.29-1.32-1.94-3.38-2.2-4.12-2.23-1.75-.18-3.42 1.03-4.31 1.03-.89 0-2.26-1.01-3.72-.98-1.91.03-3.68 1.11-4.66 2.83-1.99 3.45-.51 8.55 1.43 11.35.95 1.37 2.08 2.91 3.56 2.85 1.43-.06 1.97-.92 3.69-.92 1.73 0 2.21.92 3.72.89 1.54-.03 2.51-1.4 3.45-2.78 1.09-1.59 1.53-3.13 1.56-3.21-.03-.02-2.99-1.15-3.03-4.54zM14.21 4.17c.79-.95 1.32-2.28 1.17-3.6-1.13.05-2.5.76-3.32 1.71-.73.85-1.37 2.2-1.2 3.49 1.27.1 2.56-.64 3.35-1.6z"/></svg>'
+  };
+  function idpButtons(purpose, text, which) {
+    return which.map(function (p) { return '<button type="button" class="idp" data-idp="' + p + '" data-purpose="' + purpose + '"' + (busy ? ' disabled' : '') + '>' + MARK[p] + text + ' ' + TITLE[p] + '</button>'; }).join('');
+  }
+  function enabled() { return ['google', 'apple'].filter(function (p) { return idp[p]; }); }
+  function toProvider(p, purpose, hint) {
+    // only a press on this very page arms the payment: a link to /auth/go cannot
+    if (purpose === 'pay-confirm') sessionStorage.setItem(INTENT, token);
+    location.assign('/auth/go?' + new URLSearchParams({ provider: p, purpose: purpose, back: location.pathname, lang: 'en', hint: hint || '' }));
+  }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function money(n) { return Number(n || 0).toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
@@ -184,17 +203,25 @@
     }).join('');
 
     var me = S.me, panel;
-    if (me) {
+    if (me && me.link_required) {
+      panel = '<div class="panel fade"><p class="hint">Hello, ' + esc(me.name || 'there') + '. Every TaxTech account is now confirmed with Google or Apple. Link one of them, then pay.</p>' +
+        idpButtons('pay-link', 'Link', enabled()) + '<div class="err" id="err">' + esc(err) + '</div>' +
+        '<div class="links"><button class="switch" id="switch">Use another account</button></div></div>';
+    } else if (me) {
       var short = me.balance < S.amount;
+      var linked = (me.linked || []).map(function (l) { return l.provider; }).filter(function (p) { return idp[p]; });
+      var withPw = me.has_password || !linked.length;
       panel = '<div class="panel fade"><div class="acct"><div class="avatar">' + esc((me.name || '?').trim().charAt(0).toUpperCase()) + '</div>' +
         '<div class="who"><div>' + esc(me.name || 'TaxTech account') + '</div><div>Account ' + esc(me.account) + '</div></div>' +
         '<div class="bal' + (short ? ' low' : '') + '">' + money(me.balance) + ' TAX<span>available</span></div></div>' +
-        (short ? '' : '<div class="field" style="margin-top:16px"><label for="ppw">Confirm with your password</label><input id="ppw" name="password" type="password" autocomplete="current-password" value="' + esc(typedPw) + '"></div>') +
-        '<button class="pay" id="pay"' + (short || busy ? ' disabled' : '') + '>' + (busy ? '<span class="spinner"></span>' : 'Confirm and pay ' + money(S.amount) + ' TAX') + '</button>' +
+        (short || !withPw ? '' : '<div class="field" style="margin-top:16px"><label for="ppw">Confirm with your password</label><input id="ppw" name="password" type="password" autocomplete="current-password" value="' + esc(typedPw) + '"></div>') +
+        (short || withPw || busy ? '<button class="pay" id="pay"' + (short || busy ? ' disabled' : '') + '>' + (busy ? '<span class="spinner"></span>' : 'Confirm and pay ' + money(S.amount) + ' TAX') + '</button>' : '<p class="hint" style="margin:16px 0 4px">Confirm that it is you, and ' + money(S.amount) + ' TAX goes to ' + esc(S.merchant) + '.</p>') +
+        (short || busy || !linked.length ? '' : (withPw ? '<div class="or">or</div>' : '') + idpButtons('pay-confirm', 'Confirm with', linked)) +
         (short ? '<div class="err">Not enough TAX on this account.</div>' : '<div class="err" id="err">' + esc(err) + '</div>') +
         '<div class="links"><button class="switch" id="switch">Use another account</button><a href="/" target="_blank" rel="noopener">Open TaxTech</a></div></div>';
     } else {
       panel = '<form class="panel fade" id="login" autocomplete="on"><p class="hint">Sign in to your TaxTech account to pay. No account? <a href="/#register" target="_blank" rel="noopener">Open one in a minute</a>.</p>' +
+        (enabled().length ? idpButtons('pay-login', 'Continue with', enabled()) + '<div class="or">or with a password</div>' : '') +
         '<div class="field"><label for="id">E-mail or phone</label><input id="id" name="username" autocomplete="username" inputmode="email" required></div>' +
         '<div class="field"><label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" required></div>' +
         '<button class="pay" type="submit"' + (busy ? ' disabled' : '') + '>' + (busy ? '<span class="spinner"></span>' : 'Sign in and continue') + '</button>' +
@@ -220,6 +247,12 @@
     };
     var f = document.getElementById('login');
     if (f) f.onsubmit = function (e) { e.preventDefault(); login(document.getElementById('id').value, document.getElementById('pw').value); };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-idp]'), function (b) {
+      b.onclick = function () {
+        var l = ((S.me && S.me.linked) || []).filter(function (x) { return x.provider === b.dataset.idp; })[0];
+        toProvider(b.dataset.idp, b.dataset.purpose, b.dataset.purpose === 'pay-confirm' && l ? l.email : '');
+      };
+    });
     document.getElementById('cancel').onclick = cancel;
     tick();
   }
@@ -240,8 +273,12 @@
     var el = document.getElementById('ppw');
     var password = el ? el.value : '';
     if (!password) { err = 'Enter your password to confirm the payment.'; render(); return; }
+    send({ password: password });
+  }
+
+  function send(proof) {
     busy = true; err = ''; render();
-    api('/api/taxpay/sessions/' + encodeURIComponent(token) + '/pay', { password: password }).then(function (d) {
+    api('/api/taxpay/sessions/' + encodeURIComponent(token) + '/pay', proof).then(function (d) {
       busy = false; typedPw = '';
       if (d.ok) { S.status = 'paid'; S.return_url = d.redirect || S.return_url; if (navigator.vibrate) navigator.vibrate(18); render(); return; }
       if (d._status === 401) { S.me = null; err = 'Your session has ended, please sign in again.'; render(); return; }
@@ -255,7 +292,32 @@
     });
   }
 
-  load();
+  // back from Google or Apple: the signed token waits in sessionStorage (see identity_pages.py)
+  function returned() {
+    var p = null, armed = sessionStorage.getItem(INTENT) === token;
+    try { p = JSON.parse(sessionStorage.getItem('tt-identity') || 'null'); } catch (e) {}
+    if (!p || !/^pay-/.test(p.purpose)) return;
+    sessionStorage.removeItem('tt-identity'); sessionStorage.removeItem(INTENT);
+    if (Date.now() - p.at > 300000) return;
+    if (p.error) { err = p.error === 'cancelled' ? '' : 'Sign-in was interrupted. Try again.'; render(); return; }
+    var proof = { provider: p.provider, identity_token: p.identity_token, nonce: p.nonce };
+    if (p.purpose === 'pay-confirm') { if (armed && S && S.me && S.status === 'open') send(proof); return; }
+    busy = true; render();
+    if (p.purpose === 'pay-link') {
+      api('/api/auth/identities/' + p.provider, proof).then(function (d) { busy = false; err = d.ok ? '' : (d.error_local || d.error); load(); });
+      return;
+    }
+    proof.use_cookie = true; proof.can_link = true; proof.full_name = p.full_name;
+    api('/api/auth/' + p.provider, proof).then(function (d) {
+      busy = false;
+      if (d.ok) { try { localStorage.removeItem('army_bank_token'); } catch (e) {} load(); return; }
+      err = d.error_local || d.error || 'Sign-in failed.'; render();
+      if (d.code === 'link_existing' && document.getElementById('id')) document.getElementById('id').value = d.data.email;
+    });
+  }
+
+  fetch('/api/auth/providers').then(function (r) { return r.json(); }).then(function (d) { idp = { google: !!d.data.google.web, apple: !!d.data.apple.web }; }).catch(function () {})
+    .then(load).then(returned);
 })();
 </script>
 </body>

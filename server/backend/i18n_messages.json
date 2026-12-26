@@ -335,17 +335,29 @@
 "Anmeldung nach der Passwortwiederherstellung.",
 "Accesso dopo il recupero della password."
 ],
-"Вхід через Apple.": [
-"Sign-in with Apple.",
-"Вход через Apple.",
-"Anmeldung mit Apple.",
-"Accesso con Apple."
+"Вхід через %@.": [
+"Sign-in with %@.",
+"Вход через %@.",
+"Anmeldung mit %@.",
+"Accesso con %@."
+],
+"Вхід через Google на цьому сервері не налаштовано.": [
+"Google sign-in is not set up on this server.",
+"Вход через Google на этом сервере не настроен.",
+"Die Google-Anmeldung ist auf diesem Server nicht eingerichtet.",
+"L'accesso con Google non è configurato su questo server."
 ],
 "Від %@: %@": [
 "From %@: %@",
 "От %@: %@",
 "Von %@: %@",
 "Da %@: %@"
+],
+"Відв'язано %@.": [
+"%@ unlinked.",
+"Отвязан %@.",
+"%@ getrennt.",
+"%@ scollegato."
 ],
 "Відкрийте TaxTech, щоб побачити суму": [
 "Open TaxTech to see the amount",
@@ -424,6 +436,12 @@
 "Депозит нельзя закрыть (статус: %@).",
 "Die Einlage kann nicht geschlossen werden (Status: %@).",
 "Il deposito non può essere chiuso (stato: %@)."
+],
+"До цього рахунку прив'язано інший %@.": [
+"Another %@ account is already linked here.",
+"К этому счёту привязан другой %@.",
+"Mit diesem Konto ist bereits ein anderes %@-Konto verknüpft.",
+"A questo conto è collegato un altro account %@."
 ],
 "Додайте 3 контакти": [
 "Add 3 contacts",
@@ -731,11 +749,11 @@
 "Der Kontakt wurde nicht gefunden oder Sie dürfen ihn nicht löschen.",
 "Contatto non trovato o non hai i permessi per eliminarlo."
 ],
-"Користувач Apple": [
-"Apple user",
-"Пользователь Apple",
-"Apple-Nutzer",
-"Utente Apple"
+"Користувач %@": [
+"%@ user",
+"Пользователь %@",
+"%@-Nutzer",
+"Utente %@"
 ],
 "Користувач з таким телефоном або email вже існує.": [
 "A user with this phone or email already exists.",
@@ -832,6 +850,12 @@
 "Месяц",
 "Monat",
 "Mese"
+],
+"На цю пошту вже відкрито рахунок. Увійдіть паролем, і ми прив'яжемо %@.": [
+"This email already has an account. Sign in with your password and we'll link %@.",
+"На эту почту уже открыт счёт. Войдите паролем, и мы привяжем %@.",
+"Zu dieser E-Mail gibt es schon ein Konto. Melden Sie sich mit dem Passwort an, dann verknüpfen wir %@.",
+"Questa email ha già un conto. Accedi con la password e collegheremo %@."
 ],
 "Навчальна пісочниця: усі суми — %@, не справжні гроші.": [
 "Educational sandbox: all amounts are %@, not real money.",
@@ -965,6 +989,12 @@
 "Das Apple-Token konnte nicht geprüft werden.",
 "Impossibile verificare il token Apple."
 ],
+"Не вдалося перевірити токен Google.": [
+"Couldn't verify the Google token.",
+"Не удалось проверить токен Google.",
+"Das Google-Token konnte nicht geprüft werden.",
+"Impossibile verificare il token Google."
+],
 "Не вдалося створити депозит.": [
 "Couldn't create the deposit.",
 "Не удалось создать депозит.",
@@ -1001,6 +1031,12 @@
 "Das Apple-Token wurde nicht übergeben.",
 "Il token Apple non è stato fornito."
 ],
+"Не передано токен Google.": [
+"The Google token was not provided.",
+"Токен Google не передан.",
+"Das Google-Token wurde nicht übergeben.",
+"Il token Google non è stato fornito."
+],
 "Невідома періодичність платежу.": [
 "Unknown payment frequency.",
 "Неизвестная периодичность платежа.",
@@ -1012,6 +1048,12 @@
 "Неизвестный вид документа.",
 "Unbekannte Dokumentart.",
 "Tipo di documento sconosciuto."
+],
+"Невідомий спосіб входу.": [
+"Unknown sign-in method.",
+"Неизвестный способ входа.",
+"Unbekannte Anmeldeart.",
+"Metodo di accesso sconosciuto."
 ],
 "Невідомий тип картки.": [
 "Unknown card type.",
@@ -1234,6 +1276,12 @@
 "Новый вход",
 "Neue Anmeldung",
 "Nuovo accesso"
+],
+"Новий рахунок відкривається через Google або Apple. Оновіть застосунок або зайдіть на bank.munister.com.": [
+"New accounts are opened with Google or Apple. Update the app or go to bank.munister.com.",
+"Новый счёт открывается через Google или Apple. Обновите приложение или зайдите на bank.munister.com.",
+"Neue Konten werden mit Google oder Apple eröffnet. Aktualisieren Sie die App oder gehen Sie auf bank.munister.com.",
+"I nuovi conti si aprono con Google o Apple. Aggiorna l'app o vai su bank.munister.com."
 ],
 "Норма заощадження: %@%, надходження %@ TAX, витрати %@ TAX": [
 "Savings rate: %@%, income %@ TAX, expenses %@ TAX",
@@ -1559,6 +1607,18 @@
 "Geben Sie den Kontaktnamen und die Kontaktart an.",
 "Indica il nome del contatto e il tipo di contatto."
 ],
+"Прив'яжіть Google або Apple, щоб відкрити рахунок. Оновіть застосунок або зайдіть на bank.munister.com.": [
+"Link Google or Apple to open your account. Update the app or go to bank.munister.com.",
+"Привяжите Google или Apple, чтобы открыть счёт. Обновите приложение или зайдите на bank.munister.com.",
+"Verknüpfen Sie Google oder Apple, um Ihr Konto zu öffnen. Aktualisieren Sie die App oder gehen Sie auf bank.munister.com.",
+"Collega Google o Apple per aprire il conto. Aggiorna l'app o vai su bank.munister.com."
+],
+"Прив'язано %@.": [
+"%@ linked.",
+"Привязан %@.",
+"%@ verknüpft.",
+"%@ collegato."
+],
 "Призначення": [
 "Purpose",
 "Назначение",
@@ -1576,6 +1636,12 @@
 "Подпись недействительна.",
 "Die Signatur ist ungültig.",
 "La firma non è valida."
+],
+"Підтвердження застаріло. Спробуйте ще раз.": [
+"The confirmation has expired. Try again.",
+"Подтверждение устарело. Попробуйте ещё раз.",
+"Die Bestätigung ist abgelaufen. Versuchen Sie es noch einmal.",
+"La conferma è scaduta. Riprova."
 ],
 "Підтвердіть платіж": [
 "Confirm the payment",
@@ -1624,6 +1690,12 @@
 "Счёт получателя не найден.",
 "Konto des Empfängers nicht gefunden.",
 "Conto del destinatario non trovato."
+],
+"Рахунок підтверджено через %@; старий пароль і сесії скасовано.": [
+"Account confirmed with %@; the old password and sessions were cancelled.",
+"Счёт подтверждён через %@; старый пароль и сессии отменены.",
+"Konto mit %@ bestätigt; altes Passwort und Sitzungen wurden aufgehoben.",
+"Conto confermato con %@; vecchia password e sessioni annullate."
 ],
 "Рахунок у пісочниці створено автоматично (%@).": [
 "A sandbox account was created automatically (%@).",
@@ -1733,11 +1805,11 @@
 "Konto und Sandbox-Konto angelegt (TAX-Token).",
 "Creati l'account e il conto sandbox (token TAX)."
 ],
-"Створено обліковий запис через Apple та рахунок у пісочниці.": [
-"Account created with Apple, plus a sandbox account.",
-"Создана учётная запись через Apple и счёт в песочнице.",
-"Konto über Apple und Sandbox-Konto angelegt.",
-"Creati l'account con Apple e il conto sandbox."
+"Створено обліковий запис через %@ та рахунок у пісочниці.": [
+"Account created with %@, plus a sandbox account.",
+"Создана учётная запись через %@ и счёт в песочнице.",
+"Konto über %@ und Sandbox-Konto angelegt.",
+"Creati l'account con %@ e il conto sandbox."
 ],
 "Створено ціль: %@.": [
 "Goal created: %@.",
@@ -1823,6 +1895,12 @@
 "Das Apple-Token hat die Prüfung nicht bestanden.",
 "Il token Apple non ha superato la verifica."
 ],
+"Токен Google не пройшов перевірку.": [
+"The Google token failed verification.",
+"Токен Google не прошёл проверку.",
+"Das Google-Token hat die Prüfung nicht bestanden.",
+"Il token Google non ha superato la verifica."
+],
 "Транзакцію не знайдено або немає доступу.": [
 "The transaction was not found or you have no access.",
 "Транзакция не найдена или нет доступа.",
@@ -1859,17 +1937,35 @@
 "Die Reservierung ist bereits geschlossen.",
 "L'hold è già chiuso."
 ],
-"Цей акаунт входить через Apple: пароля в нього немає.": [
-"This account signs in with Apple: it has no password.",
-"Этот аккаунт входит через Apple: пароля у него нет.",
-"Dieses Konto meldet sich mit Apple an: Es hat kein Passwort.",
-"Questo account accede con Apple: non ha una password."
+"Це єдине підтвердження вашого рахунку. Спершу прив'яжіть інше.": [
+"This is the only confirmation of your account. Link another one first.",
+"Это единственное подтверждение вашего счёта. Сначала привяжите другое.",
+"Das ist die einzige Bestätigung Ihres Kontos. Verknüpfen Sie zuerst eine andere.",
+"È l'unica conferma del tuo conto. Prima collegane un'altra."
+],
+"Цей %@ не прив'язано до вашого рахунку.": [
+"This %@ account is not linked to your bank account.",
+"Этот %@ не привязан к вашему счёту.",
+"Dieses %@-Konto ist nicht mit Ihrem Bankkonto verknüpft.",
+"Questo account %@ non è collegato al tuo conto."
+],
+"Цей %@ уже прив'язано до іншого рахунку.": [
+"This %@ account is already linked to another bank account.",
+"Этот %@ уже привязан к другому счёту.",
+"Dieses %@-Konto ist schon mit einem anderen Bankkonto verknüpft.",
+"Questo account %@ è già collegato a un altro conto."
 ],
 "Цей платіж не можна оскаржити.": [
 "This payment can't be disputed.",
 "Этот платёж нельзя оспорить.",
 "Diese Zahlung kann nicht angefochten werden.",
 "Questo pagamento non può essere contestato."
+],
+"Цей рахунок підтверджено через Google або Apple. Увійдіть ними.": [
+"This account is confirmed with Google or Apple. Sign in with them.",
+"Этот счёт подтверждён через Google или Apple. Войдите через них.",
+"Dieses Konto ist mit Google oder Apple bestätigt. Melden Sie sich damit an.",
+"Questo conto è confermato con Google o Apple. Accedi con uno dei due."
 ],
 "Цей рахунок уже оплачено.": [
 "This invoice is already paid.",

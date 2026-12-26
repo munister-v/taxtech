@@ -321,3 +321,21 @@ CREATE TABLE IF NOT EXISTS passkeys (
     sign_count    INTEGER NOT NULL DEFAULT 0,
     created_at    TEXT DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Google і Apple, прив'язані до облікового запису: subject - незмінний номер людини в Google чи Apple
+CREATE TABLE IF NOT EXISTS user_identities (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    provider   TEXT NOT NULL,
+    subject    TEXT NOT NULL,
+    email      TEXT NOT NULL DEFAULT '',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (provider, subject),
+    UNIQUE (user_id, provider)
+);
+-- до цієї таблиці номер Apple лежав у phone як «apple:<номер>»: переносимо (повторний запуск нічого не змінює)
+INSERT INTO user_identities (user_id, provider, subject, email)
+SELECT u.id, 'apple', substr(u.phone, 7), CASE WHEN u.email LIKE '%.invalid' THEN '' ELSE u.email END
+FROM users u
+WHERE u.phone LIKE 'apple:%'
+  AND NOT EXISTS (SELECT 1 FROM user_identities i WHERE i.provider = 'apple' AND (i.user_id = u.id OR i.subject = substr(u.phone, 7)));

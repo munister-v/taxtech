@@ -10,11 +10,12 @@ import { useLight } from './Shell';
 import Lupo from '../landing/Lupo';
 import CardFace from './CardFace';
 import { NightCity } from './Night';
+import { goIdentity, hasProof, linkIdentity, proofError, ProviderButtons, TITLE, ProviderMark, useProof, useProviders, type Proof } from './Identity';
 
 async function post<X>(url: string, body: unknown): Promise<X> {
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.ok) throw new Error(j.error_local || j.error || j.message || tr('Помилка', 'Error'));
+  if (!r.ok || !j.ok) throw Object.assign(new Error(j.error_local || j.error || j.message || tr('Помилка', 'Error')), { code: j.code, data: j.data });
   return j.data as X;
 }
 
@@ -23,8 +24,11 @@ export default function Login({ onLogin, initialMode, onBack }: { onLogin: () =>
   const [mode, setMode] = useState(initialMode);
   const [f, setF] = useState({ identity: '', full_name: '', phone: '', email: '', password: '' });
   const [show, setShow] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(() => hasProof('login'));
   const [err, setErr] = useState('');
+  const provs = useProviders();
+  // Google or Apple said yes, but this e-mail already has an account with a password: it is linked right after that password
+  const [twin, setTwin] = useState<{ proof: Proof; email: string; canClaim: boolean } | null>(null);
   const [face, setFace] = useState(false);
   const [typing, setTyping] = useState(false);   // in the password: Lupo covers his eyes until it is shown
   useEffect(() => { window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable().then(setFace).catch(() => {}); }, []);
@@ -36,15 +40,36 @@ export default function Login({ onLogin, initialMode, onBack }: { onLogin: () =>
   };
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    guard(async () => enter((await (mode === 'register'
-      ? post<{ token: string }>('/api/auth/register', { full_name: f.full_name.trim(), phone: f.phone.trim(), email: f.email.trim(), password: f.password })
-      : post<{ token: string }>('/api/auth/login', { identity: f.identity.trim(), password: f.password }))).token));
+    guard(async () => {
+      const { token } = await (mode === 'register'
+        ? post<{ token: string }>('/api/auth/register', { full_name: f.full_name.trim(), phone: f.phone.trim(), email: f.email.trim(), password: f.password })
+        : post<{ token: string }>('/api/auth/login', { identity: f.identity.trim(), password: f.password }));
+      if (twin && token) {
+        localStorage.setItem('army_bank_token', token);
+        // the password was right: a failed link must not keep the person out, Settings can link later
+        await linkIdentity(twin.proof).catch(() => {});
+      }
+      enter(token);
+    });
   };
+  const byProof = (proof: Proof, claim = false) => guard(async () => {
+    try {
+      enter((await post<{ token: string }>(`/api/auth/${proof.provider}`, { identity_token: proof.identity_token, nonce: proof.nonce, full_name: proof.full_name, can_link: true, claim })).token);
+    } catch (e) {
+      const x = e as Error & { code?: string; data?: { email: string; can_claim: boolean } };
+      if (x.code !== 'link_existing' || !x.data) throw e;
+      setTwin({ proof, email: x.data.email, canClaim: x.data.can_claim });
+      setMode('login'); setF(v => ({ ...v, identity: x.data!.email }));
+    }
+  });
+  useProof('login', p => { if (p.error) { setErr(proofError(p)); setBusy(false); } else byProof(p); });
   const byFace = () => guard(async () => {
     const optionsJSON = await post<Parameters<typeof startAuthentication>[0]['optionsJSON']>('/api/auth/passkey/login-options', {});
     enter((await post<{ token: string }>('/api/auth/passkey/login', await startAuthentication({ optionsJSON }))).token);
   });
   const reg = mode === 'register';
+  const idp = !!provs && (provs.google || provs.apple);
+  const onlyIdp = reg && !!provs && provs.policy !== 'off';   // a new account is opened only with Google or Apple
   const [payTo] = useState(() => { try { return readPayLink((sessionStorage.getItem('tt-after-login') || '').replace(/^#transfer\//, '')); } catch { return null; } });
   useLight();
   return (
@@ -58,10 +83,16 @@ export default function Login({ onLogin, initialMode, onBack }: { onLogin: () =>
       <div className="cb-login">
         <h1>{reg ? tr('Відкрийте рахунок', 'Open an account') : tr('Вхід', 'Sign in')}</h1>
         <nav className="cb-subs" aria-label="TaxTech">
-          {([['login', tr('Увійти', 'Sign in')], ['register', tr('Новий рахунок', 'New account')]] as const).map(([k, label]) => <button key={k} type="button" aria-current={k === mode ? 'page' : undefined} onClick={() => { setMode(k); setErr(''); }}>{label}</button>)}
+          {([['login', tr('Увійти', 'Sign in')], ['register', tr('Новий рахунок', 'New account')]] as const).map(([k, label]) => <button key={k} type="button" aria-current={k === mode ? 'page' : undefined} onClick={() => { setMode(k); setErr(''); setTwin(null); }}>{label}</button>)}
         </nav>
         {payTo && <p className="cb-login-pay"><Icon n="send" size={18} /><span>{tr('Переказ на', 'Payment to')} <b className="cb-num">{payTo.to}</b>{payTo.amount ? <> · <Money v={payTo.amount} unit="TAX" /></> : null}</span></p>}
-        <form className="cb-form" onSubmit={submit}>
+        {twin && <div className="cb-login-pay"><ProviderMark p={twin.proof.provider} /><span><b>{twin.email}</b><br />{tr('На цю пошту вже відкрито рахунок. Введіть його пароль один раз, а далі входьте через', 'This e-mail already has an account. Enter its password once, and from then on sign in with')} {TITLE[twin.proof.provider]}.</span></div>}
+        {!twin && idp && <div className="cb-form">
+          {onlyIdp && <p className="cb-login-p">{tr('Підтвердьте, що це ви. Імʼя й пошту візьмемо звідти, пароль вигадувати не треба.', 'Confirm that it is you. Your name and e-mail come from there, and there is no password to make up.')}</p>}
+          <ProviderButtons on={provs!} busy={busy} pick={p => { setBusy(true); setErr(''); goIdentity(p, 'login', reg ? '/#register' : '/#login'); }} />
+          {onlyIdp ? err && <p className="cb-err" role="alert">{err}</p> : <p className="cb-or"><span>{tr('або з паролем', 'or with a password')}</span></p>}
+        </div>}
+        {!onlyIdp && <form className="cb-form" onSubmit={submit}>
           {reg ? <>
             <Field label={t('full_name_label')}><input className="cb-in" autoComplete="name" required value={f.full_name} onChange={set('full_name')} /></Field>
             <Field label={t('profile_phone')}><input className="cb-in" type="tel" autoComplete="tel" placeholder="+380" required value={f.phone} onChange={set('phone')} /></Field>
@@ -76,10 +107,14 @@ export default function Login({ onLogin, initialMode, onBack }: { onLogin: () =>
           </div>
           {reg && f.password && <Strength pass={f.password} />}
           {err && <p className="cb-err" role="alert">{err}</p>}
-          <button className="cb-btn main full" disabled={busy}>{busy ? t('wait_processing') : reg ? t('create_account') : t('sign_in')}</button>
-          {!reg && face && <button type="button" className="cb-btn full" disabled={busy} onClick={byFace}><Icon n="face" />{t('login_with_face_id')}</button>}
-          {!reg && <button type="button" className="cb-link" style={{ justifySelf: 'center' }} onClick={() => setErr(t('forgot_password_contact_support'))}>{t('forgot_password')}</button>}
-        </form>
+          <button className="cb-btn main full" disabled={busy}>{busy ? t('wait_processing') : reg ? t('create_account') : twin ? tr('Увійти й прив’язати', 'Sign in and link') : t('sign_in')}</button>
+          {twin?.canClaim && <button type="button" className="cb-btn full" disabled={busy} onClick={() => byProof(twin.proof, true)}>{tr('Не памʼятаю пароль, увійти через', 'I forgot the password, sign in with')} {TITLE[twin.proof.provider]}</button>}
+          {twin?.canClaim && <p className="cb-note">{tr('Старий пароль перестане діяти, а на інших пристроях відбудеться вихід.', 'The old password will stop working and other devices will be signed out.')}</p>}
+          {!reg && !twin && face && <button type="button" className="cb-btn full" disabled={busy} onClick={byFace}><Icon n="face" />{t('login_with_face_id')}</button>}
+          {!reg && !twin && <button type="button" className="cb-link" style={{ justifySelf: 'center' }} onClick={() => setErr(provs?.google
+            ? tr('Натисніть «Продовжити з Google» і виберіть ту саму пошту: рахунок повернеться без пароля.', 'Press “Continue with Google” and choose the same e-mail: you get the account back without the password.')
+            : t('forgot_password_contact_support'))}>{t('forgot_password')}</button>}
+        </form>}
       </div>
       <div className="cb-enter-pic" aria-hidden="true"><NightCity phone /><Lupo pose="bust" dusk hide={typing && !show} className="cb-enter-lupo" /></div>
       <EnterSide name={reg ? f.full_name : ''} hide={typing && !show} />
