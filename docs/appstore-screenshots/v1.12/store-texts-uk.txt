@@ -33,8 +33,9 @@ TaxTech допомагає розібратися в грошах: тут усе
 • Текст на посвідченні читається добре, а рядки перевірки більше не накладаються.
 • Виправлено відмінювання лічильників.
 
-ДЛЯ РЕЦЕНЗЕНТА (додати до нотаток)
-Version 1.12: Sign in with Google is added next to Sign in with Apple, and new accounts are opened with either of them. Accounts with a password, including the demo account, sign in as before. We receive only the name, email and account identifier, used to sign in; no tracking and no Google SDK (the system sign-in sheet is used). Linked accounts: Security, in the profile. Deleting the account also removes the links. The mascot is grey now, not green.
+ДЛЯ РЕЦЕНЗЕНТА (додати до нотаток; галочку «Sign-in required» знято)
+No user name or password is needed: tap Continue with Apple (or Google) on the first screen and a new training account opens at once. Top up adds virtual TAX.
+Version 1.12: Sign in with Google is added next to Sign in with Apple, and new accounts are opened with either of them. Older accounts with a password sign in as before. We receive only the name, email and account identifier, used to sign in; no tracking and no Google SDK (the system sign-in sheet is used). Linked accounts: Security, in the profile. Deleting the account also removes the links. The mascot is grey now, not green.
 
 ПРЕЖНИЙ ПОДЗАГОЛОВОК (если вернуть)
 Лабораторія цифрових фінансів
