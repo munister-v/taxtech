@@ -70,6 +70,15 @@ def google(client, body, **extra):
 
 # ── вхід і реєстрація ────────────────────────────────────────────────────────
 
+def test_deleted_account_leaves_no_link_and_can_start_again(client, key):
+    me = google(client, proof(key, sub='gone', email='gone@gmail.com')).get_json()['data']
+    assert client.delete('/api/auth/account', headers=bearer(me)).status_code == 200
+    with get_connection() as conn:
+        assert conn.execute("SELECT id FROM user_identities WHERE subject = 'gone'").fetchone() is None
+    again = google(client, proof(key, sub='gone', email='gone@gmail.com')).get_json()['data']
+    assert again['created'] is True and again['token'] != me['token']
+
+
 def test_google_registers_then_signs_in(client, key):
     first = google(client, proof(key, sub='g1', email='New.One@gmail.com'), full_name='Нова Людина').get_json()['data']
     assert first['created'] is True and first['link_required'] is False

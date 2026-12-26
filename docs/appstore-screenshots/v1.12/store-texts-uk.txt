@@ -26,13 +26,15 @@ TaxTech допомагає розібратися в грошах: тут усе
 Застосунок створено в межах наукового дослідження того, як розподіляти обчислення між телефоном і хмарою у фінансових сервісах.
 
 ЩО НОВОГО, 1.12
+• Вхід і новий рахунок через Google або Apple: без пароля, який треба вигадувати й пам'ятати.
+• У «Безпеці» видно, що прив'язано до рахунку. Прив'яжіть обидва й заходьте будь-яким.
 • Лупо перевдягнувся: тепер він сірий, як справжній вовк, і в застосунку, і на іконках.
 • У «Моєму місяці» він цілий і з розплющеними очима.
 • Текст на посвідченні читається добре, а рядки перевірки більше не накладаються.
 • Виправлено відмінювання лічильників.
 
 ДЛЯ РЕЦЕНЗЕНТА (додати до нотаток)
-Version 1.12: visual changes only (the mascot's fur is grey instead of green, also on the alternate icons, mascot layers in the month story, contrast of the ID card text, layout of the verification check list, plural forms) and new screenshots. No new features and no changes to data collection.
+Version 1.12: Sign in with Google is added next to Sign in with Apple, and new accounts are opened with either of them. Accounts with a password, including the demo account, sign in as before. We receive only the name, email and account identifier, used to sign in; no tracking and no Google SDK (the system sign-in sheet is used). Linked accounts: Security, in the profile. Deleting the account also removes the links. The mascot is grey now, not green.
 
 ПРЕЖНИЙ ПОДЗАГОЛОВОК (если вернуть)
 Лабораторія цифрових фінансів
